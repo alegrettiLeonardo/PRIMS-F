@@ -1,3 +1,35 @@
+## Atualização: espectro, falhas H4/H7, equilíbrio discreto, visualização, 23–24/11/2026 (rodada 8)
+
+Relatório: [PRIMSF_SS1_SPECTRAL_H7_MUSCL_QUALIFICATION.md](PRIMSF_SS1_SPECTRAL_H7_MUSCL_QUALIFICATION.md).
+Mesma branch/worktree da rodada 7; sem push/MR/merge; `main` e PR #5 intocados.
+
+- **Diagnósticos novos (opt-in por ambiente, default byte-idêntico ao `cf746ef`):**
+  - `PRIMS_STEADY_NEWTON_OUT`: Newton em L(U) = 0, segundos até 801 nós.
+  - `PRIMS_LINEARIZATION_KIND=ANALYTIC`: J_L analítico com A e dS por célula.
+  - `PRIMS_FACE_SCAN_OUT`, `PRIMS_NEWTON_PROBE_*`, `PRIMS_GSCAN_*`: reprodução de falhas da face.
+- **P0.1 PASS:** σ_max(h) limitado e convergente (0,0688 → 0,0695 s⁻¹, 51→801 nós).
+  - Hiperbólico em todas as células; σ_∞ = +0,002 s⁻¹.
+  - A instabilidade vem das fontes; 3 famílias instáveis no limite.
+  - Os modos 2–3 são amortecidos numericamente em malha grossa.
+- **P0.2 BLOCKED:** as três falhas foram reproduzidas.
+  - H7: a curva cinemática até z = 0 avalia o Chexal em α ≈ 1e-15 e falha com CLOSURE_DERIVATIVE de modo
+    intermitente; a seleção H4/H7 alterna.
+  - Correção exige o limite analítico α → 0 do fechamento (derivar e qualificar).
+  - H4 (N51): subproblema interno mal condicionado (NOT_VERIFIED).
+- **P0.3 BLOCKED** (integração exige outro armazenamento da incógnita em todas as avaliações).
+- **P0.4 PASS:** perturbação física equivalente em coordenadas modais (≤ 1,3 % no modo 1).
+- **P1.1 MUSCL BLOCKED pelo gate** (P0.2/P0.3).
+- **P1.2:** 1º SEAL convergente em h e Δt com detecção refinada (ordem ≈ 1); t* ≈ 27,4 ± 0,3 s. Demais
+  eventos NOT_VERIFIED.
+- **P1.3 BLOCKED; P2 NOT_VERIFIED.**
+- **Visualização:** `plot_temporal_pyvista.py` (PyVista 0.48.4 / VTK 9.6.2; MP4 via `imageio-ffmpeg` em
+  `RES/pylib`, `PYTHONPATH`).
+- **Próximo passo:**
+  1. Limite analítico α → 0 do Chexal na curva cinemática (ou endpoint fechado), qualificado contra
+     referência independente, para remover as falhas H7.
+  2. Condicionamento do subproblema interno H4.
+  3. Só então: incógnita δρ/δp e MUSCL.
+
 ## Atualização: SS1 — malha, semente, piso H7, MUSCL, contracorrente, 23/11/2026 (rodada 7)
 
 Relatório: [PRIMSF_SS1_MESH_CONVERGENCE_MUSCL_COUNTERCURRENT.md](PRIMSF_SS1_MESH_CONVERGENCE_MUSCL_COUNTERCURRENT.md).

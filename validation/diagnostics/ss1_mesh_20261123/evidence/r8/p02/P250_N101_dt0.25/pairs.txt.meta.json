@@ -1,0 +1,56 @@
+[
+ {
+  "why": "iterate",
+  "kind": "ITER",
+  "iteration": "0",
+  "lam": " 0.000E+00",
+  "status": "0",
+  "config": "7.0000000000000000E+00",
+  "F3": "1.0773958313315570E+03"
+ },
+ {
+  "why": "iterate",
+  "kind": "ITER",
+  "iteration": "1",
+  "lam": " 0.000E+00",
+  "status": "0",
+  "config": "7.0000000000000000E+00",
+  "F3": "1.0773958313333314E+03"
+ },
+ {
+  "why": "line_before_jump_it0",
+  "kind": "LINE",
+  "iteration": "0",
+  "lam": " 1.105E-02",
+  "status": "0",
+  "config": "7.0000000000000000E+00",
+  "F3": "1.0773958313315575E+03"
+ },
+ {
+  "why": "line_after_jump_it0",
+  "kind": "LINE",
+  "iteration": "0",
+  "lam": " 1.562E-02",
+  "status": "0",
+  "config": "7.0000000000000000E+00",
+  "F3": "1.0773958313333319E+03"
+ },
+ {
+  "why": "line_before_jump_it1",
+  "kind": "LINE",
+  "iteration": "1",
+  "lam": " 8.839E-02",
+  "status": "0",
+  "config": "7.0000000000000000E+00",
+  "F3": "1.0773958313333314E+03"
+ },
+ {
+  "why": "line_after_jump_it1",
+  "kind": "LINE",
+  "iteration": "1",
+  "lam": " 1.250E-01",
+  "status": "1627",
+  "config": "NaN",
+  "F3": "1.0773958313333314E+03"
+ }
+]

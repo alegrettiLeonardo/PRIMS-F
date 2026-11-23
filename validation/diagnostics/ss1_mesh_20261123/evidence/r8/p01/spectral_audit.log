@@ -1,0 +1,89 @@
+== N51: cells=102 steady=2.9e-11 sigma_max=+6.8812e-02 n_unst=2 max|Im|=2.21e+02 | no-source sigma_max=-2.087e-02 (n_unst=0) | hyperbolic=True gap=8.619e+01 | sigma_inf max=+1.9463e-03 (pipe -1.880e-06, riser +1.946e-03) symbol max=+1.9463e-03
+     band      [0,0.2) rad/s: n=   10 max Re=+6.8812e-02
+     band    [0.2,0.5) rad/s: n=   10 max Re=-2.4047e-01
+     band      [0.5,1) rad/s: n=   26 max Re=-2.6964e-03
+     band        [1,2) rad/s: n=   30 max Re=-2.3404e-01
+     band        [2,5) rad/s: n=   30 max Re=-9.6453e-01
+     band      [10,20) rad/s: n=    8 max Re=-7.3922e-01
+     band      [20,50) rad/s: n=   16 max Re=-1.9635e+00
+     band     [50,100) rad/s: n=   32 max Re=-6.8560e+00
+     band  [100,1e+09) rad/s: n=  144 max Re=-2.6064e+01
+== N101: cells=202 steady=8.7e-11 sigma_max=+6.9190e-02 n_unst=4 max|Im|=4.37e+02 | no-source sigma_max=-2.359e-02 (n_unst=0) | hyperbolic=True gap=8.596e+01 | sigma_inf max=+1.9614e-03 (pipe -2.126e-06, riser +1.961e-03) symbol max=+1.9614e-03
+     band      [0,0.2) rad/s: n=   10 max Re=+6.9190e-02
+     band    [0.2,0.5) rad/s: n=   10 max Re=-2.3828e-01
+     band      [0.5,1) rad/s: n=   18 max Re=+1.6553e-02
+     band        [1,2) rad/s: n=   42 max Re=-1.2792e-01
+     band        [2,5) rad/s: n=   80 max Re=-4.0984e-01
+     band       [5,10) rad/s: n=   46 max Re=-2.5957e+00
+     band      [10,20) rad/s: n=    6 max Re=-5.3969e-01
+     band      [20,50) rad/s: n=   14 max Re=-1.1657e+00
+     band     [50,100) rad/s: n=   34 max Re=-3.6860e+00
+     band  [100,1e+09) rad/s: n=  346 max Re=-1.3720e+01
+== N201: cells=402 steady=2.3e-10 sigma_max=+6.9381e-02 n_unst=4 max|Im|=8.70e+02 | no-source sigma_max=-2.445e-02 (n_unst=0) | hyperbolic=True gap=8.584e+01 | sigma_inf max=+1.9692e-03 (pipe -2.261e-06, riser +1.969e-03) symbol max=+1.9692e-03
+     band      [0,0.2) rad/s: n=   10 max Re=+6.9381e-02
+     band    [0.2,0.5) rad/s: n=   10 max Re=-2.3649e-01
+     band      [0.5,1) rad/s: n=   18 max Re=+2.6312e-02
+     band        [1,2) rad/s: n=   32 max Re=-7.0998e-02
+     band        [2,5) rad/s: n=  134 max Re=-2.5385e-01
+     band       [5,10) rad/s: n=  108 max Re=-1.1492e+00
+     band      [10,20) rad/s: n=  100 max Re=-4.3593e-01
+     band      [20,50) rad/s: n=   14 max Re=-7.5051e-01
+     band     [50,100) rad/s: n=   28 max Re=-2.0276e+00
+     band  [100,1e+09) rad/s: n=  752 max Re=-7.1342e+00
+== N401: cells=802 steady=4.1e-10 sigma_max=+6.9477e-02 n_unst=6 max|Im|=1.75e+03 | no-source sigma_max=-2.448e-02 (n_unst=0) | hyperbolic=True gap=8.578e+01 | sigma_inf max=+1.9731e-03 (pipe -2.331e-06, riser +1.973e-03) symbol max=+1.9731e-03
+     band      [0,0.2) rad/s: n=   10 max Re=+6.9477e-02
+     band    [0.2,0.5) rad/s: n=    8 max Re=-2.3540e-01
+     band      [0.5,1) rad/s: n=   18 max Re=+3.1228e-02
+     band        [1,2) rad/s: n=   30 max Re=-4.1632e-02
+     band        [2,5) rad/s: n=  106 max Re=-1.7235e-01
+     band       [5,10) rad/s: n=  222 max Re=-6.8671e-01
+     band      [10,20) rad/s: n=  228 max Re=-3.8302e-01
+     band      [20,50) rad/s: n=  204 max Re=-5.3883e-01
+     band     [50,100) rad/s: n=   24 max Re=-1.1810e+00
+     band  [100,1e+09) rad/s: n= 1556 max Re=-3.7533e+00
+== N801: cells=1602 steady=7.0e-10 sigma_max=+6.9525e-02 n_unst=6 max|Im|=3.65e+03 | no-source sigma_max=-2.433e-02 (n_unst=0) | hyperbolic=True gap=8.575e+01 | sigma_inf max=+1.9750e-03 (pipe -2.367e-06, riser +1.975e-03) symbol max=+1.9750e-03
+     band      [0,0.2) rad/s: n=   10 max Re=+6.9525e-02
+     band    [0.2,0.5) rad/s: n=   10 max Re=-2.3480e-01
+     band      [0.5,1) rad/s: n=   18 max Re=+3.3695e-02
+     band        [1,2) rad/s: n=   28 max Re=-2.6733e-02
+     band        [2,5) rad/s: n=  102 max Re=-1.3080e-01
+     band       [5,10) rad/s: n=  168 max Re=-4.4693e-01
+     band      [10,20) rad/s: n=  442 max Re=-3.5629e-01
+     band      [20,50) rad/s: n=  642 max Re=-4.3195e-01
+     band     [50,100) rad/s: n=  230 max Re=-7.5345e-01
+     band  [100,1e+09) rad/s: n= 3156 max Re=-2.0436e+00
+  track N51->N101: (+0.0688,0.1270) -> (+0.0692,0.1264) MAC=0.995
+  track N51->N101: (-0.0027,0.5633) -> (+0.0166,0.5633) MAC=0.996
+  track N51->N101: (-0.0800,0.9389) -> (-0.0281,0.9479) MAC=0.993
+  track N51->N101: (-0.2100,0.0836) -> (-0.2163,0.0908) MAC=0.999
+  track N51->N101: (-0.2340,1.2795) -> (-0.1279,1.3180) MAC=0.991
+  track N51->N101: (-0.2405,0.2420) -> (-0.2383,0.2649) MAC=0.998
+  track N51->N101: (-0.2883,0.3870) -> (-0.2698,0.4281) MAC=0.996
+  track N51->N101: (-0.3501,0.5232) -> (-0.3079,0.5872) MAC=0.987
+  track N101->N201: (+0.0692,0.1264) -> (+0.0694,0.1262) MAC=0.998
+  track N101->N201: (+0.0166,0.5633) -> (+0.0263,0.5632) MAC=0.999
+  track N101->N201: (-0.0281,0.9479) -> (-0.0009,0.9513) MAC=0.998
+  track N101->N201: (-0.1279,1.3180) -> (-0.0710,1.3330) MAC=0.998
+  track N101->N201: (-0.2163,0.0908) -> (-0.2195,0.0947) MAC=1.000
+  track N101->N201: (-0.2383,0.2649) -> (-0.2365,0.2769) MAC=1.000
+  track N101->N201: (-0.2608,1.7060) -> (-0.1603,1.7370) MAC=0.998
+  track N101->N201: (-0.2698,0.4281) -> (-0.2581,0.4492) MAC=0.999
+  track N201->N401: (+0.0694,0.1262) -> (+0.0695,0.1261) MAC=0.995
+  track N201->N401: (+0.0263,0.5632) -> (+0.0312,0.5630) MAC=0.997
+  track N201->N401: (-0.0009,0.9513) -> (+0.0130,0.9527) MAC=0.997
+  track N201->N401: (-0.0710,1.3330) -> (-0.0416,1.3393) MAC=0.998
+  track N201->N401: (-0.1603,1.7370) -> (-0.1081,1.7497) MAC=0.999
+  track N201->N401: (-0.2195,0.0947) -> (-0.2212,0.0967) MAC=1.000
+  track N201->N401: (-0.2365,0.2769) -> (-0.2354,0.2831) MAC=1.000
+  track N201->N401: (-0.2539,2.1508) -> (-0.1723,2.1713) MAC=0.999
+  track N401->N801: (+0.0695,0.1261) -> (+0.0695,0.1260) MAC=1.000
+  track N401->N801: (+0.0312,0.5630) -> (+0.0337,0.5629) MAC=1.000
+  track N401->N801: (+0.0130,0.9527) -> (+0.0200,0.9534) MAC=1.000
+  track N401->N801: (-0.0416,1.3393) -> (-0.0267,1.3421) MAC=1.000
+  track N401->N801: (-0.1081,1.7497) -> (-0.0816,1.7552) MAC=1.000
+  track N401->N801: (-0.1723,2.1713) -> (-0.1308,2.1800) MAC=1.000
+  track N401->N801: (-0.2212,0.0967) -> (-0.2220,0.0977) MAC=1.000
+  track N401->N801: (-0.2354,0.2831) -> (-0.2348,0.2863) MAC=1.000
+  FD check N51: ||J_an - J_FDLAG||/||J_FDLAG|| = 7.26e-09; rightmost FD 0.06881+0.12699j analytic 0.06881+0.12699j
+  FD check N101: ||J_an - J_FDLAG||/||J_FDLAG|| = 5.36e-09; rightmost FD 0.06919+0.12644j analytic 0.06919+0.12644j
+  FD check N201: ||J_an - J_FDLAG||/||J_FDLAG|| = 3.85e-09; rightmost FD 0.06938+0.12618j analytic 0.06938+0.12618j

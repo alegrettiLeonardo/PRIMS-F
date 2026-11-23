@@ -1,0 +1,137 @@
+[
+ {
+  "mesh": 51,
+  "label": "dp250",
+  "base": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/ic/U_N51_dp0.txt",
+  "pert": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/ic/U_N51_dp250.txt",
+  "dU_norm": 0.006398330776479172,
+  "modes": [
+   {
+    "lam_re": 0.0688124746877021,
+    "lam_im": 0.1269859474432909,
+    "amp_abs": 0.13420026776851854,
+    "amp_phase_deg": -47.05730467796448
+   },
+   {
+    "lam_re": -0.0026964420230798846,
+    "lam_im": 0.5632992786208278,
+    "amp_abs": 0.08606311788412613,
+    "amp_phase_deg": -71.66020257756281
+   },
+   {
+    "lam_re": -0.7334792083337073,
+    "lam_im": 0.9617882710076604,
+    "amp_abs": 0.010532585563490933,
+    "amp_phase_deg": 153.63196754633287
+   }
+  ]
+ },
+ {
+  "mesh": 51,
+  "label": "dp50",
+  "base": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/ic/U_N51_dp0.txt",
+  "pert": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/ic/U_N51_dp50.txt",
+  "dU_norm": 0.001279666155298184,
+  "modes": [
+   {
+    "lam_re": 0.0688124746877021,
+    "lam_im": 0.1269859474432909,
+    "amp_abs": 0.026840053553749483,
+    "amp_phase_deg": -47.05730467798283
+   },
+   {
+    "lam_re": -0.0026964420230798846,
+    "lam_im": 0.5632992786208278,
+    "amp_abs": 0.017212623576851903,
+    "amp_phase_deg": -71.660202577565
+   },
+   {
+    "lam_re": -0.7334792083337073,
+    "lam_im": 0.9617882710076604,
+    "amp_abs": 0.002106517112625046,
+    "amp_phase_deg": 153.63196753960264
+   }
+  ]
+ },
+ {
+  "mesh": 101,
+  "label": "dp250",
+  "base": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/ic/U_N101_dp0.txt",
+  "pert": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/ic/U_N101_dp250.txt",
+  "dU_norm": 0.006399519240980745,
+  "modes": [
+   {
+    "lam_re": 0.069190189407853,
+    "lam_im": 0.12644345313536298,
+    "amp_abs": 0.13302893953736436,
+    "amp_phase_deg": -46.758710678106354
+   },
+   {
+    "lam_re": 0.01655270929872478,
+    "lam_im": 0.5633266354204448,
+    "amp_abs": 0.08365893489901513,
+    "amp_phase_deg": -70.64395989724916
+   },
+   {
+    "lam_re": -0.028084980835483157,
+    "lam_im": 0.9479156316598584,
+    "amp_abs": 0.07297092772957575,
+    "amp_phase_deg": -110.08734918082314
+   }
+  ]
+ },
+ {
+  "mesh": 101,
+  "label": "dp50",
+  "base": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/ic/U_N101_dp0.txt",
+  "pert": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/ic/U_N101_dp50.txt",
+  "dU_norm": 0.0012799038481961238,
+  "modes": [
+   {
+    "lam_re": 0.069190189407853,
+    "lam_im": 0.12644345313536298,
+    "amp_abs": 0.026605787907472225,
+    "amp_phase_deg": -46.758710678106695
+   },
+   {
+    "lam_re": 0.01655270929872478,
+    "lam_im": 0.5633266354204448,
+    "amp_abs": 0.0167317869798026,
+    "amp_phase_deg": -70.64395989724886
+   },
+   {
+    "lam_re": -0.028084980835483157,
+    "lam_im": 0.9479156316598584,
+    "amp_abs": 0.01459418554591475,
+    "amp_phase_deg": -110.08734918082295
+   }
+  ]
+ },
+ {
+  "mesh": 201,
+  "label": "dp250",
+  "base": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/ic/U_N201_dp0.txt",
+  "pert": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/ic/U_N201_dp250.txt",
+  "dU_norm": 0.006399996993170445,
+  "modes": [
+   {
+    "lam_re": 0.06938111114797939,
+    "lam_im": 0.12618478443804912,
+    "amp_abs": 0.13245817254491163,
+    "amp_phase_deg": -46.604029599630714
+   },
+   {
+    "lam_re": 0.026312453111540676,
+    "lam_im": 0.5631557270138885,
+    "amp_abs": 0.08257912793262628,
+    "amp_phase_deg": -70.0967924402795
+   },
+   {
+    "lam_re": -0.0008939009551503064,
+    "lam_im": 0.9513215827172733,
+    "amp_abs": 0.0710562845784743,
+    "amp_phase_deg": -107.51692505403784
+   }
+  ]
+ }
+]
