@@ -457,6 +457,14 @@ Resultado (`RES/p04/h7_floor_prototype.json`):
 
 ## 11. Commits, binários e comandos
 
+Commits locais (branch `implementation/ss1-mesh-muscl-countercurrent-20261123`, base `cf746ef`; sem push):
+
+| Commit | Conteúdo |
+|---|---|
+| `7d34420` | feat(diag): linearização semidiscreta opt-in (`scr/main.f90`) e ferramentas |
+| `e6ba7b7` | docs(ss1): este relatório, handoff e evidência leve |
+| HEAD | docs: registro dos hashes |
+
 Binários em `RES/bin/` (não versionados):
 
 | Binário | Origem | SHA-256 |
