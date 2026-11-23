@@ -19,6 +19,14 @@ program chexal_alpha_scan
   integer(c_int)::st
   integer::iu,io,ii,k,code,code2,ccode,dcode,idx(3),i,j,tmp
   call get_command_argument(1,folder);call get_command_argument(2,inp);call get_command_argument(3,outp)
+  ! Round 10: PRIMS_CHEXAL_CS=1 selects the complex-step Chexal derivatives (closure flag)
+  block
+    use module_closure_law, only: chexal_derivative_complex_step
+    character(len=8)::cs_env
+    integer::cs_st
+    call get_environment_variable('PRIMS_CHEXAL_CS',cs_env,status=cs_st)
+    chexal_derivative_complex_step=(cs_st==0.and.trim(cs_env)=='1')
+  end block
   call probe_init(trim(folder),len_trim(folder),1_c_int,st)
   if(st/=0)stop 'probe_init'
   cfg%junction_seal_curve_steps=16

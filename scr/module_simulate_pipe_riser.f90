@@ -17,7 +17,7 @@ module module_simulate_pipe_riser
   use module_boundary_conditions, only: boundary_flux,apply_ghost_cells
   use module_boundary_trace, only: steady_junction_trace
   use module_steady_state, only: solve_alpha_from_superficials,STEADY_NO_ROOT
-  use mod_void_helpers, only: ffan,Dffan
+  use mod_void_helpers, only: ffan,Dffan,alpha2gamma
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite,ieee_value,ieee_quiet_nan
   use, intrinsic :: iso_c_binding,only:c_int,c_char,c_null_char
   use, intrinsic :: iso_fortran_env, only: output_unit,int64
@@ -52,6 +52,12 @@ module module_simulate_pipe_riser
   ! (1 converged < 1e-14, 2 stagnation below the face tolerance, 3 round-off floor, 0 failure),
   ! z, q1, q2].
   real(wp),save,public :: junction_seal_inner_last(8)=0
+  ! Diagnostic (write-only, round 10 P0.3): last attempt of the face difference Jacobian
+  ! (face_pair/differentiate): [side, component, halving iteration, status of the +h sample,
+  ! status of the -h sample, status of the 2h one-sided sample (-99 if not tried)].
+  integer,save,public :: face_diff_last(6)=0
+  ! Diagnostic: if PRIMS_ASSEMBLY_FAIL_OUT is set, every assemble() failure appends
+  ! 'status,index,stage,face_diff_last(1:6)' to that file. Unset (default): nothing is written.
   interface
     function checkpoint_rename(old,new)bind(C,name='rename')result(status)
       import c_int,c_char
@@ -377,6 +383,7 @@ contains
           if(ip==0.and.nint(sp_(1))/=nint(base_seal(1)))ip=-1
           if(im==0.and.nint(sm_(1))/=nint(base_seal(1)))im=-1
         endif
+        face_diff_last=[side,component,it,ip,im,-99]
         if(ip==0.and.im==0)then
           dm=(fmp-fmm)/(2*step);dp=(fpp-fpm)/(2*step)
           istat=0;return
@@ -387,6 +394,7 @@ contains
           if(seal.and.i2==0)then
             if(nint(s2_(1))/=nint(base_seal(1)))i2=-1
           endif
+          face_diff_last(6)=i2
           if(i2==0)then
             dm=(-3*FM+4*fmp-fm2)/(2*step);dp=(-3*FP+4*fpp-fp2)/(2*step)
             n_one_sided=n_one_sided+1;istat=0;return
@@ -398,6 +406,7 @@ contains
           if(seal.and.i2==0)then
             if(nint(s2_(1))/=nint(base_seal(1)))i2=-1
           endif
+          face_diff_last(6)=i2
           if(i2==0)then
             dm=(3*FM-4*fmm+fm2)/(2*step);dp=(3*FP-4*fpm+fp2)/(2*step)
             n_one_sided=n_one_sided+1;istat=0;return
@@ -1166,13 +1175,70 @@ contains
       integer,intent(in)::cid,fam
       real(wp),intent(out)::u1(3)
       integer,intent(out)::code
-      real(wp)::v(6),f(3),k1(3)
+      real(wp)::v(6),f(3),k1(3),k2(3),e0(5),e1(5),es(5),slo,shi,smid,se,sf,ue(3),p0
+      integer::k,it,ie
+      logical::found
       u1=u0
       call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
       if(p1==v(4))return
       call t1s_fieldp(u0,th,cid,fam,k1,code);if(code/=0)return
       u1=u0+(p1-v(4))*k1
+      ! Round 20261124 (opt-in junction_t1_acoustic_curve='PIECEWISE'): on the stratified pipe
+      ! side the closure is only C0 at its regime switches (Fanning Re = 2000/2300 of either
+      ! phase, interfacial factor Re_l = 2000/2200), so the field r_fam/(grad p . r_fam) jumps
+      ! there. A single linearization at u0 then makes the face flux jump when u0 crosses a
+      ! switch. Here the first switch crossed along the linearized path is located (bisection
+      ! in the path parameter) and the remaining part of the path uses the field of the side it
+      ! enters (evaluated just inside it). Without a crossing the result is unchanged.
+      if(trim(this%cfg%junction_t1_acoustic_curve)/='PIECEWISE'.or.cid/=1)return
+      p0=v(4)
+      call t1s_regime(u0,th,cid,e0,code);if(code/=0)return
+      call t1s_regime(u1,th,cid,e1,code);if(code/=0)return
+      found=.false.;se=2.0_wp
+      do k=1,5
+        if(e0(k)==0.0_wp.and.e1(k)/=0.0_wp)then
+          se=0.0_wp;ie=k;found=.true.;cycle      ! start exactly on the switch: field of the entered side
+        endif
+        if(e0(k)==0.0_wp.or.e0(k)*e1(k)>=0.0_wp)cycle
+        slo=0.0_wp;shi=1.0_wp
+        do it=1,80
+          smid=0.5_wp*(slo+shi)
+          call t1s_regime(u0+smid*(p1-p0)*k1,th,cid,es,code);if(code/=0)return
+          if(es(k)*e0(k)>0.0_wp)then
+            slo=smid
+          else
+            shi=smid
+          endif
+          if(shi-slo<=4*epsilon(1.0_wp))exit
+        enddo
+        if(shi<se)then
+          se=shi;ie=k;found=.true.
+        endif
+      enddo
+      if(.not.found)return
+      ue=u0+se*(p1-p0)*k1
+      sf=min(se+1e-6_wp*(1.0_wp-se)+4*epsilon(1.0_wp),1.0_wp)
+      call t1s_fieldp(u0+sf*(p1-p0)*k1,th,cid,fam,k2,code);if(code/=0)return
+      u1=ue+(1.0_wp-se)*(p1-p0)*k2
     end subroutine t1s_curvep
+    subroutine t1s_regime(u,th,cid,e,code)
+      !! Regime indicators of the stratified closure at u (signed distances to its switches):
+      !! [Re_g-2000, Re_g-2300, Re_l-2000, Re_l-2200, Re_l-2300], with the closure's own
+      !! hydraulic diameters (stratified_derivatives_si / shear_derivatives_si).
+      real(wp),intent(in)::u(3),th
+      integer,intent(in)::cid
+      real(wp),intent(out)::e(5)
+      integer,intent(out)::code
+      real(wp)::v(6),f(3),gam,gi,dg,dl,reg,rel
+      e=0.0_wp
+      call t1_flux(u,th,cid,f,v,code);if(code/=0)return
+      gam=alpha2gamma(v(1),1e-13_wp,code);if(code/=0)return
+      gi=sin(acos(-1.0_wp)*gam)/acos(-1.0_wp)
+      dg=v(1)*this%cfg%D_H/(1.0_wp-gam+gi);dl=(1.0_wp-v(1))*this%cfg%D_H/gam
+      reg=v(3)*this%cfg%omega_rho*abs(v(6))*this%cfg%omega_u*dg/this%cfg%mu_g
+      rel=v(2)*this%cfg%omega_rho*abs(v(5))*this%cfg%omega_u*dl/this%cfg%mu_l
+      e=[reg-2000.0_wp,reg-2300.0_wp,rel-2000.0_wp,rel-2200.0_wp,rel-2300.0_wp]
+    end subroutine t1s_regime
     subroutine t1s_fieldp(u,th,cid,fam,du,code)
       real(wp),intent(in)::u(3),th
       integer,intent(in)::cid,fam
@@ -1965,9 +2031,17 @@ contains
     subroutine failure(code_at_site,location,stage)
       integer,intent(in)::code_at_site,location
       character(len=*),intent(in)::stage
+      character(len=512)::diag_path
+      integer::diag_unit,diag_ist
       status=code_at_site
       if(present(failure_index))failure_index=location
       if(present(failure_stage))failure_stage=stage
+      call get_environment_variable('PRIMS_ASSEMBLY_FAIL_OUT',diag_path,status=diag_ist)
+      if(diag_ist==0.and.len_trim(diag_path)>0)then
+        open(newunit=diag_unit,file=trim(diag_path),position='append',action='write')
+        write(diag_unit,'(i0,",",i0,",",a,6(",",i0),",",l1)')code_at_site,location,trim(stage),face_diff_last,with_jac
+        close(diag_unit)
+      endif
     end subroutine failure
   end subroutine
 

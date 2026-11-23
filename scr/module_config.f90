@@ -103,6 +103,11 @@ module module_config
     ! integrated error over [0, alpha*] is <= alpha* |phi(alpha*) - phi0|. Above the
     ! threshold the operator is unchanged. Requires the fixed-steps seal curve.
     character(len=16) :: junction_seal_alpha0 = 'DIRECT'
+    ! Round 20261124 (opt-in): T1 acoustic curve on the stratified pipe side. 'LINEAR'
+    ! (default) = one linearization at the cell state; 'PIECEWISE' = the first regime switch
+    ! of the stratified closure crossed along the path (Fanning Re 2000/2300, interfacial
+    ! Re_l 2000/2200) is located and the rest of the path uses the field of the entered side.
+    character(len=16) :: junction_t1_acoustic_curve = 'LINEAR'
     real(wp) :: junction_seal_alpha0_threshold = 1e-10_wp
     ! Opt-in integral momentum balance output (momentum_ledger.csv), round 20261122.
     logical :: momentum_ledger = .false.

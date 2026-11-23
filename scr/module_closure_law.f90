@@ -25,6 +25,12 @@ module module_closure_law
   public :: CdUd_swananda, DCdUd_swananda, drift_flux_swananda_ndim, Ddrift_flux_swananda_ndim
   public :: RelEquilLocalPipe_comp, DRelEquiLocal_pipe_comp
   public :: lei_fechamento_or_ndim_simp, Dlei_fechamento_or_ndim_simp
+  ! Round 20261124 (opt-in, set from the namelist key chexal_derivative='COMPLEX_STEP'):
+  ! derivatives of the Chexal residual by complex step on the cocurrent branch with
+  ! non-negative fluxes (exact derivative of the same function; no step-size consistency
+  ! test, which fails intermittently as alpha -> 0). Exact kinks are still refused; other
+  ! branches keep the finite-difference method. Default .false.: unchanged behaviour.
+  logical, public :: chexal_derivative_complex_step = .false.
 contains
   pure logical function is_chexal(model)
     integer,intent(in)::model
@@ -617,6 +623,42 @@ contains
     call eval(x,f0,code,sig0)
     if(code/=0)then
       status=code;return
+    endif
+    if(chexal_derivative_complex_step)then
+      block
+        use module_chexal_1992, only: chexal_residual_cocurrent_cs
+        complex(wp)::xc(5),fc
+        real(wp)::hc,xg(5),fg_
+        integer::cs,csig,gk,gn,gcode,gsig
+        logical::kink
+        xc=cmplx(x,0.0_wp,wp)
+        call chexal_residual_cocurrent_cs(xc,theta,D,G,mul,mug,sigma,fc,cs,csig)
+        if(cs==0.and.abs(real(fc)-f0)<=1e-12_wp*max(abs(f0),abs(x(1)*x(5)),tiny(1.0_wp)))then
+          ! exact-kink guard: the branch signature must be the same just around x
+          kink=.false.
+          do gk=1,5
+            do gn=-1,1,2
+              xg=x;xg(gk)=x(gk)*(1.0_wp+gn*1e-10_wp)
+              if(xg(gk)==x(gk))cycle
+              call eval(xg,fg_,gcode,gsig)
+              if(gcode/=0.or.gsig/=sig0)kink=.true.
+            enddo
+          enddo
+          if(kink)return            ! CLOSURE_DERIVATIVE, as the finite-difference path
+          do gk=1,5
+            hc=1e-30_wp*max(abs(x(gk)),1e-300_wp)
+            xc=cmplx(x,0.0_wp,wp);xc(gk)=cmplx(x(gk),hc,wp)
+            call chexal_residual_cocurrent_cs(xc,theta,D,G,mul,mug,sigma,fc,cs,csig)
+            if(cs/=0)return
+            der(gk)=aimag(fc)/hc
+          enddo
+          if(.not.all(ieee_is_finite(der)))then
+            der=invalid_real();return
+          endif
+          status=CLOSURE_OK;return
+        endif
+        ! outside the supported branch: the finite-difference method below is used
+      end block
     endif
     do k=1,5
       scale=max(abs(x(k)),1.0_wp)

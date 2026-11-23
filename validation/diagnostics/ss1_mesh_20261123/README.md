@@ -5,7 +5,7 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 
 | File | Use |
 |---|---|
-| `make_deck.py BASE OUT k=v ...` | Derives a deck by explicit overrides and records them in a header comment |
+| `make_deck.py BASE OUT k=v ...` | Derives a deck by explicit overrides and records them in a header comment. Round 10 fix: comment lines are never edited. Before it, re-deriving a derived deck put `out_dir`/`initial_u_file`/`time_dim` into the provenance comment and kept the old body values. Audit: round-10 report §11 |
 | `run_case.sh NAME WALL k=v ...` | Case derived from the round-6 deck `T95_dt0.125_j2` (T1 + LIQUID_BRIDGE + IMPLICIT), run under `run_guarded.py`; refuses existing run folders |
 | `after.sh PATTERN CMD...` | Runs CMD after no process matches PATTERN (use `[d]ecks/...` so it does not match itself) |
 | `chain_n401.sh` | N401 chain (steady state → IC → transient); stopped for cost this round |
@@ -29,7 +29,13 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 | `chexal_asymptotic_check.py` | Round 9 P0.1: 60-digit mpmath comparison (independent transcription), exponents, derivative-test failure rate per decade |
 | `alpha0_fixture_tests.sh` | Round 9 P0.2: frozen failure fixtures with junction_seal_alpha0 DIRECT vs ASYMPTOTIC |
 | `muscl_prototype.py` | Round 9 P1.1: isolated implicit MUSCL prototype (order, conservation, hydrostatic catenary, shock) |
+| `cs_fixture_tests.sh` | Round 10 P0.1–P0.3: frozen failure fixtures with `chexal_derivative` FD/COMPLEX_STEP × `junction_seal_alpha0` DIRECT/ASYMPTOTIC (α\* 1e-8…1e-14) |
+| `fanning_audit.py` | Round 10 P0.4: 50-digit side limits, derivatives and log-slope of the implemented Fanning law at Re = 2000 and 2300 |
+| `piecewise_fixture_tests.sh` | Round 10 P0.5: H4 fixture with `junction_t1_acoustic_curve` LINEAR vs PIECEWISE (81-state family and Newton probe) |
+| `PRIMS_ASSEMBLY_FAIL_OUT=FILE` (solver env) | Round 10 P0.3: appends every `assemble` failure (status, index, stage, last face-difference attempt `face_diff_last`). Write-only diagnostic |
 | `collect_evidence.sh` | Copies light evidence from `RES` into `evidence/` |
 | `evidence/` | Decks, statuses, guard records, compressed monitors, analyses, spectra and environment |
 
-Runs prefixed `INVALID_` or `ABANDONED_` are not evidence. Their notes say why.
+Runs prefixed `INVALID_` or `ABANDONED_` are not evidence. Their notes say why. The same holds for
+`runs/CSPWA_P250_N201.overwritten_by_probe_20261123`: only its `run_status.txt` and `GUARD_STATUS.json`
+are original (see its README).

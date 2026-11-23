@@ -11,6 +11,7 @@ program main
   use module_boundary_conditions, only: apply_ghost_cells
   use module_find,             only: compute_primitive_variables, set_stability_params
   use module_simulate_pipe_riser, only: pipeline_riser_simulator_t
+  use module_closure_law, only: chexal_derivative_complex_step
   use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 
@@ -53,7 +54,7 @@ program main
   character(len=16) :: junction_transmission, junction_seal
   real(wp) :: junction_seal_face_tol
   integer :: junction_seal_curve_steps, junction_t1_curve_steps
-  character(len=16) :: junction_seal_jacobian, junction_seal_alpha0
+  character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
   real(wp) :: junction_seal_alpha0_threshold
   logical :: momentum_ledger
   character(len=16)::boundary_method
@@ -98,7 +99,7 @@ program main
                     gas_eos, gas_flow_basis, liquid_flow_basis, single_phase_mode, source_scheme, initial_phase, outlet_reservoir_phase, boundary_method, Cg_fixed, P_standard, T_standard, n_riser, closure_riser, closure_pipe, pipe_regime_mode, &
                     checkpoint_interval_s, dt_min_s, dt_max_s, dt_start_s, perturbation_amplitude, output_interval_s, field_interval_s, flux_scheme, junction_model, junction_trace, junction_flux, junction_riser_limit, dissipation_mode, newton_globalization, junction_transmission, &
                     junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
-                    junction_seal_alpha0, junction_seal_alpha0_threshold
+                    junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -252,6 +253,8 @@ program main
   junction_t1_curve_steps = 8
   junction_seal_alpha0 = 'DIRECT'
   junction_seal_alpha0_threshold = 1e-10_wp
+  chexal_derivative = 'FD'
+  junction_t1_acoustic_curve = 'LINEAR'
   momentum_ledger = .false.
   dissipation_mode = 'LAGGED'
   newton_globalization = 'LINE_SEARCH'
@@ -374,6 +377,13 @@ program main
     error stop 'junction_seal_alpha0=ASYMPTOTIC requires junction_seal and junction_seal_curve_steps>0'
   if(.not.(junction_seal_alpha0_threshold>=1e-14_wp.and.junction_seal_alpha0_threshold<=1e-8_wp)) &
     error stop 'junction_seal_alpha0_threshold must lie in [1e-14, 1e-8]'
+  if(trim(chexal_derivative)/='FD'.and.trim(chexal_derivative)/='COMPLEX_STEP') &
+    error stop 'Unknown chexal_derivative: use FD (default) or COMPLEX_STEP (experimental)'
+  chexal_derivative_complex_step = trim(chexal_derivative)=='COMPLEX_STEP'
+  if(trim(junction_t1_acoustic_curve)/='LINEAR'.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
+    error stop 'Unknown junction_t1_acoustic_curve: use LINEAR (default) or PIECEWISE (experimental)'
+  if(trim(junction_t1_acoustic_curve)=='PIECEWISE'.and.trim(junction_transmission)/='T1') &
+    error stop 'junction_t1_acoustic_curve=PIECEWISE requires junction_transmission=T1'
   beta_rad = beta_deg * (acos(-1.0_wp)/180.0_wp)
 
   ! ---------------------- Geometry & properties --------------------------
@@ -508,6 +518,7 @@ program main
   cfg%junction_seal_jacobian = junction_seal_jacobian
   cfg%junction_t1_curve_steps = junction_t1_curve_steps
   cfg%junction_seal_alpha0 = junction_seal_alpha0
+  cfg%junction_t1_acoustic_curve = junction_t1_acoustic_curve
   cfg%junction_seal_alpha0_threshold = junction_seal_alpha0_threshold
   cfg%momentum_ledger = momentum_ledger
   cfg%dissipation_mode = dissipation_mode
@@ -691,6 +702,9 @@ program main
   endif
   if(junction_t1_curve_steps/=8)write(contract_unit,'(a,i0)')'junction_t1_curve_steps=',junction_t1_curve_steps
   if(momentum_ledger)write(contract_unit,'(a)')'momentum_ledger=T'
+  ! Round 20261124 option: written only when active (earlier contracts unchanged).
+  if(trim(chexal_derivative)/='FD')write(contract_unit,'(2a)')'chexal_derivative=',trim(chexal_derivative)
+  if(trim(junction_t1_acoustic_curve)/='LINEAR')write(contract_unit,'(2a)')'junction_t1_acoustic_curve=',trim(junction_t1_acoustic_curve)
   write(contract_unit,'(2a)')'newton_globalization=',trim(newton_globalization)
   write(contract_unit,'(2a)')'dissipation_mode=',trim(dissipation_mode)
   write(contract_unit,'(2a)')'flux_scheme=',trim(flux_scheme)
