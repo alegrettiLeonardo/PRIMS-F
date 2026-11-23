@@ -361,6 +361,9 @@ isolado em `RES/pylib` (`PYTHONPATH`).
 
 ## 11. Commits, binários e comandos
 
+Commits locais (sem push): `3b0bfab` (diagnósticos opt-in e ferramentas), `671b187` (relatório,
+handoff, evidência), HEAD (este registro de hashes).
+
 Binários em `RES/bin/` (não versionados):
 - `prims_f_cf746ef` (campanhas, `91d52b44…`);
 - `prims_f_r8_final` (diagnósticos round 8, `d9d8db61…`).
