@@ -683,6 +683,20 @@ program main
   if(any(effective_ids(nd+1:nd+cfg%N_pipe)/=cfg%closure_pipe).or. &
      any(effective_ids(nd+cfg%N_pipe+1:cfg%nCells-nd)/=cfg%closure_riser)) &
     error stop 'Closure contract violated: dispatched cell closure differs from the resolved section closure'
+  ! Diagnostic (round 20261123, P0.3): linearization of the SEMI-DISCRETE operator
+  ! dU/dt = L(U) around the initial state (normally a discrete steady state read
+  ! with initial_u_file), then stop without time integration. Activated only by the
+  ! environment variable PRIMS_LINEARIZATION_OUT; the namelist, run_metadata and
+  ! every default path are unchanged.
+  block
+    character(len=512)::lin_out
+    integer::lin_status
+    call get_environment_variable('PRIMS_LINEARIZATION_OUT',lin_out,status=lin_status)
+    if(lin_status==0.and.len_trim(lin_out)>0)then
+      call write_semidiscrete_linearization(trim(lin_out))
+      stop 'linearization written; no time integration'
+    endif
+  end block
   call sim%simulate(U, vns_ext, thetav_ext, cfg%T, max_iter=max_iter, &
                    it_target=it_target, use_it_target=use_it_target, it_p=it_p, &
                    dt_fac_min=dt_fac_min, dt_fac_max=dt_fac_max, &
@@ -732,6 +746,70 @@ program main
   write(*,'(a,1x,a)') 'Done. Wrote', trim(outname)
 
 contains
+
+  subroutine write_semidiscrete_linearization(path)
+    !! With Uold = U and dt = 1 (nondimensional), assemble returns R = -L(U), where
+    !! L is the semi-discrete operator of dU/dt = L(U) (cell averages, M = I).
+    !! Columns of dL/dU by central differences of the solver's own assemble, step
+    !! h = 1e-5 * max(|U_k|, floor_k) with the solver's scale floors (1e-3, 1e-7, 1).
+    !! Two linearizations are written:
+    !!   LAG : dissipation coefficients frozen at the base state (what one LAGGED
+    !!         Newton iteration differentiates);
+    !!   FULL: dissipation re-prepared at every perturbed state (the derivative of
+    !!         the semi-discrete operator actually integrated as dt -> 0).
+    !! Unformatted stream file: int32 n, nd, N_pipe; real64 omega_t, omega_u, Lr;
+    !! theta(n), width(n), U(n,3), L(U)(n,3), JLAG(3n,3n), JFULL(3n,3n) (column major,
+    !! unknown index 3*(cell-1)+component). Any failed evaluation stops with its code.
+    character(len=*),intent(in)::path
+    real(wp),allocatable::r0(:,:),rp(:,:),rm(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:),jlag(:,:),jfull(:,:),up(:,:),um(:,:)
+    integer::lo,hi,np,j,k,col,code,iu,pass
+    real(wp)::norm,fin(3),fout(3),h,floor_k
+    ! NOTE: Fortran is case-insensitive; a local 'n' would shadow the host's N.
+    lo=nd+1;hi=N-nd;np=hi-lo+1
+    allocate(r0(3,np),rp(3,np),rm(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np),jlag(3*np,3*np),jfull(3*np,3*np),up(N,3),um(N,3))
+    call sim%prepare_dissipation(U,code)
+    if(code/=0)then
+      write(error_unit,'(a,i0)')'linearization: prepare_dissipation(base) status=',code;error stop 5
+    endif
+    call sim%assemble(U,U,1.0_wp,r0,ja,jb,jc,norm,fin,fout,code,.false.)
+    if(code/=0)then
+      write(error_unit,'(a,i0)')'linearization: assemble(base) status=',code;error stop 5
+    endif
+    do pass=1,2
+      do j=lo,hi
+        do k=1,3
+          col=3*(j-lo)+k
+          floor_k=1.0_wp;if(k==1)floor_k=1e-3_wp;if(k==2)floor_k=1e-7_wp
+          h=1e-5_wp*max(abs(U(j,k)),floor_k)
+          up=U;um=U;up(j,k)=up(j,k)+h;um(j,k)=um(j,k)-h
+          if(pass==2)call sim%prepare_dissipation(up,code)
+          if(code==0)call sim%assemble(up,up,1.0_wp,rp,ja,jb,jc,norm,fin,fout,code,.false.)
+          if(code/=0)then
+            write(error_unit,'(a,4(i0,1x))')'linearization: plus evaluation failed (pass cell comp status) ',pass,j,k,code
+            error stop 5
+          endif
+          if(pass==2)call sim%prepare_dissipation(um,code)
+          if(code==0)call sim%assemble(um,um,1.0_wp,rm,ja,jb,jc,norm,fin,fout,code,.false.)
+          if(code/=0)then
+            write(error_unit,'(a,4(i0,1x))')'linearization: minus evaluation failed (pass cell comp status) ',pass,j,k,code
+            error stop 5
+          endif
+          ! R = -L  =>  dL/dU = -(R+ - R-)/(2h)
+          if(pass==1)jlag(:,col)=-reshape(rp-rm,[3*np])/(2*h)
+          if(pass==2)jfull(:,col)=-reshape(rp-rm,[3*np])/(2*h)
+        enddo
+      enddo
+      if(pass==1)write(output_unit,'(a)')'[LINEARIZATION] LAG done'
+    enddo
+    call sim%prepare_dissipation(U,code)
+    open(newunit=iu,file=path,access='stream',form='unformatted',status='replace',action='write')
+    write(iu)int(np,4),int(nd,4),int(cfg%N_pipe,4),omega_t,omega_u,Lr
+    write(iu)cfg%thetav(lo:hi),cfg%cell_width(lo:hi),U(lo:hi,1),U(lo:hi,2),U(lo:hi,3)
+    write(iu)-r0(1,:),-r0(2,:),-r0(3,:)
+    write(iu)jlag,jfull
+    close(iu)
+    write(output_unit,'(2a)')'[LINEARIZATION] written ',path
+  end subroutine write_semidiscrete_linearization
 
   subroutine contract_int(key,value)
     character(*),intent(in)::key
