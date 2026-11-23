@@ -1,3 +1,30 @@
+## Atualização: limite Chexal α → 0, junção H4/H7, MUSCL isolado, 24/11/2026 (rodada 9)
+
+Relatório: [PRIMSF_CHEXAL_ASYMPTOTIC_H7_MUSCL_QUALIFICATION.md](PRIMSF_CHEXAL_ASYMPTOTIC_H7_MUSCL_QUALIFICATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` e PR #5 intocados.
+
+- **Opção nova** `junction_seal_alpha0='ASYMPTOTIC'` (default DIRECT, byte-idêntico):
+  - campo da curva cinemática avaliado em α* = 1e-10 quando α < α*;
+  - erro ≤ α*\|ϕ(α*) − ϕ₀\| ≈ 1e-18;
+  - continuidade 4e-13; em H4, diferença de arredondamento (\|Δp_in\| ≤ 3e-10 Pa).
+- **P0.1:** Chexal (como implementado) dá C₀ = O(α^0,45), G_g = U₂V_gj0 + o(U₂), F_g C¹ não C², λ₂ real.
+  - Conferido com mpmath 60 dígitos.
+  - O status 53 é o teste por diferenças de `chexal_derivatives_si`: falha até 2,8 % em α ∈ [1e-17, 1e-12].
+- **P0.2:** fixtures 1625/1627 eliminados. N201 vai de 32,12 a 32,72 s e para em 9323: mesmo teste, agora
+  na matriz de Roe (`DFduj` num nó de Gauss).
+- **P0.3:** o salto H4 de 5,5 Pa ocorre em Re_g = 2300 (Fanning C⁰) da célula do duto, via a curva acústica
+  linearizada em r₁(U_L).
+  - Raiz única; 2×2 bem condicionado.
+  - Correção pendente (curva acústica integral que detecte a troca).
+- **P0.4 BLOCKED.** **P1.1:** protótipo MUSCL isolado PASS (ordem 2; equilíbrio só com reconstrução
+  hidrostática; paredes O(1) com fonte pontual). SS1 BLOCKED.
+- **P1.2:** N101 completa SEAL → PEN → BLOW → SEAL (T = 36,31 s, Δp_base 40,4 kPa, transiente). Demais
+  eventos NOT_VERIFIED. **P1.3 BLOCKED. P2 NOT_VERIFIED.**
+- **Próximo passo:**
+  1. Derivada analítica (ou limite) do Chexal em α → 0 também em `DFduj`/matriz de Roe.
+  2. Curva acústica integral com detecção da troca de Fanning.
+  3. Só então δρ/δp, MUSCL e ciclos.
+
 ## Atualização: espectro, falhas H4/H7, equilíbrio discreto, visualização, 23–24/11/2026 (rodada 8)
 
 Relatório: [PRIMSF_SS1_SPECTRAL_H7_MUSCL_QUALIFICATION.md](PRIMSF_SS1_SPECTRAL_H7_MUSCL_QUALIFICATION.md).

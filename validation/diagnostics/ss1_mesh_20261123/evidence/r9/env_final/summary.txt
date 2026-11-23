@@ -1,0 +1,28 @@
+release rc=0
+check_all rc=0
+736851577a7f5f74a8ce4df17dcb06e4e84f60863dda000177320fa5f8f26422  bin/prims_f
+28825c727dfd21bf13510eb90fce039eb19e23a7cc837669983b8226d75c2970  bin/prims_f_check_all
+final binary == campaign binary
+make test rc=0
+PASS: 31/31 tests; summary: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/tmp/unit_tests/summary.json
+python rc=0
+Ran 123 tests in 0.332s
+
+OK
+CLI total=8 failed=0
+IDENTICAL monitor.csv
+IDENTICAL conservation.csv
+IDENTICAL fields.csv
+IDENTICAL boundary_conditions.csv
+IDENTICAL junction_transmission.csv
+IDENTICAL momentum_ledger.csv
+IDENTICAL checkpoint.dat
+IDENTICAL rejected_proposals.csv
+IDENTICAL steps 1-12
+IDENTICAL closure_contract (except input_file)
+ASYMPTOTIC H4 0-20 s DIFF monitor.csv
+ASYMPTOTIC H4 0-20 s DIFF fields.csv
+ASYMPTOTIC H4 0-20 s DIFF junction_transmission.csv
+ASYMPTOTIC H4 0-20 s DIFF checkpoint.dat
+junction_seal_alpha0=ASYMPTOTIC
+junction_seal_alpha0_threshold= 1.000E-10

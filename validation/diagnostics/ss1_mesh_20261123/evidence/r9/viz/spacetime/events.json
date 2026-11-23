@@ -1,0 +1,34 @@
+{
+ "series": {},
+ "animations": {},
+ "spacetime": {
+  "N51": {
+   "files": {
+    "p": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r9/viz/spacetime/spacetime_N51_p_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r9/viz/spacetime/spacetime_N51_p_pyvista.png"
+    ],
+    "alpha": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r9/viz/spacetime/spacetime_N51_alpha_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r9/viz/spacetime/spacetime_N51_alpha_pyvista.png"
+    ]
+   },
+   "snapshots": 162,
+   "t_last": 45.0
+  },
+  "N101": {
+   "files": {
+    "p": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r9/viz/spacetime/spacetime_N101_p_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r9/viz/spacetime/spacetime_N101_p_pyvista.png"
+    ],
+    "alpha": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r9/viz/spacetime/spacetime_N101_alpha_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r9/viz/spacetime/spacetime_N101_alpha_pyvista.png"
+    ]
+   },
+   "snapshots": 123,
+   "t_last": 65.01182522439312
+  }
+ }
+}

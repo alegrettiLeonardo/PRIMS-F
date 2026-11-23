@@ -1,0 +1,109 @@
+{
+ "model": "Round 9 (P1.1): ISOLATED implicit MUSCL prototype (no PRIMS-F code, no SS1 campaign).\n\nModel (barotropic, isothermal sound speed c; s = arc length, z(s) elevation):\n    d_t rho + d_s m = 0\n    d_t m   + d_s (m^2/rho + c^2 rho) = -rho g dz/ds - k m|m|/rho + q(s)\nBackward Euler, residual R(U) = (U - U^n)/dt + (F_{i+1/2} - F_{i-1/2})/ds - S_i, Newton with\nthe Jacobian of the COMPLETE residual (column differences; 5-point stencil for MUSCL),\nfull steps with backtracking on ||R||. Rusanov flux in every scheme.\n\nSchemes\n  FO   : first order (piecewise constant), pointwise source (reference, as Roe/FV1).\n  MP   : MUSCL on primitives (rho, u), limiter minmod | vanleer | mc, pointwise source.\n  MHR  : MUSCL with HYDROSTATIC reconstruction (Audusse et al. 2004 type): the limited\n         reconstruction acts on h = c^2 ln rho + g z and u; face densities rho = exp((h - g z_f)/c^2);\n         the gravity source is the well-balanced pressure correction\n         S_i = [c^2 rho_{i+1/2}^- - c^2 rho_{i-1/2}^+] / ds  (exact for the discrete rest state).\nTests (printed and in OUT.json)\n  T1 uniform state (periodic): max|R| at U^n = U.\n  T2 conservation (periodic, 20 implicit steps of an acoustic pulse): drift of sum(rho ds), sum(m ds).\n  T3 spatial order: steady manufactured solution rho* = 1 + 0.2 sin(2 pi s), m* = 0.3, flat,\n     source q = d_s(m*^2/rho* + c^2 rho*) + k m*|m*|/rho*, Newton with dt = inf; L1 error vs\n     exact CELL AVERAGES, N = 25..400.\n  T4 discrete hydrostatic rest on a catenary z = CA (cosh(x/CA) - 1) (walls): max|R| of the\n     exact rest state rho = rho0 exp(-g z/c^2) evaluated at cell centres.\n  T5 shock tube (rho 2 | 1, u = 0, flat, transmissive): positivity, total-variation increase,\n     Newton iterations, at CFL ~ 2 (implicit).\nUsage: muscl_prototype.py OUT.json\n",
+ "T3_order": {
+  "FO_minmod": {
+   "L1": [
+    0.013878061762528055,
+    0.0070319523700445715,
+    0.0035258936994465072,
+    0.0017641025244165653,
+    0.0008820061612737004
+   ],
+   "observed_order": [
+    0.980808888618811,
+    0.99593631845734,
+    0.9990545716650221,
+    1.0000737695880069
+   ],
+   "last_newton_residual": 2.682298827494378e-13
+  },
+  "MP_vanleer": {
+   "L1": [
+    0.0008229514542585381,
+    0.00018346760994950584,
+    4.629461993140404e-05,
+    1.1057977950743036e-05,
+    2.6997067430808986e-06
+   ],
+   "observed_order": [
+    2.1652819420358087,
+    1.9866089394038111,
+    2.0657569421959963,
+    2.034212992647217
+   ],
+   "last_newton_residual": 3.0819791163594346e-13
+  },
+  "MP_mc": {
+   "L1": [
+    0.0007161444613701429,
+    0.0001649072853693956,
+    4.561443175540747e-05,
+    1.0972761809019404e-05,
+    2.689028700502971e-06
+   ],
+   "observed_order": [
+    2.118595502319905,
+    1.854092886546795,
+    2.0555636515692526,
+    2.028769634612409
+   ],
+   "last_newton_residual": 3.4676428395385983e-13
+  }
+ },
+ "T4_hydrostatic": {
+  "FO_minmod": [
+   {
+    "max_all": 0.16182015263114363,
+    "max_interior": 0.019506846059068265
+   },
+   {
+    "max_all": 0.16211268233492251,
+    "max_interior": 0.01246362308011739
+   },
+   {
+    "max_all": 0.16222977044869663,
+    "max_interior": 0.006649455294092968
+   },
+   {
+    "max_all": 0.162281183473931,
+    "max_interior": 0.003379995909387054
+   }
+  ],
+  "MP_vanleer": [
+   {
+    "max_all": 0.24937258673440366,
+    "max_interior": 0.007612203849965582
+   },
+   {
+    "max_all": 0.24642631543706425,
+    "max_interior": 0.0018174913344258525
+   },
+   {
+    "max_all": 0.24495731386309944,
+    "max_interior": 0.0005306422661725402
+   },
+   {
+    "max_all": 0.24422410852854987,
+    "max_interior": 0.0002124037754667532
+   }
+  ],
+  "MHR_vanleer": [
+   {
+    "max_all": 3.969047313034935e-15,
+    "max_interior": 3.4416913763379853e-15
+   },
+   {
+    "max_all": 5.329070518200751e-15,
+    "max_interior": 5.329070518200751e-15
+   },
+   {
+    "max_all": 2.120525977034049e-14,
+    "max_interior": 2.120525977034049e-14
+   },
+   {
+    "max_all": 4.4297898682543746e-14,
+    "max_interior": 4.4297898682543746e-14
+   }
+  ]
+ }
+}

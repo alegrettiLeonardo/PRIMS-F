@@ -1,0 +1,56 @@
+{
+ "ASY_N101": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASY_P250_N101",
+  "t_end_s": 65.01337016418657,
+  "seals_s": [
+   28.431852759837277,
+   64.72759031671079
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 28.431852759837277,
+    "t_next_seal_s": 64.72759031671079,
+    "T_s": 36.29573755687351,
+    "dp_riser_base_Pa": 40423.35753250646,
+    "dp_inlet_Pa": 40180.12836099489,
+    "p_riser_base_max_Pa": 304068.2840711998,
+    "p_riser_base_min_Pa": 263644.92653869337
+   }
+  ]
+ },
+ "DIR_N101": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/P250_N101",
+  "t_end_s": 65.01182522439312,
+  "seals_s": [
+   28.431852759837277,
+   64.67610144234231
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 28.431852759837277,
+    "t_next_seal_s": 64.67610144234231,
+    "T_s": 36.24424868250504,
+    "dp_riser_base_Pa": 40417.03569191357,
+    "dp_inlet_Pa": 40172.146588437725,
+    "p_riser_base_max_Pa": 304068.2556533572,
+    "p_riser_base_min_Pa": 263651.2199614436
+   }
+  ]
+ },
+ "ASY_N51": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASY_P250_N51",
+  "t_end_s": 53.97655892434358,
+  "seals_s": [
+   28.806852759837284
+  ],
+  "intervals": []
+ },
+ "ASY_N201": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASY_P250_N201",
+  "t_end_s": 32.72049679050988,
+  "seals_s": [
+   28.181852759837273
+  ],
+  "intervals": []
+ }
+}
