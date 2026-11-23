@@ -2,6 +2,8 @@
 
 Relatório: [PRIMSF_R11_PROVENANCE_GLOBAL_JACOBIAN_H7_QUALIFICATION.md](PRIMSF_R11_PROVENANCE_GLOBAL_JACOBIAN_H7_QUALIFICATION.md).
 Mesma branch/worktree; sem push/MR/merge; `main` e PR #5 intocados. Evidência em `RES/r11` e `evidence/r11`.
+Commits `92802b8` (código e ferramentas) e `c6637b5` (relatório e evidência). Binário final `6feee26c…`; campanhas com
+`prims_f_r11_campaign` (`6c54dd50…`).
 
 - **P0.1 PASS:** 43/43 decks classificados pelo que o **solver lê** (`PRIMS_PARSE_ONLY_OUT`): 34 VALID (só `out_dir`
   de sondas) e 9 INVALID → REPRODUCED.

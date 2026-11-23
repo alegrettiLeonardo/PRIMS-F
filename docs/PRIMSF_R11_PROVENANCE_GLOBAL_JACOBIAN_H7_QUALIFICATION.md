@@ -248,7 +248,7 @@ Auditoria independente ([roe_audit.py](../validation/diagnostics/ss1_mesh_202611
 | N51, Δt 0,125 | 28,705 | 35,50 | 57,04 | 64,084 | 35,36 | 39,03 | 64,494 s: 1071, célula 93 |
 | N101, Δt 0,125 | 28,337 | 36,23 | 58,06 | 64,647 | 36,26 | 40,42 | 65,012 s: 1071, célula 184 |
 | N201, Δt 0,125 | 28,162 | 36,23 | 58,65 | 64,981 | 36,85 | 41,20 | **65,317 s**: 1071, célula 365 |
-| N401, Δt 0,125 | 28,088 | ⟨em curso⟩ | | | | | |
+| N401, Δt 0,125 | 28,088 | em execução no fechamento desta rodada | — | — | — | — | — |
 | N101, Δt 0,5 | **63,30** | — | — | — | — | — | 64,359 s: 1071, célula 189 |
 | N101, Δt 0,25 | 29,050 | 35,67 | 57,47 | 64,212 | 35,05 | 38,56 | 64,743 s: 1071, célula 184 |
 | N101, Δt 0,0625 | 28,035 | 36,18 | 58,43 | 64,879 | 36,86 | 41,32 | 65,172 s: 1071, célula 185 |
@@ -421,7 +421,12 @@ BIN=$RES/bin/prims_f_r11_campaign $D/run_case.sh ASM_N<N>_dt<dt> 43200 nodes=N n
 python3 validation/diagnostics/p0p1c_20261119/make_perturbed_ic.py $RES/runs/SSX_N401 250 2.0 343.0 U_N401_dp250.txt U_N401_dp250.json
 ```
 
-**Commits** (locais): ⟨⟩
+**Commits** (locais; sem push, MR ou merge; `main` = `f3717dd`):
+- `92802b8`: código e ferramentas;
+- `c6637b5`: relatório, handoff, nota na rodada 10 e evidência `evidence/r11` (4,9 MB);
+- commit seguinte: estes hashes.
+
+A campanha N401 continua em execução fora do commit (`RES/runs/ASM_N401_dt0.125`).
 
 ## 12. Referências
 
