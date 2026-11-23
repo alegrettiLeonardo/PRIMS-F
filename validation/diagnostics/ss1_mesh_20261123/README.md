@@ -18,6 +18,13 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 | `geometry_audit.py` | Widths, inclinations and catenary angle per mesh |
 | `repro_compare.py` | Cross-machine reproducibility of a monitor |
 | `h7_floor_prototype.py` | Independent prototype of the H7 residual floor (unknowns ρ, ρ − ρ_ref, p) |
+| `steady_case.sh N` | Round 8: discrete steady state by Newton on L(U) = 0 (`PRIMS_STEADY_NEWTON_OUT`) and the analytic linearization (`PRIMS_LINEARIZATION_KIND=ANALYTIC`) |
+| `spectral_audit.py` | Round 8 P0.1: σ_max(h), bands, hyperbolicity, frozen-coefficient σ_∞, spectrum without sources, mode tracking by shape (MAC), FD validation |
+| `modal_projection.py` | Round 8 P0.4: projection of the physical seed on the unstable modes (left eigenvectors) |
+| `rejected_to_u.py`, `face_failure_case.sh` | Round 8 P0.2: face scan of the accepted state and the rejected proposal (`PRIMS_FACE_SCAN_OUT`) |
+| `newton_probe_case.sh` | Round 8 P0.2: Newton of the rejected step, junction face per iterate and along x + λ dx (`PRIMS_NEWTON_PROBE_*`) |
+| `gscan_case.py` | Round 8 P0.2: picks state pairs and summarizes g(z) scans with the failing elementary stage/code (`PRIMS_GSCAN_*`) |
+| `plot_temporal_pyvista.py` | Round 8: PyVista time series (Chart2D + Matplotlib), 3-D view of the 1-D model, GIF/MP4, events CSV/JSON |
 | `collect_evidence.sh` | Copies light evidence from `RES` into `evidence/` |
 | `evidence/` | Decks, statuses, guard records, compressed monitors, analyses, spectra and environment |
 

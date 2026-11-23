@@ -689,11 +689,52 @@ program main
   ! environment variable PRIMS_LINEARIZATION_OUT; the namelist, run_metadata and
   ! every default path are unchanged.
   block
-    character(len=512)::lin_out
-    integer::lin_status
+    character(len=512)::lin_out,lin_kind,ss_out
+    integer::lin_status,kind_status,ss_status
+    ! Round 20261124 (P0.4): PRIMS_STEADY_NEWTON_OUT=<file> solves L(U) = 0 directly
+    ! (Newton, dt = infinity) from the initial state and writes the physical-cell U
+    ! as an initial_u_file. Backward Euler cannot reach an unstable steady state when
+    ! dt < 2 Re(lambda)/|lambda|^2 (the amplification 1/|1 - lambda dt| exceeds 1).
+    ! Round 20261124 (P0.2): PRIMS_FACE_SCAN_OUT=<csv> evaluates every face of the
+    ! initial state exactly as prepare_dissipation does (status, flux, H4/H7 info);
+    ! with PRIMS_FACE_SEGMENT_U=<initial_u_file B> it also evaluates the JUNCTION face
+    ! along U_A + theta (U_B - U_A), theta in [0,1] (PRIMS_FACE_SEGMENT_POINTS, default 2001).
+    ! Round 20261124 (P0.2): PRIMS_NEWTON_PROBE_OUT=<csv> with PRIMS_NEWTON_PROBE_OLD=<u_old>
+    ! and PRIMS_NEWTON_PROBE_DT=<dt_nd>: full Newton steps of ONE backward-Euler step from the
+    ! initial state (the rejected iterate), with the assembled Jacobian; per iteration the
+    ! scaled norm, the junction face (status, flux, H4/H7, g0) and the face along x + lambda dx.
+    ! Round 20261124 (P0.2): PRIMS_GSCAN_IN=<file of 'UL1 UL2 UL3 UR1 UR2 UR3' lines> and
+    ! PRIMS_GSCAN_OUT=<csv>: junction face of each pair with the g(z) sampling switched on.
+    call get_environment_variable('PRIMS_GSCAN_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call gscan(trim(ss_out))
+      stop 'g(z) scan written; no time integration'
+    endif
+    call get_environment_variable('PRIMS_NEWTON_PROBE_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call newton_probe(trim(ss_out))
+      stop 'Newton probe written; no time integration'
+    endif
+    call get_environment_variable('PRIMS_FACE_SCAN_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call face_scan(trim(ss_out))
+      stop 'face scan written; no time integration'
+    endif
+    call get_environment_variable('PRIMS_STEADY_NEWTON_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call steady_newton(trim(ss_out))
+      stop 'steady Newton finished; no time integration'
+    endif
     call get_environment_variable('PRIMS_LINEARIZATION_OUT',lin_out,status=lin_status)
     if(lin_status==0.and.len_trim(lin_out)>0)then
-      call write_semidiscrete_linearization(trim(lin_out))
+      ! PRIMS_LINEARIZATION_KIND=ANALYTIC (round 20261124): J from the solver's own
+      ! assembled block Jacobian (lagged dissipation) instead of central differences.
+      call get_environment_variable('PRIMS_LINEARIZATION_KIND',lin_kind,status=kind_status)
+      if(kind_status==0.and.trim(lin_kind)=='ANALYTIC')then
+        call write_analytic_linearization(trim(lin_out))
+      else
+        call write_semidiscrete_linearization(trim(lin_out))
+      endif
       stop 'linearization written; no time integration'
     endif
   end block
@@ -810,6 +851,256 @@ contains
     close(iu)
     write(output_unit,'(2a)')'[LINEARIZATION] written ',path
   end subroutine write_semidiscrete_linearization
+
+  subroutine dense_from_blocks(np,ja,jb,jc,jl)
+    !! J_L = I - dR/dU for R assembled with Uold = U and dt = 1 (R = -L).
+    integer,intent(in)::np
+    real(wp),intent(in)::ja(3,3,np),jb(3,3,np),jc(3,3,np)
+    real(wp),intent(out)::jl(3*np,3*np)
+    integer::i,k,q
+    jl=0
+    do i=1,np
+      k=3*(i-1)
+      jl(k+1:k+3,k+1:k+3)=-jb(:,:,i)
+      if(i>1)jl(k+1:k+3,k-2:k)=-ja(:,:,i)
+      if(i<np)jl(k+1:k+3,k+4:k+6)=-jc(:,:,i)
+      do q=1,3
+        jl(k+q,k+q)=jl(k+q,k+q)+1.0_wp
+      enddo
+    enddo
+  end subroutine dense_from_blocks
+
+  subroutine write_analytic_linearization(path)
+    !! Round 20261124 (P0.1): J_L = dL/dU from the solver's assembled block Jacobian
+    !! (lagged dissipation, analytic flux and source Jacobians, implicit junction face,
+    !! one-sided boundary differences), i.e. the analytic counterpart of JLAG. Also per
+    !! physical cell: primitives v = (alpha, rho_l, rho_g, p, u_l, u_g), flux Jacobian
+    !! A = dF/dU and source Jacobian dS = dS/dU from point_state with the dispatched
+    !! section closure (hyperbolicity and frozen-coefficient high-frequency bounds).
+    !! Stream file: int32 n, nd, N_pipe, kind=2; real64 omega_t, omega_u, Lr; theta(n),
+    !! width(n), U(n,3), L(U)(n,3); J_L(3n,3n); v(6,n); A(3,3,n); dS(3,3,n); int32 status(n).
+    character(len=*),intent(in)::path
+    real(wp),allocatable::r0(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:),jl(:,:),pv(:,:),pa(:,:,:),pds(:,:,:)
+    integer,allocatable::pst(:)
+    real(wp)::norm,fin(3),fout(3),f(3),s(3)
+    integer::lo,hi,np,i,code,iu,cid
+    lo=nd+1;hi=N-nd;np=hi-lo+1
+    allocate(r0(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np),jl(3*np,3*np),pv(6,np),pa(3,3,np),pds(3,3,np),pst(np))
+    call sim%prepare_dissipation(U,code)
+    if(code/=0)then
+      write(error_unit,'(a,i0)')'analytic linearization: prepare_dissipation status=',code;error stop 5
+    endif
+    call sim%assemble(U,U,1.0_wp,r0,ja,jb,jc,norm,fin,fout,code,.true.)
+    if(code/=0)then
+      write(error_unit,'(a,i0)')'analytic linearization: assemble status=',code;error stop 5
+    endif
+    call dense_from_blocks(np,ja,jb,jc,jl)
+    do i=lo,hi
+      cid=cfg%closure_riser;if(i<=nd+cfg%N_pipe)cid=cfg%closure_pipe
+      call sim%point_state(U(i,:),cfg%thetav(i),pv(:,i-lo+1),f,s,pa(:,:,i-lo+1),pds(:,:,i-lo+1),pst(i-lo+1), &
+        .true.,cid)
+    enddo
+    open(newunit=iu,file=path,access='stream',form='unformatted',status='replace',action='write')
+    write(iu)int(np,4),int(nd,4),int(cfg%N_pipe,4),int(2,4),omega_t,omega_u,Lr
+    write(iu)cfg%thetav(lo:hi),cfg%cell_width(lo:hi),U(lo:hi,1),U(lo:hi,2),U(lo:hi,3)
+    write(iu)-r0(1,:),-r0(2,:),-r0(3,:)
+    write(iu)jl,pv,pa,pds,int(pst,4)
+    close(iu)
+    write(output_unit,'(2a)')'[LINEARIZATION] analytic written ',path
+  end subroutine write_analytic_linearization
+
+  subroutine steady_newton(path)
+    !! Newton on the steady discrete residual L(U) = 0 (dt = infinity), Jacobian from
+    !! the assembled blocks (lagged dissipation re-prepared at every iterate, so the
+    !! converged state solves the same L as the transient). Backtracking on the
+    !! solver-scaled max norm. Stops at max|L|/scale <= 1e-13, or when 20 halvings do
+    !! not decrease the norm (round-off floor, reported). Writes U (physical cells,
+    !! %.17e) and path//'.log' (iterations, boundary mass fluxes).
+    character(len=*),intent(in)::path
+    real(wp),allocatable::r(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:),jm(:,:),rhs(:),ut(:,:),sc(:,:)
+    integer,allocatable::ipiv(:)
+    integer::lo,hi,np,i,it,code,info,iu,il,ls,m
+    real(wp)::norm,fin(3),fout(3),nrm,nrm_new,lam
+    external::dgesv
+    lo=nd+1;hi=N-nd;np=hi-lo+1;m=3*np
+    allocate(r(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np),jm(m,m),rhs(m),ipiv(m),ut(N,3),sc(3,np))
+    open(newunit=il,file=path//'.log',status='replace',action='write')
+    write(il,'(a)')'iteration,max_scaled_L,lambda,liquid_in,liquid_out,gas_in,gas_out'
+    nrm=huge(1.0_wp);lam=0.0_wp
+    do it=0,60
+      call sim%prepare_dissipation(U,code)
+      if(code==0)call sim%assemble(U,U,1.0_wp,r,ja,jb,jc,norm,fin,fout,code,.true.)
+      if(code/=0)then
+        write(il,'(a,i0)')'assemble failed at the current iterate, status=',code;exit
+      endif
+      do i=1,np
+        sc(:,i)=[max(U(lo+i-1,1),1e-3_wp),max(U(lo+i-1,2),1e-7_wp),max(abs(U(lo+i-1,3)),1.0_wp)]
+      enddo
+      nrm=maxval(abs(r)/sc)
+      write(il,'(i0,6(",",es23.15))')it,nrm,lam,fin(1),fout(1),fin(2),fout(2)
+      write(output_unit,'(a,i3,a,es12.4)')'[STEADY] iteration ',it,' max|L|/scale ',nrm
+      if(nrm<=1e-13_wp)exit
+      call dense_from_blocks(np,ja,jb,jc,jm)
+      rhs=reshape(r,[m])          ! Newton for L = 0 with R = -L: J_L dU = R
+      call dgesv(m,1,jm,m,ipiv,rhs,m,info)
+      if(info/=0)then
+        write(il,'(a,i0)')'dgesv info=',info;exit
+      endif
+      lam=1.0_wp
+      do ls=0,20
+        ut=U
+        ut(lo:hi,:)=U(lo:hi,:)+lam*transpose(reshape(rhs,[3,np]))
+        call apply_ghost_cells(ut,nd)
+        call sim%prepare_dissipation(ut,code)
+        if(code==0)call sim%assemble(ut,ut,1.0_wp,r,ja,jb,jc,norm,fin,fout,code,.false.)
+        if(code==0)then
+          nrm_new=maxval(abs(r)/sc)
+          if(nrm_new<nrm)exit
+        endif
+        lam=lam/2
+      enddo
+      if(ls>20)then
+        write(il,'(a)')'no decrease in 20 halvings: round-off floor reached at the current iterate'
+        exit
+      endif
+      U=ut
+    enddo
+    close(il)
+    open(newunit=iu,file=path,status='replace',action='write')
+    do i=lo,hi
+      write(iu,'(3es25.17)')U(i,:)
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[STEADY] written ',path
+  end subroutine steady_newton
+
+  subroutine gscan(path)
+    use module_simulate_pipe_riser, only: junction_seal_gscan_on,junction_seal_gscan
+    character(len=*),intent(in)::path
+    character(len=512)::inp
+    real(wp)::ul(3),ur(3),fm(3),fp(3),info(3),v(6),f(3),s(3),a(3,3),ds(3,3)
+    integer::ij,iu,ii,ist,code,k,line,pst
+    ij=nd+cfg%N_pipe
+    call get_environment_variable('PRIMS_GSCAN_IN',inp,status=ist)
+    if(ist/=0)error stop 'PRIMS_GSCAN_IN required'
+    open(newunit=ii,file=trim(inp),status='old',action='read')
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'pair,status,config,s_front,g0,F1,F2,F3,alpha_R_cell,z_c,z,g,inner_status,fail_stage,fail_code,fail_U2'
+    line=0
+    do
+      read(ii,*,iostat=ist)ul,ur
+      if(ist/=0)exit
+      line=line+1
+      call sim%point_state(ur,cfg%thetav(ij+1),v,f,s,a,ds,pst,.false.,cfg%closure_riser)
+      junction_seal_gscan_on=.true.
+      call sim%face_pair(ul,ur,cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,code,left_cell=ij,junction_seal_info=info)
+      junction_seal_gscan_on=.false.
+      do k=0,200
+        write(iu,'(i0,",",i0,8(",",es24.16),",",es12.5,",",es24.16,",",i0,",",i0,",",i0,",",es12.5)')line,code,info,fp,v(1), &
+          sqrt(max(v(1),1e-30_wp)),real(k,wp)/200.0_wp,junction_seal_gscan(1,k),nint(junction_seal_gscan(2,k)), &
+          nint(junction_seal_gscan(3,k)),nint(junction_seal_gscan(4,k)),junction_seal_gscan(5,k)
+      enddo
+    enddo
+    close(ii);close(iu)
+    write(output_unit,'(a,i0,2a)')'[GSCAN] pairs ',line,' written ',path
+  end subroutine gscan
+
+  subroutine newton_probe(path)
+    character(len=*),intent(in)::path
+    character(len=512)::old_file,dts
+    real(wp),allocatable::uo(:,:),x(:,:),xt(:,:),r(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:),jm(:,:),dx(:),sc(:,:)
+    integer,allocatable::ipiv(:)
+    real(wp)::dtn,norm,fin(3),fout(3),fm(3),fp(3),info(3),lam,nrmx
+    integer::lo,hi,np,m,i,k,it,code,iu,ist,info_l,ij,l
+    external::dgesv
+    lo=nd+1;hi=N-nd;np=hi-lo+1;m=3*np;ij=nd+cfg%N_pipe
+    allocate(uo(N,3),x(N,3),xt(N,3),r(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np),jm(m,m),dx(m),sc(3,np),ipiv(m))
+    call get_environment_variable('PRIMS_NEWTON_PROBE_OLD',old_file,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_OLD required'
+    call get_environment_variable('PRIMS_NEWTON_PROBE_DT',dts,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_DT required'
+    read(dts,*)dtn
+    uo=U
+    open(newunit=k,file=trim(old_file),status='old',action='read')
+    do i=lo,hi
+      read(k,*)uo(i,:)
+    enddo
+    close(k)
+    call apply_ghost_cells(uo,nd)
+    x=U
+    call sim%prepare_dissipation(uo,code)
+    if(code/=0)error stop 'Newton probe: prepare_dissipation(old) failed'
+    do i=1,np
+      sc(:,i)=[max(uo(lo+i-1,1),1e-3_wp),max(uo(lo+i-1,2),1e-7_wp),max(abs(uo(lo+i-1,3)),1.0_wp)]
+    enddo
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'kind,iteration,lambda,status,scaled_norm,max_dx_scaled,F1,F2,F3,config,s_front,g0,UL1,UL2,UL3,UR1,UR2,UR3'
+    do it=0,8
+      call sim%assemble(x,uo,dtn,r,ja,jb,jc,norm,fin,fout,code,.true.)
+      call sim%face_pair(x(ij,:),x(ij+1,:),cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,ist,left_cell=ij,junction_seal_info=info)
+      nrmx=huge(1.0_wp);if(code==0)nrmx=maxval(abs(r)/sc)
+      write(iu,'(a,i0,a,es10.3,a,i0,15(",",es24.16))')'ITER,',it,',',0.0_wp,',',code,nrmx,0.0_wp,fp,info,x(ij,:),x(ij+1,:)
+      if(code/=0)exit
+      jm=0
+      do i=1,np
+        l=3*(i-1)
+        jm(l+1:l+3,l+1:l+3)=jb(:,:,i)
+        if(i>1)jm(l+1:l+3,l-2:l)=ja(:,:,i)
+        if(i<np)jm(l+1:l+3,l+4:l+6)=jc(:,:,i)
+      enddo
+      dx=-reshape(r,[m])
+      call dgesv(m,1,jm,m,ipiv,dx,m,info_l)
+      if(info_l/=0)exit
+      do k=0,60
+        lam=1.0_wp;if(k>0)lam=2.0_wp**(-real(60-k,wp)*0.5_wp)
+        if(k==60)lam=1.0_wp
+        xt=x;xt(lo:hi,:)=x(lo:hi,:)+lam*transpose(reshape(dx,[3,np]))
+        call sim%face_pair(xt(ij,:),xt(ij+1,:),cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,ist,left_cell=ij,junction_seal_info=info)
+        write(iu,'(a,i0,a,es10.3,a,i0,15(",",es24.16))')'LINE,',it,',',lam,',',ist,0.0_wp, &
+          maxval(abs(transpose(reshape(dx,[3,np])))/transpose(sc))*lam,fp,info,xt(ij,:),xt(ij+1,:)
+      enddo
+      x(lo:hi,:)=x(lo:hi,:)+transpose(reshape(dx,[3,np]))
+      call apply_ghost_cells(x,nd)
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[NEWTON_PROBE] written ',path
+  end subroutine newton_probe
+
+  subroutine face_scan(path)
+    character(len=*),intent(in)::path
+    character(len=512)::seg_file,npts_s
+    real(wp)::fm(3),fp(3),dmat(3,3),info(3),ub(N,3),ua(N,3),ul(3),ur(3),th
+    integer::lo,hi,i,code,iu,ios_s,ist,npts,k,ij
+    lo=nd+1;hi=N-nd;ij=nd+cfg%N_pipe
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'kind,face_left_cell,theta,status,FM1,FM2,FM3,FP1,FP2,FP3,config,s_front,g0'
+    do i=lo,hi-1
+      call sim%face_pair(U(i,:),U(i+1,:),cfg%thetav(i),cfg%thetav(i+1),fm,fp,code,used_dissipation=dmat, &
+        left_cell=i,junction_seal_info=info)
+      write(iu,'(a,i0,a,es9.2,a,i0,9(",",es24.16))')'FACE,',i,',',0.0_wp,',',code,fm,fp,info
+    enddo
+    call get_environment_variable('PRIMS_FACE_SEGMENT_U',seg_file,status=ist)
+    if(ist==0.and.len_trim(seg_file)>0)then
+      npts=2001
+      call get_environment_variable('PRIMS_FACE_SEGMENT_POINTS',npts_s,status=ist)
+      if(ist==0.and.len_trim(npts_s)>0)read(npts_s,*)npts
+      ua=U;ub=U
+      open(newunit=k,file=trim(seg_file),status='old',action='read')
+      do i=lo,hi
+        read(k,*,iostat=ios_s)ub(i,:)
+        if(ios_s/=0)error stop 'face scan: segment file too short'
+      enddo
+      close(k)
+      do k=0,npts-1
+        th=real(k,wp)/real(max(npts-1,1),wp)
+        ul=ua(ij,:)+th*(ub(ij,:)-ua(ij,:));ur=ua(ij+1,:)+th*(ub(ij+1,:)-ua(ij+1,:))
+        call sim%face_pair(ul,ur,cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,code,left_cell=ij,junction_seal_info=info)
+        write(iu,'(a,i0,a,es24.16,a,i0,9(",",es24.16))')'SEGMENT,',ij,',',th,',',code,fm,fp,info
+      enddo
+    endif
+    close(iu)
+    write(output_unit,'(2a)')'[FACE_SCAN] written ',path
+  end subroutine face_scan
 
   subroutine contract_int(key,value)
     character(*),intent(in)::key

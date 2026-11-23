@@ -34,6 +34,16 @@ module module_simulate_pipe_riser
   ! independent Rankine-Hugoniot check of the moving front (P0.5): [s, U_L1(3), U*(3),
   ! p_L1, p*]; NaN after any other exit. Written only; never read by the numerics.
   real(wp),save,public :: junction_seal_front(9)=0
+  ! Diagnostic (round 20261124, P0.2): when junction_seal_gscan_on is set by a diagnostic
+  ! driver, t1s_face samples g(z) = Fg(U_L*) - Fg(U_R*(z)) on z = k/200, k = 0..200, before its
+  ! own search: junction_seal_gscan(1,k) = g (NaN if the inner solve fails), (2,k) = status.
+  ! Default .false.: never set and never read by the numerics.
+  logical,save,public :: junction_seal_gscan_on=.false.
+  real(wp),save,public :: junction_seal_gscan(5,0:200)=0
+  ! Diagnostic (write-only): stage and code of the last failing elementary evaluation in
+  ! t1s_res: [stage (1 pipe acoustic curve, 2 riser acoustic curve, 3 kinematic curve,
+  ! 4 pipe flux, 5 riser flux), code, U2 of the state entering that stage].
+  real(wp),save,public :: junction_seal_res_fail(3)=0
   interface
     function checkpoint_rename(old,new)bind(C,name='rename')result(status)
       import c_int,c_char
@@ -560,6 +570,16 @@ contains
       ! with the bracketed Illinois search as fallback. Every evaluation is a
       ! converged inner solve; failures are reported, never replaced.
       q=[vx(4),vy(4)];qg0=q
+      if(junction_seal_gscan_on)then
+        do k=0,200
+          junction_seal_res_fail=0
+          call t1s_solve2r(real(k,wp)/200.0_wp,q,q,x,y,thl_,thr_,qs,o,ust,code)
+          junction_seal_gscan(2,k)=real(code,wp)
+          junction_seal_gscan(3:5,k)=junction_seal_res_fail
+          junction_seal_gscan(1,k)=ieee_value(0.0_wp,ieee_quiet_nan)
+          if(code==0)junction_seal_gscan(1,k)=o(2)-o(5)
+        enddo
+      endif
       zhi=min(sqrt(max(vy(1),1e-30_wp)),0.999_wp)
       call t1s_solve2r(zhi,q,qg0,x,y,thl_,thr_,qs,o,ust,istat)
       if(istat/=0)return
@@ -1062,11 +1082,26 @@ contains
       real(wp)::ul1(3),um(3),urs(3),f1(3),f2(3),v(6),s_,pend
       res=huge(1.0_wp);o=0;ust=0
       junction_seal_res_calls=junction_seal_res_calls+1
-      call t1s_curvep(x,thl_,id_left,1,q(1),ul1,code);if(code/=0)return
-      call t1s_curvep(y,thr_,id_right,3,q(2),um,code);if(code/=0)return
-      call t1s_curvez(um,thr_,id_right,z,urs,code,pend);if(code/=0)return
-      call t1_flux(ul1,thl_,id_left,f1,v,code);if(code/=0)return
-      call t1s_rflux(urs,pend,thr_,f2,code);if(code/=0)return
+      call t1s_curvep(x,thl_,id_left,1,q(1),ul1,code)
+      if(code/=0)then
+        junction_seal_res_fail=[1.0_wp,real(code,wp),x(2)];return
+      endif
+      call t1s_curvep(y,thr_,id_right,3,q(2),um,code)
+      if(code/=0)then
+        junction_seal_res_fail=[2.0_wp,real(code,wp),y(2)];return
+      endif
+      call t1s_curvez(um,thr_,id_right,z,urs,code,pend)
+      if(code/=0)then
+        junction_seal_res_fail=[3.0_wp,real(code,wp),um(2)];return
+      endif
+      call t1_flux(ul1,thl_,id_left,f1,v,code)
+      if(code/=0)then
+        junction_seal_res_fail=[4.0_wp,real(code,wp),ul1(2)];return
+      endif
+      call t1s_rflux(urs,pend,thr_,f2,code)
+      if(code/=0)then
+        junction_seal_res_fail=[5.0_wp,real(code,wp),urs(2)];return
+      endif
       if(cfgn==4)then
         s_=0
         res=[f1(1)-f2(1),f1(3)-f2(3)]
