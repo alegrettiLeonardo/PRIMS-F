@@ -478,8 +478,8 @@ PRIMS_ASSEMBLY_FAIL_OUT=af.csv PRIMS_NEWTON_PROBE_OUT=... PRIMS_NEWTON_PROBE_OLD
 
 **Commits** (locais; sem push, MR ou merge):
 - `bd23f44`: código (CS, PIECEWISE, diagnósticos), `make_deck.py` e ferramentas da rodada;
-- commit seguinte: este relatório, o handoff, a correção na rodada 9 e a evidência `evidence/r10`
-  (7,3 MB).
+- `84f6668`: este relatório, o handoff, a correção na rodada 9 e a evidência `evidence/r10` (7,3 MB);
+- commit seguinte: registro destes hashes.
 
 ## 11. Correção de ferramenta: `make_deck.py` em decks re-derivados (afeta as rodadas 8–10)
 

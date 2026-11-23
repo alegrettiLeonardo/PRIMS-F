@@ -2,6 +2,7 @@
 
 Relatório: [PRIMSF_CHEXAL_ROE_FANNING_H7_QUALIFICATION.md](PRIMSF_CHEXAL_ROE_FANNING_H7_QUALIFICATION.md).
 Mesma branch/worktree; sem push/MR/merge; `main` e PR #5 intocados. Evidência bruta em `RES/r10`.
+Commits `bd23f44` (código e ferramentas) e `84f6668` (relatório e evidência). Binário final `e59d1c37…`.
 
 - **Opções novas (default byte-idêntico, §8 do relatório):**
   - `chexal_derivative='COMPLEX_STEP'`: derivada exata, por passo complexo, do resíduo Chexal cocorrente
