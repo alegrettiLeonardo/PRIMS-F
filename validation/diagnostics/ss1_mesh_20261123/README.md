@@ -33,6 +33,11 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 | `fanning_audit.py` | Round 10 P0.4: 50-digit side limits, derivatives and log-slope of the implemented Fanning law at Re = 2000 and 2300 |
 | `piecewise_fixture_tests.sh` | Round 10 P0.5: H4 fixture with `junction_t1_acoustic_curve` LINEAR vs PIECEWISE (81-state family and Newton probe) |
 | `PRIMS_ASSEMBLY_FAIL_OUT=FILE` (solver env) | Round 10 P0.3: appends every `assemble` failure (status, index, stage, last face-difference attempt `face_diff_last`). Write-only diagnostic |
+| `deck_audit.py BIN OUT ROOT...` | Round 11 P0.1: every re-derived deck read by the SOLVER (`PRIMS_PARSE_ONLY_OUT`): requested vs effective values, lost keys, sha256 |
+| `test_make_deck.py` | Round 11 P0.1: derivation tests (re-derivation, duplicates, manifest) and, with a built binary, the values the solver reads and `PRIMS_REFUSE_EXISTING_OUT` |
+| `chexal_cs_branch_test.f90` + `.py` | Round 11 P0.2: complex-step Chexal derivative branch by branch (both sides of every switch, α → 0⁺, inclinations, extremes, directions) against 60-digit `coeff`, plus the solver path `chexal_derivatives_si` (CS and FD) |
+| `roe_audit.py` | Round 11 P0.3: 50-digit eigendecomposition, R\|Λ\|R⁻¹ vs the solver's \|A\|, scaled cond(R), secant defect (`PRIMS_ROE_AUDIT_OUT`) |
+| Solver env hooks (round 11) | `PRIMS_PARSE_ONLY_OUT` (effective namelist, no run); `PRIMS_REFUSE_EXISTING_OUT=1`; `PRIMS_JACOBIAN_CHECK_OUT` (+`_CELLS`, `_REL2`, with `PRIMS_NEWTON_PROBE_OLD/DT`); `PRIMS_ROE_AUDIT_OUT`; `PRIMS_PIECEWISE_EVENTS_OUT` (+`_ALL=1`) |
 | `collect_evidence.sh` | Copies light evidence from `RES` into `evidence/` |
 | `evidence/` | Decks, statuses, guard records, compressed monitors, analyses, spectra and environment |
 

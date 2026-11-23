@@ -31,6 +31,7 @@ module module_closure_law
   ! test, which fails intermittently as alpha -> 0). Exact kinks are still refused; other
   ! branches keep the finite-difference method. Default .false.: unchanged behaviour.
   logical, public :: chexal_derivative_complex_step = .false.
+  public :: chexal_derivatives_si   ! round 11: exposed for the branch qualification driver
 contains
   pure logical function is_chexal(model)
     integer,intent(in)::model

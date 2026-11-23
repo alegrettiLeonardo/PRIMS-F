@@ -108,6 +108,16 @@ module module_config
     ! of the stratified closure crossed along the path (Fanning Re 2000/2300, interfacial
     ! Re_l 2000/2200) is located and the rest of the path uses the field of the entered side.
     character(len=16) :: junction_t1_acoustic_curve = 'LINEAR'
+    ! Round 11 (experimental): Newton matrix policy. 'UPGRADE_FD' (default, legacy) switches to
+    ! the full difference flux Jacobian (jac_dissipation_fd) from iteration 7 or after a failed
+    ! line search. 'ASSEMBLED' keeps the assembled block Jacobian (point Jacobians + lagged
+    ! dissipation + implicit junction derivative), which is the derivative of the LAGGED
+    ! residual itself; it never perturbs phase masses (U2 ~ 1e-22 under the H7 bridge has no
+    ! admissible, resolvable difference step). Requires dissipation_mode='LAGGED'.
+    character(len=16) :: newton_jacobian = 'UPGRADE_FD'
+    ! Round 11 (P1.1 reference): pressure sub-intervals of the PIECEWISE acoustic curve
+    ! (1 = single linearization, the PIECEWISE default; M -> infinity = integral curve).
+    integer :: junction_t1_acoustic_substeps = 1
     real(wp) :: junction_seal_alpha0_threshold = 1e-10_wp
     ! Opt-in integral momentum balance output (momentum_ledger.csv), round 20261122.
     logical :: momentum_ledger = .false.

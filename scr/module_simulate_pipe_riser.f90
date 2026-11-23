@@ -56,6 +56,17 @@ module module_simulate_pipe_riser
   ! (face_pair/differentiate): [side, component, halving iteration, status of the +h sample,
   ! status of the -h sample, status of the 2h one-sided sample (-99 if not tried)].
   integer,save,public :: face_diff_last(6)=0
+  ! Diagnostic (write-only, round 11 P1.1): unit of the PIECEWISE event log (main opens it when
+  ! PRIMS_PIECEWISE_EVENTS_OUT is set; -1 = off) and a caller tag (accepted-step counter).
+  ! Line: tag, indicator (1 Re_g-2000, 2 Re_g-2300, 3 Re_l-2000, 4 Re_l-2200, 5 Re_l-2300),
+  ! s_e, indicator at u0 and at the linear end point, p0, p1, theta.
+  integer,save,public :: piecewise_log_unit=-1, piecewise_log_tag=0
+  logical,save,public :: piecewise_log_all=.false.   ! also log every evaluation (indicator 0)
+  logical,save,public :: piecewise_log_on=.false.    ! newunit= units are negative: test this flag
+  ! Diagnostic (write-only, round 11 P0.3): last Roe path matrix A, its |A| (roe_absA_from_A)
+  ! and speed evaluated by a regular face (not overwritten by lagged or junction faces).
+  real(wp),save,public :: roe_last_a0(3,3)=0, roe_last_dmat(3,3)=0, roe_last_sp=0
+  real(wp),save,public :: roe_last_ends(3,4)=0   ! [U_L, U_R(mapped), F(U_L), F(U_R)]
   ! Diagnostic: if PRIMS_ASSEMBLY_FAIL_OUT is set, every assemble() failure appends
   ! 'status,index,stage,face_diff_last(1:6)' to that file. Unset (default): nothing is written.
   interface
@@ -1165,6 +1176,32 @@ contains
       call t1_flux(u,th,id_right,f,v,code)
     end subroutine t1s_rflux
     subroutine t1s_curvep(u0,th,cid,fam,p1,u1,code)
+      !! Round 11 (P1.1): with PIECEWISE and junction_t1_acoustic_substeps = M > 1 the path
+      !! p0 -> p1 is split into M equal pressure intervals, each one the PIECEWISE map of
+      !! t1s_curvep1 from the state reached so far (Euler on du/dp = r/(grad p . r) with
+      !! event location). M -> infinity is the integral curve of the acoustic field: a
+      !! reference for the single linearization (M = 1, the PIECEWISE default).
+      real(wp),intent(in)::u0(3),th,p1
+      integer,intent(in)::cid,fam
+      real(wp),intent(out)::u1(3)
+      integer,intent(out)::code
+      real(wp)::v(6),f(3),ua(3),p0
+      integer::m,ns
+      ns=this%cfg%junction_t1_acoustic_substeps
+      if(ns<=1.or.trim(this%cfg%junction_t1_acoustic_curve)/='PIECEWISE')then
+        call t1s_curvep1(u0,th,cid,fam,p1,u1,code);return
+      endif
+      u1=u0
+      call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
+      p0=v(4)
+      if(p1==p0)return
+      ua=u0
+      do m=1,ns
+        call t1s_curvep1(ua,th,cid,fam,p0+(p1-p0)*real(m,wp)/real(ns,wp),u1,code);if(code/=0)return
+        ua=u1
+      enddo
+    end subroutine t1s_curvep
+    subroutine t1s_curvep1(u0,th,cid,fam,p1,u1,code)
       !! Acoustic family fam LINEARIZED along r_fam(u0), parametrized by p (as T1).
       !! The acoustic waves are weak (dp/p <= ~3e-3): second-order error, and the map
       !! p1 -> u1 is smooth. An integral curve with a fixed number of RK stages is NOT
@@ -1192,9 +1229,21 @@ contains
       ! enters (evaluated just inside it). Without a crossing the result is unchanged.
       if(trim(this%cfg%junction_t1_acoustic_curve)/='PIECEWISE'.or.cid/=1)return
       p0=v(4)
-      call t1s_regime(u0,th,cid,e0,code);if(code/=0)return
-      call t1s_regime(u1,th,cid,e1,code);if(code/=0)return
+      call t1s_regime(u0,th,cid,e0,code)
+      if(code/=0)then
+        if(piecewise_log_on)write(piecewise_log_unit,'(i0,",",i0,6(",",es24.16))')piecewise_log_tag,-1000-code, &
+          0.0_wp,0.0_wp,0.0_wp,p0,p1,th
+        return
+      endif
+      call t1s_regime(u1,th,cid,e1,code)
+      if(code/=0)then
+        if(piecewise_log_on)write(piecewise_log_unit,'(i0,",",i0,6(",",es24.16))')piecewise_log_tag,-2000-code, &
+          1.0_wp,e0(1),0.0_wp,p0,p1,th
+        return
+      endif
       found=.false.;se=2.0_wp
+      if(piecewise_log_on.and.piecewise_log_all)write(piecewise_log_unit,'(i0,",",i0,6(",",es24.16))') &
+        piecewise_log_tag,0,minval(abs(e0)),e0(2),e1(2),p0,p1,th
       do k=1,5
         if(e0(k)==0.0_wp.and.e1(k)/=0.0_wp)then
           se=0.0_wp;ie=k;found=.true.;cycle      ! start exactly on the switch: field of the entered side
@@ -1216,11 +1265,13 @@ contains
         endif
       enddo
       if(.not.found)return
+      if(piecewise_log_on)write(piecewise_log_unit,'(i0,",",i0,6(",",es24.16))')piecewise_log_tag,ie,se, &
+        e0(ie),e1(ie),p0,p1,th
       ue=u0+se*(p1-p0)*k1
       sf=min(se+1e-6_wp*(1.0_wp-se)+4*epsilon(1.0_wp),1.0_wp)
       call t1s_fieldp(u0+sf*(p1-p0)*k1,th,cid,fam,k2,code);if(code/=0)return
       u1=ue+(1.0_wp-se)*(p1-p0)*k2
-    end subroutine t1s_curvep
+    end subroutine t1s_curvep1
     subroutine t1s_regime(u,th,cid,e,code)
       !! Regime indicators of the stratified closure at u (signed distances to its switches):
       !! [Re_g-2000, Re_g-2300, Re_l-2000, Re_l-2200, Re_l-2300], with the closure's own
@@ -1564,6 +1615,8 @@ contains
           endif
         endif
         call roe_absA_from_A(a0,dmat,sp,istat)
+        roe_last_a0=a0;roe_last_dmat=dmat;roe_last_sp=sp   ! write-only (round 11 P0.3 audit)
+        roe_last_ends(:,1)=x;roe_last_ends(:,2)=mapped;roe_last_ends(:,3)=fl;roe_last_ends(:,4)=fs
         if(istat/=0)return
         if(trim(this%cfg%flux_scheme)=='RUSANOV')then
           dmat=0
@@ -2230,7 +2283,7 @@ contains
         newton_iterations=newton_iterations+1
         ! A frozen |A| is an inexact Newton matrix. Upgrade to the complete
         ! flux derivative when its convergence slows; the residual never changes.
-        if(it>=7)this%cfg%jac_dissipation_fd=.true.
+        if(it>=7.and.trim(this%cfg%newton_jacobian)=='UPGRADE_FD')this%cfg%jac_dissipation_fd=.true.
         linearized_fd=this%cfg%jac_dissipation_fd
         jacobian_evaluations=jacobian_evaluations+1;residual_evaluations=residual_evaluations+1
         call this%assemble(trial,old,dt,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux)
@@ -2348,7 +2401,7 @@ contains
           lambda=lambda*0.5_wp
         enddo
         if(.not.accepted)then
-          if(.not.this%cfg%jac_dissipation_fd)then
+          if(.not.this%cfg%jac_dissipation_fd.and.trim(this%cfg%newton_jacobian)=='UPGRADE_FD')then
             this%cfg%jac_dissipation_fd=.true.
             cycle
           endif
@@ -2382,6 +2435,7 @@ contains
       U=trial;call apply_ghost_cells(U,this%cfg%num_dummy_cells)
       this%cfg%jac_dissipation_fd=requested_full_jac
       tcur=tcur+dt;step=step+1
+      piecewise_log_tag=step
       accepted_in=fin(:2);accepted_out=fout(:2);accepted_base=base_mass_flux
       call mass_inventory(U,mass_current)
       step_balance(:,1)=mass_current(:,1)-mass_previous(:,1)- &

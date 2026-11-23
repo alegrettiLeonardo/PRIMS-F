@@ -379,7 +379,11 @@ contains
     f=cmplx(nan(),0.0_wp,wp);status=CHEXAL_SOURCE_UNRESOLVED;signature=0
     a=x(1);rl=x(2);rg=x(3);jl=(1-a)*x(4);jg=a*x(5)
     if(.not.all(ieee_is_finite([real(x),aimag(x),theta,D,G,mul,mug,sigma])))return
-    if(real(a)<0.or.real(a)>1.or.theta<0.or.abs(theta)>PI/2+ANGLE_TOL)return
+    ! Round 11 (P0.2): open interval only. alpha**0.45, alpha**0.6, alpha**0.05 and
+    ! (1-alpha)**b1 have infinite derivatives at alpha = 0 and alpha = 1; there the complex
+    ! step would return an h-dependent number, not a derivative, so it is declined and the
+    ! caller keeps its legacy method.
+    if(real(a)<=0.or.real(a)>=1.or.theta<0.or.abs(theta)>PI/2+ANGLE_TOL)return
     if(.not.(real(rl)>real(rg).and.real(rg)>0.and.D>0.and.G>=0.and.mul>0.and.mug>0.and.sigma>=0))return
     if(real(rg)/real(rl)>CHEXAL_AW_MAX_DENSITY_RATIO.or.D<CHEXAL_AW_MIN_DIAMETER.or.D>CHEXAL_AW_MAX_DIAMETER)return
     if(real(jl)<0.or.real(jg)<0)return

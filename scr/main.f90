@@ -10,7 +10,8 @@ program main
   use module_steady_state,     only: EstadoEstacionario_ndim_simp,PHASE_AUTO,PHASE_LIQUID_ONLY,PHASE_GAS_ONLY
   use module_boundary_conditions, only: apply_ghost_cells
   use module_find,             only: compute_primitive_variables, set_stability_params
-  use module_simulate_pipe_riser, only: pipeline_riser_simulator_t
+  use module_simulate_pipe_riser, only: pipeline_riser_simulator_t, piecewise_log_unit, piecewise_log_all, &
+    piecewise_log_on
   use module_closure_law, only: chexal_derivative_complex_step
   use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
@@ -55,6 +56,11 @@ program main
   real(wp) :: junction_seal_face_tol
   integer :: junction_seal_curve_steps, junction_t1_curve_steps
   character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
+  character(len=16) :: newton_jacobian
+  integer :: junction_t1_acoustic_substeps
+  character(len=1024) :: parse_only_out
+  integer :: parse_only_status
+  logical :: out_dir_holds_run
   real(wp) :: junction_seal_alpha0_threshold
   logical :: momentum_ledger
   character(len=16)::boundary_method
@@ -99,7 +105,8 @@ program main
                     gas_eos, gas_flow_basis, liquid_flow_basis, single_phase_mode, source_scheme, initial_phase, outlet_reservoir_phase, boundary_method, Cg_fixed, P_standard, T_standard, n_riser, closure_riser, closure_pipe, pipe_regime_mode, &
                     checkpoint_interval_s, dt_min_s, dt_max_s, dt_start_s, perturbation_amplitude, output_interval_s, field_interval_s, flux_scheme, junction_model, junction_trace, junction_flux, junction_riser_limit, dissipation_mode, newton_globalization, junction_transmission, &
                     junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
-                    junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve
+                    junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, &
+                    newton_jacobian, junction_t1_acoustic_substeps
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -254,6 +261,8 @@ program main
   junction_seal_alpha0 = 'DIRECT'
   junction_seal_alpha0_threshold = 1e-10_wp
   chexal_derivative = 'FD'
+  newton_jacobian = 'UPGRADE_FD'
+  junction_t1_acoustic_substeps = 1
   junction_t1_acoustic_curve = 'LINEAR'
   momentum_ledger = .false.
   dissipation_mode = 'LAGGED'
@@ -281,6 +290,15 @@ program main
       write(error_unit,'(a,1x,a)') '  iomsg:', trim(iomsg)
       stop 1
     end if
+    ! Round 11 (P0.1) provenance: PRIMS_PARSE_ONLY_OUT=<file> writes the namelist exactly as
+    ! read (every key, defaults included) and stops before any directory or output is created.
+    call get_environment_variable('PRIMS_PARSE_ONLY_OUT',parse_only_out,status=parse_only_status)
+    if(parse_only_status==0.and.len_trim(parse_only_out)>0)then
+      open(newunit=ios,file=trim(parse_only_out),status='replace',action='write')
+      write(ios,nml=PARAMS)
+      close(ios)
+      stop 'parse-only: effective namelist written; nothing else done'
+    endif
 
     ! mul/mug are inlet mass fluxes (rho*j). If provided (>0), they will override
     ! the internally computed fluxes from jl/jg (see below).
@@ -384,6 +402,14 @@ program main
     error stop 'Unknown junction_t1_acoustic_curve: use LINEAR (default) or PIECEWISE (experimental)'
   if(trim(junction_t1_acoustic_curve)=='PIECEWISE'.and.trim(junction_transmission)/='T1') &
     error stop 'junction_t1_acoustic_curve=PIECEWISE requires junction_transmission=T1'
+  if(junction_t1_acoustic_substeps<1.or.junction_t1_acoustic_substeps>4096) &
+    error stop 'junction_t1_acoustic_substeps must lie in [1, 4096]'
+  if(junction_t1_acoustic_substeps>1.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
+    error stop 'junction_t1_acoustic_substeps>1 requires junction_t1_acoustic_curve=PIECEWISE'
+  if(trim(newton_jacobian)/='UPGRADE_FD'.and.trim(newton_jacobian)/='ASSEMBLED') &
+    error stop 'Unknown newton_jacobian: use UPGRADE_FD (default) or ASSEMBLED (experimental)'
+  if(trim(newton_jacobian)=='ASSEMBLED'.and.(trim(dissipation_mode)/='LAGGED'.or.jac_dissipation_fd)) &
+    error stop 'newton_jacobian=ASSEMBLED requires dissipation_mode=LAGGED and jac_dissipation_fd=.false.'
   beta_rad = beta_deg * (acos(-1.0_wp)/180.0_wp)
 
   ! ---------------------- Geometry & properties --------------------------
@@ -519,6 +545,8 @@ program main
   cfg%junction_t1_curve_steps = junction_t1_curve_steps
   cfg%junction_seal_alpha0 = junction_seal_alpha0
   cfg%junction_t1_acoustic_curve = junction_t1_acoustic_curve
+  cfg%newton_jacobian = newton_jacobian
+  cfg%junction_t1_acoustic_substeps = junction_t1_acoustic_substeps
   cfg%junction_seal_alpha0_threshold = junction_seal_alpha0_threshold
   cfg%momentum_ledger = momentum_ledger
   cfg%dissipation_mode = dissipation_mode
@@ -581,6 +609,16 @@ program main
 
   ! --- output directory ---
   cfg%out_dir = trim(out_dir)
+  ! Round 11 (P0.1): PRIMS_REFUSE_EXISTING_OUT=1 refuses an out_dir that already holds a run
+  ! (closure_contract.txt), so a derived probe deck can never overwrite a campaign.
+  call get_environment_variable('PRIMS_REFUSE_EXISTING_OUT',parse_only_out,status=parse_only_status)
+  if(parse_only_status==0.and.trim(parse_only_out)=='1')then
+    inquire(file=trim(out_dir)//'/closure_contract.txt',exist=out_dir_holds_run)
+    if(out_dir_holds_run)then
+      write(error_unit,'(2a)')'[ERROR] out_dir already holds a run (PRIMS_REFUSE_EXISTING_OUT=1): ',trim(out_dir)
+      error stop 4
+    endif
+  endif
   call execute_command_line('mkdir -p -- ' // shell_quote(trim(cfg%out_dir)),exitstat=ios)
   if(ios/=0)error stop 'Unable to create output directory'
 
@@ -705,6 +743,8 @@ program main
   ! Round 20261124 option: written only when active (earlier contracts unchanged).
   if(trim(chexal_derivative)/='FD')write(contract_unit,'(2a)')'chexal_derivative=',trim(chexal_derivative)
   if(trim(junction_t1_acoustic_curve)/='LINEAR')write(contract_unit,'(2a)')'junction_t1_acoustic_curve=',trim(junction_t1_acoustic_curve)
+  if(trim(newton_jacobian)/='UPGRADE_FD')write(contract_unit,'(2a)')'newton_jacobian=',trim(newton_jacobian)
+  if(junction_t1_acoustic_substeps/=1)write(contract_unit,'(a,i0)')'junction_t1_acoustic_substeps=',junction_t1_acoustic_substeps
   write(contract_unit,'(2a)')'newton_globalization=',trim(newton_globalization)
   write(contract_unit,'(2a)')'dissipation_mode=',trim(dissipation_mode)
   write(contract_unit,'(2a)')'flux_scheme=',trim(flux_scheme)
@@ -767,6 +807,32 @@ program main
     if(ss_status==0.and.len_trim(ss_out)>0)then
       call newton_probe(trim(ss_out))
       stop 'Newton probe written; no time integration'
+    endif
+    ! Round 11 (P0.4): PRIMS_JACOBIAN_CHECK_OUT=<csv> with PRIMS_NEWTON_PROBE_OLD/DT: column-wise
+    ! check of the assembled block Jacobian (the matrix the Newton loop uses, current
+    ! jac_dissipation_fd setting) against central differences of the TRUE residual (assemble),
+    ! at steps h and h/4, with the out-of-band entries and a round-off noise estimate.
+    call get_environment_variable('PRIMS_JACOBIAN_CHECK_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call jacobian_check(trim(ss_out))
+      stop 'Jacobian check written; no time integration'
+    endif
+    ! Round 11 (P0.3): PRIMS_ROE_AUDIT_OUT=<csv>: per regular face of the initial state, the Roe
+    ! path matrix A, |A| from roe_absA_from_A, the speed and the end states/fluxes (secant test).
+    call get_environment_variable('PRIMS_ROE_AUDIT_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call roe_audit(trim(ss_out))
+      stop 'Roe audit written; no time integration'
+    endif
+    ! Round 11 (P1.1): PRIMS_PIECEWISE_EVENTS_OUT=<csv> logs every regime crossing located by
+    ! the PIECEWISE acoustic curve (write-only; numerics unchanged).
+    call get_environment_variable('PRIMS_PIECEWISE_EVENTS_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      open(newunit=piecewise_log_unit,file=trim(ss_out),status='replace',action='write')
+      write(piecewise_log_unit,'(a)')'step,indicator,s_e,e_u0,e_u1,p0,p1,theta'
+      piecewise_log_on=.true.
+      call get_environment_variable('PRIMS_PIECEWISE_EVENTS_ALL',ss_out,status=ss_status)
+      piecewise_log_all=ss_status==0.and.trim(ss_out)=='1'
     endif
     call get_environment_variable('PRIMS_FACE_SCAN_OUT',ss_out,status=ss_status)
     if(ss_status==0.and.len_trim(ss_out)>0)then
@@ -1131,6 +1197,125 @@ contains
     close(iu)
     write(output_unit,'(2a)')'[NEWTON_PROBE] written ',path
   end subroutine newton_probe
+
+  subroutine roe_audit(path)
+    use module_simulate_pipe_riser, only: roe_last_a0, roe_last_dmat, roe_last_sp, roe_last_ends
+    character(len=*),intent(in)::path
+    real(wp)::fm(3),fp(3),dmat(3,3)
+    integer::lo,hi,i,code,iu,ij
+    lo=nd+1;hi=N-nd;ij=nd+cfg%N_pipe
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'face,status,junction,theta_l,theta_r,sp,A11,A21,A31,A12,A22,A32,A13,A23,A33,'// &
+      'D11,D21,D31,D12,D22,D32,D13,D23,D33,UL1,UL2,UL3,UR1,UR2,UR3,FL1,FL2,FL3,FR1,FR2,FR3'
+    do i=lo,hi-1
+      roe_last_sp=-1
+      call sim%face_pair(U(i,:),U(i+1,:),cfg%thetav(i),cfg%thetav(i+1),fm,fp,code,used_dissipation=dmat,left_cell=i)
+      write(iu,'(i0,",",i0,",",i0,33(",",es24.16))')i,code,merge(1,0,i==ij.or.roe_last_sp<0),cfg%thetav(i), &
+        cfg%thetav(i+1),roe_last_sp,roe_last_a0,roe_last_dmat,roe_last_ends
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[ROE_AUDIT] written ',path
+  end subroutine roe_audit
+
+  subroutine jacobian_check(path)
+    !! Column k of the assembled block-tridiagonal Jacobian versus
+    !! [R(x + h e_k) - R(x - h e_k)]/(2h) of the true residual, h and h/4.
+    !! Steps never leave the admissible set (h <= U/4 for the phase masses); a column
+    !! whose difference is below the round-off level (eps*max|R|/h) is reported as such,
+    !! not as agreement.
+    character(len=*),intent(in)::path
+    character(len=512)::old_file,dts,sel
+    real(wp),allocatable::uo(:,:),x(:,:),xp(:,:),r(:,:),r0(:,:),rp(:,:),rm(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:)
+    real(wp),allocatable::az(:,:,:),bz(:,:,:),cz(:,:,:),an(:,:),fd(:,:,:)
+    real(wp)::dtn,norm,fin(3),fout(3),h,hs(2),err(2),scale_an,scale_fd,outside,noise,rmax,rel2
+    integer::lo,hi,np,i,k,q,code,iu,ist,j,c1,c2,ilo,ihi,s
+    lo=nd+1;hi=N-nd;np=hi-lo+1
+    allocate(uo(N,3),x(N,3),xp(N,3),r(3,np),r0(3,np),rp(3,np),rm(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np))
+    allocate(az(3,3,np),bz(3,3,np),cz(3,3,np),an(3,np),fd(3,np,2))
+    call get_environment_variable('PRIMS_NEWTON_PROBE_OLD',old_file,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_OLD required'
+    call get_environment_variable('PRIMS_NEWTON_PROBE_DT',dts,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_DT required'
+    read(dts,*)dtn
+    ! optional cell window 'first last' (physical-cell indices 1..np); default all
+    c1=1;c2=np
+    call get_environment_variable('PRIMS_JACOBIAN_CHECK_CELLS',sel,status=ist)
+    if(ist==0.and.len_trim(sel)>0)read(sel,*)c1,c2
+    ! relative step of the gas-mass column (default 1e-6); larger values resolve tiny U2
+    rel2=1e-6_wp
+    call get_environment_variable('PRIMS_JACOBIAN_CHECK_REL2',sel,status=ist)
+    if(ist==0.and.len_trim(sel)>0)read(sel,*)rel2
+    uo=U
+    open(newunit=k,file=trim(old_file),status='old',action='read')
+    do i=lo,hi
+      read(k,*)uo(i,:)
+    enddo
+    close(k)
+    call apply_ghost_cells(uo,nd)
+    x=U
+    call sim%prepare_dissipation(uo,code)
+    if(code/=0)error stop 'Jacobian check: prepare_dissipation(old) failed'
+    call sim%assemble(x,uo,dtn,r0,ja,jb,jc,norm,fin,fout,code,.true.)
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'cell,comp,U,h,status,err_h,err_h4,norm_an,norm_fd,outside_band,noise,assembly_status'
+    if(code/=0)then
+      write(iu,'(a,i0)')'# assembly with Jacobian failed, status ',code
+      close(iu);return
+    endif
+    ! residual rows contain U - U_old: their round-off scales with |U|, not with |R|
+    rmax=max(maxval(abs(r0)),maxval(abs(x(lo:hi,:))))
+    do j=c1,c2
+      i=lo+j-1
+      do k=1,3
+        h=1e-7_wp*max(abs(x(i,k)),merge(1e-3_wp,1.0_wp,k==1))
+        if(k==2)h=rel2*abs(x(i,k))
+        if(k<=2)h=min(h,0.25_wp*x(i,k))
+        hs=[h,0.25_wp*h];ist=0
+        do s=1,2
+          xp=x;xp(i,k)=x(i,k)+hs(s);call apply_ghost_cells(xp,nd)
+          call sim%assemble(xp,uo,dtn,rp,az,bz,cz,norm,fin,fout,code,.false.)
+          if(code/=0)then
+            ist=code;exit
+          endif
+          xp=x;xp(i,k)=x(i,k)-hs(s);call apply_ghost_cells(xp,nd)
+          call sim%assemble(xp,uo,dtn,rm,az,bz,cz,norm,fin,fout,code,.false.)
+          if(code/=0)then
+            ist=code;exit
+          endif
+          fd(:,:,s)=(rp-rm)/(2*hs(s))
+        enddo
+        ! analytic column: rows j-1 (C block of row j-1), j (B), j+1 (A block of row j+1)
+        ! the identity of dR/dU (U - U_old) is removed from both, so the comparison is on the
+        ! flux and source part dt*d(...)/dU, which is what the Jacobian approximates
+        an=0
+        an(:,j)=jb(:,k,j)
+        if(j>1)an(:,j-1)=jc(:,k,j-1)
+        if(j<np)an(:,j+1)=ja(:,k,j+1)
+        an(k,j)=an(k,j)-1.0_wp
+        if(ist==0)then
+          fd(k,j,1)=fd(k,j,1)-1.0_wp;fd(k,j,2)=fd(k,j,2)-1.0_wp
+        endif
+        ilo=max(1,j-1);ihi=min(np,j+1)
+        err=-1.0_wp;outside=-1.0_wp;scale_fd=-1.0_wp   ! -1: not computed (inadmissible sample)
+        scale_an=maxval(abs(an(:,ilo:ihi)))
+        if(ist==0)then
+          do s=1,2
+            err(s)=maxval(abs(fd(:,ilo:ihi,s)-an(:,ilo:ihi)))/max(scale_an,maxval(abs(fd(:,ilo:ihi,s))),tiny(1.0_wp))
+          enddo
+          scale_fd=maxval(abs(fd(:,ilo:ihi,1)))
+          outside=0
+          do q=1,np
+            if(q<ilo.or.q>ihi)outside=max(outside,maxval(abs(fd(:,q,1))))
+          enddo
+        endif
+        noise=epsilon(1.0_wp)*rmax/h
+        write(iu,'(i0,",",i0,",",es24.16,",",es12.4,",",i0,6(",",es12.4),",",i0)')j,k,x(i,k),h,ist,err,scale_an, &
+          scale_fd,outside,noise,0
+      enddo
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[JACOBIAN_CHECK] written ',path
+  end subroutine jacobian_check
 
   subroutine face_scan(path)
     character(len=*),intent(in)::path
