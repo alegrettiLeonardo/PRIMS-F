@@ -25,6 +25,10 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 | `newton_probe_case.sh` | Round 8 P0.2: Newton of the rejected step, junction face per iterate and along x + λ dx (`PRIMS_NEWTON_PROBE_*`) |
 | `gscan_case.py` | Round 8 P0.2: picks state pairs and summarizes g(z) scans with the failing elementary stage/code (`PRIMS_GSCAN_*`) |
 | `plot_temporal_pyvista.py` | Round 8: PyVista time series (Chart2D + Matplotlib), 3-D view of the 1-D model, GIF/MP4, events CSV/JSON |
+| `chexal_alpha_scan.f90` | Round 9 P0.1: log-alpha scan of point_state, A, curve field phi, Chexal C0/Vgj and the closure derivative status at real junction states |
+| `chexal_asymptotic_check.py` | Round 9 P0.1: 60-digit mpmath comparison (independent transcription), exponents, derivative-test failure rate per decade |
+| `alpha0_fixture_tests.sh` | Round 9 P0.2: frozen failure fixtures with junction_seal_alpha0 DIRECT vs ASYMPTOTIC |
+| `muscl_prototype.py` | Round 9 P1.1: isolated implicit MUSCL prototype (order, conservation, hydrostatic catenary, shock) |
 | `collect_evidence.sh` | Copies light evidence from `RES` into `evidence/` |
 | `evidence/` | Decks, statuses, guard records, compressed monitors, analyses, spectra and environment |
 

@@ -53,7 +53,8 @@ program main
   character(len=16) :: junction_transmission, junction_seal
   real(wp) :: junction_seal_face_tol
   integer :: junction_seal_curve_steps, junction_t1_curve_steps
-  character(len=16) :: junction_seal_jacobian
+  character(len=16) :: junction_seal_jacobian, junction_seal_alpha0
+  real(wp) :: junction_seal_alpha0_threshold
   logical :: momentum_ledger
   character(len=16)::boundary_method
   integer::outlet_reservoir_phase,initial_phase_hint
@@ -96,7 +97,8 @@ program main
                     stab_si_on, stab_si_off, stab_use_hysteresis, &
                     gas_eos, gas_flow_basis, liquid_flow_basis, single_phase_mode, source_scheme, initial_phase, outlet_reservoir_phase, boundary_method, Cg_fixed, P_standard, T_standard, n_riser, closure_riser, closure_pipe, pipe_regime_mode, &
                     checkpoint_interval_s, dt_min_s, dt_max_s, dt_start_s, perturbation_amplitude, output_interval_s, field_interval_s, flux_scheme, junction_model, junction_trace, junction_flux, junction_riser_limit, dissipation_mode, newton_globalization, junction_transmission, &
-                    junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger
+                    junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
+                    junction_seal_alpha0, junction_seal_alpha0_threshold
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -248,6 +250,8 @@ program main
   junction_seal_curve_steps = 0
   junction_seal_jacobian = 'FD'
   junction_t1_curve_steps = 8
+  junction_seal_alpha0 = 'DIRECT'
+  junction_seal_alpha0_threshold = 1e-10_wp
   momentum_ledger = .false.
   dissipation_mode = 'LAGGED'
   newton_globalization = 'LINE_SEARCH'
@@ -364,6 +368,12 @@ program main
     error stop 'junction_t1_curve_steps must lie in [4, 256]'
   if(.not.(junction_seal_face_tol>=1e-14_wp.and.junction_seal_face_tol<=1e-9_wp)) &
     error stop 'junction_seal_face_tol must lie in [1e-14, 1e-9]'
+  if(trim(junction_seal_alpha0)/='DIRECT'.and.trim(junction_seal_alpha0)/='ASYMPTOTIC') &
+    error stop 'Unknown junction_seal_alpha0: use DIRECT (default) or ASYMPTOTIC (experimental)'
+  if(trim(junction_seal_alpha0)=='ASYMPTOTIC'.and.(trim(junction_seal)=='OFF'.or.junction_seal_curve_steps==0)) &
+    error stop 'junction_seal_alpha0=ASYMPTOTIC requires junction_seal and junction_seal_curve_steps>0'
+  if(.not.(junction_seal_alpha0_threshold>=1e-14_wp.and.junction_seal_alpha0_threshold<=1e-8_wp)) &
+    error stop 'junction_seal_alpha0_threshold must lie in [1e-14, 1e-8]'
   beta_rad = beta_deg * (acos(-1.0_wp)/180.0_wp)
 
   ! ---------------------- Geometry & properties --------------------------
@@ -497,6 +507,8 @@ program main
   cfg%junction_seal_curve_steps = junction_seal_curve_steps
   cfg%junction_seal_jacobian = junction_seal_jacobian
   cfg%junction_t1_curve_steps = junction_t1_curve_steps
+  cfg%junction_seal_alpha0 = junction_seal_alpha0
+  cfg%junction_seal_alpha0_threshold = junction_seal_alpha0_threshold
   cfg%momentum_ledger = momentum_ledger
   cfg%dissipation_mode = dissipation_mode
   cfg%newton_globalization = newton_globalization
@@ -671,6 +683,11 @@ program main
     ! Round 20261122 options: written only when not at their defaults (seal5 contracts unchanged).
     if(junction_seal_curve_steps/=0)write(contract_unit,'(a,i0)')'junction_seal_curve_steps=',junction_seal_curve_steps
     if(trim(junction_seal_jacobian)/='FD')write(contract_unit,'(2a)')'junction_seal_jacobian=',trim(junction_seal_jacobian)
+    ! Round 20261124 option: written only when active (earlier contracts unchanged).
+    if(trim(junction_seal_alpha0)/='DIRECT')then
+      write(contract_unit,'(2a)')'junction_seal_alpha0=',trim(junction_seal_alpha0)
+      write(contract_unit,'(a,es10.3)')'junction_seal_alpha0_threshold=',junction_seal_alpha0_threshold
+    endif
   endif
   if(junction_t1_curve_steps/=8)write(contract_unit,'(a,i0)')'junction_t1_curve_steps=',junction_t1_curve_steps
   if(momentum_ledger)write(contract_unit,'(a)')'momentum_ledger=T'
@@ -705,6 +722,28 @@ program main
     ! scaled norm, the junction face (status, flux, H4/H7, g0) and the face along x + lambda dx.
     ! Round 20261124 (P0.2): PRIMS_GSCAN_IN=<file of 'UL1 UL2 UL3 UR1 UR2 UR3' lines> and
     ! PRIMS_GSCAN_OUT=<csv>: junction face of each pair with the g(z) sampling switched on.
+    ! Round 20261124 (P0.3): PRIMS_POINT_STATE_IN=<'U1 U2 U3 cell' lines>, PRIMS_POINT_STATE_OUT=<csv>:
+    ! primitives v and flux F of point_state with the closure dispatched to that cell.
+    call get_environment_variable('PRIMS_POINT_STATE_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      block
+        character(len=512)::pin
+        real(wp)::uu(3),pv(6),pf(3),ps(3),pa(3,3),pd(3,3)
+        integer::cell,iin,iout,ios_p,pst,cid
+        call get_environment_variable('PRIMS_POINT_STATE_IN',pin)
+        open(newunit=iin,file=trim(pin),status='old');open(newunit=iout,file=trim(ss_out),status='replace')
+        write(iout,'(a)')'cell,status,alpha,rho_l,rho_g,p,u_l,u_g,F1,F2,F3'
+        do
+          read(iin,*,iostat=ios_p)uu,cell
+          if(ios_p/=0)exit
+          cid=cfg%closure_riser;if(cell<=nd+cfg%N_pipe)cid=cfg%closure_pipe
+          call sim%point_state(uu,cfg%thetav(cell),pv,pf,ps,pa,pd,pst,.false.,cid)
+          write(iout,'(i0,",",i0,9(",",es24.16))')cell,pst,pv,pf
+        enddo
+        close(iin);close(iout)
+      end block
+      stop 'point states written; no time integration'
+    endif
     call get_environment_variable('PRIMS_GSCAN_OUT',ss_out,status=ss_status)
     if(ss_status==0.and.len_trim(ss_out)>0)then
       call gscan(trim(ss_out))
@@ -975,30 +1014,43 @@ contains
   end subroutine steady_newton
 
   subroutine gscan(path)
-    use module_simulate_pipe_riser, only: junction_seal_gscan_on,junction_seal_gscan
+    use module_simulate_pipe_riser, only: junction_seal_gscan_on,junction_seal_gscan,junction_seal_inner_last, &
+      junction_seal_gscan_z,junction_seal_gscan_qstart
     character(len=*),intent(in)::path
-    character(len=512)::inp
-    real(wp)::ul(3),ur(3),fm(3),fp(3),info(3),v(6),f(3),s(3),a(3,3),ds(3,3)
+    character(len=512)::inp,zs
+    real(wp)::ul(3),ur(3),fm(3),fp(3),info(3),v(6),f(3),s(3),a(3,3),ds(3,3),innr(8)
     integer::ij,iu,ii,ist,code,k,line,pst
     ij=nd+cfg%N_pipe
     call get_environment_variable('PRIMS_GSCAN_IN',inp,status=ist)
     if(ist/=0)error stop 'PRIMS_GSCAN_IN required'
+    call get_environment_variable('PRIMS_GSCAN_Z0',zs,status=ist)
+    if(ist==0.and.len_trim(zs)>0)read(zs,*)junction_seal_gscan_z(1)
+    call get_environment_variable('PRIMS_GSCAN_Z1',zs,status=ist)
+    if(ist==0.and.len_trim(zs)>0)read(zs,*)junction_seal_gscan_z(2)
+    call get_environment_variable('PRIMS_GSCAN_QSTART',zs,status=ist)
+    if(ist==0.and.len_trim(zs)>0)read(zs,*)junction_seal_gscan_qstart
     open(newunit=ii,file=trim(inp),status='old',action='read')
     open(newunit=iu,file=path,status='replace',action='write')
-    write(iu,'(a)')'pair,status,config,s_front,g0,F1,F2,F3,alpha_R_cell,z_c,z,g,inner_status,fail_stage,fail_code,fail_U2'
+    write(iu,'(a)')'pair,status,config,s_front,g0,F1,F2,F3,alpha_R_cell,z_c,z,g,inner_status,fail_stage,fail_code,fail_U2,'// &
+      'root_inner_it,root_inner_res,root_smin,root_smax,root_path,root_z,root_q1,root_q2'
     line=0
     do
       read(ii,*,iostat=ist)ul,ur
       if(ist/=0)exit
       line=line+1
       call sim%point_state(ur,cfg%thetav(ij+1),v,f,s,a,ds,pst,.false.,cfg%closure_riser)
+      ! the face once WITHOUT sampling: its last inner solve is the one at the returned root
+      call sim%face_pair(ul,ur,cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,code,left_cell=ij,junction_seal_info=info)
+      innr=junction_seal_inner_last
       junction_seal_gscan_on=.true.
       call sim%face_pair(ul,ur,cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,code,left_cell=ij,junction_seal_info=info)
       junction_seal_gscan_on=.false.
       do k=0,200
-        write(iu,'(i0,",",i0,8(",",es24.16),",",es12.5,",",es24.16,",",i0,",",i0,",",i0,",",es12.5)')line,code,info,fp,v(1), &
-          sqrt(max(v(1),1e-30_wp)),real(k,wp)/200.0_wp,junction_seal_gscan(1,k),nint(junction_seal_gscan(2,k)), &
-          nint(junction_seal_gscan(3,k)),nint(junction_seal_gscan(4,k)),junction_seal_gscan(5,k)
+        write(iu,'(i0,",",i0,8(",",es24.16),",",es12.5,",",es24.16,",",i0,",",i0,",",i0,",",es12.5,8(",",es24.16))') &
+          line,code,info,fp,v(1), &
+          sqrt(max(v(1),1e-30_wp)),junction_seal_gscan_z(1)+real(k,wp)/200.0_wp*(junction_seal_gscan_z(2)-junction_seal_gscan_z(1)), &
+          junction_seal_gscan(1,k),nint(junction_seal_gscan(2,k)), &
+          nint(junction_seal_gscan(3,k)),nint(junction_seal_gscan(4,k)),junction_seal_gscan(5,k),innr
       enddo
     enddo
     close(ii);close(iu)

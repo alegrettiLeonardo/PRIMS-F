@@ -94,6 +94,16 @@ module module_config
     ! Default 1e-5: error <= 7.5e-6 (scaled) against Richardson differences of the
     ! complete face solve on all verified states, including the H4/H7 vicinity.
     real(wp) :: junction_seal_ijac_eps = 1e-5_wp
+    ! Round 20261124 (opt-in): evaluation of the seal kinematic-curve field near alpha = 0.
+    ! 'DIRECT' (default): the riser closure and its derivative are evaluated at every RK4
+    ! stage. 'ASYMPTOTIC': for alpha = z^2 < junction_seal_alpha0_threshold the field
+    ! phi = (grad p . r2, r2_3)/(grad alpha . r2) of dw/dz = 2 z phi is evaluated at
+    ! (w, alpha*) instead of (w, alpha); phi has a finite limit with phi - phi0 = O(alpha^q),
+    ! q ~ 0.45..0.6 (verified against a 60-digit reference, round-9 report), so the
+    ! integrated error over [0, alpha*] is <= alpha* |phi(alpha*) - phi0|. Above the
+    ! threshold the operator is unchanged. Requires the fixed-steps seal curve.
+    character(len=16) :: junction_seal_alpha0 = 'DIRECT'
+    real(wp) :: junction_seal_alpha0_threshold = 1e-10_wp
     ! Opt-in integral momentum balance output (momentum_ledger.csv), round 20261122.
     logical :: momentum_ledger = .false.
     character(len=20) :: dissipation_mode = 'LAGGED'

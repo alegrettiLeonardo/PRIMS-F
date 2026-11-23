@@ -40,10 +40,18 @@ module module_simulate_pipe_riser
   ! Default .false.: never set and never read by the numerics.
   logical,save,public :: junction_seal_gscan_on=.false.
   real(wp),save,public :: junction_seal_gscan(5,0:200)=0
+  real(wp),save,public :: junction_seal_gscan_z(2)=[0.0_wp,1.0_wp]   ! sampled z interval
+  real(wp),save,public :: junction_seal_gscan_qstart(2)=0             ! >0: start of the sampled inner solves
   ! Diagnostic (write-only): stage and code of the last failing elementary evaluation in
   ! t1s_res: [stage (1 pipe acoustic curve, 2 riser acoustic curve, 3 kinematic curve,
   ! 4 pipe flux, 5 riser flux), code, U2 of the state entering that stage].
   real(wp),save,public :: junction_seal_res_fail(3)=0
+  ! Diagnostic (write-only, round 20261124 P0.3): last exit of the inner 2x2 solve t1s_solve2:
+  ! [iterations, final scaled residual, smallest and largest singular value of the scaled
+  ! 2x2 Jacobian diag(1/sc) J diag(max(|q|,1)) of the last iteration (NaN if none), exit path
+  ! (1 converged < 1e-14, 2 stagnation below the face tolerance, 3 round-off floor, 0 failure),
+  ! z, q1, q2].
+  real(wp),save,public :: junction_seal_inner_last(8)=0
   interface
     function checkpoint_rename(old,new)bind(C,name='rename')result(status)
       import c_int,c_char
@@ -571,14 +579,17 @@ contains
       ! converged inner solve; failures are reported, never replaced.
       q=[vx(4),vy(4)];qg0=q
       if(junction_seal_gscan_on)then
+        if(all(junction_seal_gscan_qstart>0.0_wp))q=junction_seal_gscan_qstart
         do k=0,200
           junction_seal_res_fail=0
-          call t1s_solve2r(real(k,wp)/200.0_wp,q,q,x,y,thl_,thr_,qs,o,ust,code)
+          call t1s_solve2r(junction_seal_gscan_z(1)+real(k,wp)/200.0_wp*(junction_seal_gscan_z(2)-junction_seal_gscan_z(1)), &
+            q,q,x,y,thl_,thr_,qs,o,ust,code)
           junction_seal_gscan(2,k)=real(code,wp)
           junction_seal_gscan(3:5,k)=junction_seal_res_fail
           junction_seal_gscan(1,k)=ieee_value(0.0_wp,ieee_quiet_nan)
           if(code==0)junction_seal_gscan(1,k)=o(2)-o(5)
         enddo
+        q=[vx(4),vy(4)]   ! the face's own search starts exactly as without sampling
       endif
       zhi=min(sqrt(max(vy(1),1e-30_wp)),0.999_wp)
       call t1s_solve2r(zhi,q,qg0,x,y,thl_,thr_,qs,o,ust,istat)
@@ -1022,8 +1033,11 @@ contains
       real(wp),intent(out)::o(12),ust(3,3)
       integer,intent(out)::istat
       real(wp)::rr(2),rn(2),jm(2,2),det,ds(2),qn(2),h,lam,sc2(2),on(12),un(3,3),rnow,rprev
+      real(wp)::sv(2)
       integer::it,j,k,code
       istat=1625
+      sv=ieee_value(0.0_wp,ieee_quiet_nan);rnow=sv(1);it=0
+      junction_seal_inner_last=[0.0_wp,rnow,sv,0.0_wp,z,q]
       call t1s_res(cfgn,z,x,y,thl_,thr_,q,rr,o,ust,code)
       if(code/=0)return
       sc2=[max(abs(o(1)),1e-8_wp),this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)*q(1)]
@@ -1031,6 +1045,7 @@ contains
       do it=1,40
         rnow=maxval(abs(rr)/sc2)
         if(rnow<1e-14_wp.or.(rnow<this%cfg%junction_seal_face_tol.and.rnow>0.5_wp*rprev))then
+          junction_seal_inner_last=[real(it,wp),rnow,sv,merge(1.0_wp,2.0_wp,rnow<1e-14_wp),z,q]
           istat=0;return
         endif
         do j=1,2
@@ -1046,6 +1061,14 @@ contains
           endif
         enddo
         det=jm(1,1)*jm(2,2)-jm(1,2)*jm(2,1)
+        block
+          real(wp)::ms(2,2),fro,dd
+          ms(1,:)=jm(1,:)/sc2(1)*[max(abs(q(1)),1.0_wp),max(abs(q(2)),1.0_wp)]
+          ms(2,:)=jm(2,:)/sc2(2)*[max(abs(q(1)),1.0_wp),max(abs(q(2)),1.0_wp)]
+          fro=sum(ms**2);dd=abs(ms(1,1)*ms(2,2)-ms(1,2)*ms(2,1))
+          sv(2)=sqrt(0.5_wp*(fro+sqrt(max(fro*fro-4*dd*dd,0.0_wp))))
+          sv(1)=dd/max(sv(2),tiny(1.0_wp))
+        end block
         if(.not.ieee_is_finite(det).or.det==0.0_wp)then
           istat=1622;return
         endif
@@ -1063,8 +1086,10 @@ contains
           ! no decrease is possible: accepted only at the round-off floor of the
           ! closures (below junction_seal_face_tol), otherwise a failure
           if(rnow<this%cfg%junction_seal_face_tol)then
+            junction_seal_inner_last=[real(it,wp),rnow,sv,3.0_wp,z,q]
             istat=0;return
           endif
+          junction_seal_inner_last=[real(it,wp),rnow,sv,0.0_wp,z,q]
           istat=1623;return
         endif
         rprev=rnow
@@ -1178,11 +1203,17 @@ contains
       real(wp),intent(out)::dw(2)
       integer,intent(out)::code
       logical,intent(in)::wellc
-      real(wp)::lam(3),r(3,3),v(6),gp(3),ga(3),dq
+      real(wp)::lam(3),r(3,3),v(6),gp(3),ga(3),dq,ze
       dw=0;code=0
       if(z==0.0_wp)return
+      ! Round 20261124 (opt-in ASYMPTOTIC): below alpha* the field phi = dw/dz / (2z) is
+      ! evaluated at (w, alpha*) -- its regular limit, see module_config. 2z stays exact.
+      ze=z
+      if(wellc.and.trim(this%cfg%junction_seal_alpha0)=='ASYMPTOTIC')then
+        if(z*z<this%cfg%junction_seal_alpha0_threshold)ze=sqrt(this%cfg%junction_seal_alpha0_threshold)
+      endif
       if(wellc)then
-        call t1_eig(t1s_onzp(w,z),th,cid,lam,r,v,gp,ga,code)
+        call t1_eig(t1s_onzp(w,ze),th,cid,lam,r,v,gp,ga,code)
       else
         call t1_eig(t1s_onz(w,z),th,cid,lam,r,v,gp,ga,code)
       endif
