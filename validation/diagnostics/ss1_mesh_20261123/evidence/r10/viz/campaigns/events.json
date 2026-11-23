@@ -1,0 +1,149 @@
+{
+ "series": {
+  "CSPW_N51": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/CSPW_P250_N51",
+   "interval_s": [
+    0.0,
+    64.49318901260187
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.806852759837284,
+     "t_last_H4_s": 28.68185275983728,
+     "t_refined_estimate_s": 28.704932443143345
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 35.48811896527736,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 57.07361896527769,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 64.1986189652778,
+     "t_last_H4_s": 64.0736189652778,
+     "t_refined_estimate_s": 64.08279518171581
+    }
+   ]
+  },
+  "CSPWA_N101": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/CSPWA_P250_N101",
+   "interval_s": [
+    0.0,
+    65.01261863212473
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.431852759837277,
+     "t_last_H4_s": 28.306852759837277,
+     "t_refined_estimate_s": 28.33720717980834
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 36.26117103107121,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 58.05005665678085,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 64.67505665678095,
+     "t_last_H4_s": 64.55005665678095,
+     "t_refined_estimate_s": 64.64845774926562
+    }
+   ]
+  },
+  "CSPW_N201": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/CSPW_P250_N201",
+   "interval_s": [
+    0.0,
+    35.36177235650733
+   ],
+   "termination": "ASSEMBLY",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.181852759837273,
+     "t_last_H4_s": 28.056852759837273,
+     "t_refined_estimate_s": 28.16156365562715
+    }
+   ]
+  },
+  "ASY_N201_r9": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASY_P250_N201",
+   "interval_s": [
+    0.0,
+    32.72049679050988
+   ],
+   "termination": "PREPARE_DISSIPATION",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.181852759837273,
+     "t_last_H4_s": 28.056852759837273,
+     "t_refined_estimate_s": 28.161563655647782
+    }
+   ]
+  }
+ },
+ "animations": {},
+ "spacetime": {
+  "CSPW_N51": {
+   "files": {
+    "p": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPW_N51_p_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPW_N51_p_pyvista.png"
+    ],
+    "alpha": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPW_N51_alpha_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPW_N51_alpha_pyvista.png"
+    ]
+   },
+   "snapshots": 123,
+   "t_last": 64.49318901260187
+  },
+  "CSPWA_N101": {
+   "files": {
+    "p": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPWA_N101_p_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPWA_N101_p_pyvista.png"
+    ],
+    "alpha": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPWA_N101_alpha_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPWA_N101_alpha_pyvista.png"
+    ]
+   },
+   "snapshots": 124,
+   "t_last": 65.01261863212473
+  },
+  "CSPW_N201": {
+   "files": {
+    "p": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPW_N201_p_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPW_N201_p_pyvista.png"
+    ],
+    "alpha": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPW_N201_alpha_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r10/viz/campaigns/spacetime_CSPW_N201_alpha_pyvista.png"
+    ]
+   },
+   "snapshots": 65,
+   "t_last": 35.36177235650733
+  }
+ }
+}

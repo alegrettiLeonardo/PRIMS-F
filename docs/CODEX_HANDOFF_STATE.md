@@ -1,4 +1,60 @@
+## Atualização: derivada Chexal exata, Fanning por trechos, términos SS1, 23/11/2026 (rodada 10)
+
+Relatório: [PRIMSF_CHEXAL_ROE_FANNING_H7_QUALIFICATION.md](PRIMSF_CHEXAL_ROE_FANNING_H7_QUALIFICATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` e PR #5 intocados. Evidência bruta em `RES/r10`.
+
+- **Opções novas (default byte-idêntico, §8 do relatório):**
+  - `chexal_derivative='COMPLEX_STEP'`: derivada exata, por passo complexo, do resíduo Chexal cocorrente
+    em `chexal_derivatives_si`. É o ponto único para células, caminho de Roe, Jacobianos e junção.
+    - Quinas exatas continuam recusadas.
+    - Ramos não suportados usam o FD original.
+  - `junction_t1_acoustic_curve='PIECEWISE'`: curva acústica T1 do duto com evento na troca de regime do
+    fechamento estratificado (Re 2000/2200/2300).
+- **P0.1 PASS:** com CS, α\* ≤ 1e-10 é bit a bit igual ao DIRECT; α\* = 1e-8 muda ≤ 1,6e-12.
+  ASYMPTOTIC é redundante. **Use CS + DIRECT.**
+- **P0.2 PASS:**
+  - 0/5727 falhas da derivada (FD: 27);
+  - CS × FD ≤ 1,9e-9; × mpmath ~1e-13 SI.
+  - \|A\| = R\|Λ\|R⁻¹ explícito: NOT_VERIFIED (montagem inalterada).
+- **P0.3:**
+  - **9323 eliminado.** No checkpoint real de 32,72 s, a face 204 falha com FD (1323) e passa com CS.
+  - N201 passa 32,72 s (DIRECT e ASYMPTOTIC). Até ali, coincide com a rodada 9 a 2e-8 Pa.
+  - **Novo término N201 35,36–35,41 s (ASSEMBLY 2070):**
+    - Patamar ‖R‖ ≈ 1,0–1,6e-10 > `tol_res`.
+    - O solver escala para o Jacobiano completo FD, que não deriva em U₂ = 1,8e-22: célula 204, sob a ponte
+      H7; passo < `step_min`.
+    - Confirmado na fixture: congelado converge, completo falha.
+- **P0.4 PASS:** Fanning em Re = 2300 contínua com quina (f′ +1,344e-5 → −1,547e-6). O salto de 5,5 Pa era da
+  curva acústica linearizada.
+- **P0.5 PASS:**
+  - Fixture H4: salto 1,965e-2 → 3,4e-9; uma raiz.
+  - N51 passa 53,98 s: SEAL 28,70 → PEN 35,49 → BLOW 57,07 → SEAL 64,08 s; T = 35,39 s,
+    Δp_base = 39,0 kPa.
+- **Términos N51/N101 (64,49 / 65,01 s):** recusa Chexal 1071 da contracorrente inclinada, com u_l → 0 em
+  θ = 72,7°. **P2 BLOCKED** (sem dados); Baliño NOT_VERIFIED (só o intervalo de partida).
+- **P1.1 (δp/δρ) e P1.2 (MUSCL implícito):** não integrados (NOT_VERIFIED).
+- **P1.3:** parcial (malha); Δt NOT_VERIFIED.
+- **Ferramenta:** `make_deck.py` editava o comentário de proveniência em decks re-derivados (`out_dir`,
+  `initial_u_file`, `time_dim` perdidos). Corrigido.
+  - A afirmação da rodada 9 ("9323 não se reproduz congelado") foi retirada: a varredura era do estado t = 0.
+  - `runs/CSPWA_P250_N201` foi sobrescrito, preservado como `.overwritten_by_probe_20261123` e regenerado.
+- **Diagnóstico novo:** `PRIMS_ASSEMBLY_FAIL_OUT` e `face_diff_last` (somente escrita).
+- **Regressões PASS:**
+  - Fortran 31/31, Python 123, CLI 8/8;
+  - default byte-idêntico ao `cf746ef` (N51 0–20 s);
+  - com CS, arredondamento (≤ 7,6e-10 Pa);
+  - com PIECEWISE, ≤ 1,6e-2 Pa desde t = 0 (indicador não isolado).
+- **Próximo passo:**
+  1. Derivada exata (CS/analítica) da face no Jacobiano completo, em ∂/∂U₂ com U₂ → 0.
+  2. Patamar de resíduo ≈ `tol_res` em células quase líquidas: integrar as incógnitas δp/δρ (protótipo
+     da rodada 7, ~3500×), com a fixture N101_dt0.25 como aceite.
+  3. Fechamento de contracorrente inclinada (dados), para passar do 1º intervalo.
+  4. Refinamento em Δt com CS + PIECEWISE.
+
 ## Atualização: limite Chexal α → 0, junção H4/H7, MUSCL isolado, 24/11/2026 (rodada 9)
+
+> **Correção (rodada 10):** a frase "não se reproduz no estado congelado" sobre o 9323 está errada. A
+> varredura usou o estado t = 0 por um defeito de `make_deck.py`. Refeita, ela se reproduz (face 204).
 
 Relatório: [PRIMSF_CHEXAL_ASYMPTOTIC_H7_MUSCL_QUALIFICATION.md](PRIMSF_CHEXAL_ASYMPTOTIC_H7_MUSCL_QUALIFICATION.md).
 Mesma branch/worktree; sem push/MR/merge; `main` e PR #5 intocados.

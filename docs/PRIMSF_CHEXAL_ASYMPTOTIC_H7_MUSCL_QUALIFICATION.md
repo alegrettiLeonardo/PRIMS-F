@@ -233,8 +233,13 @@ Eventos por passo aceito e SEAL refinado pela extrapolação de G_g* (`RES/r9/vi
     `status = 100 + code` (Jacobiano `DFduj` num nó de Gauss) → code 23 = 10 + CLOSURE_DERIVATIVE.
   - É o **mesmo mecanismo do §1.4** (teste por diferenças em α → 0), agora numa face Roe do riser (H7,
     α ≈ 1e-12 a 1e-15), fora da curva cinemática coberta pela opção.
-  - Não se reproduz no estado congelado (o checkpoint de 32,72 s passa nas 401 faces): a recuperação do
-    caminho de Roe usa os palpites de velocidade do solver (`ul_prev/ug_prev`), e o ruído muda.
+  - ~~Não se reproduz no estado congelado (o checkpoint de 32,72 s passa nas 401 faces): a recuperação do
+    caminho de Roe usa os palpites de velocidade do solver (`ul_prev/ug_prev`), e o ruído muda.~~
+    **Retirado na rodada 10:**
+    - a varredura usou o estado t = 0, por um defeito de `make_deck.py` em decks re-derivados;
+    - no checkpoint real, a face 204 falha com 1323;
+    - ver [PRIMSF_CHEXAL_ROE_FANNING_H7_QUALIFICATION.md](PRIMSF_CHEXAL_ROE_FANNING_H7_QUALIFICATION.md)
+      §3.1 e §11.
   - Próximo passo: tratamento de α < α* também na matriz de dissipação. Isso altera a dissipação numérica
     em O(α*^q) e exige qualificação própria.
 - **Convergência dos eventos:** só o 1º SEAL (rodada 8) está convergido em h e Δt. PEN existe em N51 e
