@@ -318,7 +318,10 @@ Todas as figuras declaram:
 
 - Binários em `RES/bin/`: `prims_f_r9_campaign` = `prims_f_r9_final` (SHA-256 `73685157…`).
 - Ferramentas offline: `RES/tools/chexal_alpha_scan`.
-- Commits: ver §11 (registrados após a criação).
+- Commits locais (sem push):
+  - `dc4829c`: opção `junction_seal_alpha0`, diagnósticos e ferramentas;
+  - `b9971e4`: relatório, handoff e evidência;
+  - HEAD: registro de hashes.
 
 ```bash
 D=validation/diagnostics/ss1_mesh_20261123; RES=~/Documentos/PRIMS-F-ss1-mesh-results-20261123
