@@ -1,0 +1,101 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/decks/P50_N51.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_cf746ef",
+ "limits": {
+  "max_wall_s": 14400.0,
+  "window_s": 1800.0,
+  "min_advance_s": 0.001
+ },
+ "wall_s": 480.01831248699455,
+ "wall_clock_incl_suspension_s": 480.01831340789795,
+ "last_monitor_time_s": 76.87136429214115,
+ "returncode": 3,
+ "verdict": "FAIL:NEWTON_GLOBALIZATION_FAILURE",
+ "solver_status": {
+  "status": "6000",
+  "reached_time_s": "7.6871364292141152E+01",
+  "requested_time_s": "1.3000000000000000E+02",
+  "accepted_steps": "676",
+  "rejected_steps": "42",
+  "last_rejection_status": "6000",
+  "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+  "cpu_seconds": "4.2199673500000000E+02",
+  "wall_seconds": "4.7356637321699998E+02",
+  "newton_iterations_total": "2072",
+  "jacobian_evaluations_total": "2072",
+  "residual_evaluations_total": "7419",
+  "linear_solves_total": "2072",
+  "backtrack_trials_total": "5347",
+  "junction_face_solves_total": "10099",
+  "junction_face_cpu_s": "3.550747E+02",
+  "junction_face_implicit_jacobians_total": "2072",
+  "junction_seal_map_evaluations_total": "571278",
+  "prepare_calls_total": "718"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.004,
+   4.431852759837296
+  ],
+  [
+   60.005,
+   14.306852759837254
+  ],
+  [
+   90.005,
+   23.431852759837206
+  ],
+  [
+   120.005,
+   32.93185275983735
+  ],
+  [
+   150.008,
+   43.55685275983752
+  ],
+  [
+   180.009,
+   51.55685275983764
+  ],
+  [
+   210.013,
+   56.55685275983772
+  ],
+  [
+   240.013,
+   61.306852759837795
+  ],
+  [
+   270.013,
+   67.3068527598379
+  ],
+  [
+   300.013,
+   69.99435275983794
+  ],
+  [
+   330.014,
+   74.21554555983793
+  ],
+  [
+   360.016,
+   75.99145650312113
+  ],
+  [
+   390.017,
+   76.86880494624666
+  ],
+  [
+   420.017,
+   76.87115929506211
+  ],
+  [
+   450.018,
+   76.87136360726335
+  ],
+  [
+   480.018,
+   76.87136429214115
+  ]
+ ]
+}

@@ -1,0 +1,14 @@
+{
+ "steady_run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/SS_N51",
+ "DeltaP_Pa": 250.0,
+ "w_m": 2.0,
+ "Lp_m": 57.39999999999997,
+ "c_gas_m_s": 343.0,
+ "cells": 102,
+ "integral_f_exact_m": 57.39999644180002,
+ "integral_f_projected_m": 57.39999644180005,
+ "projection_L2_relative": 0.012735400110876349,
+ "gas_inventory_relative_change": 0.000818473094954097,
+ "max_dp_cell_Pa": 250.0000000000014,
+ "definition": "Mesh-independent physical perturbation of a discrete stationary state (P0.3).\n\n  p(s,0) = p_ss,h(s) + DeltaP * f(s),   f(s) = (1 - tanh((s - Lp)/w)) / 2\n\nThe stationary state p_ss,h is the DISCRETE steady state of the same operator\non the same mesh (checkpoint of a large-dt backward-Euler run), so the only\nseed of the unstable mode is the declared perturbation (plus round-off).\nThe perturbation is thermodynamically admissible and EOS-consistent: at fixed\nalpha and phase velocities, rho_l = rho_l0 + (p - p_l0)/c_l^2 and\nrho_g = p/c_g^2 are affine in p, hence\n  dU1 = (1-alpha) dp/c_l^2,  dU2 = alpha dp/c_g^2,  dU3 = dU1 u_l + dU2 u_g\nis EXACTLY linear in dp; with the analytic cell mean of f the conservative\nprojection preserves the integral of dp exactly (no quadrature error).\nPhase velocities are those of the stationary fields (fields.csv, last\nsnapshot). For DeltaP = 0 the written U equals the checkpoint U bitwise.\n\n"
+}

@@ -1,3 +1,47 @@
+## Atualização: SS1 — malha, semente, piso H7, MUSCL, contracorrente, 23/11/2026 (rodada 7)
+
+Relatório: [PRIMSF_SS1_MESH_CONVERGENCE_MUSCL_COUNTERCURRENT.md](PRIMSF_SS1_MESH_CONVERGENCE_MUSCL_COUNTERCURRENT.md).
+Máquina `BRJGSD461043` (WSL `weg-linux`). Branch `implementation/ss1-mesh-muscl-countercurrent-20261123`,
+worktree `~/Documentos/PRIMS-F-ss1-mesh-20261123`, base `cf746ef`. `main` local = `origin/main` =
+`f3717dd` (fast-forward de `4572f95`). Sem push nem merge; PR #5 intocado. Evidência bruta:
+`~/Documentos/PRIMS-F-ss1-mesh-results-20261123/`.
+
+- **Git nesta máquina:** o WSL não alcança o GitHub (TLS reset). Use espelho no Windows
+  (`git clone --mirror`) e `git fetch <espelho> '+refs/heads/*:refs/remotes/origin/*'` no WSL.
+- **Ambiente:** gfortran 13.3.0, OpenBLAS (não MKL), 4 núcleos. Fortran 31/31, Python 123, CLI 8/8.
+  Reprodução da rodada 6 a ≤ 4,7e-10 Pa (0–20 s).
+- **P0.1:** as três campanhas da rodada 6 estão concluídas e versionadas em `cf746ef`. Os dados brutos
+  da máquina anterior são MISSING_REMOTE_EVIDENCE.
+- **P0.2/P0.3: a não convergência do primeiro selo é da semente, não do esquema.**
+  - A IC legada (EDO contínua amostrada) não é o equilíbrio discreto: desvio O(h) de 109/52/25 Pa.
+  - O estacionário discreto (Euler implícito, Δt = 1e4 s) existe e fica exatamente estacionário com
+    ΔP = 0 (150 s).
+  - Ele é linearmente instável: σ₁ ≈ 0,069 s⁻¹, T₁ ≈ 49,5 s, convergente em h.
+  - Com semente física (ΔP = 250 Pa, w = 2 m), o primeiro selo converge: 28,81/28,43/28,18 s
+    (N51/101/201), contra 53,2/94,4/96,6 s com a IC legada.
+  - Em Δt (N101): 29,17/28,43/28,08 s, ordem ≈ 1,05; limite estimado 27,4–27,8 s (± ≈ 1 s).
+  - Amplitude: 50 Pa sela um ciclo depois (67,6/67,9 s em N51/N101); 1000 Pa sela em 19,8 s.
+    O instante do selo salta por ciclos na amplitude da semente (evento de limiar).
+  - Modos curtos do riser são amortecidos numericamente (ordem 1 em h); os modos 2–3 tendem a instáveis
+    no limite. Afeta a convergência de ciclos. NOT_VERIFIED: limitação de Re λ em k → ∞.
+  - N401 não foi feito (custo do estacionário). Um intervalo SEAL→SEAL (N101): 36,24 s,
+    Δp_base 40,4 kPa (partida).
+  - A gaussiana de 1 % não importa (N51 sem ela: 53,06 s).
+- **Diagnóstico novo (opt-in, default byte-idêntico):** `PRIMS_LINEARIZATION_OUT=<arq>` com
+  `initial_u_file` escreve o Jacobiano do operador semidiscreto (LAG e FULL) e para.
+  `linear_spectrum.py` dá os autovalores.
+- **P0.4:** protótipo independente: incógnitas ρ − ρ_ref ou p reduzem o piso ≈ 3500×. Integração
+  NOT_VERIFIED.
+- **P1.1 BLOCKED:** o caminho implícito recusa `use_muscl`; não há MUSCL implícito.
+- **P1.3 BLOCKED:** fonte mais próxima Ghiaasiaan et al. 1995 (19 mm, 0–60° da vertical); insuficiente.
+- **Modo de falha novo pós-PEN** (P250_N51, 53,98 s): F₃* da face T1 53|54 descontínuo em U (≈ 11 Pa entre
+  iterados a 1e-9), com G_g* = 0,64 em H4. Mecanismo NOT_VERIFIED.
+- **Próximo passo:**
+  1. Campanhas de período e amplitude a partir de semente física (não da IC legada).
+  2. Investigar a descontinuidade da face T1 pós-PEN.
+  3. Integrar a incógnita deslocada (piso H7).
+  4. Fechamento de contracorrente inclinada (dados com D ≈ 50 mm).
+
 ## Atualização: qualificação numérica T1 + LIQUID_BRIDGE, Jacobiano implícito, 22/11/2026 (rodada 6)
 
 Relatório: [PRIMSF_T1_SEAL_JACOBIAN_PERFORMANCE_QUALIFICATION.md](PRIMSF_T1_SEAL_JACOBIAN_PERFORMANCE_QUALIFICATION.md).

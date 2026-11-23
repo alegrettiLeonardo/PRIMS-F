@@ -1,0 +1,1 @@
+OPERATOR_TERMINATED 2026-11-23T06:59:35-03:00: discrete steady state reached (monitor t=13171 s: mdot_g base=in=2.87144401724e-04 kg/s to 1e-12 rel.); fields snapshot t=10016.9 s and atomic checkpoint used for P0.3 ICs.

@@ -1,0 +1,23 @@
+release rc=0
+check_all rc=0
+afca0fcd2b10901df40b4604a19b98aed8abe3ce827513b633da0e9869954fc4  bin/prims_f
+630077372f37b36964babb4c27ea632ae894aa3db64c0c9e665374bfd8111c6c  bin/prims_f_check_all
+make test rc=0
+PASS: test_junction_t1
+PASS: test_junction_seal
+PASS: 31/31 tests; summary: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/tmp/unit_tests/summary.json
+python rc=0
+Ran 123 tests in 0.392s
+
+OK
+CLI total=8 failed=0
+IDENTICAL monitor.csv
+IDENTICAL conservation.csv
+IDENTICAL fields.csv
+IDENTICAL boundary_conditions.csv
+IDENTICAL junction_transmission.csv
+IDENTICAL momentum_ledger.csv
+IDENTICAL checkpoint.dat
+IDENTICAL rejected_proposals.csv
+IDENTICAL steps 1-12
+IDENTICAL closure_contract (except input_file)
