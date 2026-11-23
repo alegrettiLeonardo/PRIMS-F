@@ -1,0 +1,14 @@
+{
+ "series": {},
+ "animations": {
+  "N201": {
+   "gif": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/anim/ss1_3d_N201_alpha.gif",
+   "mp4": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/anim/ss1_3d_N201_alpha.mp4",
+   "snapshots": 124,
+   "t_first": 0.0,
+   "t_last": 65.31723651273337,
+   "pngs": 11
+  }
+ },
+ "spacetime": {}
+}

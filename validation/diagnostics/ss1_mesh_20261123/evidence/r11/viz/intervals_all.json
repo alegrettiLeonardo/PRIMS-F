@@ -1,0 +1,97 @@
+{
+ "N51": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASM_N51_dt0.125",
+  "t_end_s": 64.49395969469116,
+  "seals_s": [
+   28.806852759837284,
+   64.16232332684446
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 28.806852759837284,
+    "t_next_seal_s": 64.16232332684446,
+    "T_s": 35.355470567007174,
+    "dp_riser_base_Pa": 39025.93475781614,
+    "dp_inlet_Pa": 38798.92315717193,
+    "p_riser_base_max_Pa": 303787.254525825,
+    "p_riser_base_min_Pa": 264761.31976800883
+   }
+  ]
+ },
+ "N101_dt0.125": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASM_N101_dt0.125",
+  "t_end_s": 65.01176741617148,
+  "seals_s": [
+   28.431852759837277,
+   64.68649472583272
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 28.431852759837277,
+    "t_next_seal_s": 64.68649472583272,
+    "T_s": 36.25464196599544,
+    "dp_riser_base_Pa": 40415.782207159034,
+    "dp_inlet_Pa": 40170.63243734735,
+    "p_riser_base_max_Pa": 304068.07251499407,
+    "p_riser_base_min_Pa": 263652.29030783504
+   }
+  ]
+ },
+ "N201": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASM_N201_dt0.125",
+  "t_end_s": 65.31723651273337,
+  "seals_s": [
+   28.181852759837273,
+   65.02747754913376
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 28.181852759837273,
+    "t_next_seal_s": 65.02747754913376,
+    "T_s": 36.845624789296494,
+    "dp_riser_base_Pa": 41204.76886498992,
+    "dp_inlet_Pa": 40952.59552639586,
+    "p_riser_base_max_Pa": 304237.7030720658,
+    "p_riser_base_min_Pa": 263032.93420707586
+   }
+  ]
+ },
+ "N101_dt0.25": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASM_N101_dt0.25",
+  "t_end_s": 64.74339768564647,
+  "seals_s": [
+   29.16925788279853,
+   64.21801160849802
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 29.16925788279853,
+    "t_next_seal_s": 64.21801160849802,
+    "T_s": 35.048753725699484,
+    "dp_riser_base_Pa": 38557.11548147409,
+    "dp_inlet_Pa": 38281.121285805275,
+    "p_riser_base_max_Pa": 303866.0921876348,
+    "p_riser_base_min_Pa": 265308.9767061607
+   }
+  ]
+ },
+ "N101_dt0.0625": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASM_N101_dt0.0625",
+  "t_end_s": 65.17240187290007,
+  "seals_s": [
+   28.07623686334767,
+   64.93119583344037
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 28.07623686334767,
+    "t_next_seal_s": 64.93119583344037,
+    "T_s": 36.854958970092696,
+    "dp_riser_base_Pa": 41322.994360754965,
+    "dp_inlet_Pa": 41098.69008222164,
+    "p_riser_base_max_Pa": 304161.2421552314,
+    "p_riser_base_min_Pa": 262838.24779447645
+   }
+  ]
+ }
+}

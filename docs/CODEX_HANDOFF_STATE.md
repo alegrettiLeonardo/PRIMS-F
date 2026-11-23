@@ -1,3 +1,43 @@
+## Atualização: proveniência, Jacobiano global, Chexal/Roe/PIECEWISE, SS1 até a recusa, 23/11/2026 (rodada 11)
+
+Relatório: [PRIMSF_R11_PROVENANCE_GLOBAL_JACOBIAN_H7_QUALIFICATION.md](PRIMSF_R11_PROVENANCE_GLOBAL_JACOBIAN_H7_QUALIFICATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` e PR #5 intocados. Evidência em `RES/r11` e `evidence/r11`.
+
+- **P0.1 PASS:** 43/43 decks classificados pelo que o **solver lê** (`PRIMS_PARSE_ONLY_OUT`): 34 VALID (só `out_dir`
+  de sondas) e 9 INVALID → REPRODUCED.
+  - Correções da rodada 9: segmento N101 (23/2001 falhas DIRECT; continuidade 1,6e-12) e retirada de "9323 não
+    reproduz congelado".
+  - Proteções: `make_deck.py` verifica o corpo e gera manifesto; `PRIMS_REFUSE_EXISTING_OUT`; `test_make_deck.py` (6).
+- **P0.2 PASS:** passo complexo ≤ 6e-14 contra 60 dígitos em todos os ramos (100 estados); quinas recusadas.
+  - Correção: α = 0 e α = 1 agora declinados (eram h-dependentes).
+- **P0.3 PASS:** 700 faces hiperbólicas (inclusive U₂ ~ 1e-22); \|A\| = R\|Λ\|R⁻¹ até cond(R)·ε (≤ 1e-9, cond ≤ 1,2e6).
+  - A secante é por quadratura, não exata (informativo).
+- **P0.4 PASS:** `newton_jacobian='ASSEMBLED'` (opt-in).
+  - A matriz montada é a derivada exata do resíduo LAGGED: 1203/1206 colunas validadas contra o resíduo
+    verdadeiro, mediana 8,4e-10, banda exata; 3 colunas U₂ ≤ 1,8e-19 não são resolúveis por diferenças em
+    dupla precisão.
+  - O 2070 vinha do flag FD "pegajoso" até a aceitação. Fixture passa; **N201 passa 35,41 s e chega a 65,32 s**
+    (recusa 1071).
+- **P1.1 PASS:** o PIECEWISE cruza Re_g = 2300 em t = 0 (traço em 2304,1).
+  - Erro de integração: LINEAR 66 Pa, PW 26 Pa contra a curva integral (`junction_t1_acoustic_substeps`, 1ª ordem).
+  - Depois do 1º passo: ≤ 1e-2 Pa.
+- **P0.5 (δp/δρ) e P1.2 (MUSCL): NOT_VERIFIED** (não integrados). Patamar H7 quantificado (≈ 4e-11 por quantum em
+  Δt = 0,0125 s).
+- **P1.3:** N51/N101/N201 (Δt 0,125) e N101 (Δt 0,25/0,0625) completam o 1º intervalo e param na recusa da
+  contracorrente inclinada (64,4–65,3 s).
+  - Δt = 0,5 está fora do regime assintótico (1º SEAL em 63,3 s).
+  - 1º SEAL: 28,705/28,337/28,162/28,088 s (N51→N401); em Δt: 29,050/28,337/28,035; ≈ 27,5 ± 0,3 s (indicativo).
+  - T e Δp do intervalo variam 1–2 % por nível.
+  - N401 em curso (`runs/ASM_N401_dt0.125`).
+- **P2 BLOCKED:** dados de contracorrente inclinada só com D = 19 mm (Ghiaasiaan 1995) ou só CCFL (50–51 mm).
+- **Regressões PASS:** 31/31, 123, CLI 8/8, deck 6/6; default byte-idêntico ao `cf746ef`; CS/PW bit a bit iguais
+  à rodada 10.
+- **Próximo passo:**
+  1. Incógnita δρ_l (patamar H7).
+  2. Fechamento de contracorrente inclinada (dados com D ≈ 50 mm).
+  3. MUSCL implícito.
+  4. Ciclo-limite e comparação com Baliño.
+
 ## Atualização: derivada Chexal exata, Fanning por trechos, términos SS1, 23/11/2026 (rodada 10)
 
 Relatório: [PRIMSF_CHEXAL_ROE_FANNING_H7_QUALIFICATION.md](PRIMSF_CHEXAL_ROE_FANNING_H7_QUALIFICATION.md).

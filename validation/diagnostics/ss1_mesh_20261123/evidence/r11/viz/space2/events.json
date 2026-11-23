@@ -1,0 +1,167 @@
+{
+ "series": {
+  "N51": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASM_N51_dt0.125",
+   "interval_s": [
+    0.0,
+    64.49395969469116
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.806852759837284,
+     "t_last_H4_s": 28.68185275983728,
+     "t_refined_estimate_s": 28.704932443143345
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 35.50473687780071,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 57.03732332684435,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 64.16232332684446,
+     "t_last_H4_s": 64.03732332684446,
+     "t_refined_estimate_s": 64.08371775262309
+    }
+   ]
+  },
+  "N101": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASM_N101_dt0.125",
+   "interval_s": [
+    0.0,
+    65.01176741617148
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.431852759837277,
+     "t_last_H4_s": 28.306852759837277,
+     "t_refined_estimate_s": 28.33720717980834
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 36.23429809342999,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 58.06149472583262,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 64.68649472583272,
+     "t_last_H4_s": 64.56149472583272,
+     "t_refined_estimate_s": 64.64736541784814
+    }
+   ]
+  },
+  "N201": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASM_N201_dt0.125",
+   "interval_s": [
+    0.0,
+    65.31723651273337
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.181852759837273,
+     "t_last_H4_s": 28.056852759837273,
+     "t_refined_estimate_s": 28.16156365562715
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 36.23168217199267,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 58.65247754913366,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 65.02747754913376,
+     "t_last_H4_s": 64.90247754913376,
+     "t_refined_estimate_s": 64.98074085456244
+    }
+   ]
+  },
+  "N401_partial": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/ASM_N401_dt0.125",
+   "interval_s": [
+    0.0,
+    30.336692466505944
+   ],
+   "termination": null,
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.181852759837273,
+     "t_last_H4_s": 28.056852759837273,
+     "t_refined_estimate_s": 28.088390834564
+    }
+   ]
+  }
+ },
+ "animations": {},
+ "spacetime": {
+  "N51": {
+   "files": {
+    "p": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N51_p_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N51_p_pyvista.png"
+    ],
+    "alpha": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N51_alpha_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N51_alpha_pyvista.png"
+    ]
+   },
+   "snapshots": 123,
+   "t_last": 64.49395969469116
+  },
+  "N101": {
+   "files": {
+    "p": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N101_p_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N101_p_pyvista.png"
+    ],
+    "alpha": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N101_alpha_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N101_alpha_pyvista.png"
+    ]
+   },
+   "snapshots": 124,
+   "t_last": 65.01176741617148
+  },
+  "N201": {
+   "files": {
+    "p": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N201_p_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N201_p_pyvista.png"
+    ],
+    "alpha": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N201_alpha_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r11/viz/space2/spacetime_N201_alpha_pyvista.png"
+    ]
+   },
+   "snapshots": 124,
+   "t_last": 65.31723651273337
+  }
+ }
+}

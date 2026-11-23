@@ -415,6 +415,11 @@ Execução: `RES/r10/env_final/summary.txt`, com o binário final = `prims_f_r10
 | `chexal_derivative='COMPLEX_STEP'` × default (mesmo caso) | difere em arredondamento: \|Δp_in\| ≤ 4,7e-10 Pa, \|Δp_base\| ≤ 7,6e-10 Pa, \|Δṁ_l\| ≤ 9e-14 kg/s; contrato registra a opção |
 | `junction_t1_acoustic_curve='PIECEWISE'` × default (mesmo caso) | difere desde t = 0: \|Δp_in\| ≤ 1,6e-2 Pa, \|Δṁ_l,base\| ≤ 1,1e-5 kg/s (≈ 1e-5 relativo), \|Δα_out\| ≤ 1,9e-7 |
 
+> **Rodada 11:** o indicador foi isolado. O traço do duto em t = 0 está em Re_g = 2304,1, e o salto
+> acústico inicial (≈ 1,3 kPa) cruza Re_g = 2300 e 2000. A diferença é erro de integração da onda de
+> partida (92 Pa em F₃\* só em t = 0; ≤ 1e-2 Pa depois). Ver
+> [PRIMSF_R11_PROVENANCE_GLOBAL_JACOBIAN_H7_QUALIFICATION.md](PRIMSF_R11_PROVENANCE_GLOBAL_JACOBIAN_H7_QUALIFICATION.md) §5.
+
 Sobre a diferença do PIECEWISE:
 - É compatível com o caminho acústico do duto cruzando um indicador de regime já no estado inicial legado
   (ver §5.1).
