@@ -1,0 +1,158 @@
+{
+ "FO_minmod_amp0.01_dt0.05": {
+  "newton_iterations": 4,
+  "final_residual": 3.530509218307998e-14,
+  "initial_residual": 0.11592200304057787,
+  "min_rho": 0.31387486421278066
+ },
+ "FO_minmod_amp0.01_dt0.005": {
+  "newton_iterations": 3,
+  "final_residual": 3.26405569239796e-14,
+  "initial_residual": 0.11592200304057787,
+  "min_rho": 0.3138622297067629
+ },
+ "FO_minmod_amp0.0001_dt0.05": {
+  "newton_iterations": 3,
+  "final_residual": 3.175237850427948e-14,
+  "initial_residual": 0.007542337182143754,
+  "min_rho": 0.31387486421272337
+ },
+ "FO_minmod_amp0.0001_dt0.005": {
+  "newton_iterations": 3,
+  "final_residual": 3.26405569239796e-14,
+  "initial_residual": 0.007542337182143754,
+  "min_rho": 0.3138622297067629
+ },
+ "MHR_mc_amp0.01_dt0.05": {
+  "newton_iterations": 4,
+  "final_residual": 3.558264793923627e-14,
+  "initial_residual": 0.12547464624457333,
+  "min_rho": 0.3138602878990301
+ },
+ "MHR_mc_amp0.01_dt0.005": {
+  "newton_iterations": 3,
+  "final_residual": 3.6453479124176624e-14,
+  "initial_residual": 0.12547464624457333,
+  "min_rho": 0.31386026315297844
+ },
+ "MHR_mc_amp0.0001_dt0.05": {
+  "newton_iterations": 3,
+  "final_residual": 2.2065682614424986e-14,
+  "initial_residual": 0.001255754092482908,
+  "min_rho": 0.3138602878990301
+ },
+ "MHR_mc_amp0.0001_dt0.005": {
+  "newton_iterations": 3,
+  "final_residual": 3.6453479124176624e-14,
+  "initial_residual": 0.001255754092482908,
+  "min_rho": 0.31386026315297844
+ },
+ "MEQ_mc_amp0.01_dt0.05": {
+  "newton_iterations": 40,
+  "final_residual": 1.5041747958299823e-07,
+  "initial_residual": 0.12542746583544812,
+  "min_rho": 0.31386025706785453
+ },
+ "MEQ_mc_amp0.01_dt0.005": {
+  "newton_iterations": 13,
+  "final_residual": 7.569500581894317e-13,
+  "initial_residual": 0.12542746583544812,
+  "min_rho": 0.3138602570679562
+ },
+ "MEQ_mc_amp0.0001_dt0.05": {
+  "newton_iterations": 40,
+  "final_residual": 5.138234282497933e-10,
+  "initial_residual": 0.0012539515369064391,
+  "min_rho": 0.31386025706786747
+ },
+ "MEQ_mc_amp0.0001_dt0.005": {
+  "newton_iterations": 13,
+  "final_residual": 5.665468094662174e-13,
+  "initial_residual": 0.0012539515369064391,
+  "min_rho": 0.3138602570679562
+ },
+ "MEQ_vanleer_amp0.01_dt0.05": {
+  "newton_iterations": 19,
+  "final_residual": 4.586886426238834e-13,
+  "initial_residual": 0.12727222687573242,
+  "min_rho": 0.313860257067867
+ },
+ "MEQ_vanleer_amp0.01_dt0.005": {
+  "newton_iterations": 12,
+  "final_residual": 7.539524560229438e-13,
+  "initial_residual": 0.12727222687573242,
+  "min_rho": 0.3138602570679562
+ },
+ "MEQ_vanleer_amp0.0001_dt0.05": {
+  "newton_iterations": 18,
+  "final_residual": 3.0142555118573e-13,
+  "initial_residual": 0.001272394491281359,
+  "min_rho": 0.313860257067867
+ },
+ "MEQ_vanleer_amp0.0001_dt0.005": {
+  "newton_iterations": 10,
+  "final_residual": 4.5130565951012613e-13,
+  "initial_residual": 0.001272394491281359,
+  "min_rho": 0.3138602570679562
+ },
+ "MEQ_minmod_amp0.01_dt0.05": {
+  "newton_iterations": 27,
+  "final_residual": 6.555866960411549e-13,
+  "initial_residual": 0.13341820723911618,
+  "min_rho": 0.31386025706786136
+ },
+ "MEQ_minmod_amp0.01_dt0.005": {
+  "newton_iterations": 9,
+  "final_residual": 5.344613640545504e-13,
+  "initial_residual": 0.13341820723911618,
+  "min_rho": 0.3138602570679564
+ },
+ "MEQ_minmod_amp0.0001_dt0.05": {
+  "newton_iterations": 24,
+  "final_residual": 8.778533455711113e-13,
+  "initial_residual": 0.0013338379789740173,
+  "min_rho": 0.31386025706786125
+ },
+ "MEQ_minmod_amp0.0001_dt0.005": {
+  "newton_iterations": 9,
+  "final_residual": 2.525757381022231e-13,
+  "initial_residual": 0.0013338379789740173,
+  "min_rho": 0.3138602570679564
+ },
+ "steady_MHR_mc_N25": {
+  "newton_iterations": 60,
+  "final_residual": 0.00040264421747365775,
+  "best_residual": 0.0004026437716712905,
+  "L1_error": 9.106677263925222e-05
+ },
+ "steady_MHR_mc_N100": {
+  "newton_iterations": 3,
+  "final_residual": 3.980149543281186e-14,
+  "best_residual": 3.980149543281186e-14,
+  "L1_error": 4.495124075905576e-06
+ },
+ "steady_MHR_mc_N400": {
+  "newton_iterations": 3,
+  "final_residual": 1.675118377342244e-13,
+  "best_residual": 1.675118377342244e-13,
+  "L1_error": 5.781276208416397e-07
+ },
+ "steady_MEQ_mc_N25": {
+  "newton_iterations": 60,
+  "final_residual": 3.026410272388702e-08,
+  "best_residual": 3.026410272388702e-08,
+  "L1_error": 8.612083262082848e-09
+ },
+ "steady_MEQ_mc_N100": {
+  "newton_iterations": 9,
+  "final_residual": 7.928241396726321e-13,
+  "best_residual": 7.928241396726321e-13,
+  "L1_error": 3.1195170890896406e-11
+ },
+ "steady_MEQ_mc_N400": {
+  "newton_iterations": 3,
+  "final_residual": 5.662987440091527e-13,
+  "best_residual": 5.662987440091527e-13,
+  "L1_error": 1.1952550060811972e-13
+ }
+}

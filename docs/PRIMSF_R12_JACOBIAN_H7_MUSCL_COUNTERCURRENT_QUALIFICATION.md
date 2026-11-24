@@ -1,5 +1,7 @@
 # PRIMS-F — Rodada 12: Jacobiano global, resíduo lagged × completo, Δt = 0,5 s, H7, PIECEWISE, MUSCL e contracorrente
 
+> **Errata (rodada 13):** (1) `u1_storage='DELTA'` é armazenamento compensado de U₁, não um 'incremento δρ'; o *two-sum* é exato só na soma com a palavra alta; o checkpoint não gravava a palavra baixa. (2) A extrapolação indicativa do §8.4 (27,4 s; 38,3 s; 43,5 kPa) ficou alta; ver [rodada 13](PRIMSF_R13_FULL_NEWTON_BDF2_MECHANISTIC_COUNTERCURRENT.md), §2.1 e §9.1.
+
 Rodada de 23–24/11/2026 — máquina `BRJGSD461043` (WSL `weg-linux`).
 
 - **Branch:** `implementation/ss1-mesh-muscl-countercurrent-20261123`; HEAD inicial `41f6776` (rodada 11: `92802b8`, `c6637b5`, `41f6776`).

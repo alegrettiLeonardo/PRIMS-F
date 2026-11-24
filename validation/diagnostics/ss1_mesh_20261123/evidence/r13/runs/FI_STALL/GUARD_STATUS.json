@@ -1,0 +1,63 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r13/decks/FI_STALL.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r13a",
+ "limits": {
+  "max_wall_s": 900.0,
+  "window_s": 240.0,
+  "min_advance_s": 0.0001
+ },
+ "wall_s": 270.0141650789883,
+ "wall_clock_incl_suspension_s": 270.0141658782959,
+ "last_monitor_time_s": 0.0,
+ "returncode": -15,
+ "verdict": "COST_STAGNATION",
+ "solver_status": {},
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.002,
+   0.0
+  ],
+  [
+   60.002,
+   0.0
+  ],
+  [
+   90.006,
+   0.0
+  ],
+  [
+   120.006,
+   0.0
+  ],
+  [
+   150.006,
+   0.0
+  ],
+  [
+   180.007,
+   0.0
+  ],
+  [
+   210.008,
+   0.0
+  ],
+  [
+   240.01,
+   0.0
+  ],
+  [
+   270.011,
+   0.0
+  ]
+ ],
+ "stagnation": {
+  "window_start_monotonic_s": 30.001530430978164,
+  "window_end_monotonic_s": 270.0107402879512,
+  "window_length_s": 240.00920985697303,
+  "sim_time_start_s": 0.0,
+  "sim_time_end_s": 0.0,
+  "advance_s": 0.0,
+  "min_advance_s": 0.0001,
+  "comparison": "advance_s < min_advance_s"
+ }
+}

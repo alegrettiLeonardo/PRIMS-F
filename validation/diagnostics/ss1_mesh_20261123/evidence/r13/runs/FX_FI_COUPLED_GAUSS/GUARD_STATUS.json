@@ -1,0 +1,51 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r13/decks/FX_FI_COUPLED_GAUSS.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r13e",
+ "limits": {
+  "max_wall_s": 600.0,
+  "window_s": 150.0,
+  "min_advance_s": 0.0001
+ },
+ "wall_s": 180.0090058700298,
+ "wall_clock_incl_suspension_s": 180.00900626182556,
+ "last_monitor_time_s": 0.0,
+ "returncode": -15,
+ "verdict": "COST_STAGNATION",
+ "solver_status": {},
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.004,
+   0.0
+  ],
+  [
+   60.005,
+   0.0
+  ],
+  [
+   90.005,
+   0.0
+  ],
+  [
+   120.007,
+   0.0
+  ],
+  [
+   150.007,
+   0.0
+  ],
+  [
+   180.007,
+   0.0
+  ]
+ ],
+ "stagnation": {
+  "window_start_monotonic_s": 30.004314153979067,
+  "window_end_monotonic_s": 180.00748259900138,
+  "window_length_s": 150.0031684450223,
+  "sim_time_start_s": 0.0,
+  "sim_time_end_s": 0.0,
+  "advance_s": 0.0,
+  "min_advance_s": 0.0001,
+  "comparison": "advance_s < min_advance_s"
+ }
+}

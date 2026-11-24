@@ -1,0 +1,39 @@
+{
+ "RS2_Blo_N51": {
+  "bitwise_identical_checkpoint": true,
+  "cells_differing": 0,
+  "max_abs_diff_U1_U2_U3_lo": [
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "max_rel_diff_U": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "steps": "24",
+  "status": "MAX_TIME_STEPS",
+  "final_p_base_diff_Pa": 0.0
+ },
+ "RS2_Bhi_N51": {
+  "bitwise_identical_checkpoint": false,
+  "cells_differing": 102,
+  "max_abs_diff_U1_U2_U3_lo": [
+   3.1086244689504383e-15,
+   7.15573433840433e-18,
+   1.0436096431476471e-14,
+   1.071247280595197e-16
+  ],
+  "max_rel_diff_U": [
+   6.945723324534307e-15,
+   5.064594255031765e-15,
+   1.0211243051872574e-14
+  ],
+  "steps": "24",
+  "status": "MAX_TIME_STEPS",
+  "final_p_base_diff_Pa": 5.820766091346741e-11
+ },
+ "configuration_at_restart": "7.0000000000000000E+00"
+}
