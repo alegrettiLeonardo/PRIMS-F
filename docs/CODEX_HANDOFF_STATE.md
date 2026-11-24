@@ -1,3 +1,39 @@
+## Atualização: Chexal em toda a faixa publicada e transmissão conservativa unificada, 24/11/2026 (rodada 15)
+
+Relatório: [PRIMSF_R15_CHEXAL_FULL_RANGE_UNIFIED_DRIFT_FLUX_QUALIFICATION.md](PRIMSF_R15_CHEXAL_FULL_RANGE_UNIFIED_DRIFT_FLUX_QUALIFICATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Commit bf53949 (ferramentas, evidência, relatório).
+**Nenhum arquivo de `scr/` mudou**: o binário do HEAD é o da rodada 14 (`ea3fddf7…`). Nenhuma corrida do solver foi lançada.
+
+- **P0.1 PASS.** `module_chexal_1992` confere com o artigo de 1992 a 3,8e-16 (18 536 estados) e com a listagem EPRI-PCLV de
+  Nemoto (2008, Ap. C) a 9,8e-15 fora de dois conjuntos de fronteira (j_g = 0 exato; j_l = 0 com j_g < 0). Não falta ramo
+  publicado aplicável a ar–água. Ferramentas: `chexal_ref.py`, `chexal_probe.f90`, `chexal_reference_compare.py`.
+- **P0.2 PASS.** A recusa 1071 ocorre exatamente em u_l = 0 (célula 94 de N51, 16,9° da vertical, α = 0,4296, j = 0,445 m/s).
+  Origem: restrição do artigo (contracorrente só vertical, p. 262) aplicada pela guarda do módulo. Fixture:
+  `r14/runs/A14_C2_CPL_N51` (`chexal_reversal.py`).
+- **A continuação do código EPRI não serve:** C3 vale 2 em j_l = 0 (Eq. 3-34) e ~1 para j_l < 0 (Eq. 3-36); a transição
+  ocupa |j_l| < 1e-3 m/s. 56 % da faixa de U3 abaixo da reversão fica em |u_l| < 2e-4 m/s e há três raízes logo acima. O
+  mesmo vale no tubo vertical.
+- **P0.3 BLOCKED: `CHEXAL_FULL_RANGE` não foi criado** (não há ramo original ausente; não dar esse nome a extrapolação).
+- **P0.4 PASS no cocorrente ascendente:** fórmula de dH/dj conferida a 2e-19; raiz única (mínimo de (dH/dj)/rho_l = 0,172);
+  gás puro recuperado em α → 1; 40 de 40 estados hiperbólicos. **Quina em α = 0,733** (L = 1): λ2 salta de 4,72 para 2,82 m/s.
+- **P0.5:** coeficientes médios de Nemoto mudam pouco o estacionário (−75 Pa na base) e muito o transiente (C0 local de 0,37
+  a 1,18; u_g muda até 0,40 m/s). Não eliminam a reversão. Só diagnóstico; nada no solver.
+- **P1.1 — correção da rodada 14:** a falha do Bendiksen em 56,8 s **não** é uma configuração transônica ausente. É a frente
+  de acumulação saindo da face e alagando a última célula do oleoduto: comprimento alagado igual em N51 e N101 no mesmo
+  instante (0,49 m aos 3 s); as duas recusam com a célula 87 % cheia; o "s = −4,9 m/s" é u_g do fechamento estratificado
+  avaliado na média da célula (pelo balanço a frente anda a 0,65 m/s). Baliño et al. (2010) dão x_max = 2,92 m neste caso.
+- **Referências:** Bendiksen conferido no PDF de Baliño et al. (2010), Eqs. 32–36: PASS. A listagem original (Nemoto, Ap. B)
+  **interpola entre Fr = 3,495 e 3,505**; o salto é da forma impressa. SS1 = caso 2 da Tabela 3 de 2010 (85,6 s; 0,51 bar;
+  modelo publicado 80,4 s e 0,22 bar). As vazões de gás dos casos A–E de Nemoto são ~3x as de 2010 (inferência das tabelas).
+- **Invalidado:** `r13/p03/OP_STALL_h1e-7.csv` e `OP_STALL_h1e-5.csv` (`evidence/r15/invalidated_r13.json`).
+- **Não feito:** P1.2 (só projeto), P1.3, P1.4 (Newton com fase evanescente; reinício do BDF2), P2 (nenhuma campanha),
+  curvas de Hugoniot do P1.1, animações.
+- **Não fazer:** derivar uma "H8" na face; relaxar o teste de Lax; usar a continuação EPRI em contracorrente inclinada;
+  tratar a média de Nemoto como correlação local; usar as vazões de gás de Nemoto (2008) nos casos A–E.
+- **Próximo passo:** troca de regime por célula no oleoduto pela Eq. (15) de Burr (estratificado → deriva), opcional e
+  experimental, para a frente andar pela malha; qualificar com `p05/U_ben_fail_old.txt`. Pendências: velocidade de qualquer
+  sinal no detector, as duas formas da Eq. (15), face interna entre fechamentos diferentes, regra de retorno.
+
 ## Atualização: Bendiksen, junção genérica T1/H4/H7 e ciclos SS1, 24/11/2026 (rodada 14)
 
 Relatório: [PRIMSF_R14_BENDIKSEN_GENERIC_JUNCTION_SS1_QUALIFICATION.md](PRIMSF_R14_BENDIKSEN_GENERIC_JUNCTION_SS1_QUALIFICATION.md).
