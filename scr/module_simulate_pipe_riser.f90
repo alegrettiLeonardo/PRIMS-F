@@ -9,7 +9,7 @@ module module_simulate_pipe_riser
   use module_closure_law, only: CdUd_bhagwat
   use module_single_phase,only:global_single_phase,single_phase_assemble,single_phase_face,single_phase_boundary,PHASE_TRANSITION_REQUIRED,PHASE_INVALID
   use module_active_set, only: active_set_direction
-  use module_flow_regime, only: burr15_result_t,burr15_stability,BURR15_NOT_EVALUATED
+  use module_flow_regime, only: burr15_result_t,burr15_stability,BURR15_NOT_EVALUATED,stratified_stability_margin
   use module_jacobian, only: DFduj
   use module_roe_solver, only: roe_solver_t,roe_absA_from_A
   use module_time_step, only: time_integrator_t
@@ -93,6 +93,10 @@ module module_simulate_pipe_riser
   ! H7 solution of the seal face (the front is a compressive shock only while it is positive),
   ! with alpha and u_g of U_L1; NaN after any other exit.
   real(wp),save,public :: junction_seal_lax_last(3)=0
+  ! Round 16 (closure_selection='DYNAMIC_BURR'): closure ID of every pipe cell (cell index, dummies
+  ! included). Allocated only in that mode; otherwise cell_closure is the fixed rule, unchanged.
+  integer,allocatable,save,public :: dyn_closure(:)
+  integer,save,public :: regime_updates_total=0,regime_inconsistent_steps=0,regime_changes_total=0
   ! Diagnostic (write-only, round 14): with PRIMS_SEAL_LAX_OUT set (main opens the unit), one
   ! line per accepted step: step, t(s), configuration, front speed (m/s), Lax margin
   ! lambda_2(U_L1) - s (m/s), alpha and u_g (m/s) of U_L1.
@@ -224,8 +228,49 @@ contains
     in_pipe=theta<0.0_wp
     if(theta==0.0_wp.and.present(i).and.this%cfg%N_pipe>0)in_pipe=i<=this%cfg%num_dummy_cells+this%cfg%N_pipe
     cid=this%cfg%closure_riser
-    if(in_pipe)cid=this%cfg%closure_pipe
+    if(in_pipe)then
+      cid=this%cfg%closure_pipe
+      if(present(i).and.allocated(dyn_closure))then
+        if(i>=1.and.i<=size(dyn_closure))cid=dyn_closure(i)
+      endif
+    endif
   end function cell_closure
+
+  subroutine dynamic_regime_probe(this,U,ids,margin,nchanged)
+    !! Round 16: closure of every physical pipe cell as a function of its conservative state.
+    !! The STRATIFIED candidate is recovered from U (closure 1); the cell is stratified while the
+    !! candidate exists and its stability margin ug**2 - ucrit**2 is negative, and uses
+    !! closure_pipe_drift otherwise. One state function serves both directions of the transition;
+    !! no history, hysteresis or state modification. A single-phase cell keeps the stratified ID.
+    class(pipeline_riser_simulator_t),intent(in)::this
+    real(wp),intent(in)::U(:,:)
+    integer,intent(out)::ids(:),nchanged
+    real(wp),intent(out)::margin(:)
+    real(wp)::v(6),f(3),s(3),a(3,3),ds(3,3),m
+    integer::i,code,form,st
+    form=1
+    if(trim(this%cfg%burr_criterion)=='BURR53')form=2
+    if(trim(this%cfg%burr_criterion)=='PRINTED')form=3
+    ids=this%cfg%closure_pipe;margin=ieee_value(0.0_wp,ieee_quiet_nan);nchanged=0
+    do i=this%cfg%num_dummy_cells+1,this%cfg%num_dummy_cells+this%cfg%N_pipe
+      call this%point_state(U(i,:),this%cfg%thetav(i),v,f,s,a,ds,code,.false.,1)
+      if(code/=0)then
+        ids(i)=this%cfg%closure_pipe_drift
+      else
+        m=stratified_stability_margin(v(1),v(6)*this%cfg%omega_u,v(2)*this%cfg%omega_rho,v(3)*this%cfg%omega_rho, &
+          this%cfg%thetav(i),this%cfg%D_H,this%cfg%G,form,st)
+        margin(i)=m
+        if(st==0)then
+          if(m>=0.0_wp)ids(i)=this%cfg%closure_pipe_drift
+        else if(st/=2)then
+          ids(i)=this%cfg%closure_pipe_drift
+        endif
+      endif
+      if(allocated(dyn_closure))then
+        if(ids(i)/=dyn_closure(i))nchanged=nchanged+1
+      endif
+    enddo
+  end subroutine dynamic_regime_probe
 
   subroutine point_state(this,U,theta,v,F,S,A,dS,status,need_jac,closure_id,u1_lo)
     class(pipeline_riser_simulator_t),intent(in)::this
@@ -2343,6 +2388,11 @@ contains
     real(wp)::next_output,next_field,last_print,wall0,wall1,remaining,dt_next
     integer::lo,hi,n,step,it,code,ls,info,maxsteps,rej,unitmon,unitfield,unitstat,i,k,lastcode,finstatus,unitt1
     logical::accepted,converged,requested_full_jac,diagnose_burr15
+    logical::dynamic_on,regime_hold
+    integer::unitregime,regime_updates_step,nchg,first_drift
+    integer,allocatable::regime_new(:)
+    real(wp),allocatable::regime_margin(:)
+    real(wp)::regime_maxm
     integer::unitburr15,unitsteps,unitmass,unittrials,unitbc,ib,initial_flux_status,unitmom
     real(wp)::next_checkpoint_s
     integer::last_trial_status,last_trial_index,last_backtrack
@@ -2427,6 +2477,17 @@ contains
     if(diagnose_burr15)then
       open(newunit=unitburr15,file=trim(this%cfg%out_dir)//'/burr15.csv',status='replace')
       write(unitburr15,'(a)') 'time_s,s_m,closure_id,status,hL_over_D,ug2_m2_s2,ug2_critical_m2_s2,margin_m2_s2,unstable'
+    endif
+    dynamic_on=trim(this%cfg%closure_selection)=='DYNAMIC_BURR'
+    regime_hold=.false.;regime_updates_step=0;nchg=0
+    if(allocated(dyn_closure))deallocate(dyn_closure)
+    if(dynamic_on)then
+      allocate(dyn_closure(this%cfg%num_dummy_cells+this%cfg%N_pipe),regime_new(this%cfg%num_dummy_cells+this%cfg%N_pipe), &
+        regime_margin(this%cfg%num_dummy_cells+this%cfg%N_pipe))
+      dyn_closure=this%cfg%closure_pipe
+      regime_updates_total=0;regime_inconsistent_steps=0;regime_changes_total=0
+      open(newunit=unitregime,file=trim(this%cfg%out_dir)//'/regime.csv',status='replace')
+      write(unitregime,'(a)')'step,time_s,n_drift,first_drift_cell,updates_in_step,consistent,max_margin_stratified_m2_s2,regimes'
     endif
     if(this%cfg%momentum_ledger)then
       ! P0.5 (opt-in): integral momentum balance of the ACCEPTED steps, same state,
@@ -2515,6 +2576,15 @@ contains
     do while(tcur<T.and.step<maxsteps.and.finstatus==0)
       remaining=T-tcur;dt=min(dt,remaining,this%max_dt)
       old=U;trial=U;accepted=.false.;converged=.false.;it_picard=0
+      if(dynamic_on)then
+        ! regimes of the accepted state, unless this pass repeats the step with the regimes of
+        ! its converged state (regime_hold)
+        if(.not.regime_hold)then
+          call dynamic_regime_probe(this,U,regime_new,regime_margin,nchg)
+          dyn_closure=regime_new;regime_changes_total=regime_changes_total+nchg;regime_updates_step=0
+        endif
+        regime_hold=.false.
+      endif
       if(allocated(ulo))then
         ulo_old=ulo;ulo_trial=ulo
       endif
@@ -2747,6 +2817,19 @@ contains
         endif
         cycle
       endif
+      if(dynamic_on)then
+        call dynamic_regime_probe(this,trial,regime_new,regime_margin,nchg)
+        if(nchg>0.and.regime_updates_step<this%cfg%regime_max_updates)then
+          ! The converged state asks for other regimes than the ones used. The SAME step is solved
+          ! again from the accepted state with the regimes of the converged state; the residual
+          ! that accepts a step is always the complete one for the regimes in use.
+          dyn_closure=regime_new;regime_changes_total=regime_changes_total+nchg
+          regime_updates_step=regime_updates_step+1;regime_updates_total=regime_updates_total+1
+          regime_hold=.true.
+          cycle
+        endif
+        if(nchg>0)regime_inconsistent_steps=regime_inconsistent_steps+1
+      endif
       U=trial;call apply_ghost_cells(U,this%cfg%num_dummy_cells)
       if(allocated(ulo))ulo=ulo_trial
       if(bdf2_on)then
@@ -2832,6 +2915,19 @@ contains
       call cpu_time(cpu_now);call system_clock(clock_now)
       elapsed_wall=ieee_value(0.0_wp,ieee_quiet_nan)
       if(clock_rate>0)elapsed_wall=real(clock_now-clock_start,wp)/real(clock_rate,wp)
+      if(dynamic_on)then
+        first_drift=0;regime_maxm=-huge(1.0_wp)
+        do i=lo,lo+this%cfg%N_pipe-1
+          if(dyn_closure(i)/=this%cfg%closure_pipe)then
+            if(first_drift==0)first_drift=i-lo+1
+          else if(ieee_is_finite(regime_margin(i)))then
+            regime_maxm=max(regime_maxm,regime_margin(i))
+          endif
+        enddo
+        write(unitregime,'(i0,",",es24.16,3(",",i0),",",l1,",",es24.16,",",*(i1))')step,tcur*this%cfg%omega_t, &
+          count(dyn_closure(lo:lo+this%cfg%N_pipe-1)/=this%cfg%closure_pipe),first_drift,regime_updates_step,nchg==0, &
+          regime_maxm,dyn_closure(lo:lo+this%cfg%N_pipe-1)
+      endif
       write(unitsteps,'(i0,2(",",es24.16),2(",",i0),",",es24.16,6(",",i0),3(",",es24.16))') &
         step,tcur*this%cfg%omega_t,dt*this%cfg%omega_t,it,rej,norm,newton_iterations,jacobian_evaluations, &
         residual_evaluations,linear_solves,backtrack_trials,prepare_calls,cpu_now-wall0,cpu_now-cpu_previous,elapsed_wall
@@ -2872,11 +2968,17 @@ contains
     if(trim(this%cfg%junction_transmission)=='T1')close(unitt1)
     if(trim(this%cfg%newton_globalization)=='ACTIVE_SET')close(unitactive)
     if(diagnose_burr15)close(unitburr15)
+    if(dynamic_on)close(unitregime)
     open(newunit=unitstat,file=trim(this%cfg%out_dir)//'/run_status.txt',status='replace')
     write(unitstat,'(a,i0)') 'status=',finstatus
     write(unitstat,'(a,es24.16)') 'reached_time_s=',tcur*this%cfg%omega_t
     write(unitstat,'(a,es24.16)') 'requested_time_s=',T*this%cfg%omega_t
     write(unitstat,'(a,i0)') 'accepted_steps=',step
+    if(dynamic_on)then
+      write(unitstat,'(a,i0)') 'regime_updates_total=',regime_updates_total
+      write(unitstat,'(a,i0)') 'regime_inconsistent_steps=',regime_inconsistent_steps
+      write(unitstat,'(a,i0)') 'regime_cell_changes_total=',regime_changes_total
+    endif
     write(unitstat,'(a,i0)') 'rejected_steps=',rej
     write(unitstat,'(a,i0)') 'last_rejection_status=',lastcode
     write(unitstat,'(a,a)') 'termination_reason=',trim(termination_reason)

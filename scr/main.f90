@@ -62,6 +62,8 @@ program main
   integer :: junction_t1_acoustic_substeps
   character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation
   character(len=8) :: time_scheme, closure_geometry_cache
+  character(len=16) :: closure_selection, burr_criterion
+  integer :: closure_pipe_drift, regime_max_updates
   logical :: junction_seal_unqualified_riser
   real(wp), allocatable :: u1_lo_file(:)
   real(wp) :: lo_vals(4)
@@ -115,7 +117,8 @@ program main
                     junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
                     junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, &
                     newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
-                    roe_path_quadrature, time_scheme, bdf2_dissipation, closure_geometry_cache, junction_seal_unqualified_riser
+                    roe_path_quadrature, time_scheme, bdf2_dissipation, closure_geometry_cache, junction_seal_unqualified_riser, &
+                    closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -278,6 +281,10 @@ program main
   time_scheme = 'BE'
   bdf2_dissipation = 'EXTRAPOLATED'
   closure_geometry_cache = 'OFF'
+  closure_selection = 'FIXED'
+  burr_criterion = 'TAITEL_DUKLER'
+  closure_pipe_drift = 3
+  regime_max_updates = 4
   ! Round 13 (P1.3, exploratory only): lets the seal junction run with a riser closure it was
   ! NOT qualified for (anything but CHEXAL_1992). Every result of such a run is NOT_VERIFIED.
   junction_seal_unqualified_riser = .false.
@@ -453,6 +460,13 @@ program main
   case default
     error stop 'Unknown closure_geometry_cache: use OFF (default), MEMO or NEWTON (experimental)'
   end select
+  if(trim(closure_selection)/='FIXED'.and.trim(closure_selection)/='DYNAMIC_BURR') &
+    error stop 'Unknown closure_selection: use FIXED (default) or DYNAMIC_BURR (experimental)'
+  if(trim(burr_criterion)/='TAITEL_DUKLER'.and.trim(burr_criterion)/='BURR53'.and.trim(burr_criterion)/='PRINTED') &
+    error stop 'Unknown burr_criterion: use TAITEL_DUKLER (default), BURR53 or PRINTED'
+  if(trim(closure_selection)=='DYNAMIC_BURR'.and.(closure_pipe/=1.or.closure_pipe_drift<2.or.closure_pipe_drift>7)) &
+    error stop 'closure_selection=DYNAMIC_BURR needs closure_pipe=1 and closure_pipe_drift in 2..7'
+  if(regime_max_updates<0)error stop 'regime_max_updates must be >= 0'
   if(trim(newton_jacobian)=='ASSEMBLED'.and.(trim(dissipation_mode)=='FULLY_IMPLICIT'.or.jac_dissipation_fd)) &
     error stop 'newton_jacobian=ASSEMBLED requires dissipation_mode=LAGGED or PICARD and jac_dissipation_fd=.false.'
   if(trim(dissipation_mode)=='PICARD'.and.trim(newton_jacobian)/='ASSEMBLED') &
@@ -622,6 +636,10 @@ program main
   cfg%time_scheme = time_scheme
   cfg%bdf2_dissipation = bdf2_dissipation
   cfg%closure_geometry_cache = closure_geometry_cache
+  cfg%closure_selection = closure_selection
+  cfg%burr_criterion = burr_criterion
+  cfg%closure_pipe_drift = closure_pipe_drift
+  cfg%regime_max_updates = regime_max_updates
   if(allocated(u1_lo_file))cfg%u1_lo_init = u1_lo_file
   cfg%junction_seal_alpha0_threshold = junction_seal_alpha0_threshold
   cfg%momentum_ledger = momentum_ledger
@@ -825,6 +843,8 @@ program main
   if(trim(junction_seal_ijac_u2)/='RELATIVE')write(contract_unit,'(2a)')'junction_seal_ijac_u2=',trim(junction_seal_ijac_u2)
   if(trim(roe_path_quadrature)/='GAUSS')write(contract_unit,'(2a)')'roe_path_quadrature=',trim(roe_path_quadrature)
   if(trim(closure_geometry_cache)/='OFF')write(contract_unit,'(2a)')'closure_geometry_cache=',trim(closure_geometry_cache)
+  if(trim(closure_selection)/='FIXED')write(contract_unit,'(4a,2(a,i0))')'closure_selection=',trim(closure_selection), &
+    ' burr_criterion=',trim(burr_criterion),' closure_pipe_drift=',closure_pipe_drift,' regime_max_updates=',regime_max_updates
   if(junction_seal_unqualified_riser)write(contract_unit,'(a)')'junction_seal_unqualified_riser=T (NOT_VERIFIED: seal junction outside its qualified closures)'
   if(trim(time_scheme)/='BE')write(contract_unit,'(4a)')'time_scheme=',trim(time_scheme),' bdf2_dissipation=',trim(bdf2_dissipation)
   write(contract_unit,'(2a)')'newton_globalization=',trim(newton_globalization)

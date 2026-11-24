@@ -137,6 +137,16 @@ module module_config
     ! the wetted-angle inversion; bitwise identical results) or 'NEWTON' (MEMO + bracketed
     ! Newton converged to 4 ulp). See mod_void_helpers.
     character(len=8) :: closure_geometry_cache = 'OFF'
+    ! Round 16 (opt-in, EXPERIMENTAL): 'FIXED' (default) keeps one closure per section.
+    ! 'DYNAMIC_BURR': every pipe cell uses the stratified closure while the stratified candidate of
+    ! its conservative state exists and is stable (burr_criterion: 'TAITEL_DUKLER', 'BURR53' or
+    ! 'PRINTED'), and the drift-flux closure closure_pipe_drift otherwise. The conservative state is
+    ! never altered by a change of closure. regime_max_updates: re-solves of a step with the regimes
+    ! of its converged state before an inconsistent step is accepted and counted.
+    character(len=16) :: closure_selection = 'FIXED'
+    character(len=16) :: burr_criterion = 'TAITEL_DUKLER'
+    integer(i4) :: closure_pipe_drift = 3
+    integer(i4) :: regime_max_updates = 4
     ! Round 13 (experimental): time discretisation. 'BE' (legacy backward Euler) or 'BDF2'
     ! (variable-step BDF2; first step, restarts and changes of junction configuration use BE).
     character(len=8) :: time_scheme = 'BE'
