@@ -1,3 +1,54 @@
+## Atualização: Jacobiano global, resíduo lagged × completo, δρ no H7, PIECEWISE, MUSCL e contracorrente, 24/11/2026 (rodada 12)
+
+Relatório: [PRIMSF_R12_JACOBIAN_H7_MUSCL_COUNTERCURRENT_QUALIFICATION.md](PRIMSF_R12_JACOBIAN_H7_MUSCL_COUNTERCURRENT_QUALIFICATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Evidência em `RES/r12` e `evidence/r12`.
+Commits `422d82e` (código e ferramentas) e `2287da2` (relatório e evidência). Binário final = binário das campanhas
+(`00a1045f…`).
+
+- **Opções novas (todas opt-in; default byte-idêntico ao `cf746ef`):**
+  - `u1_storage='DELTA'`: U₁ = hi + lo (two-sum sem erro); o incremento δρ_l sobrevive ao arredondamento na
+    atualização de Newton, em R₁, na pressão, no incremento da dissipação e nos estados T1 da junção.
+    **Use nas campanhas.**
+  - `dissipation_mode='PICARD'`: ponto fixo na dissipação; aceita só com R(U; D(U)) ≤ `tol_res`. Requer `ASSEMBLED`.
+  - `junction_seal_ijac_u2='PRESSURE'`: passo de U₂ do Jacobiano implícito do selo escalado pela pressão.
+  - `junction_t1_acoustic_substeps < 0`: RK4 sem evento, só verificação cruzada.
+  - Diagnósticos: `PRIMS_JACOBIAN_FWD_OUT`, `PRIMS_FULL_RESIDUAL_OUT`; `deck_audit.py --all`.
+- **P0.1 PASS:** 19 células com U₂ < 1e-9 verificadas por diferença avançada admissível (h ≫ U₂).
+  - Células 203/204: 3,5e-8 / 3,1e-8.
+  - Célula 202 (1ª do riser) tinha um defeito real de 3,0e-3: o passo relativo de U₂ zerava a derivada do
+    Jacobiano implícito do selo. Com `PRESSURE`: 2,9e-6; J·v 6,6e-7 → 6,7e-9. Default inalterado.
+- **P0.2 PASS com qualificação:** o default converge o resíduo com dissipação congelada, R(U; D_k), não R(U; D(U)).
+  - ‖R_full‖ nos estados aceitos: 4e-5 … 2e-2 (∝ Δt^1,64).
+  - Contra o `FULLY_IMPLICIT` (N51, 0–45 s): ≤ 9,6 Pa até 28 s, ≤ 42 Pa depois; PEN 0,04 s. Isto é, ≤ 0,1 %.
+  - `PICARD` × `FULLY_IMPLICIT`: 2,4e-5 Pa. Mas o `PICARD` **falha em 53,05 s** (Δt colapsa; interrompido à mão).
+  - Newton totalmente acoplado (∂D/∂U analítico): NOT_VERIFIED.
+- **P0.3 PASS:** o 1º SEAL é evento de limiar. Com Δt = 0,5 s o Euler implícito reduz 8 % o modo dominante e
+  suprime os modos 2–3; a 1ª depressão de G_g\* só roça o zero (7,7e-4) e o selo fica para 63,45 s.
+  - Limiar de semente: ≈ 224 Pa (Δt 0,125) e ≈ 251 Pa (Δt 0,5). **A semente de 250 Pa está no limiar em Δt = 0,5.**
+  - 3 de 4 previsões confirmadas; a que falhou mostrou que o limiar não depende só do modo 1.
+- **P0.4 PASS (δρ); δp NOT_VERIFIED:** erro de pressão 2,45e-12 → 6,8e-16 (3628×).
+  - N201: 1572/311 passos, 2953 s → 581/34, 795 s. N401: 3833/822, 8428 s → 592/33, 962 s (8,8×).
+  - Mesma solução enquanto os passos coincidem (≤ 2,5e-7 Pa).
+- **P1.1 PASS:** Euler com evento e RK4 concordam a 5,7e-3 Pa; erro M = 1: −25,5 Pa na onda de partida; 1ª ordem;
+  contínua (3e-10); custo linear em M. M = 1 nas campanhas. Referência em precisão estendida: NOT_VERIFIED.
+- **P1.2 NOT_VERIFIED:** MUSCL não integrado. Protótipo isolado com vazão: ordem 2,00 de truncamento; erro do
+  equilíbrio discreto estagna em ≈ 5e-7 sem causa isolada.
+- **P1.3 BLOCKED:** sem relação de escorregamento medida perto de D = 52,5 mm a ≈ 17° da vertical (só CCFL em
+  50–51 mm; fração de vazio só em 19 mm).
+- **P2:** 1ª ordem em malha e em tempo no 1º intervalo SEAL → SEAL.
+  - `DELTA`, Δt 0,125: Δp na base 39,00 / 40,28 / 40,92 / 41,24 kPa e T 35,37 / 36,27 / 36,74 / 36,96 s (N51 → N401).
+  - Em Δt (N101): Δp 38,30 / 40,28 / 41,28 kPa (0,25 / 0,125 / 0,0625 s).
+  - Extrapolação indicativa: 1º SEAL ≈ 27,4 s; T ≈ 38,3 s; Δp ≈ 43,5 kPa. **O erro temporal é 5–6× o de malha.**
+  - **Ciclo-limite e Baliño: NOT_VERIFIED.** As 8 corridas param na recusa 1071, 0,3–0,6 s depois do 2º SEAL.
+    O intervalo medido é transiente de partida; não comparar com T_exp = 85,6 s / Δp_exp = 0,51 bar.
+- **Decks:** 57/57 sem parâmetro perdido (`deck_audit.py --all`); a auditoria completa rodou depois das campanhas.
+- **Regressões PASS:** 31/31, 123, CLI 8/8, deck 6/6; default byte-idêntico; `ASSEMBLED`/CS/PW bit a bit iguais.
+- **Próximo passo:**
+  1. Dados de fração de vazio em contracorrente inclinada (D ≈ 50 mm, 10–30° da vertical): único bloqueio do ciclo.
+  2. Erro temporal: Δt menor ou 2ª ordem no tempo.
+  3. Custo da face da junção (96 % da CPU em N51).
+  4. MUSCL implícito: isolar a estagnação do equilíbrio discreto.
+
 ## Atualização: proveniência, Jacobiano global, Chexal/Roe/PIECEWISE, SS1 até a recusa, 23/11/2026 (rodada 11)
 
 Relatório: [PRIMSF_R11_PROVENANCE_GLOBAL_JACOBIAN_H7_QUALIFICATION.md](PRIMSF_R11_PROVENANCE_GLOBAL_JACOBIAN_H7_QUALIFICATION.md).
