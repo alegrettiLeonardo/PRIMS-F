@@ -64,6 +64,8 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 | `regime_analysis.py OUT.json OUT.png L=RUN...` | Round 16: junction events, base pressure, gas flux through the junction face and extent of the non-stratified pipe zone (`regime.csv`) |
 | `regime_animation.py RUN OUT.gif T0 T1 DT [CONS.json]` | Round 16: animation of alpha along pipe and riser with the closure of every pipe cell; optional mass-balance check from `conservation.csv` |
 | Solver option (round 16, opt-in) | `closure_selection='DYNAMIC_BURR'` with `burr_criterion` (`TAITEL_DUKLER`, `BURR53`, `PRINTED`), `closure_pipe_drift` (2..7) and `regime_max_updates`; writes `regime.csv` |
+| `subcell_front_analysis.py OUT.json OUT.png RUNS [REF=RUN] LABEL=ID...` | Round 17: events of the tracked pipe front, position against the Rankine-Hugoniot integral and the liquid balance of Balino (2010), jump residuals, Lax margin, junction gas flux, mass balance (`front.csv`, `monitor.csv`) |
+| Solver option (round 17, opt-in, experimental) | `junction_front='SUBCELL'`: sharp liquid front tracked inside the pipe (sub-cell reconstruction, liquid cells, conservative remap at face crossings); `front_init_cell`, `front_init_offset` for restarts; writes `front.csv` |
 | `collect_evidence.sh` | Copies light evidence from `RES` into `evidence/` |
 | `evidence/` | Decks, statuses, guard records, compressed monitors, analyses, spectra and environment |
 
