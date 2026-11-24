@@ -1,0 +1,77 @@
+{
+ "lambda_1_per_s": [
+  0.069190189407853,
+  0.12644345313536298
+ ],
+ "period_s": 49.691661777483844,
+ "runs": {
+  "dt0.5": {
+   "dt_max_s": 0.5,
+   "steps_to_28s": 85,
+   "sigma_fit": 0.06802270726689731,
+   "omega_fit": 0.1349655742539958,
+   "sigma_eff_theory": 0.06613593725569099,
+   "omega_eff_theory": 0.13078777802465982,
+   "BE_factor_to_28s": 0.9221166220670285,
+   "abs_a1_at_28s": 0.4635250910428883,
+   "abs_a1_at_4s": 0.09259600631191611,
+   "first_trough_t_s": 31.448341145771177,
+   "first_trough_Gg": 0.0007708353793676361,
+   "Gg_start": 0.13334803508093418,
+   "first_seal_s": 63.44834114577101,
+   "amp_ratio_28s_vs_finest_measured": 0.9214532883044677,
+   "amp_ratio_28s_vs_finest_BE": 0.9312288248904534
+  },
+  "dt0.25": {
+   "dt_max_s": 0.25,
+   "steps_to_28s": 137,
+   "sigma_fit": 0.0696832421335211,
+   "omega_fit": 0.132772470575225,
+   "sigma_eff_theory": 0.06772719351330152,
+   "omega_eff_theory": 0.12862476131956493,
+   "BE_factor_to_28s": 0.9609489256665992,
+   "abs_a1_at_28s": 0.48552215966146134,
+   "abs_a1_at_4s": 0.09291559149683809,
+   "first_trough_t_s": 29.16925788279853,
+   "first_trough_Gg": 0.0,
+   "Gg_start": 0.13334803508093418,
+   "first_seal_s": 29.16925788279853,
+   "amp_ratio_28s_vs_finest_measured": 0.9651818190859173,
+   "amp_ratio_28s_vs_finest_BE": 0.9704448628442611
+  },
+  "dt0.125": {
+   "dt_max_s": 0.125,
+   "steps_to_28s": 245,
+   "sigma_fit": 0.07042506613460656,
+   "omega_fit": 0.1316723897523148,
+   "sigma_eff_theory": 0.06847450215200164,
+   "omega_eff_theory": 0.12753576923960783,
+   "BE_factor_to_28s": 0.9804474675591742,
+   "abs_a1_at_28s": 0.49704875439223567,
+   "abs_a1_at_4s": 0.09314784708274382,
+   "first_trough_t_s": 28.431852759837277,
+   "first_trough_Gg": 0.0,
+   "Gg_start": 0.13334803508093418,
+   "first_seal_s": 28.431852759837277,
+   "amp_ratio_28s_vs_finest_measured": 0.9880958291856256,
+   "amp_ratio_28s_vs_finest_BE": 0.9901360860791244
+  },
+  "dt0.0625": {
+   "dt_max_s": 0.0625,
+   "steps_to_28s": 465,
+   "sigma_fit": 0.07078723992428843,
+   "omega_fit": 0.13118043060133314,
+   "sigma_eff_theory": 0.06883626789045894,
+   "omega_eff_theory": 0.1269899517431188,
+   "BE_factor_to_28s": 0.9902148617183356,
+   "abs_a1_at_28s": 0.5030369926790361,
+   "abs_a1_at_4s": 0.09328637272102933,
+   "first_trough_t_s": 28.07623686334767,
+   "first_trough_Gg": 0.0,
+   "Gg_start": 0.13334803508093418,
+   "first_seal_s": 28.07623686334767,
+   "amp_ratio_28s_vs_finest_measured": 1.0,
+   "amp_ratio_28s_vs_finest_BE": 1.0
+  }
+ }
+}

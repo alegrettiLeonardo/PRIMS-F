@@ -1,0 +1,14 @@
+{
+ "series": {},
+ "animations": {
+  "N401": {
+   "gif": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r12/viz/anim/ss1_3d_N401_alpha.gif",
+   "mp4": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r12/viz/anim/ss1_3d_N401_alpha.mp4",
+   "snapshots": 125,
+   "t_first": 0.0,
+   "t_last": 65.39378782021578,
+   "pngs": 11
+  }
+ },
+ "spacetime": {}
+}
