@@ -1,3 +1,29 @@
+## Atualização: frente líquida nítida no oleoduto (subcelular, ALE localizado), 24/11/2026 (rodada 17)
+
+Relatório: [PRIMSF_R17_SUBCELL_LIQUID_FRONT_ALE.md](PRIMSF_R17_SUBCELL_LIQUID_FRONT_ALE.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Commits 74a311a (código e teste) e c21566d
+(relatório e evidência). Binário final `027df64c…` (`prims_f_r17_final`).
+
+- **Nova opção, desligada por padrão:** `junction_front='SUBCELL'`. A célula do oleoduto que contém a frente é
+  reconstruída como trecho estratificado (α_S da vizinha a montante, defasado, mais deslocamento fixado na entrada) e
+  trecho líquido; ṡ = u_g do trecho estratificado; fluxos relativos F − ṡU contínuos. Células a jusante são líquido
+  puro (fechamento id 8, U2 = 0 exato). Junção com lado líquido: `t1s_liquid_left`. Cruzamento de face = remapeamento
+  conservativo no estado aceito. Saída `front.csv`. Reinício: `front_init_cell`, `front_init_offset`.
+- **Qualificado:** formação, propagação, cruzamento para montante e para jusante, recuo, desaparecimento com
+  reabertura em H4. Massa 6e-13 kg; gás na junção exatamente zero com frente; x contra ∫ṡ dt 6,6 mm em 2,06 m; contra
+  o balanço de líquido de Baliño 21 mm; Lax sempre positivo. Padrão byte-idêntico; opções 10–13 bit a bit.
+- **SS1 N51 (riser Bendiksen):** selo 51,557 s; cruza a face em 57,43 s; para em 61,29 s com a frente a 2,06 m.
+  **Sem ciclo.** Causa: gás zerando na base do riser (célula 54: 2e-26 contra 1,5e-16 na 55); o fluxo de Roe entre
+  células perde positividade. É o P1.4 pendente. Igual com `PICARD`; igual em oleoduto grosso.
+- **Aproximações:** pressão única na célula de frente (salto dinâmico de 250–550 Pa não carregado); α_S defasado;
+  um cruzamento por passo; sem BDF2.
+- **Defeitos achados e corrigidos na rodada:** contaminação de α_S pela face interna (estágio 1); raiz errada da EOS
+  com U2 < 0 (achada pelo teste unitário); frente contada duas vezes na junção (H7 a partir de U_S).
+- **Não fazer:** tratar `SUBCELL` como solução do SS1; usar H7 com a frente rastreada na última célula (dupla
+  contagem); zerar gás do riser por limiar.
+- **Próximo passo (precisa de autorização):** cauda de gás e frente de penetração rastreadas no riser, ou fluxo com
+  positividade para fase evanescente. Contracorrente inclinada segue como frente independente, sem alteração.
+
 ## Atualização: seleção dinâmica de fechamento e frente líquida móvel, 24/11/2026 (rodada 16)
 
 Relatório: [PRIMSF_R16_DYNAMIC_BURR_MOVING_LIQUID_FRONT_SS1.md](PRIMSF_R16_DYNAMIC_BURR_MOVING_LIQUID_FRONT_SS1.md).
