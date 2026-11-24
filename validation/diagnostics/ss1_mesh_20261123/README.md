@@ -60,6 +60,10 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 | `chexal_reversal.py PROBE OUT.json OUT.png [DIR]` | Round 15 P0.2: liquid reversal at the frozen state of the 1071 refusal (C3 layer, recovery band, solver status against U3) |
 | `chexal_qualification.py FIELDS OUT.json OUT.png [DIR]` | Round 15 P0.4 / P0.5: dH/dj identity, uniqueness, phase limits, hyperbolicity and kinks; riser-averaged coefficients (Nemoto) on a frozen state and at steady state |
 | `front_analysis.py R14_DIR OUT.json OUT.png` | Round 15 P1.1: flooded length of the last pipe cell from `PRIMS_SEAL_LAX_OUT` logs (N51 against N101), Burr Eq. (15) margin |
+| `burr_criterion_geometry.py OUT.json [OUT.png]` | Round 16 P0.1 / P0.2: circular stratified geometry against direct integration (40 digits) and the three variants of the stratified -> non-stratified criterion (PRINTED, BURR53, TAITEL_DUKLER) |
+| `regime_analysis.py OUT.json OUT.png L=RUN...` | Round 16: junction events, base pressure, gas flux through the junction face and extent of the non-stratified pipe zone (`regime.csv`) |
+| `regime_animation.py RUN OUT.gif T0 T1 DT [CONS.json]` | Round 16: animation of alpha along pipe and riser with the closure of every pipe cell; optional mass-balance check from `conservation.csv` |
+| Solver option (round 16, opt-in) | `closure_selection='DYNAMIC_BURR'` with `burr_criterion` (`TAITEL_DUKLER`, `BURR53`, `PRINTED`), `closure_pipe_drift` (2..7) and `regime_max_updates`; writes `regime.csv` |
 | `collect_evidence.sh` | Copies light evidence from `RES` into `evidence/` |
 | `evidence/` | Decks, statuses, guard records, compressed monitors, analyses, spectra and environment |
 

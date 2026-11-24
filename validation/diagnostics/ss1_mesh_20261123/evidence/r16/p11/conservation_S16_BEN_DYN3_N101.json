@@ -1,0 +1,9 @@
+{
+ "run": "S16_BEN_DYN3_N101",
+ "steps": 2027,
+ "max_abs_liquid_balance_kg": 8.100187187665142e-12,
+ "max_abs_gas_balance_kg": 1.3739009929736312e-15,
+ "Ml0_kg": 80.23253192952716,
+ "Mg0_kg": 0.1790699479805331,
+ "max_residual_norm": 9.72022462519817e-11
+}
