@@ -1,0 +1,26 @@
+HEAD 89045ab7e2cb6d78ec52146d2690b5dc7280fe00
+scr diff vs 39ba635: 
+/home/leonardoab/Documentos/PRIMS-F                                        f3717dd [main]
+/home/leonardoab/Documentos/PRIMS-F-active-run-a179e51-20261119            a179e51 (detached HEAD)
+/home/leonardoab/Documentos/PRIMS-F-baseline-20261118                      05ad799 (detached HEAD)
+make rc=0
+total 3032
+drwxr-xr-x  2 leonardoab leonardoab    4096 Nov 24 10:52 .
+drwxr-xr-x 13 leonardoab leonardoab    4096 Nov 23 06:44 ..
+-rwxr-xr-x  1 leonardoab leonardoab  601976 Nov 24 09:38 prims_f
+-rwxr-xr-x  1 leonardoab leonardoab 1943160 Nov 24 10:52 prims_f_check_all
+-rwxr-xr-x  1 leonardoab leonardoab  545232 Nov 24 07:00 prims_f_prof
+ea3fddf7f606f8350f7cb8f615cda1fef7987628cd01768ce9bdcff486c10e1b  bin/prims_f
+62a490686dd268c2e9e96d9e87382b49b54193b9a9e75ff851cdecb927962635  bin/prims_f_check_all
+1076f826abc3eb2b24a9d0d164a4436e537dd734befe4216df28e1bba78ca787  bin/prims_f_prof
+ea3fddf7f606f8350f7cb8f615cda1fef7987628cd01768ce9bdcff486c10e1b  /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r14_final
+make test rc=0
+32
+PASS: test_junction_t1
+PASS: test_junction_seal
+PASS: 31/31 tests; summary: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/tmp/unit_tests/summary.json
+py rc=1
+----------------------------------------------------------------------
+Ran 110 tests in 0.296s
+
+FAILED (errors=3)

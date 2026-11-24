@@ -54,6 +54,12 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 | Solver env hooks (round 14, write-only) | `PRIMS_SEAL_WAVE_OUT` (every 1621 refusal of the seal face: test site, front speed, eigenvalues of the star states, both face states); `PRIMS_SEAL_LAX_OUT` (per accepted step: configuration, front speed, Lax margin of the H7 front, alpha and u_g of U_L1); `bdf2_steps.csv` (written by every BDF2 run: method of each accepted step and why) |
 | Solver env hooks (round 12) | `PRIMS_JACOBIAN_FWD_OUT` (+`_U2MAX`; forward differences h ≫ U2 and J·v actions, with `PRIMS_NEWTON_PROBE_OLD/DT`); `PRIMS_FULL_RESIDUAL_OUT` (fully implicit residual of each accepted state) |
 | Solver options (round 12, all opt-in) | `u1_storage='DELTA'`; `dissipation_mode='PICARD'` (needs `newton_jacobian='ASSEMBLED'`, raise `newton_max`); `junction_seal_ijac_u2='PRESSURE'`; `junction_t1_acoustic_substeps<0` (RK4 cross-check, diagnostic) |
+| `chexal_ref.py` | Round 15 P0.1: two independent references of Chexal-Lellouche (air-water): `paper_eval` (1992 article, equation numbers in comments) and `pclv_nemoto` (port of the EPRI-PCLV listing of Nemoto 2008, App. C); float or 40 digits |
+| `chexal_probe.f90` | Round 15: read-only stdin driver of `module_chexal_1992` (coefficients, velocity recovery, CCFL) |
+| `chexal_reference_compare.py PROBE OUT.json [DIR]` | Round 15 P0.1: 34 244 states, module against both references, with the classification of every disagreement |
+| `chexal_reversal.py PROBE OUT.json OUT.png [DIR]` | Round 15 P0.2: liquid reversal at the frozen state of the 1071 refusal (C3 layer, recovery band, solver status against U3) |
+| `chexal_qualification.py FIELDS OUT.json OUT.png [DIR]` | Round 15 P0.4 / P0.5: dH/dj identity, uniqueness, phase limits, hyperbolicity and kinks; riser-averaged coefficients (Nemoto) on a frozen state and at steady state |
+| `front_analysis.py R14_DIR OUT.json OUT.png` | Round 15 P1.1: flooded length of the last pipe cell from `PRIMS_SEAL_LAX_OUT` logs (N51 against N101), Burr Eq. (15) margin |
 | `collect_evidence.sh` | Copies light evidence from `RES` into `evidence/` |
 | `evidence/` | Decks, statuses, guard records, compressed monitors, analyses, spectra and environment |
 

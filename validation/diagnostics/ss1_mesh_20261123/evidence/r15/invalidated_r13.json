@@ -1,0 +1,16 @@
+{
+ "invalidated": [
+  {
+   "file": "r13/p03/OP_STALL_h1e-7.csv",
+   "repo_copy": "evidence/r13/p03/OP_STALL_h1e-7.csv.gz"
+  },
+  {
+   "file": "r13/p03/OP_STALL_h1e-5.csv",
+   "repo_copy": "evidence/r13/p03/OP_STALL_h1e-5.csv.gz"
+  }
+ ],
+ "status": "INVALID_PROVENANCE",
+ "reason": "produced with the intermediate binary r13d under the manifest of run OP_STALL (round 14 audit, section 1); not a failed experiment: evidence without a valid manifest",
+ "decided": "round 15, 2026-11-24",
+ "conclusions_affected": "none (round 14, section 1)"
+}
