@@ -11,8 +11,9 @@ program main
   use module_boundary_conditions, only: apply_ghost_cells
   use module_find,             only: compute_primitive_variables, set_stability_params
   use module_simulate_pipe_riser, only: pipeline_riser_simulator_t, piecewise_log_unit, piecewise_log_all, &
-    piecewise_log_on, full_residual_log_on, full_residual_log_unit
+    piecewise_log_on, full_residual_log_on, full_residual_log_unit, picard_trace_on, picard_trace_unit
   use module_closure_law, only: chexal_derivative_complex_step
+  use mod_void_helpers, only: alpha2gamma_mode
   use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 
@@ -58,7 +59,12 @@ program main
   character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
   character(len=16) :: newton_jacobian
   integer :: junction_t1_acoustic_substeps
-  character(len=16) :: u1_storage, junction_seal_ijac_u2
+  character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation
+  character(len=8) :: time_scheme, closure_geometry_cache
+  logical :: junction_seal_unqualified_riser
+  real(wp), allocatable :: u1_lo_file(:)
+  real(wp) :: lo_vals(4)
+  character(len=512) :: lo_line
   character(len=1024) :: parse_only_out
   integer :: parse_only_status
   logical :: out_dir_holds_run
@@ -107,7 +113,8 @@ program main
                     checkpoint_interval_s, dt_min_s, dt_max_s, dt_start_s, perturbation_amplitude, output_interval_s, field_interval_s, flux_scheme, junction_model, junction_trace, junction_flux, junction_riser_limit, dissipation_mode, newton_globalization, junction_transmission, &
                     junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
                     junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, &
-                    newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2
+                    newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
+                    roe_path_quadrature, time_scheme, bdf2_dissipation, closure_geometry_cache, junction_seal_unqualified_riser
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -266,6 +273,13 @@ program main
   junction_t1_acoustic_substeps = 1
   u1_storage = 'DOUBLE'
   junction_seal_ijac_u2 = 'RELATIVE'
+  roe_path_quadrature = 'GAUSS'
+  time_scheme = 'BE'
+  bdf2_dissipation = 'EXTRAPOLATED'
+  closure_geometry_cache = 'OFF'
+  ! Round 13 (P1.3, exploratory only): lets the seal junction run with a riser closure it was
+  ! NOT qualified for (anything but CHEXAL_1992). Every result of such a run is NOT_VERIFIED.
+  junction_seal_unqualified_riser = .false.
   junction_t1_acoustic_curve = 'LINEAR'
   momentum_ledger = .false.
   dissipation_mode = 'LAGGED'
@@ -381,7 +395,7 @@ program main
     error stop 'Unknown junction_seal: use OFF (default), LIQUID_BRIDGE or H4_ONLY (experimental)'
   if(trim(junction_seal)/='OFF'.and.trim(junction_transmission)/='T1') &
     error stop 'junction_seal=LIQUID_BRIDGE|H4_ONLY requires junction_transmission=T1'
-  if(trim(junction_seal)/='OFF'.and.(closure_pipe/=1.or.closure_riser/=5)) &
+  if(.not.junction_seal_unqualified_riser.and.(trim(junction_seal)/='OFF'.and.(closure_pipe/=1.or.closure_riser/=5))) &
     error stop 'junction_seal=LIQUID_BRIDGE|H4_ONLY is qualified only with the stratified pipe (1) and CHEXAL_1992 riser (5)'
   if(.not.(junction_seal_curve_steps==0.or.(junction_seal_curve_steps>=8.and.junction_seal_curve_steps<=256))) &
     error stop 'junction_seal_curve_steps must be 0 (legacy adaptive rule) or lie in [8, 256]'
@@ -416,8 +430,28 @@ program main
     error stop 'Unknown u1_storage: use DOUBLE (default) or DELTA (experimental)'
   if(trim(u1_storage)=='DELTA'.and.trim(newton_globalization)/='LINE_SEARCH') &
     error stop 'u1_storage=DELTA requires newton_globalization=LINE_SEARCH'
-  if(trim(newton_jacobian)/='UPGRADE_FD'.and.trim(newton_jacobian)/='ASSEMBLED') &
-    error stop 'Unknown newton_jacobian: use UPGRADE_FD (default) or ASSEMBLED (experimental)'
+  if(trim(newton_jacobian)/='UPGRADE_FD'.and.trim(newton_jacobian)/='ASSEMBLED'.and.trim(newton_jacobian)/='COUPLED') &
+    error stop 'Unknown newton_jacobian: use UPGRADE_FD (default), ASSEMBLED or COUPLED (experimental)'
+  if(trim(newton_jacobian)=='COUPLED'.and.(trim(dissipation_mode)/='FULLY_IMPLICIT'.or.jac_dissipation_fd)) &
+    error stop 'newton_jacobian=COUPLED requires dissipation_mode=FULLY_IMPLICIT and jac_dissipation_fd=.false.'
+  if(trim(roe_path_quadrature)/='GAUSS'.and.trim(roe_path_quadrature)/='SPLIT') &
+    error stop 'Unknown roe_path_quadrature: use GAUSS (default) or SPLIT (experimental)'
+  if(trim(time_scheme)/='BE'.and.trim(time_scheme)/='BDF2') &
+    error stop 'Unknown time_scheme: use BE (default) or BDF2 (experimental)'
+  if(trim(time_scheme)=='BDF2'.and.(trim(newton_globalization)/='LINE_SEARCH'.or.trim(single_phase_mode)=='REDUCED')) &
+    error stop 'time_scheme=BDF2 requires newton_globalization=LINE_SEARCH and single_phase_mode/=REDUCED'
+  if(trim(bdf2_dissipation)/='EXTRAPOLATED'.and.trim(bdf2_dissipation)/='OLD') &
+    error stop 'Unknown bdf2_dissipation: use EXTRAPOLATED (default) or OLD'
+  select case(trim(closure_geometry_cache))
+  case('OFF')
+    alpha2gamma_mode=0
+  case('MEMO')
+    alpha2gamma_mode=1
+  case('NEWTON')
+    alpha2gamma_mode=2
+  case default
+    error stop 'Unknown closure_geometry_cache: use OFF (default), MEMO or NEWTON (experimental)'
+  end select
   if(trim(newton_jacobian)=='ASSEMBLED'.and.(trim(dissipation_mode)=='FULLY_IMPLICIT'.or.jac_dissipation_fd)) &
     error stop 'newton_jacobian=ASSEMBLED requires dissipation_mode=LAGGED or PICARD and jac_dissipation_fd=.false.'
   if(trim(dissipation_mode)=='PICARD'.and.trim(newton_jacobian)/='ASSEMBLED') &
@@ -534,6 +568,28 @@ program main
     if(any(U(nd+1:N-nd,1:2)<=0.0_wp))error stop 'initial_u_file contains a non-positive phase mass'
     call apply_ghost_cells(U,nd)
     write(output_unit,'(2a)')'[INIT] conservative initial state read from ',trim(initial_u_file)
+    if(trim(u1_storage)=='DELTA')then
+      ! Round 13: optional 4th column = low-order word of U1 (written by ckpt_to_u.py from a
+      ! DELTA checkpoint). All lines or none; absent -> zero, as before.
+      open(newunit=ios,file=trim(initial_u_file),status='old',action='read')
+      allocate(u1_lo_file(N));u1_lo_file=0.0_wp
+      do i=nd+1,N-nd
+        read(ios,'(a)',iostat=ios_open)lo_line
+        if(ios_open/=0)exit
+        read(lo_line,*,iostat=ios_open)lo_vals
+        if(ios_open/=0)exit
+        u1_lo_file(i)=lo_vals(4)
+      end do
+      close(ios)
+      if(i<=N-nd)then
+        if(i>nd+1)error stop 'initial_u_file: the 4th column (U1 low word) must be on every line or on none'
+        deallocate(u1_lo_file)
+      else
+        if(any(abs(u1_lo_file(nd+1:N-nd))>spacing(U(nd+1:N-nd,1)))) &
+          error stop 'initial_u_file: |U1 low word| exceeds ulp(U1)'
+        write(output_unit,'(a)')'[INIT] U1 low-order words read (u1_storage=DELTA restart)'
+      endif
+    endif
   end if
 
   ! ---------------------------- Config -----------------------------------
@@ -561,6 +617,11 @@ program main
   cfg%junction_t1_acoustic_substeps = junction_t1_acoustic_substeps
   cfg%u1_storage = u1_storage
   cfg%junction_seal_ijac_u2 = junction_seal_ijac_u2
+  cfg%roe_path_quadrature = roe_path_quadrature
+  cfg%time_scheme = time_scheme
+  cfg%bdf2_dissipation = bdf2_dissipation
+  cfg%closure_geometry_cache = closure_geometry_cache
+  if(allocated(u1_lo_file))cfg%u1_lo_init = u1_lo_file
   cfg%junction_seal_alpha0_threshold = junction_seal_alpha0_threshold
   cfg%momentum_ledger = momentum_ledger
   cfg%dissipation_mode = dissipation_mode
@@ -761,6 +822,10 @@ program main
   if(junction_t1_acoustic_substeps/=1)write(contract_unit,'(a,i0)')'junction_t1_acoustic_substeps=',junction_t1_acoustic_substeps
   if(trim(u1_storage)/='DOUBLE')write(contract_unit,'(2a)')'u1_storage=',trim(u1_storage)
   if(trim(junction_seal_ijac_u2)/='RELATIVE')write(contract_unit,'(2a)')'junction_seal_ijac_u2=',trim(junction_seal_ijac_u2)
+  if(trim(roe_path_quadrature)/='GAUSS')write(contract_unit,'(2a)')'roe_path_quadrature=',trim(roe_path_quadrature)
+  if(trim(closure_geometry_cache)/='OFF')write(contract_unit,'(2a)')'closure_geometry_cache=',trim(closure_geometry_cache)
+  if(junction_seal_unqualified_riser)write(contract_unit,'(a)')'junction_seal_unqualified_riser=T (NOT_VERIFIED: seal junction outside its qualified closures)'
+  if(trim(time_scheme)/='BE')write(contract_unit,'(4a)')'time_scheme=',trim(time_scheme),' bdf2_dissipation=',trim(bdf2_dissipation)
   write(contract_unit,'(2a)')'newton_globalization=',trim(newton_globalization)
   write(contract_unit,'(2a)')'dissipation_mode=',trim(dissipation_mode)
   write(contract_unit,'(2a)')'flux_scheme=',trim(flux_scheme)
@@ -840,6 +905,25 @@ program main
       open(newunit=full_residual_log_unit,file=trim(ss_out),status='replace',action='write')
       write(full_residual_log_unit,'(a)')'step,time_s,dt_s,norm_lagged,norm_full,status_full'
       full_residual_log_on=.true.
+    endif
+    ! Round 13 (P0.3): PRIMS_PICARD_TRACE_OUT=<csv> logs every dissipation update of
+    ! dissipation_mode='PICARD' (write-only).
+    call get_environment_variable('PRIMS_PICARD_TRACE_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      open(newunit=picard_trace_unit,file=trim(ss_out),status='replace',action='write')
+      write(picard_trace_unit,'(a)')'step,time_s,dt_s,iteration,norm_lagged_before,norm_full_after,cell,equation,'// &
+        'face,rel_dD,faces_changed,UL1,UL2,UL3,UR1,UR2,UR3,Db11,Db21,Db31,Db12,Db22,Db32,Db13,Db23,Db33,'// &
+        'Da11,Da21,Da31,Da12,Da22,Da32,Da13,Da23,Da33,'// &
+        'L_Reg_2000,L_Reg_2300,L_Rel_2000,L_Rel_2200,L_Rel_2300,R_Reg_2000,R_Reg_2300,R_Rel_2000,R_Rel_2200,R_Rel_2300'
+      picard_trace_on=.true.
+    endif
+    ! Round 13 (P0.3): PRIMS_PICARD_OPERATOR_OUT=<csv> (with PRIMS_NEWTON_PROBE_OLD/DT): blocks of
+    ! the lagged Jacobian J_lag and of G = (dR/dD)(dD/dU) at the initial state, for the
+    ! iteration matrix B = -J_lag^{-1} G of the Picard update. Nothing is integrated.
+    call get_environment_variable('PRIMS_PICARD_OPERATOR_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call picard_operator_dump(trim(ss_out))
+      stop 'Picard operator written; no time integration'
     endif
     ! Round 12 (P0.1): PRIMS_JACOBIAN_FWD_OUT=<csv> (with PRIMS_NEWTON_PROBE_OLD/DT): gas-mass
     ! columns with U2 below PRIMS_JACOBIAN_FWD_U2MAX (default 1e-9) by FORWARD differences
@@ -1360,6 +1444,77 @@ contains
     write(output_unit,'(2a)')'[JACOBIAN_FWD] written ',path
   end subroutine jacobian_forward_check
 
+  subroutine picard_operator_dump(path)
+    !! Round 13 (P0.3). At x = U (initial state) with old state and dt of the probe:
+    !!   J_lag = dR(x; D)/dx with D = D(x) frozen (assembled block-tridiagonal matrix),
+    !!   G(:,c) = [R(x; D(x + h e_c)) - R(x; D(x))]/h  (forward difference, h relative 1e-6:
+    !!            only the dissipation sees the perturbed state),
+    !! so that the Picard update U^{m+1} = Phi(U^m), R(U^{m+1}; D(U^m)) = 0, has the iteration
+    !! matrix B = -J_lag^{-1} G. Lines: 'J,l,block(A|B|C),9 values (column major)' and
+    !! 'G,j,k,h,status,row offsets -1..+1 x 3 values'. R is the dt-scaled residual of assemble.
+    character(len=*),intent(in)::path
+    character(len=512)::old_file,dts
+    real(wp),allocatable::uo(:,:),x(:,:),xp(:,:),r0(:,:),rp(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:),az(:,:,:),bz(:,:,:),cz(:,:,:)
+    real(wp)::dtn,norm,fin(3),fout(3),h,g(3,-1:1),outside,relh
+    integer::lo,hi,np,i,k,q,code,iu,ist,j,l
+    lo=nd+1;hi=N-nd;np=hi-lo+1
+    allocate(uo(N,3),x(N,3),xp(N,3),r0(3,np),rp(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np),az(3,3,np),bz(3,3,np),cz(3,3,np))
+    call get_environment_variable('PRIMS_NEWTON_PROBE_OLD',old_file,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_OLD required'
+    call get_environment_variable('PRIMS_NEWTON_PROBE_DT',dts,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_DT required'
+    read(dts,*)dtn
+    ! optional relative difference step (default 1e-6): PRIMS_PICARD_OPERATOR_REL
+    relh=1e-6_wp
+    call get_environment_variable('PRIMS_PICARD_OPERATOR_REL',dts,status=ist)
+    if(ist==0.and.len_trim(dts)>0)read(dts,*)relh
+    uo=U
+    open(newunit=k,file=trim(old_file),status='old',action='read')
+    do i=lo,hi
+      read(k,*)uo(i,:)
+    enddo
+    close(k)
+    call apply_ghost_cells(uo,nd)
+    x=U
+    call sim%prepare_dissipation(x,code)
+    if(code/=0)error stop 'Picard operator: prepare_dissipation(x) failed'
+    call sim%assemble(x,uo,dtn,r0,ja,jb,jc,norm,fin,fout,code,.true.)
+    if(code/=0)error stop 'Picard operator: assembly failed'
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a,i0,a,es24.16,a,es24.16)')'# np=',np,' dt_nd=',dtn,' omega_t=',cfg%omega_t
+    do l=1,np
+      write(iu,'(a,i0,a,9(",",es24.16))')'J,',l,',A',ja(:,:,l)
+      write(iu,'(a,i0,a,9(",",es24.16))')'J,',l,',B',jb(:,:,l)
+      write(iu,'(a,i0,a,9(",",es24.16))')'J,',l,',C',jc(:,:,l)
+    enddo
+    do j=1,np
+      i=lo+j-1
+      do k=1,3
+        h=relh*max(abs(x(i,k)),merge(1e-3_wp,1.0_wp,k==1))
+        if(k==2)h=relh*abs(x(i,k))
+        xp=x;xp(i,k)=x(i,k)+h;call apply_ghost_cells(xp,nd)
+        call sim%prepare_dissipation(xp,code)
+        g=0;outside=-1;ist=code
+        if(code==0)then
+          call sim%assemble(x,uo,dtn,rp,az,bz,cz,norm,fin,fout,code,.false.)
+          ist=code
+          if(code==0)then
+            outside=0
+            do q=1,np
+              if(abs(q-j)<=1)then
+                g(:,q-j)=(rp(:,q)-r0(:,q))/h
+              else
+                outside=max(outside,maxval(abs(rp(:,q)-r0(:,q)))/h)
+              endif
+            enddo
+          endif
+        endif
+        write(iu,'(a,i0,",",i0,",",es12.4,",",i0,10(",",es24.16))')'G,',j,k,h,ist,g,outside
+      enddo
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[PICARD_OPERATOR] written ',path
+  end subroutine picard_operator_dump
   subroutine jacobian_check(path)
     !! Column k of the assembled block-tridiagonal Jacobian versus
     !! [R(x + h e_k) - R(x - h e_k)]/(2h) of the true residual, h and h/4.

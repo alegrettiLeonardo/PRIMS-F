@@ -41,6 +41,12 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 | `dt_delay_analysis.py LINA.bin OUT L=RUN...` | Round 12 P0.3: modal amplitude of the dominant unstable mode from field snapshots, backward-Euler factors with the accepted step history, first trough of G_g\*, first SEAL |
 | `pressure_delta_test.f90` + `.py` | Round 12 P0.4: pressure recovery with U1 as one double vs hi + lo against a 60-digit reference |
 | `muscl_flow_equilibrium.py` | Round 12 P1.2: isolated prototype, steady NON-ZERO flow on the catenary (truncation order, discrete equilibrium, limit m → 0) |
+| `preflight.py`, `run_preflight.sh`, `test_preflight.py` | Round 13 P0.4: mandatory preflight (intended vs solver-read values, duplicated fields, overwrite risk) and JSON manifest of every run; the only launcher of new runs; 16 tests |
+| `picard_operator.py DUMP U OUT dt...` | Round 13 P0.3: iteration matrix B = -J_lag^-1 G of the Picard dissipation update from `PRIMS_PICARD_OPERATOR_OUT` (spectral radius, norms, conditioning, non-normality, any dt) |
+| `delta_pressure_chain_check.py OUT` | Round 13 P0.1: 60-digit checks of the DELTA storage (two-sum, dU1 vs d rho_l, pressure) and of the chain rule behind `junction_seal_ijac_u2='PRESSURE'` |
+| `countercurrent_mechanistic.py OUT [PNG]` | Round 13 P1.3: prototype of the relative-motion equilibrium closure (separated flow) and of the Bendiksen drift flux at the state where CHEXAL_1992 refuses |
+| `muscl_equilibrium_flow.py OUT` | Round 13 P1.4: isolated prototype; equilibrium-compatible MUSCL reconstruction with flow, gravity and friction (MEQ) |
+| `plot_velocity_maps.py OUTDIR L=RUN...` | Round 13: space-time maps of u_l and u_g and the approach to liquid flow reversal |
 | Solver env hooks (round 12) | `PRIMS_JACOBIAN_FWD_OUT` (+`_U2MAX`; forward differences h ≫ U2 and J·v actions, with `PRIMS_NEWTON_PROBE_OLD/DT`); `PRIMS_FULL_RESIDUAL_OUT` (fully implicit residual of each accepted state) |
 | Solver options (round 12, all opt-in) | `u1_storage='DELTA'`; `dissipation_mode='PICARD'` (needs `newton_jacobian='ASSEMBLED'`, raise `newton_max`); `junction_seal_ijac_u2='PRESSURE'`; `junction_t1_acoustic_substeps<0` (RK4 cross-check, diagnostic) |
 | `collect_evidence.sh` | Copies light evidence from `RES` into `evidence/` |

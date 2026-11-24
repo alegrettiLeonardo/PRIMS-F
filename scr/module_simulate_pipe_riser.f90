@@ -17,7 +17,7 @@ module module_simulate_pipe_riser
   use module_boundary_conditions, only: boundary_flux,apply_ghost_cells
   use module_boundary_trace, only: steady_junction_trace
   use module_steady_state, only: solve_alpha_from_superficials,STEADY_NO_ROOT
-  use mod_void_helpers, only: ffan,Dffan,alpha2gamma
+  use mod_void_helpers, only: ffan,Dffan,alpha2gamma,alpha2gamma_mode,alpha2gamma_calls,alpha2gamma_hits
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite,ieee_value,ieee_quiet_nan
   use, intrinsic :: iso_c_binding,only:c_int,c_char,c_null_char
   use, intrinsic :: iso_fortran_env, only: output_unit,int64
@@ -73,6 +73,27 @@ module module_simulate_pipe_riser
   logical,save,public :: full_residual_log_on=.false.
   ! Diagnostic counter (round 12): dissipation updates of dissipation_mode='PICARD'.
   integer(int64),save,public :: picard_updates=0
+  ! Diagnostic (write-only, round 13 P0.3): trace of every dissipation update of
+  ! dissipation_mode='PICARD' (main opens the unit when PRIMS_PICARD_TRACE_OUT is set). Line:
+  ! attempted step, t(s), dt(s), Newton iteration, lagged norm before the update, full norm after
+  ! it, extended cell and equation of the largest scaled residual, face (left cell) with the
+  ! largest relative change of the dissipation matrix, that relative change, number of faces
+  ! changing by more than 1e-8, U_L(3), U_R(3), D_before(9), D_after(9) of that face.
+  logical,save,public :: picard_trace_on=.false.
+  ! Round 13: junction configuration (4 = H4, 7 = H7; NaN without the seal model) of the last
+  ! BASE evaluation of the junction face; read by the BDF2 history restart only.
+  real(wp),save,public :: junction_config_last=0
+  ! Diagnostic counters (round 13): BDF2 steps, backward-Euler steps of a BDF2 run (start-up
+  ! and restarts), history restarts at a change of junction configuration, steps whose
+  ! extrapolated dissipation state was inadmissible (frozen at U^n instead), and difference
+  ! columns of the coupled dissipation Jacobian.
+  integer(int64),save,public :: bdf2_steps=0,bdf2_be_steps=0,bdf2_event_restarts=0,bdf2_dissipation_fallbacks=0
+  ! ... steps taken with backward Euler because the linear extrapolation of a phase mass was
+  ! not positive (BDF2 is not positivity preserving: a cell that empties quickly would be
+  ! asked for a negative mass), and BDF2 attempts retried with backward Euler after a rejection.
+  integer(int64),save,public :: bdf2_positivity_restarts=0,bdf2_failure_restarts=0
+  integer(int64),save,public :: coupled_fd_columns=0
+  integer,save,public :: picard_trace_unit=-1
   integer,save,public :: full_residual_log_unit=-1
   ! Diagnostic: if PRIMS_ASSEMBLY_FAIL_OUT is set, every assemble() failure appends
   ! 'status,index,stage,face_diff_last(1:6)' to that file. Unset (default): nothing is written.
@@ -265,7 +286,7 @@ contains
   end subroutine
 
   subroutine face_pair(this,UL,UR,thetaL,thetaR,FM,FP,status,JL,JR,KL,KR,speed,fd_one_sided,blocking_active,junction_trace,dissipation_matrix,used_dissipation,left_cell, &
-      junction_seal_info,u1_lo_pair)
+      junction_seal_info,u1_lo_pair,regime_probe)
     use module_lapack_small,only:dgeev_3x3
     use module_matrix_roe,only:calculate_roe_matrix
     class(pipeline_riser_simulator_t),intent(in)::this
@@ -283,6 +304,10 @@ contains
     ! Round 12 (u1_storage='DELTA'): low-order words of UL(1) and UR(1). They enter the
     ! pressure of the two BASE states and the liquid-mass increment of the dissipation term.
     real(wp),intent(in),optional::u1_lo_pair(2)
+    ! Diagnostic (round 13, write-only callers): when present, only the regime indicators of the
+    ! stratified closure at UL and UR are returned (t1s_regime; NaN where it does not apply)
+    ! and no flux is computed.
+    real(wp),intent(out),optional::regime_probe(5,2)
     real(wp)::vl(6),vr(6),fl(3),fr(3),sl(3),sr(3),al(3,3),ar(3,3),ds(3,3),ab(3,3),aa(3,3),amax
     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
     integer::code,k,cp,cm,n_one_sided,id_left,id_right
@@ -299,6 +324,9 @@ contains
     ! riser side) and the exact low-order word of its U1; t1s_curvez starts from its pressure.
     real(wp)::aux_u(3),aux_lo
     logical::aux_set
+    ! Round 13 (newton_jacobian='COUPLED'): jump vector of the last dissipation term formed
+    ! by basic (mapped - x, with the DELTA low words) and its copy for the base states.
+    real(wp)::du_last(3),du_base(3)
     if(present(used_dissipation))used_dissipation=ieee_value(0.0_wp,ieee_quiet_nan)
     if(present(dissipation_matrix))then
       ! The caller may freeze numerical viscosity at the beginning of a time
@@ -329,6 +357,15 @@ contains
     ! Exact equality is intentional: a geometric bend is never rounded away.
     match=match.and.(id_left/=id_right.or.thetaL/=thetaR)
     match=match.and.(trim(this%cfg%junction_model)=='MATCHED'.or.blocking_mode)
+    if(present(regime_probe))then
+      FM=0.0_wp;FP=0.0_wp;status=0
+      regime_probe=ieee_value(0.0_wp,ieee_quiet_nan)
+      call t1s_regime(UL,thetaL,id_left,regime_probe(:,1),code)
+      if(code/=0)regime_probe(:,1)=ieee_value(0.0_wp,ieee_quiet_nan)
+      call t1s_regime(UR,thetaR,id_right,regime_probe(:,2),code)
+      if(code/=0)regime_probe(:,2)=ieee_value(0.0_wp,ieee_quiet_nan)
+      return
+    endif
     if(present(blocking_active))blocking_active=.false.
     if(present(junction_trace))junction_trace=ieee_value(0.0_wp,ieee_quiet_nan)
     base_seal=ieee_value(0.0_wp,ieee_quiet_nan)
@@ -336,8 +373,11 @@ contains
     nz_frozen=0;nz_last=0;zsol=0;qsol=0;sjac=ieee_value(0.0_wp,ieee_quiet_nan);sjac_stat=-1
     sjac_req=jac.and.match.and.t1.and.trim(this%cfg%junction_seal)/='OFF'.and. &
       trim(this%cfg%junction_seal_jacobian)=='IMPLICIT'
+    du_last=0.0_wp
     call basic(UL,UR,FM,FP,status,al,ar,ab,amax,base_blocked,base_trace,base_seal)
     sjac_req=.false.
+    du_base=du_last
+    if(match.and.t1)junction_config_last=base_seal(1)
     if(present(junction_seal_info))junction_seal_info=base_seal
     if(status/=0)return
     if(present(speed))speed=amax
@@ -355,6 +395,15 @@ contains
         status=merge(73,merge(74,75,sjac_stat==1629),sjac_stat==1625);return
       endif
       lj=sjac(:,1:3);rj=sjac(:,4:6);lk=lj;rk=rj
+    else if(trim(this%cfg%newton_jacobian)=='COUPLED'.and..not.match.and..not.present(dissipation_matrix))then
+      ! Round 13: J_full = J_lag + (dR/dD)(dD/dU). lj/rj hold the frozen-dissipation part
+      ! 0.5 (A +- D); the dependence of D = |A_Roe(U_L,U_R)| on the two states is added by
+      ! forward differences of D alone (admissible: a phase mass only increases).
+      call coupled_dissipation(code)
+      if(code/=0)then
+        status=76;return
+      endif
+      lk=lj;rk=rj
     else if(this%cfg%jac_dissipation_fd.or.match)then
       do k=1,3
         call differentiate(1,k,lj(:,k),lk(:,k),code)
@@ -373,6 +422,54 @@ contains
     if(present(KL))KL=lk
     if(present(KR))KR=rk
   contains
+    subroutine coupled_dissipation(istat)
+      !! Adds -0.5 (dD/dU_k) dU to the columns of lj (left state) and rj (right state).
+      !! Step: relative 1e-7 with floors; for the gas mass at least a pressure change of
+      !! 1e-7 p, so that a tiny U2 (1e-22 under H7) still gives a resolvable difference.
+      integer,intent(out)::istat
+      real(wp)::xs(3),ys(3),f1(3),f2(3),q1(3,3),q2(3,3),dp_(3,3),w,hh,lam(3),rv(3,3),vv(6),gp(3),ga(3),col(3),hp(2)
+      integer::side,kk,ic,try
+      istat=0
+      hp=0.0_wp
+      do side=1,2
+        call t1_eig(merge(UL,UR,side==1),merge(thetaL,thetaR,side==1),merge(id_left,id_right,side==1),lam,rv,vv,gp,ga,ic)
+        if(ic==0.and.abs(gp(2))>0.0_wp)hp(side)=1e-7_wp*abs(vv(4))/abs(gp(2))
+      enddo
+      do side=1,2
+        do kk=1,3
+          xs=UL;ys=UR
+          if(side==1)then
+            hh=1e-7_wp*max(abs(UL(kk)),merge(1e-3_wp,1.0_wp,kk==1))
+            if(kk==2)hh=max(1e-7_wp*abs(UL(2)),hp(1))
+          else
+            hh=1e-7_wp*max(abs(UR(kk)),merge(1e-3_wp,1.0_wp,kk==1))
+            if(kk==2)hh=max(1e-7_wp*abs(UR(2)),hp(2))
+          endif
+          do try=1,2
+            xs=UL;ys=UR
+            if(side==1)then
+              xs(kk)=UL(kk)+hh
+            else
+              ys(kk)=UR(kk)+hh
+            endif
+            call basic(xs,ys,f1,f2,ic,q1,q2,dp_,w)
+            if(ic==0)exit
+            if(kk==2)exit            ! the gas mass is never decreased
+            hh=-hh                   ! liquid mass / momentum: the other side
+          enddo
+          if(ic/=0)then
+            istat=ic;return
+          endif
+          col=-0.5_wp*matmul((dp_-ab)/hh,du_base)
+          if(side==1)then
+            lj(:,kk)=lj(:,kk)+col
+          else
+            rj(:,kk)=rj(:,kk)+col
+          endif
+          coupled_fd_columns=coupled_fd_columns+1
+        enddo
+      enddo
+    end subroutine coupled_dissipation
     subroutine differentiate(side,component,dm,dp,istat)
       !! Differentiate the SAME admissible face operator. Near a model-domain
       !! boundary a centered perturbation can fail although the base is valid.
@@ -1678,7 +1775,8 @@ contains
              this%cfg%nrho_l0,this%cfg%nP_l0,this%cfg%D_H,this%cfg%AREA,this%cfg%eps,this%cfg%G, &
              this%cfg%mu_l,this%cfg%mu_g,this%cfg%sigma,this%cfg%njl,this%cfg%omega_u, &
              this%cfg%omega_rho,this%cfg%omega_P,this%cfg%tol,this%cfg%tola,this%cfg%quad_points, &
-             ul_prev=vl(5),ug_prev=vl(6),status=ic,closure_id=id_left,theta_right=path_theta_right)
+             ul_prev=vl(5),ug_prev=vl(6),status=ic,closure_id=id_left,theta_right=path_theta_right, &
+             split_stratified=trim(this%cfg%roe_path_quadrature)=='SPLIT')
           if(ic/=0)then
             istat=1200+ic;return
           endif
@@ -1699,8 +1797,10 @@ contains
         ! restores the increment below ulp(U1) (|A|_31 ~ pi_P c_l^2 multiplies it)
         dulo=mapped-x;dulo(1)=dulo(1)+(lo_of(y)-lo_of(x))
         fm_=0.5_wp*(fl+fs)-0.5_wp*matmul(dmat,dulo)
+        du_last=dulo
       else
         fm_=0.5_wp*(fl+fs)-0.5_wp*matmul(dmat,mapped-x)
+        du_last=mapped-x
       endif
       fp_=fm_
       if(match)then
@@ -2002,7 +2102,7 @@ contains
   end subroutine
 
   subroutine assemble(this,U,Uold,dt,R,A,B,C,norm,fin,fout,status,with_jac,base_mass_flux,failure_index,failure_stage,boundary_one_sided_count, &
-      u1_lo,u1_lo_old)
+      u1_lo,u1_lo_old,bdf_hist)
     class(pipeline_riser_simulator_t),intent(in)::this
     real(wp),intent(in)::U(:,:),Uold(:,:),dt
     real(wp),intent(out)::R(:,:),A(:,:,:),B(:,:,:),C(:,:,:),norm,fin(3),fout(3)
@@ -2017,6 +2117,10 @@ contains
     ! Round 12 (u1_storage='DELTA'): low-order words of U(:,1) and Uold(:,1) (all cells).
     ! Unallocated actual arguments count as absent, so the standard path is untouched.
     real(wp),intent(in),optional::u1_lo(:),u1_lo_old(:)
+    ! Round 13 (time_scheme='BDF2'): history increment gamma (U^n - U^{n-1}) of every cell,
+    ! gamma = r^2/(1+2r); dt is then the effective step dt (1+r)/(1+2r). With these two the
+    ! variable-step BDF2 residual is  U - U^n - bdf_hist + dt_eff L(U) = 0  (same form as BE).
+    real(wp),intent(in),optional::bdf_hist(:,:)
     real(wp),allocatable::lo1,lopair(:)
     integer::lo,hi,n,i,k,l,q,code,cp,cm,pure_phase,fd_attempt,c2bc,pure_one_sided
     real(wp)::pure_base(2,2)
@@ -2062,6 +2166,7 @@ contains
       endif
       R(:,l)=U(i,:)-Uold(i,:)-dt*s
       if(present(u1_lo).and.present(u1_lo_old))R(1,l)=R(1,l)+(u1_lo(i)-u1_lo_old(i))
+      if(present(bdf_hist))R(:,l)=R(:,l)-bdf_hist(i,:)
       if(with_jac)then
         B(:,:,l)=-dt*sj
         do k=1,3
@@ -2195,6 +2300,14 @@ contains
     ! Round 12 (u1_storage='DELTA'): low-order words of U(:,1) for U, old, trial and work
     ! (allocated only with the option; unallocated = absent in assemble).
     real(wp),allocatable::ulo(:),ulo_old(:),ulo_trial(:),ulo_work(:),lag_keep(:,:,:)
+    real(wp),allocatable::dprev(:,:,:)
+    real(wp)::norm_before_update
+    ! Round 13 (time_scheme='BDF2'): previous accepted state, its DELTA low word, history
+    ! increment, effective step, step ratio data, ledger increments and configuration memory.
+    real(wp),allocatable::old2(:,:),ulo_old2(:),hist(:,:)
+    real(wp)::dte,dt_prev,gam_h,rat,inc_in(2),inc_out(2),inc_base(2,2),cfg_now,cfg_prev
+    logical::bdf2_on,have_hist,use_hist,have_cfg,retry_be,ext_ok
+    integer::ext_code
     real(wp)::nt_full,fi_f(3),fo_f(3)
     integer::code_full,it_picard
     real(wp),allocatable::az(:,:,:),bz(:,:,:),cz(:,:,:),original_direction(:,:)
@@ -2357,6 +2470,16 @@ contains
     if(trim(this%cfg%u1_storage)=='DELTA')then
       allocate(ulo(size(U,1)),ulo_old(size(U,1)),ulo_trial(size(U,1)),ulo_work(size(U,1)))
       ulo=0.0_wp;ulo_old=0.0_wp;ulo_trial=0.0_wp;ulo_work=0.0_wp
+      if(allocated(this%cfg%u1_lo_init))ulo=this%cfg%u1_lo_init
+    endif
+    bdf2_on=trim(this%cfg%time_scheme)=='BDF2'
+    have_hist=.false.;use_hist=.false.;have_cfg=.false.;dt_prev=0.0_wp;gam_h=0.0_wp;dte=dt;retry_be=.false.
+    inc_in=0.0_wp;inc_out=0.0_wp;inc_base=0.0_wp;cfg_now=0.0_wp;cfg_prev=0.0_wp
+    if(bdf2_on)then
+      allocate(old2(size(U,1),3));old2=U
+      if(allocated(ulo))then
+        allocate(ulo_old2(size(U,1)));ulo_old2=ulo
+      endif
     endif
     do while(tcur<T.and.step<maxsteps.and.finstatus==0)
       remaining=T-tcur;dt=min(dt,remaining,this%max_dt)
@@ -2369,7 +2492,37 @@ contains
       last_lambda=0.0_wp;proposal_norm=ieee_value(0.0_wp,ieee_quiet_nan)
       linearized_fd=this%cfg%jac_dissipation_fd
       prepare_calls=prepare_calls+1
-      call this%prepare_dissipation(old,code)
+      dte=dt;gam_h=0.0_wp;use_hist=.false.;ext_code=-1
+      ext_ok=.false.
+      if(bdf2_on.and.have_hist.and..not.retry_be)then
+        if(dt>2.0_wp*dt_prev)dt=2.0_wp*dt_prev
+        ! Order reduction, not a clipping: when the linear extrapolation of a phase mass,
+        ! U^n + r (U^n - U^{n-1}), is not positive, the history term would ask the new state
+        ! for an inadmissible mass. That step is taken with backward Euler.
+        work=old+(dt/dt_prev)*(old-old2)
+        ext_ok=all(work(lo:hi,1:2)>0.0_wp)
+        if(.not.ext_ok)bdf2_positivity_restarts=bdf2_positivity_restarts+1
+      endif
+      if(ext_ok)then
+        ! variable-step BDF2, r = dt/dt_prev <= 2 (zero-stable for r < 1 + sqrt(2)):
+        !   [(1+2r)/(1+r) U - (1+r) U^n + r^2/(1+r) U^{n-1}]/dt + L(U) = 0
+        ! <=> U - U^n - gamma (U^n - U^{n-1}) + dt_eff L(U) = 0
+        rat=dt/dt_prev;gam_h=rat*rat/(1.0_wp+2.0_wp*rat);dte=dt*(1.0_wp+rat)/(1.0_wp+2.0_wp*rat)
+        hist=gam_h*(old-old2)
+        if(allocated(ulo))hist(:,1)=gam_h*((old(:,1)-old2(:,1))+(ulo_old-ulo_old2))
+        use_hist=.true.
+        if(trim(this%cfg%bdf2_dissipation)=='EXTRAPOLATED'.and.allocated(this%lagged_dissipation))then
+          ! frozen dissipation at the extrapolated state U^n + r (U^n - U^{n-1}): second order
+          work=old+rat*(old-old2)
+          call apply_ghost_cells(work,this%cfg%num_dummy_cells)
+          if(all(work(lo:hi,1:2)>0.0_wp))call this%prepare_dissipation(work,ext_code)
+          if(ext_code/=0)bdf2_dissipation_fallbacks=bdf2_dissipation_fallbacks+1
+        endif
+      else if(allocated(hist))then
+        deallocate(hist)
+      endif
+      if(ext_code/=0)call this%prepare_dissipation(old,code)
+      if(ext_code==0)code=0
       if(code/=0)then
         finstatus=8000+code
         termination_reason='PREPARE_DISSIPATION'
@@ -2382,7 +2535,7 @@ contains
         if(it>=7.and.trim(this%cfg%newton_jacobian)=='UPGRADE_FD')this%cfg%jac_dissipation_fd=.true.
         linearized_fd=this%cfg%jac_dissipation_fd
         jacobian_evaluations=jacobian_evaluations+1;residual_evaluations=residual_evaluations+1
-        call this%assemble(trial,old,dt,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old)
+        call this%assemble(trial,old,dte,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old,bdf_hist=hist)
         if(code/=0)then
           lastcode=code;termination_reason='ASSEMBLY';exit
         endif
@@ -2392,15 +2545,19 @@ contains
           ! the converged iterate and the residual is re-assembled. The step is accepted only
           ! when R(U; D(U)) <= tol_res, i.e. on the FULLY implicit residual, without any
           ! difference Jacobian. Otherwise the iteration continues with the new D.
+          if(picard_trace_on.and.allocated(this%lagged_dissipation))then
+            dprev=this%lagged_dissipation;norm_before_update=norm
+          endif
           call this%prepare_dissipation(trial,code)
           if(code/=0)then
             lastcode=8000+code;termination_reason='PREPARE_DISSIPATION';exit
           endif
           picard_updates=picard_updates+1;it_picard=it
-          call this%assemble(trial,old,dt,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old)
+          call this%assemble(trial,old,dte,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old,bdf_hist=hist)
           if(code/=0)then
             lastcode=code;termination_reason='ASSEMBLY';exit
           endif
+          if(picard_trace_on.and.allocated(dprev).and.allocated(this%lagged_dissipation))call write_picard_trace()
         endif
         if(norm<=this%cfg%tol_res)then
           call capture_mass_residual(r)
@@ -2425,8 +2582,8 @@ contains
           enddo
           if(allocated(ulo))call delta_update(lambda)
           residual_evaluations=residual_evaluations+1;backtrack_trials=backtrack_trials+1
-          call this%assemble(work,old,dt,rt,az,bz,cz,nt,fi2,fo2,code,.false.,trial_base_mass_flux, &
-            last_trial_index,last_trial_stage,u1_lo=ulo_work,u1_lo_old=ulo_old)
+          call this%assemble(work,old,dte,rt,az,bz,cz,nt,fi2,fo2,code,.false.,trial_base_mass_flux, &
+            last_trial_index,last_trial_stage,u1_lo=ulo_work,u1_lo_old=ulo_old,bdf_hist=hist)
           last_trial_status=code;last_backtrack=ls;last_lambda=lambda
           proposal_norm=ieee_value(0.0_wp,ieee_quiet_nan)
           if(code==0)proposal_norm=nt
@@ -2470,8 +2627,8 @@ contains
                   enddo
                   residual_evaluations=residual_evaluations+1
                   backtrack_trials=backtrack_trials+1
-                  call this%assemble(work,old,dt,rt,az,bz,cz,nt,fi2,fo2,code,.false.,trial_base_mass_flux, &
-                    last_trial_index,last_trial_stage)
+                  call this%assemble(work,old,dte,rt,az,bz,cz,nt,fi2,fo2,code,.false.,trial_base_mass_flux, &
+                    last_trial_index,last_trial_stage,bdf_hist=hist)
                   last_trial_status=code
                   last_backtrack=active_ls
                   last_lambda=lambda
@@ -2539,6 +2696,10 @@ contains
           termination_reason='MAX_NEWTON'
         endif
         call write_rejected_state()
+        if(bdf2_on.and.use_hist)then
+          ! a rejected BDF2 attempt is retried with backward Euler (order reduction on failure)
+          retry_be=.true.;bdf2_failure_restarts=bdf2_failure_restarts+1
+        endif
         rej=rej+1;dt=dt*this%dt_shrink
         if(dt<this%min_dt)then
           write(*,'(a,es14.6,a,i0)') 'Time step exhausted at t(s)=',tcur*this%cfg%omega_t,' status=',lastcode
@@ -2548,33 +2709,70 @@ contains
       endif
       U=trial;call apply_ghost_cells(U,this%cfg%num_dummy_cells)
       if(allocated(ulo))ulo=ulo_trial
+      if(bdf2_on)then
+        cfg_now=junction_config_last
+        if(use_hist)then
+          bdf2_steps=bdf2_steps+1
+        else
+          bdf2_be_steps=bdf2_be_steps+1
+        endif
+        old2=old;dt_prev=dt;have_hist=.true.;retry_be=.false.
+        if(allocated(ulo))ulo_old2=ulo_old
+        ! A change of junction configuration (H4 <-> H7) is a non-smooth event: the next step
+        ! restarts the history with backward Euler.
+        if(have_cfg.and.ieee_is_finite(cfg_now).and.ieee_is_finite(cfg_prev))then
+          if(nint(cfg_now)/=nint(cfg_prev))then
+            have_hist=.false.;bdf2_event_restarts=bdf2_event_restarts+1
+          endif
+        endif
+        cfg_prev=cfg_now;have_cfg=.true.
+      endif
       this%cfg%jac_dissipation_fd=requested_full_jac
       tcur=tcur+dt;step=step+1
       piecewise_log_tag=step
       if(full_residual_log_on.and.allocated(this%lagged_dissipation))then
         ! same state, same old state, dissipation recomputed at the accepted state
         call move_alloc(this%lagged_dissipation,lag_keep)
-        call this%assemble(U,old,dt,rt,az,bz,cz,nt_full,fi_f,fo_f,code_full,.false.,u1_lo=ulo,u1_lo_old=ulo_old)
+        call this%assemble(U,old,dte,rt,az,bz,cz,nt_full,fi_f,fo_f,code_full,.false.,u1_lo=ulo,u1_lo_old=ulo_old,bdf_hist=hist)
         call move_alloc(lag_keep,this%lagged_dissipation)
         write(full_residual_log_unit,'(i0,4(",",es24.16),",",i0)')step,tcur*this%cfg%omega_t,dt*this%cfg%omega_t, &
           norm,nt_full,code_full
       endif
       accepted_in=fin(:2);accepted_out=fout(:2);accepted_base=base_mass_flux
       call mass_inventory(U,mass_current)
+      ! Mass increment of the step implied by the scheme: BE  dM = dt Phi;
+      ! BDF2  dM^{n+1} = dt_eff Phi^{n+1} + gamma dM^n  (same recursion for every flux).
+      inc_in=dte*this%cfg%omega_t*massflow_scale*accepted_in+gam_h*inc_in
+      inc_out=dte*this%cfg%omega_t*massflow_scale*accepted_out+gam_h*inc_out
+      inc_base=dte*this%cfg%omega_t*massflow_scale*accepted_base+gam_h*inc_base
+      if(use_hist)then
+        step_balance(:,1)=mass_current(:,1)-mass_previous(:,1)-(inc_in-inc_out)
+        step_balance(:,2)=mass_current(:,2)-mass_previous(:,2)-(inc_in-inc_base(:,1))
+        step_balance(:,3)=mass_current(:,3)-mass_previous(:,3)-(inc_base(:,2)-inc_out)
+      else
       step_balance(:,1)=mass_current(:,1)-mass_previous(:,1)- &
         dt*this%cfg%omega_t*massflow_scale*(accepted_in-accepted_out)
       step_balance(:,2)=mass_current(:,2)-mass_previous(:,2)- &
         dt*this%cfg%omega_t*massflow_scale*(accepted_in-accepted_base(:,1))
       step_balance(:,3)=mass_current(:,3)-mass_previous(:,3)- &
         dt*this%cfg%omega_t*massflow_scale*(accepted_base(:,2)-accepted_out)
+      endif
       mass_previous=mass_current
       mass_residual_sum=mass_residual_sum+mass_residual
+      if(use_hist)then
+        base_sum=base_sum+inc_base
+      else
       base_sum=base_sum+dt*this%cfg%omega_t*massflow_scale*accepted_base
+      endif
       base_abs=base_abs+dt*this%cfg%omega_t*massflow_scale*abs(accepted_base)
       in_abs=in_abs+dt*this%cfg%omega_t*massflow_scale*abs(accepted_in)
       out_abs=out_abs+dt*this%cfg%omega_t*massflow_scale*abs(accepted_out)
+      if(use_hist)then
+        in_sum=in_sum+inc_in;out_sum=out_sum+inc_out
+      else
       in_sum=in_sum+dt*fin(:2)*this%cfg%omega_t*this%cfg%omega_rho*this%cfg%omega_u*this%cfg%AREA
       out_sum=out_sum+dt*fout(:2)*this%cfg%omega_t*this%cfg%omega_rho*this%cfg%omega_u*this%cfg%AREA
+      endif
       if(tcur*this%cfg%omega_t>=next_output.or.tcur>=T)call write_monitor(dt*this%cfg%omega_t,it)
       if(tcur*this%cfg%omega_t>=next_field.or.tcur>=T)call write_field()
       call write_mass_record(dt*this%cfg%omega_t,norm,0)
@@ -2647,6 +2845,19 @@ contains
       write(unitstat,'(a,i0)') 'junction_seal_map_evaluations_total=',junction_seal_res_calls
     endif
     write(unitstat,'(a,i0)') 'prepare_calls_total=',prepare_calls
+    if(bdf2_on)then
+      write(unitstat,'(a,i0)') 'bdf2_steps=',bdf2_steps
+      write(unitstat,'(a,i0)') 'bdf2_backward_euler_steps=',bdf2_be_steps
+      write(unitstat,'(a,i0)') 'bdf2_event_restarts=',bdf2_event_restarts
+      write(unitstat,'(a,i0)') 'bdf2_dissipation_fallbacks=',bdf2_dissipation_fallbacks
+      write(unitstat,'(a,i0)') 'bdf2_positivity_restarts=',bdf2_positivity_restarts
+      write(unitstat,'(a,i0)') 'bdf2_failure_restarts=',bdf2_failure_restarts
+    endif
+    if(trim(this%cfg%newton_jacobian)=='COUPLED')write(unitstat,'(a,i0)') 'coupled_fd_columns_total=',coupled_fd_columns
+    if(alpha2gamma_mode>0)then
+      write(unitstat,'(a,i0)') 'alpha2gamma_calls=',alpha2gamma_calls
+      write(unitstat,'(a,i0)') 'alpha2gamma_memo_hits=',alpha2gamma_hits
+    endif
     close(unitstat)
     if(present(status))status=finstatus
   contains
@@ -2752,7 +2963,12 @@ contains
       write(ck,'(5(i0,1x),6(es25.16e3,1x))')size(U,1),this%cfg%num_dummy_cells,this%cfg%N_pipe,step,rej, &
         tcur,dt,this%cfg%omega_t,this%cfg%omega_u,this%cfg%omega_rho,this%cfg%omega_P
       do ii=1,size(U,1)
+        if(allocated(ulo))then
+          ! u1_storage='DELTA': 7th column = low-order word of U1 (exact restart)
+          write(ck,'(i0,7(1x,es25.16e3))')ii,vns(ii),thetav(ii),this%cfg%cell_width(ii),U(ii,:),ulo(ii)
+        else
         write(ck,'(i0,6(1x,es25.16e3))')ii,vns(ii),thetav(ii),this%cfg%cell_width(ii),U(ii,:)
+        endif
       enddo
       close(ck)
       rename_status=checkpoint_rename(trim(this%cfg%out_dir)//'/checkpoint.next'//c_null_char, &
@@ -2789,7 +3005,7 @@ contains
       real(wp)::rr(3,size(r,2)),aa(3,3,size(r,2)),bb(3,3,size(r,2)),cc(3,3,size(r,2)),nn,fi_(3),fo_(3)
       real(wp)::v(6),f(3),s3(3),a3(3,3),d3(3,3),fm_(3),fp_(3),ip(2),gs(2),fs(2),rs(2),rhom,grav,lsc,fsc,isc
       integer::i,k,c1,c2,code_,jn
-      call this%assemble(U,old,dtn,rr,aa,bb,cc,nn,fi_,fo_,c1,.false.)
+      call this%assemble(U,old,dte,rr,aa,bb,cc,nn,fi_,fo_,c1,.false.,bdf_hist=hist)
       jn=lo+this%cfg%N_pipe-1
       fm_=ieee_value(0.0_wp,ieee_quiet_nan);fp_=fm_;c2=0
       if(this%cfg%N_pipe>0.and.jn<hi)then
@@ -2810,7 +3026,7 @@ contains
         ip(k)=ip(k)+this%cfg%cell_width(i)*U(i,3)
         gs(k)=gs(k)+this%cfg%cell_width(i)*(-rhom*grav*sin(thetav(i)))
         fs(k)=fs(k)+this%cfg%cell_width(i)*(s3(3)+rhom*grav*sin(thetav(i)))
-        rs(k)=rs(k)+this%cfg%cell_width(i)*rr(3,i-lo+1)/dtn
+        rs(k)=rs(k)+this%cfg%cell_width(i)*rr(3,i-lo+1)/dte
       enddo
       lsc=this%cfg%Lr;fsc=this%cfg%omega_rho*this%cfg%omega_u**2;isc=this%cfg%omega_rho*this%cfg%omega_u*lsc
       write(unitmom,'(i0,14(",",es24.16),",",i0)') step,tcur*this%cfg%omega_t,dtn*this%cfg%omega_t,ip*isc, &
@@ -2829,6 +3045,34 @@ contains
         accepted_in*massflow_scale,accepted_out*massflow_scale,accepted_base*massflow_scale, &
         in_sum,out_sum,base_sum,in_abs,out_abs,base_abs,error,step_balance,mass_residual,mass_residual_sum
     end subroutine
+    subroutine write_picard_trace()
+      integer::ic,kc,imax,kmax,ftop,nchg,pcode
+      real(wp)::sc(3),rmax,rel,reltop,val,probe(5,2),pfm(3),pfp(3)
+      rmax=-1;imax=0;kmax=0
+      do ic=lo,hi
+        sc=[max(old(ic,1),1e-3_wp),max(old(ic,2),1e-7_wp),max(abs(old(ic,3)),1.0_wp)]
+        do kc=1,3
+          val=abs(r(kc,ic-lo+1))/sc(kc)
+          if(val>rmax)then
+            rmax=val;imax=ic;kmax=kc
+          endif
+        enddo
+      enddo
+      reltop=-1;ftop=0;nchg=0
+      do ic=lo,hi-1
+        rel=maxval(abs(this%lagged_dissipation(:,:,ic)-dprev(:,:,ic)))/ &
+          max(maxval(abs(this%lagged_dissipation(:,:,ic))),tiny(1.0_wp))
+        if(rel>1e-8_wp)nchg=nchg+1
+        if(rel>reltop)then
+          reltop=rel;ftop=ic
+        endif
+      enddo
+      call this%face_pair(trial(ftop,:),trial(ftop+1,:),this%cfg%thetav(ftop),this%cfg%thetav(ftop+1),pfm,pfp,pcode, &
+        left_cell=ftop,regime_probe=probe)
+      write(picard_trace_unit,'(i0,2(",",es24.16),",",i0,2(",",es24.16),3(",",i0),",",es24.16,",",i0,34(",",es24.16))') &
+        step+1,tcur*this%cfg%omega_t,dt*this%cfg%omega_t,it,norm_before_update,norm,imax,kmax,ftop,reltop,nchg, &
+        trial(ftop,:),trial(ftop+1,:),dprev(:,:,ftop),this%lagged_dissipation(:,:,ftop),probe
+    end subroutine write_picard_trace
     subroutine delta_update(lam)
       !! work(:,1) + ulo_work = trial(:,1) + ulo_trial + lam*dx(1,:), by an error-free
       !! two-sum (Knuth): the liquid-mass increment below ulp(U1) is kept, not rounded away.

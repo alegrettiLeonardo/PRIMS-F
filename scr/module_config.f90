@@ -127,6 +127,25 @@ module module_config
     ! Round 12 (experimental): gas-mass step of the implicit seal Jacobian. 'RELATIVE' (legacy)
     ! or 'PRESSURE' (at least a pressure change eps*p; one-sided when U2 - h is inadmissible).
     character(len=16) :: junction_seal_ijac_u2 = 'RELATIVE'
+    ! Round 13 (experimental): quadrature of the Roe path matrix int_0^1 dF/dU ds. 'GAUSS'
+    ! (legacy): fixed Gauss-Legendre nodes; the matrix JUMPS when a node crosses a regime switch
+    ! of the C0 stratified closure. 'SPLIT': the switches (Fanning Re 2000/2300 of either phase,
+    ! interfacial Re_l 2000/2200) crossed by the path are located and each smooth piece is
+    ! integrated separately, so the matrix is a continuous function of the two states.
+    character(len=16) :: roe_path_quadrature = 'GAUSS'
+    ! Round 13 (experimental, performance only): 'OFF' (legacy), 'MEMO' (exact-key reuse of
+    ! the wetted-angle inversion; bitwise identical results) or 'NEWTON' (MEMO + bracketed
+    ! Newton converged to 4 ulp). See mod_void_helpers.
+    character(len=8) :: closure_geometry_cache = 'OFF'
+    ! Round 13 (experimental): time discretisation. 'BE' (legacy backward Euler) or 'BDF2'
+    ! (variable-step BDF2; first step, restarts and changes of junction configuration use BE).
+    character(len=8) :: time_scheme = 'BE'
+    ! Round 13 (experimental, BDF2 with a frozen dissipation only): state at which the frozen
+    ! dissipation is evaluated. 'EXTRAPOLATED' = U^n + r (U^n - U^{n-1}) (second order);
+    ! 'OLD' = U^n (first-order lag, as in BE).
+    character(len=16) :: bdf2_dissipation = 'EXTRAPOLATED'
+    ! Round 13: low-order words of U1 read from a 4-column initial_u_file (u1_storage='DELTA').
+    real(wp), allocatable :: u1_lo_init(:)
     real(wp) :: junction_seal_alpha0_threshold = 1e-10_wp
     ! Opt-in integral momentum balance output (momentum_ledger.csv), round 20261122.
     logical :: momentum_ledger = .false.
