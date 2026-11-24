@@ -1,3 +1,34 @@
+## Atualização: seleção dinâmica de fechamento e frente líquida móvel, 24/11/2026 (rodada 16)
+
+Relatório: [PRIMSF_R16_DYNAMIC_BURR_MOVING_LIQUID_FRONT_SS1.md](PRIMSF_R16_DYNAMIC_BURR_MOVING_LIQUID_FRONT_SS1.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Commits 2d8c543 (código e teste) e a5ff4dd
+(relatório e evidência). Binário final `147984da…` (`prims_f_r16_final`).
+
+- **Nova opção, desligada por padrão:** `closure_selection='DYNAMIC_BURR'`. Cada célula do oleoduto usa o fechamento
+  estratificado enquanto o candidato estratificado do seu estado conservado existe e é estável; senão usa
+  `closure_pipe_drift` (padrão 3, Bhagwat). `burr_criterion`: `TAITEL_DUKLER` (padrão), `BURR53`, `PRINTED`. Os regimes são
+  reavaliados no estado convergido e o passo é repetido até ficarem consistentes (`regime_max_updates`). Saída: `regime.csv`.
+  U nunca é alterado numa troca. Padrão byte-idêntico; opções das rodadas 10–13 bit a bit.
+- **Critério:** três variantes nas fontes. Em α = 0,0746: `PRINTED` (ρ_l, S_l) 0,0143 m/s; `BURR53` (ρ_g, S_l) 0,330;
+  `TAITEL_DUKLER` (ρ_g, S_i) 0,627. Fatores exatos √(ρ_l/ρ_g) = 23,09 e √(S_l/S_i). **Correção à rodada 15:** o 0,63 era
+  Taitel–Dukler, não Eqs. (53)–(54). A forma adimensional do pedido é a `PRINTED`.
+- **Documento de Burr:** o PDF com a numeração (20)/(61) não está na máquina; existe a fonte LaTeX
+  `multiPhaseFlow/figs/sistema_oleoduto_riser.txt` (sha `c7a03883…`), com erros de transcrição (α(γ) com sen(πγ); critério
+  sem unidade de velocidade).
+- **Resultado principal (negativo):** com a seleção dinâmica o fixture de 56,8 s passa e o SS1 com riser Bendiksen roda
+  250–400 s sem parada, **mas sem intermitência**. O selo de 51,6 s dura 2,2–3,4 s; depois o gás atravessa a zona não
+  estratificada (u_g = C0 j + V_gj > 0) e o sistema amortece para um regime permanente com 4,5 m de oleoduto em deriva
+  (4,50 m em N51; 4,55 m em N101). Com Bendiksen no oleoduto a zona toma o oleoduto inteiro. Com `PRINTED` não há selo.
+  Conservação 2e-11 kg.
+- **Chexal + dinâmico:** nunca aciona (a frente não se move); trajetória igual linha a linha à fixa; 1071 em 64,494 s.
+- **Não feito:** testes isolados de frente com resíduos RH, Hugoniot/Liu, N201/N401, P1.3, P1.4 (Newton e reinício do BDF2),
+  MP4. Funções legadas de `module_flow_regime` (`alphap_from_h`, `h_from_alphap`, `criteria_stab_flow`) não auditadas.
+- **Não fazer:** tratar `DYNAMIC_BURR` como solução do SS1; usar `PRINTED` (torna o estacionário não estratificado); remover a
+  guarda 1071; relaxar o teste de Lax.
+- **Próximo passo:** frente nítida dentro do oleoduto (célula mista = trecho estratificado + trecho só líquido, fluxo de gás
+  nulo a jusante; frente H7 passa para a face seguinte quando a célula enche). Decidir antes com o autor do modelo se a regra
+  de troca de regime do texto deve valer para a célula que contém a frente.
+
 ## Atualização: Chexal em toda a faixa publicada e transmissão conservativa unificada, 24/11/2026 (rodada 15)
 
 Relatório: [PRIMSF_R15_CHEXAL_FULL_RANGE_UNIFIED_DRIFT_FLUX_QUALIFICATION.md](PRIMSF_R15_CHEXAL_FULL_RANGE_UNIFIED_DRIFT_FLUX_QUALIFICATION.md).
