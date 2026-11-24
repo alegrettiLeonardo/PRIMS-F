@@ -1,3 +1,65 @@
+## Atualização: Newton acoplado, BDF2, custo da junção e contracorrente mecanicista, 24/11/2026 (rodada 13)
+
+Relatório: [PRIMSF_R13_FULL_NEWTON_BDF2_MECHANISTIC_COUNTERCURRENT.md](PRIMSF_R13_FULL_NEWTON_BDF2_MECHANISTIC_COUNTERCURRENT.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Evidência em `RES/r13` e `evidence/r13`.
+Commits `358c2de` (código e ferramentas) e `0258fce` (relatório e evidência). Binário final `545a4e73…`.
+
+- **Regra nova de operação:** toda corrida passa por `run_preflight.sh` (preflight + manifesto JSON + corrida
+  vigiada). Sem manifesto `PASS` nada é lançado. 87 manifestos nesta rodada; `test_preflight.py` 16/16.
+- **Opções novas (todas opt-in; default byte-idêntico ao `cf746ef`):**
+  - `roe_path_quadrature='SPLIT'`: quadratura de Roe por trechos nas trocas de regime do estratificado; a
+    dissipação fica contínua nos estados.
+  - `newton_jacobian='COUPLED'` (com `dissipation_mode='FULLY_IMPLICIT'`): J_full = J_lag + (∂R/∂D)(∂D/∂U).
+    **Use sempre junto com `SPLIT`.**
+  - `time_scheme='BDF2'` (+ `bdf2_dissipation`): BDF2 de passo variável; Euler no 1º passo, nos reinícios, nas
+    trocas H4↔H7, quando a extrapolação de uma massa de fase não é positiva e depois de rejeição.
+  - `closure_geometry_cache='MEMO'|'NEWTON'`: reuso da inversão α → γ. **`MEMO` é bit a bit igual e 2,1× mais
+    rápido: use nas campanhas.**
+  - `junction_seal_unqualified_riser`: só exploração (NOT_VERIFIED por definição).
+  - Checkpoint `DELTA` com 7ª coluna (palavra baixa de U₁); `initial_u_file` aceita a 4ª coluna.
+  - Diagnósticos: `PRIMS_PICARD_TRACE_OUT`, `PRIMS_PICARD_OPERATOR_OUT`.
+- **Correções à rodada 12:**
+  - `DELTA` **não** é "δρ": é armazenamento compensado de U₁ = (1 − α)ρ_l (hi + lo). δU₁ = δρ_l só nas células
+    quase só líquido. Formulação em δρ_l/δp: NOT_IMPLEMENTED.
+  - O checkpoint não gravava a palavra baixa (corrigido; restart sob H7 bit a bit igual à corrida contínua).
+  - A extrapolação "indicativa" (1º SEAL 27,4 s; T 38,3 s; Δp 43,5 kPa) estava alta: com o erro temporal
+    removido os limites são ≈ 27,8 s, 37,8 s e 42,9 kPa.
+- **P0.3 PASS:** o Picard trava em 53,05 s por **troca de ramo**, não por perda de contração (ρ(B) = 0,065 na
+  parte suave). Re_g cruza 2000 numa face do oleoduto; um nó de Gauss atravessa a quina do Fanning e D salta
+  4,4 %; ciclo exato de período 2. Taxa do salto 3,46e-2 ⇒ Δt < 6,8e-8 s para caber em `tol_res` (colapso
+  observado: 4,6–7,6e-8 s).
+- **P0.2 PASS:** com `SPLIT` + `COUPLED`, ‖R_full‖ ≤ 1e-10 em todos os passos até a recusa (N51, N201; BDF2 em
+  N51, N101), **ao custo do esquema congelado** (338 s × 348 s em N51). Sem `SPLIT` nenhuma matriz passa de
+  53,05 s. Picard + `SPLIT` também passa, 6× mais caro. Acoplado × congelado: ≤ 44 Pa.
+- **P1.1 PASS com redução de ordem:** ordem 2 em trecho suave (1,8–2,3); erro 63–72× menor que Euler pelo
+  mesmo custo; com a dissipação em U^n a ordem cai para 1,3 (por isso o default é extrapolar).
+  **BDF2 puro falhou em N401 (28,70 s): não preserva positividade** numa célula que esvazia de gás sob o H7.
+  Com o recuo para Euler nesses passos, N51–N401 completam (N401: 497 passos BDF2 + 82 de Euler).
+- **P1.2 PASS (meta de 5× não atingida):** 54 % da CPU era uma bisseção de 43 passos repetida com o mesmo α
+  (97,5 % das chamadas). `MEMO`: N51 311 → 146 s (2,14×), 8 arquivos bit a bit iguais; N401 em 451 s. O que
+  resta é o Jacobiano implícito do selo por diferenças (6900 estados por solução da face).
+- **P1.3 BLOCKED (validação):** a recusa 1071 ocorre em j_l → 0⁻ com j ≈ +0,45 m/s e α ≈ 0,45 (padrão
+  intermitente). O fechamento separado B (equilíbrio do movimento relativo) tem duas raízes (α ≈ 0,015 e
+  ≈ 0,99), longe do estado, e não prevê *flooding* com interface lisa. A via com base primária é a lei de
+  bolhas em j (Bendiksen = `closure_riser=2`, a do modelo de referência). **A junção selada não está
+  qualificada para ela:** a corrida exploratória falha em 56,8 s na face da junção (3621).
+- **P1.4:** a "estagnação em 5e-7" era troca de sinal do erro (ordem assintótica 2 a partir de N = 800).
+  Protótipo `MEQ` (reconstrução do desvio do equilíbrio local com vazão e atrito): equilíbrio a O(h⁴), ordem
+  2 fora dele. Limitador `mc` não converge no Newton implícito do protótipo. Solver: NOT_IMPLEMENTED.
+- **P2:** série de malha com BDF2 (Δt 0,125): Δp 40,97 / 42,20 / 42,68 / 42,80 kPa; T 36,52 / 37,30 / 37,61 /
+  37,71 s. Erro em N401 ≈ 0,1 %. Em N401 com BDF2 aparece um re-selo curto (37,58–38,51 s): outro evento de
+  limiar; robustez da sequência de eventos NOT_VERIFIED.
+  **Ciclos e Baliño: BLOCKED** — todas as corridas param na recusa 1071 logo depois do último SEAL.
+- **Regressões PASS:** 31/31, 123, CLI 8/8, deck 6/6, preflight 16/16; default byte-idêntico; opções das
+  rodadas 10–12 bit a bit iguais às corridas da rodada 12.
+- **Próximo passo:**
+  1. Requalificar a junção T1/H4/H7 para um riser *drift-flux* (Bendiksen): único caminho visível para passar
+     da reversão do líquido e obter ciclos.
+  2. Dados de fração de vazio (D ≈ 50 mm, 10–30° da vertical, j_l ≤ 0 com j > 0).
+  3. Robustez dos eventos de limiar (N801 ou Δt menor em N401).
+  4. Jacobiano analítico do selo (custo).
+  5. MUSCL implícito (perfil de equilíbrio para o sistema completo; limitador diferenciável).
+
 ## Atualização: Jacobiano global, resíduo lagged × completo, δρ no H7, PIECEWISE, MUSCL e contracorrente, 24/11/2026 (rodada 12)
 
 Relatório: [PRIMSF_R12_JACOBIAN_H7_MUSCL_COUNTERCURRENT_QUALIFICATION.md](PRIMSF_R12_JACOBIAN_H7_MUSCL_COUNTERCURRENT_QUALIFICATION.md).
