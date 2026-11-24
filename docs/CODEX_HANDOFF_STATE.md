@@ -1,3 +1,58 @@
+## Atualização: Bendiksen, junção genérica T1/H4/H7 e ciclos SS1, 24/11/2026 (rodada 14)
+
+Relatório: [PRIMSF_R14_BENDIKSEN_GENERIC_JUNCTION_SS1_QUALIFICATION.md](PRIMSF_R14_BENDIKSEN_GENERIC_JUNCTION_SS1_QUALIFICATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Evidência em `RES/r14` e `evidence/r14`.
+Commits `39ba635` (diagnósticos e ferramentas) e `0302f2c` (relatório e evidência). Binário final `ea3fddf7…`.
+
+- **Nada mudou na física nem na numérica.** Só diagnósticos de escrita: `PRIMS_SEAL_WAVE_OUT` (cada recusa 1621
+  da face selada), `PRIMS_SEAL_LAX_OUT` (margem de Lax da frente H7 por passo) e `bdf2_steps.csv` (método de
+  cada passo do BDF2 e o motivo do Euler). Default e as 11 opções das rodadas 10–13 bit a bit iguais.
+- **P0.1 PASS:** o binário final da rodada 13 (`545a4e73…`) é reconstruído bit a bit do commit `358c2de`. Os 87
+  manifestos: 26 `VALID`, 41 `EQUIVALENT`, 14 `REPRODUCED`, 6 `INVALID` (as `T2_*`, BDF2 puro, já substituídas
+  pelas `T3_*`), 0 `NOT_VERIFIED`. Lacuna registrada: `OP_STALL_h1e-7/-5` usaram o binário r13d com o manifesto
+  de `OP_STALL`. Ferramenta: `binary_audit.py`.
+- **P0.2:** a implementação do Bendiksen (`closure_riser=2`) coincide com BBN2010 eqs. 32–36 **como transcritas
+  no projeto**. Os PDFs de BBN2010 e de Bendiksen (1984) não estão na máquina (download HTTP 502): conferência
+  direta **NOT_VERIFIED**. O documento Burr só dá a forma genérica do *drift-flux*.
+- **P0.3 PASS (40 dígitos, `bendiksen_limits.py`):**
+  - α → 0⁺ regular: u_g e λ₂ → C_d j + U_d; campo da curva cinemática regular.
+  - λ₂ ≈ u_g em todo o domínio (campo cinemático quase linearmente degenerado; com Chexal não é).
+  - **α → 1⁻ não existe:** singular em α_c = 1/[C_d(1 − ρ_g/ρ_l)] ≈ 0,84. Risco para a expulsão do gás num ciclo.
+  - **Fr = 3,5 é um salto** (u_g −2,9 %); uma faixa de U₃ (0,45 % a 10 % de largura) não tem ramo consistente.
+    Recusa legítima; o SS1 não chega lá (Fr máx. 1,29).
+- **P0.4:** a junção já é genérica (tudo passa por `t1_flux`/`t1_eig` com o id do fechamento de cada lado). A
+  única dependência explícita do Chexal é a guarda de qualificação em `main.f90`, **mantida**. Duas regiões sem
+  configuração de onda: (A) alagamento do fim do oleoduto, λ₂(U_L1) → s na frente H7; (B) descida no riser com
+  λ₂ ≤ 0 (Bendiksen: j ≤ −U_d/C_d ≈ −0,30 a −0,38 m/s).
+- **P0.5 — a falha do Bendiksen em 56,8 s é a região A:** a frente H7 perde a condição de Lax. A margem
+  λ₂(U_L1) − s cai de 1,63 m/s a ~1e-8 m/s em 5,3 s enquanto a última célula do oleoduto alaga (α 0,56 → 0,0746;
+  s → −4,9 m/s). Com Chexal a margem fica em 1,61 m/s. Mesmo estado de falha com Δt/2 e a partir do estado do
+  BDF2. **Não é hipótese do Chexal, nem limite do Bendiksen, nem Jacobiano.** Falta uma configuração transônica
+  (rarefação cinemática do lado do oleoduto presa à frente). **Correção: BLOCKED** (não relaxar o teste).
+  Fixture: `p05/U_ben_fail_old.txt` (8 s de CPU).
+- **Achado novo — parada por massa de gás evanescente:** com BDF2 a corrida Bendiksen para em 56,00 s por
+  colapso de Δt. Causa: U₂ da 1ª célula do riser chega a 1e-21 e a regra de positividade da busca linear
+  (0,9·U_k/|δU_k|) dá λ inicial de 1e-14 a 3e-10. Independe do esquema (Euler a partir do mesmo estado também
+  trava). Com U₂ = 1e-12 naquela célula (**só diagnóstico**) a corrida anda 0,76 s e cai na mesma recusa 3621.
+  Não corrigido: exigiria mexer na globalização/admissibilidade.
+- **P1.1:** reta de reversão j = αU_d/(1 − αC_d) (0,31 m/s em α = 0,43); 19 estados em contracorrente, todos
+  hiperbólicos. O solver nunca chegou a u_l < 0 com Bendiksen (mínimo +0,24 m/s). Validação física **BLOCKED**.
+- **P1.2:** o re-selo curto não é exclusivo de N401 nem defeito do BDF2. Depois da 1ª penetração o gás passa
+  como um filete (1e-2 kg/m²s contra 528 de líquido) enquanto a coluna do riser ainda cresce; o sinal do filete
+  é a diferença de duas taxas quase iguais. Menos difusão numérica ⇒ o filete cruza zero. A duração converge em Δt (N401: 0,88 → 2,63 → 2,85 s) e não em malha (N201 0,9 s; N401 2,9 s). 1º intervalo com Δt e malha extrapolados: T ≈ 37,85 s, Δp ≈ 43,05 kPa (os 37,75 s / 42,85 kPa da rodada 13 estavam 0,3–0,5 % baixos).
+- **P1.3:** os passos de Euler do BDF2 híbrido ficam na fase selada (N401, Δt 0,125 s: 77 de 82; 66 por
+  positividade). **Ali o esquema é Euler.** Conservação 1e-12 kg. **O reinício do BDF2 não é bit a bit:** o
+  checkpoint não guarda U^(n−1); a diferença é o erro de um passo de Euler (45 Pa no 1º passo, 0,34 Pa 3 s
+  depois). Reinício bit a bit do BDF2: **NOT_IMPLEMENTED**.
+- **P1.4 NOT_IMPLEMENTED; P2 BLOCKED** (nenhum ciclo; sem comparação com Baliño).
+- **Não fazer:** relaxar λ₂(U_L1) > s; pôr piso em U₂; tratar o re-selo como evento físico; citar o artigo
+  original de Bendiksen sem o PDF; comparar transiente de 56 s com T_exp/Δp_exp.
+- **Próximos passos, na ordem:** (1) configuração transônica do lado do oleoduto (curva de onda, mapa, Jacobiano
+  implícito, transição H7 ↔ nova) com fixture `U_ben_fail_old`; (2) tratamento da fase evanescente na regra de
+  positividade (tolerância absoluta ligada ao arredondamento do sistema linear), como opção; (3) configuração
+  para λ₂ ≤ 0 no riser; (4) BBN2010 e Bendiksen (1984) em PDF para fechar o P0.2; (5) histórico do BDF2 no
+  checkpoint; (6) só então ciclos e Baliño.
+
 ## Atualização: Newton acoplado, BDF2, custo da junção e contracorrente mecanicista, 24/11/2026 (rodada 13)
 
 Relatório: [PRIMSF_R13_FULL_NEWTON_BDF2_MECHANISTIC_COUNTERCURRENT.md](PRIMSF_R13_FULL_NEWTON_BDF2_MECHANISTIC_COUNTERCURRENT.md).

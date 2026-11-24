@@ -670,7 +670,7 @@ python3 $D/plot_lax_margin.py lax_margin.png lax_margin.json "Bendiksen N51"=lax
 python3 $D/reseal_analysis.py reseal_analysis.json reseal.png "BE N401 dt0.125"=<corrida> "BDF2 N401 dt0.125"=<corrida> ...
 ```
 
-**Commits locais (sem push):** `39ba635` (diagnósticos e ferramentas), ⟨C2⟩ (este relatório e a evidência), mais o commit do handoff.
+**Commits locais (sem push):** `39ba635` (diagnósticos e ferramentas), `0302f2c` (este relatório e a evidência), mais o commit do handoff.
 
 ## 15. Referências
 
