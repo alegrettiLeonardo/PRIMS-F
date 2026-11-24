@@ -143,6 +143,17 @@ module module_config
     ! 'PRINTED'), and the drift-flux closure closure_pipe_drift otherwise. The conservative state is
     ! never altered by a change of closure. regime_max_updates: re-solves of a step with the regimes
     ! of its converged state before an inconsistent step is accepted and counted.
+    ! Round 17 (opt-in, EXPERIMENTAL): 'AT_FACE' (default) keeps the H7 accumulation front at the
+    ! junction face with the cell average of the last pipe cell as its left state. 'SUBCELL': while
+    ! the junction is sealed, the last pipe cell is reconstructed as a stratified part (void fraction
+    ! of the upstream neighbour at the last accepted state) and a pure-liquid part, with the mixture
+    ! momentum split by the Rankine-Hugoniot conditions of the front; H7 uses the stratified part.
+    character(len=16) :: junction_front = 'AT_FACE'
+    ! Restart of a tracked front (SUBCELL only): 0 = detect (pipe cells with U2 = 0 next to the
+    ! junction are liquid cells); k >= 1 = the front is in the k-th pipe cell counted from the
+    ! junction, with the given offset of the stratified void fraction.
+    integer :: front_init_cell = 0
+    real(wp) :: front_init_offset = 0.0_wp
     character(len=16) :: closure_selection = 'FIXED'
     character(len=16) :: burr_criterion = 'TAITEL_DUKLER'
     integer(i4) :: closure_pipe_drift = 3

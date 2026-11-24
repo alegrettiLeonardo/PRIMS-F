@@ -62,7 +62,9 @@ program main
   integer :: junction_t1_acoustic_substeps
   character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation
   character(len=8) :: time_scheme, closure_geometry_cache
-  character(len=16) :: closure_selection, burr_criterion
+  character(len=16) :: closure_selection, burr_criterion, junction_front
+  integer :: front_init_cell
+  real(wp) :: front_init_offset
   integer :: closure_pipe_drift, regime_max_updates
   logical :: junction_seal_unqualified_riser
   real(wp), allocatable :: u1_lo_file(:)
@@ -118,7 +120,8 @@ program main
                     junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, &
                     newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
                     roe_path_quadrature, time_scheme, bdf2_dissipation, closure_geometry_cache, junction_seal_unqualified_riser, &
-                    closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates
+                    closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
+                    front_init_cell, front_init_offset
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -282,6 +285,9 @@ program main
   bdf2_dissipation = 'EXTRAPOLATED'
   closure_geometry_cache = 'OFF'
   closure_selection = 'FIXED'
+  junction_front = 'AT_FACE'
+  front_init_cell = 0
+  front_init_offset = 0.0_wp
   burr_criterion = 'TAITEL_DUKLER'
   closure_pipe_drift = 3
   regime_max_updates = 4
@@ -467,6 +473,16 @@ program main
   if(trim(closure_selection)=='DYNAMIC_BURR'.and.(closure_pipe/=1.or.closure_pipe_drift<2.or.closure_pipe_drift>7)) &
     error stop 'closure_selection=DYNAMIC_BURR needs closure_pipe=1 and closure_pipe_drift in 2..7'
   if(regime_max_updates<0)error stop 'regime_max_updates must be >= 0'
+  if(trim(junction_front)/='AT_FACE'.and.trim(junction_front)/='SUBCELL') &
+    error stop 'Unknown junction_front: use AT_FACE (default) or SUBCELL (experimental)'
+  if(trim(junction_front)=='SUBCELL'.and.(trim(junction_seal)/='LIQUID_BRIDGE'.or.closure_pipe/=1.or. &
+     trim(closure_selection)/='FIXED'.or.trim(junction_seal_jacobian)/='IMPLICIT')) &
+    error stop 'junction_front=SUBCELL needs junction_seal=LIQUID_BRIDGE, IMPLICIT seal Jacobian, closure_pipe=1 and closure_selection=FIXED'
+  if(trim(junction_front)=='SUBCELL'.and.(trim(time_scheme)/='BE'.or.trim(newton_globalization)/='LINE_SEARCH'.or. &
+     trim(newton_jacobian)=='COUPLED'.or.trim(flux_scheme)=='RUSANOV')) &
+    error stop 'junction_front=SUBCELL needs time_scheme=BE, LINE_SEARCH, no COUPLED/RUSANOV'
+  if(front_init_cell<0.or.(front_init_cell/=0.and.trim(junction_front)/='SUBCELL')) &
+    error stop 'front_init_cell needs junction_front=SUBCELL and must be >= 0'
   if(trim(newton_jacobian)=='ASSEMBLED'.and.(trim(dissipation_mode)=='FULLY_IMPLICIT'.or.jac_dissipation_fd)) &
     error stop 'newton_jacobian=ASSEMBLED requires dissipation_mode=LAGGED or PICARD and jac_dissipation_fd=.false.'
   if(trim(dissipation_mode)=='PICARD'.and.trim(newton_jacobian)/='ASSEMBLED') &
@@ -637,6 +653,9 @@ program main
   cfg%bdf2_dissipation = bdf2_dissipation
   cfg%closure_geometry_cache = closure_geometry_cache
   cfg%closure_selection = closure_selection
+  cfg%junction_front = junction_front
+  cfg%front_init_cell = front_init_cell
+  cfg%front_init_offset = front_init_offset
   cfg%burr_criterion = burr_criterion
   cfg%closure_pipe_drift = closure_pipe_drift
   cfg%regime_max_updates = regime_max_updates
@@ -843,6 +862,7 @@ program main
   if(trim(junction_seal_ijac_u2)/='RELATIVE')write(contract_unit,'(2a)')'junction_seal_ijac_u2=',trim(junction_seal_ijac_u2)
   if(trim(roe_path_quadrature)/='GAUSS')write(contract_unit,'(2a)')'roe_path_quadrature=',trim(roe_path_quadrature)
   if(trim(closure_geometry_cache)/='OFF')write(contract_unit,'(2a)')'closure_geometry_cache=',trim(closure_geometry_cache)
+  if(trim(junction_front)/='AT_FACE')write(contract_unit,'(2a)')'junction_front=',trim(junction_front)
   if(trim(closure_selection)/='FIXED')write(contract_unit,'(4a,2(a,i0))')'closure_selection=',trim(closure_selection), &
     ' burr_criterion=',trim(burr_criterion),' closure_pipe_drift=',closure_pipe_drift,' regime_max_updates=',regime_max_updates
   if(junction_seal_unqualified_riser)write(contract_unit,'(a)')'junction_seal_unqualified_riser=T (NOT_VERIFIED: seal junction outside its qualified closures)'

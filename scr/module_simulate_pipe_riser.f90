@@ -96,6 +96,19 @@ module module_simulate_pipe_riser
   ! Round 16 (closure_selection='DYNAMIC_BURR'): closure ID of every pipe cell (cell index, dummies
   ! included). Allocated only in that mode; otherwise cell_closure is the fixed rule, unchanged.
   integer,allocatable,save,public :: dyn_closure(:)
+  ! Round 17 (junction_front='SUBCELL'): void fraction of the stratified part of the last pipe cell
+  ! (upstream neighbour, last accepted state) and the last H7 reconstruction
+  ! [liquid fraction phi of the cell, front speed s, alpha_S, residual of the momentum split].
+  logical,save,public :: front_subcell_on=.false.
+  real(wp),save,public :: front_alpha_s=0, front_last(4)=0
+  ! Tracked front: index of the pipe cell that holds it (0: none). Pipe cells with a larger index
+  ! are single-phase liquid (U2 = 0 exactly, closure id CLOSURE_LIQUID).
+  integer,save,public :: front_cell=0
+  ! Pressure of the front cell at the last accepted state: selects the EOS root that continues the
+  ! accepted state when the gas mass of the cell is negative within a step (see front_eos).
+  real(wp),save,public :: front_pref=0
+  integer,parameter,public :: CLOSURE_LIQUID=8
+  public :: front_eos, front_split, front_cell_eval, front_cell_jac
   integer,save,public :: regime_updates_total=0,regime_inconsistent_steps=0,regime_changes_total=0
   ! Diagnostic (write-only, round 14): with PRIMS_SEAL_LAX_OUT set (main opens the unit), one
   ! line per accepted step: step, t(s), configuration, front speed (m/s), Lax margin
@@ -150,7 +163,8 @@ contains
     class(pipeline_riser_simulator_t),intent(inout)::this
     real(wp),intent(in)::U(:,:)
     integer,intent(out)::status
-    real(wp)::fm(3),fp(3),dmat(3,3)
+    real(wp)::fm(3),fp(3),dmat(3,3),ua(3),ub(3)
+    integer,allocatable::fid(:)
     integer::i,lo,hi
     status=0
     if(global_single_phase(U,this%cfg)>0)then
@@ -165,7 +179,9 @@ contains
     if(.not.allocated(this%lagged_dissipation))allocate(this%lagged_dissipation(3,3,size(U,1)))
     this%lagged_dissipation=0
     do i=lo,hi-1
-      call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,status,used_dissipation=dmat,left_cell=i)
+      call front_face_states(this,U,i,ua,ub,fid,status)
+      if(status/=0)return
+      call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,status,used_dissipation=dmat,left_cell=i,force_ids=fid)
       if(status/=0)return
       this%lagged_dissipation(:,:,i)=dmat
     enddo
@@ -233,8 +249,178 @@ contains
       if(present(i).and.allocated(dyn_closure))then
         if(i>=1.and.i<=size(dyn_closure))cid=dyn_closure(i)
       endif
+      if(present(i).and.front_cell>0)then
+        if(i>front_cell)cid=CLOSURE_LIQUID
+      endif
     endif
   end function cell_closure
+
+  subroutine front_eos(this,U,p,rl,rg,w,dpdu1,code,u1_lo)
+    !! Round 17: pressure and volumetric gas content of a conservative state with the EOS of
+    !! compute_primitive_variables (U1/rho_l(p) + U2/rho_g(p) = 1), written so that it stays defined
+    !! when U2 passes through zero (w <= 0). Needed by the cell that holds the front in the step in
+    !! which the front crosses a cell face. For U2 < 0 the EOS has two positive roots, p and
+    !! -a Cg^2 Cl^2 U2 / p (they exchange order at w = -p/(rho_l Cl^2), about -1e-4); the root nearest
+    !! to front_pref, the pressure of the front cell at the accepted state, continues the
+    !! reconstruction (1-phi) US + phi UL. Nothing is clipped.
+    class(pipeline_riser_simulator_t),intent(in)::this
+    real(wp),intent(in)::U(3)
+    real(wp),intent(out)::p,rl,rg,w,dpdu1
+    integer,intent(out)::code
+    real(wp),intent(in),optional::u1_lo
+    real(wp)::a,q,b,disc,p2
+    code=-22;p=0;rl=0;rg=0;w=0;dpdu1=0
+    a=this%cfg%nrho_l0-this%cfg%nP_l0/this%cfg%nCl**2
+    q=U(2)*(this%cfg%nCg/this%cfg%nCl)**2
+    b=a-U(1)-q
+    if(present(u1_lo))b=((a-U(1))-u1_lo)-q
+    disc=b*b+4*a*q
+    if(.not.(disc>0.0_wp))return
+    disc=sqrt(disc)
+    if(b<0.0_wp)then
+      p=0.5_wp*this%cfg%nCl**2*(disc-b)
+      if(U(2)<0.0_wp.and.front_pref>0.0_wp)then
+        p2=-a*this%cfg%nCg**2*this%cfg%nCl**2*U(2)/p
+        if(abs(p2-front_pref)<abs(p-front_pref))p=p2
+      endif
+    else
+      p=2*a*this%cfg%nCg**2*U(2)/(b+disc)
+    endif
+    rg=p/this%cfg%nCg**2;rl=this%cfg%nrho_l0+(p-this%cfg%nP_l0)/this%cfg%nCl**2
+    if(.not.(p>0.0_wp.and.rl>0.0_wp.and.ieee_is_finite(p)))return
+    w=U(2)/rg
+    dpdu1=rg/(rl*w/this%cfg%nCg**2+rg*(1-w)/this%cfg%nCl**2)
+    code=0
+  end subroutine front_eos
+
+  subroutine front_split(this,U,theta,alpha_s,US,UL,phi,sfr,code,u1_lo)
+    !! Round 17: conservative sub-cell reconstruction of the pipe cell that holds the liquid front.
+    !! The cell (average U, pressure p and average void fraction w from the EOS) is a stratified
+    !! part of void fraction alpha_s (length fraction 1-phi) followed by a pure-liquid part
+    !! (length fraction phi), both at p:
+    !!   phi = 1 - w/alpha_s
+    !!   US1 = (1-alpha_s) rho_l(p), US2 = alpha_s rho_g(p),  UL = (rho_l(p), 0, rho_l u_L)
+    !! so that (1-phi) US + phi UL = U for the two phase masses identically. The front between the
+    !! two parts moves with speed s; the relative fluxes F - s U are continuous across it:
+    !!   gas     alpha_s rho_g (u_g,S - s) = 0            =>  s = u_g,S
+    !!   liquid  (1-alpha_s) rho_l (u_l,S - s) = rho_l (u_L - s)   =>  u_L = s alpha_s + (1-alpha_s) u_l,S
+    !! and the mixture momentum of the cell closes the split:
+    !!   U3 = (1-phi) US3 + phi rho_l u_L   =>   US3 = U3 - phi alpha_s (rho_l-rho_g) u_g(US)
+    !! with u_g(US) from the stratified closure (one scalar equation, secant iterations).
+    !! The same formulas extend to phi > 1 (U2 < 0) and phi < 0: the states of a step during which
+    !! the front leaves the cell. U is never modified. sfr = s. code /= 0: failed evaluation.
+    class(pipeline_riser_simulator_t),intent(in)::this
+    real(wp),intent(in)::U(3),theta,alpha_s
+    real(wp),intent(out)::US(3),UL(3),phi,sfr
+    integer,intent(out)::code
+    real(wp),intent(in),optional::u1_lo
+    real(wp)::p,rl,rg,w,dpdu1,v(6),f(3),s(3),a(3,3),ds(3,3),m0,m1,m2,g0,g1,k,scl
+    integer::it
+    US=U;UL=U;phi=0;sfr=0
+    if(.not.(alpha_s>0.0_wp.and.alpha_s<1.0_wp))then
+      code=-23;return
+    endif
+    call front_eos(this,U,p,rl,rg,w,dpdu1,code,u1_lo)
+    if(code/=0)return
+    phi=1.0_wp-w/alpha_s
+    US(1)=(1.0_wp-alpha_s)*rl;US(2)=alpha_s*rg
+    k=phi*alpha_s*(rl-rg);scl=max(abs(U(3)),abs(k),1e-30_wp)
+    m0=U(3)
+    US(3)=m0;call this%point_state(US,theta,v,f,s,a,ds,code,.false.,1)
+    if(code/=0)return
+    g0=m0-U(3)+k*v(6)
+    m1=U(3)-k*v(6);g1=g0
+    do it=1,40
+      US(3)=m1;call this%point_state(US,theta,v,f,s,a,ds,code,.false.,1)
+      if(code/=0)return
+      g1=m1-U(3)+k*v(6)
+      if(abs(g1)<=64*epsilon(1.0_wp)*scl.or.m1==m0.or.g1==g0)exit
+      m2=m1-g1*(m1-m0)/(g1-g0)
+      m0=m1;g0=g1;m1=m2
+    enddo
+    front_last(4)=g1/scl
+    if(abs(g1)>1e-10_wp*scl)then
+      code=-21;return
+    endif
+    sfr=v(6)
+    UL=[rl,0.0_wp,rl*(sfr*alpha_s+(1.0_wp-alpha_s)*v(5))]
+    code=0
+  end subroutine front_split
+
+  subroutine front_cell_eval(this,U,theta,alpha_s,US,UL,phi,sfr,S,code,u1_lo)
+    !! Round 17: reconstruction of the front cell and its source term, the length-weighted sum of
+    !! the sources of the two parts: S = (1-phi) S(US) + phi S(UL).
+    class(pipeline_riser_simulator_t),intent(in)::this
+    real(wp),intent(in)::U(3),theta,alpha_s
+    real(wp),intent(out)::US(3),UL(3),phi,sfr,S(3)
+    integer,intent(out)::code
+    real(wp),intent(in),optional::u1_lo
+    real(wp)::v(6),f(3),ss(3),sl(3),a(3,3),ds(3,3)
+    S=0
+    call front_split(this,U,theta,alpha_s,US,UL,phi,sfr,code,u1_lo)
+    if(code/=0)return
+    call this%point_state(US,theta,v,f,ss,a,ds,code,.false.,1)
+    if(code/=0)return
+    call this%point_state(UL,theta,v,f,sl,a,ds,code,.false.,CLOSURE_LIQUID)
+    if(code/=0)return
+    S=(1.0_wp-phi)*ss+phi*sl
+  end subroutine front_cell_eval
+
+  subroutine front_cell_jac(this,U,theta,alpha_s,dus,dul,dsm,code,u1_lo)
+    !! Round 17: d(US, UL, S)/dU of front_cell_eval by central differences. The step of U1 is
+    !! limited to a relative pressure change of 1e-6 (dp/dU1 is large in a nearly full cell).
+    class(pipeline_riser_simulator_t),intent(in)::this
+    real(wp),intent(in)::U(3),theta,alpha_s
+    real(wp),intent(out)::dus(3,3),dul(3,3),dsm(3,3)
+    integer,intent(out)::code
+    real(wp),intent(in),optional::u1_lo
+    real(wp)::h(3),up(3),um(3),a1(3),b1(3),c1(3),a2(3),b2(3),c2(3),ph,sf,p,rl,rg,w,dpdu1
+    integer::k
+    dus=0;dul=0;dsm=0
+    call front_eos(this,U,p,rl,rg,w,dpdu1,code,u1_lo)
+    if(code/=0)return
+    h=[1e-6_wp*min(abs(U(1)),abs(p/dpdu1)),1e-6_wp*alpha_s*rg,1e-6_wp*max(abs(U(3)),1e-3_wp*abs(U(1)))]
+    do k=1,3
+      up=U;um=U;up(k)=U(k)+h(k);um(k)=U(k)-h(k)
+      call front_cell_eval(this,up,theta,alpha_s,a1,b1,ph,sf,c1,code,u1_lo)
+      if(code/=0)return
+      call front_cell_eval(this,um,theta,alpha_s,a2,b2,ph,sf,c2,code,u1_lo)
+      if(code/=0)return
+      dus(:,k)=(a1-a2)/(2*h(k));dul(:,k)=(b1-b2)/(2*h(k));dsm(:,k)=(c1-c2)/(2*h(k))
+    enddo
+  end subroutine front_cell_jac
+
+  subroutine front_face_states(this,U,i,ua,ub,fid,code,u1_lo)
+    !! Round 17: the two states (and closures) seen by the fixed face i|i+1 when a front is tracked.
+    !!  face front_cell-1 | front_cell : right state = stratified part US of the front cell;
+    !!  face front_cell | front_cell+1 : left state = liquid part UL. Against a liquid pipe cell
+    !!   both sides are single-phase liquid; against the riser (front in the last pipe cell) it is
+    !!   the junction face with a liquid pipe side. The gas flux through this fixed face is zero
+    !!   because the region next to it is liquid.
+    class(pipeline_riser_simulator_t),intent(in)::this
+    real(wp),intent(in)::U(:,:)
+    integer,intent(in)::i
+    real(wp),intent(out)::ua(3),ub(3)
+    integer,allocatable,intent(inout)::fid(:)
+    integer,intent(out)::code
+    real(wp),intent(in),optional::u1_lo(:)
+    real(wp)::us(3),ul(3),phi,sfr
+    code=0;ua=U(i,:);ub=U(i+1,:)
+    if(allocated(fid))deallocate(fid)
+    if(front_cell<=0)return
+    if(i/=front_cell-1.and.i/=front_cell)return
+    if(present(u1_lo))then
+      call front_split(this,U(front_cell,:),this%cfg%thetav(front_cell),front_alpha_s,us,ul,phi,sfr,code,u1_lo(front_cell))
+    else
+      call front_split(this,U(front_cell,:),this%cfg%thetav(front_cell),front_alpha_s,us,ul,phi,sfr,code)
+    endif
+    if(code/=0)return
+    if(i==front_cell-1)then
+      ub=us
+    else
+      ua=ul;fid=[CLOSURE_LIQUID,cell_closure(this,this%cfg%thetav(i+1),i+1)]
+    endif
+  end subroutine front_face_states
 
   subroutine dynamic_regime_probe(this,U,ids,margin,nchanged)
     !! Round 16: closure of every physical pipe cell as a function of its conservative state.
@@ -285,11 +471,21 @@ contains
     real(wp)::alpha,rl,rg,p,ul,ug,rhom,j,mu,re,ff,fr,fe,pip,grav,drag
     real(wp)::da(3),dp(3),dul(3),dug(3),dj(3),dr(3),dre(3),dm(3),den
     integer::cid,idx,code
-    logical::want
+    logical::want,liquid_cell
     v=ieee_value(0.0_wp,ieee_quiet_nan);F=v(:3);S=F;A=0;dS=0
     status=1;want=.true.;if(present(need_jac))want=need_jac
     cid=cell_closure(this,theta)
     if(present(closure_id))cid=closure_id
+    if(cid==CLOSURE_LIQUID)then
+      ! Round 17: single-phase liquid cell behind the tracked front. U2 is identically zero; the
+      ! primitive variables are the exact U2 = 0 branch of compute_primitive_variables.
+      if(U(2)/=0.0_wp)then
+        status=18;return
+      endif
+      cid=1;liquid_cell=.true.
+    else
+      liquid_cell=.false.
+    endif
     call compute_primitive_variables(U(1),U(2),U(3),theta,this%cfg%nCg,this%cfg%nCl, &
        this%cfg%nrho_l0,this%cfg%nP_l0,this%cfg%D_H,this%cfg%AREA,this%cfg%eps,this%cfg%G, &
        this%cfg%mu_l,this%cfg%mu_g,this%cfg%sigma,this%cfg%njl,this%cfg%omega_u,this%cfg%omega_rho, &
@@ -316,7 +512,11 @@ contains
       endif
       S(3)=-rhom*grav*sin(theta)-drag*rhom*ff*j*abs(j)
     endif
-    if(want)then
+    if(want.and.liquid_cell)then
+      ! F = (U3, 0, U3^2/U1 + pi_P p(U1)), dp/dU1 = c_l^2: acoustic pair u -+ c, no gas equation
+      A=0;A(1,3)=1.0_wp;A(3,1)=pip*this%cfg%nCl**2-ul**2;A(3,3)=2*ul
+      dj=[-ul/U(1),0.0_wp,1.0_wp/U(1)];dr=[1.0_wp,0.0_wp,0.0_wp];dm=0.0_wp
+    else if(want)then
       A=DFduj(alpha,rl,rg,ul,ug,this%cfg%nCl,this%cfg%nCg,theta,this%cfg%D_H,this%cfg%AREA, &
            this%cfg%eps,this%cfg%G,this%cfg%mu_l,this%cfg%mu_g,this%cfg%sigma,this%cfg%omega_u, &
            this%cfg%omega_rho,this%cfg%omega_P,this%cfg%tol,status=code,closure_id=cid)
@@ -330,6 +530,8 @@ contains
       dug=A(2,:);dug(2)=dug(2)-ug;dug=dug/U(2)
       dj=(ug-ul)*da+(1-alpha)*dul+alpha*dug
       dr=[1.0_wp,1.0_wp,0.0_wp];dm=(this%cfg%mu_g-this%cfg%mu_l)*da
+    endif
+    if(want)then
       if(re<2000.0_wp)then
         dS(3,:)=-grav*sin(theta)*dr-32*this%cfg%Lr/(this%cfg%omega_rho*this%cfg%omega_u*this%cfg%D_H**2)*(mu*dj+j*dm)
       else
@@ -346,7 +548,7 @@ contains
   end subroutine
 
   subroutine face_pair(this,UL,UR,thetaL,thetaR,FM,FP,status,JL,JR,KL,KR,speed,fd_one_sided,blocking_active,junction_trace,dissipation_matrix,used_dissipation,left_cell, &
-      junction_seal_info,u1_lo_pair,regime_probe)
+      junction_seal_info,u1_lo_pair,regime_probe,force_ids)
     use module_lapack_small,only:dgeev_3x3
     use module_matrix_roe,only:calculate_roe_matrix
     class(pipeline_riser_simulator_t),intent(in)::this
@@ -368,6 +570,9 @@ contains
     ! stratified closure at UL and UR are returned (t1s_regime; NaN where it does not apply)
     ! and no flux is computed.
     real(wp),intent(out),optional::regime_probe(5,2)
+    ! Round 17: closures of the two states when they are not the closures of the two cells:
+    ! the liquid part of the cell that holds the front against a liquid cell or against the riser.
+    integer,intent(in),optional::force_ids(2)
     real(wp)::vl(6),vr(6),fl(3),fr(3),sl(3),sr(3),al(3,3),ar(3,3),ds(3,3),ab(3,3),aa(3,3),amax
     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
     integer::code,k,cp,cm,n_one_sided,id_left,id_right
@@ -417,6 +622,11 @@ contains
     ! Exact equality is intentional: a geometric bend is never rounded away.
     match=match.and.(id_left/=id_right.or.thetaL/=thetaR)
     match=match.and.(trim(this%cfg%junction_model)=='MATCHED'.or.blocking_mode)
+    if(present(force_ids))then
+      id_left=force_ids(1);id_right=force_ids(2)
+      ! liquid | liquid is an ordinary face; liquid | riser closure stays the junction face
+      if(id_right==CLOSURE_LIQUID)match=.false.
+    endif
     if(present(regime_probe))then
       FM=0.0_wp;FP=0.0_wp;status=0
       regime_probe=ieee_value(0.0_wp,ieee_quiet_nan)
@@ -464,7 +674,7 @@ contains
         status=76;return
       endif
       lk=lj;rk=rj
-    else if(this%cfg%jac_dissipation_fd.or.match)then
+    else if((this%cfg%jac_dissipation_fd.or.match).and..not.(id_left==CLOSURE_LIQUID.and.id_right==CLOSURE_LIQUID))then
       do k=1,3
         call differentiate(1,k,lj(:,k),lk(:,k),code)
         if(code/=0)then
@@ -750,6 +960,11 @@ contains
       if(present(info))info=flux
       junction_seal_front=flux(1)
       junction_seal_lax_last=flux
+      if(id_left==CLOSURE_LIQUID)then
+        ! round 17: the pipe side of the face is single-phase liquid (a liquid cell, or the liquid
+        ! part of the cell that holds the tracked front)
+        call t1s_liquid_left(x,y,thl_,thr_,flux,istat,spd,trace,info);return
+      endif
       call t1_eig(x,thl_,id_left,lamx,rx,vx,gpx,gax,code)
       if(code/=0)then
         istat=merge(1620,1625,code==-7);return
@@ -970,6 +1185,130 @@ contains
       if(present(trace))trace=[v1(4),flux(1),flux(2),0.0_wp,0.0_wp,vstar(4)]
       if(sjac_req)call t1s_ijac(7,0.0_wp,q,x,y,thl_,thr_,sjac,sjac_stat)
     end subroutine t1s_face
+    subroutine liquid_absa(xl_,xr_,dm_,sp_)
+      !! |A| of the single-phase liquid system (U1,U3) at the Roe average of two liquid states.
+      real(wp),intent(in)::xl_(3),xr_(3)
+      real(wp),intent(out)::dm_(3,3),sp_
+      real(wp)::wl,wr,uh,ch,e1,e3
+      wl=sqrt(xl_(1));wr=sqrt(xr_(1));uh=(wl*xl_(3)/xl_(1)+wr*xr_(3)/xr_(1))/(wl+wr)
+      ch=sqrt(this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2))*this%cfg%nCl
+      e1=uh-ch;e3=uh+ch
+      dm_=0
+      dm_(1,1)=(abs(e1)*e3-abs(e3)*e1)/(2*ch);dm_(1,3)=(abs(e3)-abs(e1))/(2*ch)
+      dm_(3,1)=e1*e3*(abs(e1)-abs(e3))/(2*ch);dm_(3,3)=(e3*abs(e3)-e1*abs(e1))/(2*ch)
+      sp_=max(abs(e1),abs(e3))
+    end subroutine liquid_absa
+    subroutine liq_wave1(w,ps,u,f,dd)
+      !! Left-going acoustic wave of a single-phase liquid state w, linearized along r1(w) and
+      !! parametrized by the pressure ps behind it: U = (rho_l(ps), 0, m + (u - c)(rho_l(ps) - rho)),
+      !! F = (U3, 0, U3^2/U1 + pi_P ps). dd = d[U;F]/d[w1,w2,w3,ps] (analytic).
+      real(wp),intent(in)::w(3),ps
+      real(wp),intent(out)::u(3),f(3)
+      real(wp),intent(out),optional::dd(6,4)
+      real(wp)::pipl,c2,al,uu,rs,ms,drs(4),dms(4)
+      pipl=this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2);c2=this%cfg%nCl**2;al=sqrt(pipl)*this%cfg%nCl
+      uu=w(3)/w(1)
+      rs=this%cfg%nrho_l0+(ps-this%cfg%nP_l0)/c2
+      ms=w(3)+(uu-al)*(rs-w(1))
+      u=[rs,0.0_wp,ms];f=[ms,0.0_wp,ms**2/rs+pipl*ps]
+      if(present(dd))then
+        dd=0
+        drs=[0.0_wp,0.0_wp,0.0_wp,1.0_wp/c2]
+        dms=[-uu/w(1)*(rs-w(1))-(uu-al),0.0_wp,rs/w(1),(uu-al)/c2]
+        dd(1,:)=drs;dd(3,:)=dms;dd(4,:)=dms
+        dd(6,:)=2*(ms/rs)*dms-(ms/rs)**2*drs;dd(6,4)=dd(6,4)+pipl
+      endif
+    end subroutine liq_wave1
+    subroutine t1s_liquid_left(x,y,thl_,thr_,flux,istat,spd,trace,info)
+      !! Round 17: junction face with a single-phase LIQUID last pipe cell (the liquid front is
+      !! tracked upstream in the pipe). Sealed configuration without a front in the fan:
+      !!   U_L* = left-going liquid acoustic wave of U_L at p_L*;  U* = alpha=0 endpoint of the
+      !!   riser kinematic curve from U_M(p_M) (same riser side as H7);  F1 and F3 continuous.
+      !! Unknowns (p_L*, p_M). The gas flux is zero because both traces are liquid. Wave
+      !! configuration: riser lambda2, lambda3 > 0 at U_M (as H7). Jacobian by the implicit function
+      !! theorem (left map analytic, riser map with the stencils of t1s_ijac).
+      real(wp),intent(in)::x(3),y(3),thl_,thr_
+      real(wp),intent(out)::flux(3),spd
+      integer,intent(out)::istat
+      real(wp),intent(out),optional::trace(6),info(3)
+      real(wp)::lamy(3),ry(3,3),vy(6),gpy(3),gay(3),q(2),o(12),ust(3,3),l3(3),rr(3,3),v3(6),g3(3),ga3(3)
+      real(wp)::fstar(3),vstar(6),al,ux,ul_(3),fl_(3),dl(6,4),ur(3),fr_(3),dr(6,4),h,h1y,h2y
+      real(wp)::ev(2,2),ew(2,6),det,dv(2,6),fw(3,6)
+      integer::code,k,j
+      istat=1625;flux=ieee_value(0.0_wp,ieee_quiet_nan);spd=0
+      if(x(2)/=0.0_wp.or..not.(x(1)>0.0_wp))return
+      al=sqrt(this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2))*this%cfg%nCl;ux=x(3)/x(1)
+      call t1_eig(y,thr_,id_right,lamy,ry,vy,gpy,gay,code)
+      if(code/=0)then
+        istat=merge(1620,1625,code==-7);return
+      endif
+      spd=max(abs(ux)+al,maxval(abs(lamy)))
+      q=[this%cfg%nP_l0+this%cfg%nCl**2*(x(1)-this%cfg%nrho_l0),vy(4)]
+      call t1s_solve2(8,0.0_wp,x,y,thl_,thr_,q,o,ust,istat)
+      if(istat/=0)return
+      call t1_eig(ust(:,3),thr_,id_right,l3,rr,v3,g3,ga3,code)
+      if(code/=0)then
+        istat=merge(1620,1625,code==-7);return
+      endif
+      if(.not.(l3(2)>0.0_wp.and.l3(3)>0.0_wp))then
+        junction_seal_wave_last=[4.0_wp,0.0_wp,ux-al,0.0_wp,ux+al,l3,0.0_wp,0.0_wp]
+        istat=1621;return
+      endif
+      if(this%cfg%junction_seal_curve_steps>0)then
+        fstar=[o(4),o(5),o(7)];vstar=0;vstar(4)=o(8);code=0
+      else
+        call t1_flux(ust(:,2),thr_,id_right,fstar,vstar,code)
+      endif
+      if(code/=0)then
+        istat=1625;return
+      endif
+      flux=fstar;istat=0
+      if(present(info))info=[7.0_wp,0.0_wp,0.0_wp]
+      junction_seal_front=[0.0_wp,ust(:,1),ust(:,2),q(1),vstar(4)]
+      junction_seal_lax_last=[0.0_wp,0.0_wp,ux]
+      if(present(trace))trace=[q(1),flux(1),flux(2),0.0_wp,0.0_wp,vstar(4)]
+      if(.not.sjac_req)return
+      sjac_stat=1625
+      call liq_wave1(x,q(1),ul_,fl_,dl)
+      call t1s_side(2,y,q(2),0.0_wp,thl_,thr_,ur,fr_,code);if(code/=0)return
+      h1y=this%cfg%junction_seal_ijac_eps*min(abs(y(1)),abs(vy(4))/max(abs(gpy(1)),tiny(1.0_wp)))
+      h2y=this%cfg%junction_seal_ijac_eps*abs(vy(4))/max(abs(gpy(2)),tiny(1.0_wp))
+      nz_frozen=nz_last
+      dr=0
+      do k=1,4
+        if(k<=3)then
+          h=this%cfg%junction_seal_ijac_eps*max(abs(y(k)),merge(0.0_wp,merge(1e-3_wp,1e-2_wp,k==1),k==2))
+          if(k==1)h=h1y
+          if(k==2.and.trim(this%cfg%junction_seal_ijac_u2)=='PRESSURE')h=max(h,h2y)
+        else
+          h=this%cfg%junction_seal_ijac_eps*max(abs(q(2)),1.0_wp)
+        endif
+        if(.not.(h>0.0_wp))then
+          nz_frozen=0;return
+        endif
+        call t1s_col(2,k,y,q(2),0.0_wp,h,[ur,fr_],thl_,thr_,dr(:,k),code)
+        if(code/=0)then
+          nz_frozen=0;return
+        endif
+      enddo
+      nz_frozen=0
+      ! E = [F1_L - F1_R, F3_L - F3_R] = 0, v = (p_L*, p_M); F* = F_R
+      ew=0;fw=0
+      do j=1,3
+        ew(:,j)=[dl(4,j),dl(6,j)];ew(:,3+j)=-[dr(4,j),dr(6,j)];fw(:,3+j)=dr(4:6,j)
+      enddo
+      ev(:,1)=[dl(4,4),dl(6,4)];ev(:,2)=-[dr(4,4),dr(6,4)]
+      det=ev(1,1)*ev(2,2)-ev(1,2)*ev(2,1)
+      if(.not.ieee_is_finite(det).or.det==0.0_wp)then
+        sjac_stat=1629;return
+      endif
+      dv(1,:)=-(ev(2,2)*ew(1,:)-ev(1,2)*ew(2,:))/det
+      dv(2,:)=-(-ev(2,1)*ew(1,:)+ev(1,1)*ew(2,:))/det
+      do j=1,6
+        sjac(:,j)=fw(:,j)+dr(4:6,4)*dv(2,j)
+      enddo
+      sjac_stat=merge(0,1625,all(ieee_is_finite(sjac)))
+    end subroutine t1s_liquid_left
     subroutine t1s_side(side,w,qv,z,thl_,thr_,u,f,code)
       !! Elementary explicit maps of the seal face (no iteration):
       !!  side 1: (U_L, p) -> U = 1-wave(U_L; p) [linearized], F = F_pipe(U)
@@ -1315,7 +1654,11 @@ contains
       real(wp)::ul1(3),um(3),urs(3),f1(3),f2(3),v(6),s_,pend
       res=huge(1.0_wp);o=0;ust=0
       junction_seal_res_calls=junction_seal_res_calls+1
-      call t1s_curvep(x,thl_,id_left,1,q(1),ul1,code)
+      if(cfgn==8)then
+        call liq_wave1(x,q(1),ul1,f1);code=merge(0,-9,ul1(1)>0.0_wp)
+      else
+        call t1s_curvep(x,thl_,id_left,1,q(1),ul1,code)
+      endif
       if(code/=0)then
         junction_seal_res_fail=[1.0_wp,real(code,wp),x(2)];return
       endif
@@ -1327,7 +1670,7 @@ contains
       if(code/=0)then
         junction_seal_res_fail=[3.0_wp,real(code,wp),um(2)];return
       endif
-      call t1_flux(ul1,thl_,id_left,f1,v,code)
+      if(cfgn/=8)call t1_flux(ul1,thl_,id_left,f1,v,code)
       if(code/=0)then
         junction_seal_res_fail=[4.0_wp,real(code,wp),ul1(2)];return
       endif
@@ -1335,7 +1678,7 @@ contains
       if(code/=0)then
         junction_seal_res_fail=[5.0_wp,real(code,wp),urs(2)];return
       endif
-      if(cfgn==4)then
+      if(cfgn==4.or.cfgn==8)then
         s_=0
         res=[f1(1)-f2(1),f1(3)-f2(3)]
       else
@@ -1827,6 +2170,12 @@ contains
       if(present(dissipation_matrix))then
         dmat=dissipation_matrix;sp=override_speed
       else
+        if(id_left==CLOSURE_LIQUID.and.id_right==CLOSURE_LIQUID)then
+          ! Round 17: single-phase liquid on both sides: exact Roe matrix of the 2x2 system
+          ! (U1,U3), p = p(U1) linear; the gas row and column are zero, so the gas flux is zero.
+          call liquid_absa(x,mapped,dmat,sp)
+          goto 1110
+        endif
         if(match.or.id_left==id_right)then
           path_theta=thetaL;path_theta_right=thetaR
           if(match)path_theta_right=thetaL
@@ -1857,6 +2206,7 @@ contains
           enddo
         endif
       endif
+1110  continue
       if(present(u1_lo_pair).and..not.match)then
         ! dU1 = (hi_R - hi_L) + (lo_R - lo_L): the hi difference is exact, the lo difference
         ! restores the increment below ulp(U1) (|A|_31 ~ pi_P c_l^2 multiplies it)
@@ -2191,6 +2541,9 @@ contains
     real(wp)::pure_base(2,2)
     real(wp)::v(6),f(3),s(3),fj(3,3),sj(3,3),fm(3),fp(3),jl(3,3),jr(3,3),kl(3,3),kr(3,3)
     real(wp)::up(3),um(3),plus(3),minus(3),h,jb(3,3),scale(3),ds
+    ! Round 17 (tracked front): face states, reconstruction of the front cell and its derivatives
+    real(wp)::ua(3),ub(3),fus(3),ful(3),fphi,fsfr,fdus(3,3),fdul(3,3)
+    integer,allocatable::fid(:)
     lo=first_physical_cell(this%cfg);hi=last_physical_cell(this%cfg);n=hi-lo+1
     R=0;A=0;B=0;C=0;status=0;norm=huge(1.0_wp)
     if(present(failure_index))failure_index=0
@@ -2225,7 +2578,14 @@ contains
     do i=lo,hi
       l=i-lo+1;ds=this%cfg%cell_width(i)
       if(present(u1_lo))lo1=u1_lo(i)
-      call this%point_state(U(i,:),this%cfg%thetav(i),v,f,s,fj,sj,code,with_jac,cell_closure(this,this%cfg%thetav(i),i),u1_lo=lo1)
+      if(i==front_cell)then
+        ! cell that holds the front: source of the two parts; fluxes use US / UL (face loop)
+        call front_cell_eval(this,U(i,:),this%cfg%thetav(i),front_alpha_s,fus,ful,fphi,fsfr,s,code,lo1)
+        if(code==0.and.with_jac)call front_cell_jac(this,U(i,:),this%cfg%thetav(i),front_alpha_s,fdus,fdul,sj,code,lo1)
+        if(code/=0)code=600+abs(code)
+      else
+        call this%point_state(U(i,:),this%cfg%thetav(i),v,f,s,fj,sj,code,with_jac,cell_closure(this,this%cfg%thetav(i),i),u1_lo=lo1)
+      endif
       if(code/=0)then
         call failure(1000+code,i,'CELL');return
       endif
@@ -2242,19 +2602,36 @@ contains
     do i=lo,hi-1
       l=i-lo+1
       if(present(u1_lo))lopair=[u1_lo(i),u1_lo(i+1)]
+      call front_face_states(this,U,i,ua,ub,fid,code,u1_lo)
+      if(code/=0)then
+        call failure(2631,i,'FACE');return
+      endif
+      if(allocated(lopair).and.front_cell>0)then
+        ! reconstructed states are plain doubles
+        if(i==front_cell-1)lopair(2)=0.0_wp
+        if(i==front_cell.and.allocated(fid))lopair(1)=0.0_wp
+      endif
       if(with_jac.and.allocated(this%lagged_dissipation))then
-        call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr, &
-            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair)
+        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr, &
+            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair,force_ids=fid)
       else if(with_jac)then
-        call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr,left_cell=i,u1_lo_pair=lopair)
+        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr,left_cell=i,u1_lo_pair=lopair,force_ids=fid)
       else if(allocated(this%lagged_dissipation))then
-        call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code, &
-            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair)
+        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code, &
+            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair,force_ids=fid)
       else
-        call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,left_cell=i,u1_lo_pair=lopair)
+        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,left_cell=i,u1_lo_pair=lopair,force_ids=fid)
       endif
       if(code/=0)then
         call failure(2000+code,i,'FACE');return
+      endif
+      if(with_jac.and.front_cell>0)then
+        ! chain rule through the reconstruction of the front cell
+        if(i==front_cell-1)then
+          jr=matmul(jr,fdus);kr=matmul(kr,fdus)
+        else if(i==front_cell.and.allocated(fid))then
+          jl=matmul(jl,fdul);kl=matmul(kl,fdul)
+        endif
       endif
       if(present(base_mass_flux))then
         if(i==lo+this%cfg%N_pipe-1)then
@@ -2389,6 +2766,11 @@ contains
     integer::lo,hi,n,step,it,code,ls,info,maxsteps,rej,unitmon,unitfield,unitstat,i,k,lastcode,finstatus,unitt1
     logical::accepted,converged,requested_full_jac,diagnose_burr15
     logical::dynamic_on,regime_hold
+    real(wp)::dga(3),dgb(3)
+    integer,allocatable::dgf(:)
+    integer::dgc
+    integer::unitfront,front_event,front_formed,front_cross_up,front_cross_down,front_vanished,front_lax_bad,front_steps
+    real(wp)::frus(3),frul(3),frphi,frsf,front_offset,front_remap(3),front_lax,frpos,front_rh(3),front_xmax
     integer::unitregime,regime_updates_step,nchg,first_drift
     integer,allocatable::regime_new(:)
     real(wp),allocatable::regime_margin(:)
@@ -2477,6 +2859,16 @@ contains
     if(diagnose_burr15)then
       open(newunit=unitburr15,file=trim(this%cfg%out_dir)//'/burr15.csv',status='replace')
       write(unitburr15,'(a)') 'time_s,s_m,closure_id,status,hL_over_D,ug2_m2_s2,ug2_critical_m2_s2,margin_m2_s2,unstable'
+    endif
+    front_subcell_on=trim(this%cfg%junction_front)=='SUBCELL'.and.this%cfg%N_pipe>=2
+    front_last=0;front_alpha_s=0;front_cell=0;front_offset=0;front_remap=0;front_lax=0;front_event=0;front_pref=0
+    front_formed=0;front_cross_up=0;front_cross_down=0;front_vanished=0;front_lax_bad=0;front_steps=0
+    front_rh=0;front_xmax=0
+    if(front_subcell_on)then
+      open(newunit=unitfront,file=trim(this%cfg%out_dir)//'/front.csv',status='replace')
+      write(unitfront,'(a)')'step,time_s,configuration,event,front_cell_from_junction,phi,front_position_m,'// &
+        'front_speed_m_s,alpha_S,alpha_offset,split_residual,lax_margin_m_s,remap_liquid,remap_gas,remap_momentum,'// &
+        'rh_liquid_kg_m2_s,rh_gas_kg_m2_s,rh_momentum_Pa'
     endif
     dynamic_on=trim(this%cfg%closure_selection)=='DYNAMIC_BURR'
     regime_hold=.false.;regime_updates_step=0;nchg=0
@@ -2573,6 +2965,7 @@ contains
         allocate(ulo_old2(size(U,1)));ulo_old2=ulo
       endif
     endif
+    if(front_subcell_on)call front_initial()
     do while(tcur<T.and.step<maxsteps.and.finstatus==0)
       remaining=T-tcur;dt=min(dt,remaining,this%max_dt)
       old=U;trial=U;accepted=.false.;converged=.false.;it_picard=0
@@ -2681,6 +3074,9 @@ contains
         lambda=1
         do i=lo,hi
           do k=1,2
+            ! round 17: the gas mass of the front cell may pass through zero within a step (the
+            ! front leaves the cell); liquid cells have U2 = 0 and a zero gas increment
+            if(k==2.and.front_cell>0.and.i>=front_cell.and.i<=lo+this%cfg%N_pipe-1)cycle
             if(dx(k,i-lo+1)<0)lambda=min(lambda,-0.90_wp*trial(i,k)/dx(k,i-lo+1))
           enddo
         enddo
@@ -2800,6 +3196,13 @@ contains
           converged=.true.;exit
         endif
       enddo
+      if(converged.and.front_cell>0)then
+        ! the front may cross at most one cell face per step
+        call front_split(this,trial(front_cell,:),thetav(front_cell),front_alpha_s,frus,frul,frphi,frsf,code)
+        if(code/=0.or..not.(frphi>-1.0_wp.and.frphi<2.0_wp))then
+          converged=.false.;accepted=.false.;lastcode=6200;termination_reason='FRONT_RANGE'
+        endif
+      endif
       if(.not.converged)then
         if(termination_reason=='COMPLETED')then
           lastcode=6100
@@ -2832,6 +3235,7 @@ contains
       endif
       U=trial;call apply_ghost_cells(U,this%cfg%num_dummy_cells)
       if(allocated(ulo))ulo=ulo_trial
+      if(front_subcell_on)call front_update()
       if(bdf2_on)then
         cfg_now=junction_config_last
         if(use_hist)then
@@ -2915,6 +3319,18 @@ contains
       call cpu_time(cpu_now);call system_clock(clock_now)
       elapsed_wall=ieee_value(0.0_wp,ieee_quiet_nan)
       if(clock_rate>0)elapsed_wall=real(clock_now-clock_start,wp)/real(clock_rate,wp)
+      if(front_subcell_on)then
+        frpos=0.0_wp
+        if(front_cell>0)frpos=(real(lo+this%cfg%N_pipe-1-front_cell,wp)+front_last(1))*this%cfg%cell_width(front_cell)*this%cfg%Lr
+        if(front_cell>0)then
+          front_steps=front_steps+1;front_xmax=max(front_xmax,frpos)
+          if(.not.(front_lax>0.0_wp))front_lax_bad=front_lax_bad+1
+        endif
+        write(unitfront,'(i0,",",es24.16,",",f4.1,2(",",i0),13(",",es24.16))')step,tcur*this%cfg%omega_t, &
+          junction_config_last,front_event,merge(lo+this%cfg%N_pipe-front_cell,0,front_cell>0),front_last(1),frpos, &
+          front_last(2)*this%cfg%omega_u,front_alpha_s,front_offset,front_last(4),front_lax*this%cfg%omega_u,front_remap, &
+          front_rh(1:2)*this%cfg%omega_rho*this%cfg%omega_u,front_rh(3)*this%cfg%omega_rho*this%cfg%omega_u**2
+      endif
       if(dynamic_on)then
         first_drift=0;regime_maxm=-huge(1.0_wp)
         do i=lo,lo+this%cfg%N_pipe-1
@@ -2969,6 +3385,7 @@ contains
     if(trim(this%cfg%newton_globalization)=='ACTIVE_SET')close(unitactive)
     if(diagnose_burr15)close(unitburr15)
     if(dynamic_on)close(unitregime)
+    if(front_subcell_on)close(unitfront)
     open(newunit=unitstat,file=trim(this%cfg%out_dir)//'/run_status.txt',status='replace')
     write(unitstat,'(a,i0)') 'status=',finstatus
     write(unitstat,'(a,es24.16)') 'reached_time_s=',tcur*this%cfg%omega_t
@@ -3005,6 +3422,16 @@ contains
       write(unitstat,'(a,i0)') 'bdf2_event_restarts=',bdf2_event_restarts
       write(unitstat,'(a,i0)') 'bdf2_dissipation_fallbacks=',bdf2_dissipation_fallbacks
       write(unitstat,'(a,i0)') 'bdf2_positivity_restarts=',bdf2_positivity_restarts
+      if(front_subcell_on)then
+        write(unitstat,'(a,i0)') 'front_formed=',front_formed
+        write(unitstat,'(a,i0)') 'front_crossings_upstream=',front_cross_up
+        write(unitstat,'(a,i0)') 'front_crossings_downstream=',front_cross_down
+        write(unitstat,'(a,i0)') 'front_vanished=',front_vanished
+        write(unitstat,'(a,i0)') 'front_cell_final=',front_cell
+        write(unitstat,'(a,i0)') 'front_steps=',front_steps
+        write(unitstat,'(a,i0)') 'front_lax_violations=',front_lax_bad
+        write(unitstat,'(a,es24.16)') 'front_max_position_m=',front_xmax
+      endif
       write(unitstat,'(a,i0)') 'bdf2_failure_restarts=',bdf2_failure_restarts
     endif
     if(trim(this%cfg%newton_jacobian)=='COUPLED')write(unitstat,'(a,i0)') 'coupled_fd_columns_total=',coupled_fd_columns
@@ -3015,6 +3442,144 @@ contains
     close(unitstat)
     if(present(status))status=finstatus
   contains
+    subroutine front_alpha_of(ic,alpha_c,fc)
+      !! void fraction of pipe cell ic at the accepted state (EOS only)
+      integer,intent(in)::ic
+      real(wp),intent(out)::alpha_c
+      integer,intent(out)::fc
+      real(wp)::p_,rl_,rg_,dp_
+      if(allocated(ulo))then
+        call front_eos(this,U(ic,:),p_,rl_,rg_,alpha_c,dp_,fc,ulo(ic))
+      else
+        call front_eos(this,U(ic,:),p_,rl_,rg_,alpha_c,dp_,fc)
+      endif
+    end subroutine front_alpha_of
+    subroutine front_refresh()
+      !! stratified void fraction of the front cell for the next step (upstream neighbour at the
+      !! accepted state plus the offset fixed when the front entered the cell) and diagnostics
+      use module_lapack_small,only:dgeev_3x3
+      real(wp)::an,v_(6),f_(3),s_(3),a_(3,3),d_(3,3),er(3),ei(3),evec(3,3),t_
+      integer::fc,i1,i2
+      front_lax=0.0_wp;front_rh=0.0_wp;front_pref=0.0_wp
+      if(front_cell<=0)then
+        front_last(1:3)=0.0_wp;front_alpha_s=0.0_wp;return
+      endif
+      call front_alpha_of(front_cell-1,an,fc)
+      if(fc/=0)then
+        finstatus=6201;return
+      endif
+      front_alpha_s=an+front_offset
+      call front_split(this,U(front_cell,:),thetav(front_cell),front_alpha_s,frus,frul,frphi,frsf,fc)
+      if(fc/=0)then
+        finstatus=6201;return
+      endif
+      front_last(1:3)=[frphi,frsf,front_alpha_s]
+      ! Lax margin of the stratified side: lambda2(US) - s (gas must enter the front)
+      call this%point_state(frus,thetav(front_cell),v_,f_,s_,a_,d_,fc,.true.,1)
+      if(fc==0)front_pref=v_(4)
+      if(fc==0)then
+        ! Rankine-Hugoniot residuals s [U] - [F] of the reconstructed pair. Phase masses: zero by
+        ! construction (round-off). Momentum: the dynamic pressure jump of the front,
+        ! rho_l alpha (1-alpha) (u_l - s)^2, which the single-pressure reconstruction does not carry.
+        front_rh(1)=frsf*(frul(1)-frus(1))-(frul(3)-f_(1))
+        front_rh(2)=frsf*(0.0_wp-frus(2))-(0.0_wp-f_(2))
+        front_rh(3)=frsf*(frul(3)-frus(3))-(frul(3)**2/frul(1)-(f_(3)-this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)*v_(4)))
+      endif
+      if(fc==0)call dgeev_3x3(a_,er,ei,evec,fc)
+      if(fc==0)then
+        do i1=1,2
+          do i2=i1+1,3
+            if(er(i2)<er(i1))then
+              t_=er(i1);er(i1)=er(i2);er(i2)=t_
+            endif
+          enddo
+        enddo
+        front_lax=er(2)-frsf
+      else
+        front_lax=ieee_value(0.0_wp,ieee_quiet_nan)
+      endif
+    end subroutine front_refresh
+    subroutine front_initial()
+      !! front of the initial state: front_init_cell, or liquid cells (U2 = 0) next to the junction
+      integer::iN,ic
+      iN=lo+this%cfg%N_pipe-1
+      if(this%cfg%front_init_cell>0)then
+        front_cell=iN-this%cfg%front_init_cell+1;front_offset=this%cfg%front_init_offset
+      else if(U(iN,2)==0.0_wp)then
+        ic=iN
+        do while(ic>lo+1.and.U(ic,2)==0.0_wp)
+          ic=ic-1
+        enddo
+        front_cell=ic
+      endif
+      if(front_cell>0)then
+        if(front_cell<lo+1.or.any(U(front_cell+1:iN,2)/=0.0_wp))error stop 'front_init: cells downstream of the front must have U2 = 0'
+        call front_refresh()
+      endif
+    end subroutine front_initial
+    subroutine front_update()
+      !! Round 17: bookkeeping of the tracked front at an ACCEPTED state.
+      !!  formation      first accepted step with the junction sealed (H7): the front is created in
+      !!                 the last pipe cell with phi = 0 (offset = own void fraction - neighbour's);
+      !!  phi >= 1       the front passed the upstream face by (phi-1) cell widths. Conservative
+      !!                 remap (relabelling, total content of the two cells unchanged): the cell
+      !!                 becomes the liquid state UL of its reconstruction and the difference goes
+      !!                 to the upstream cell, which now holds the front;
+      !!  phi <= 0       the front passed the downstream face: the cell becomes its stratified state
+      !!                 US, the difference goes to the downstream (liquid) cell; in the last pipe
+      !!                 cell the front reaches the junction and disappears (no state is changed).
+      integer::iN,m,fc
+      real(wp)::d(3),an,an2
+      iN=lo+this%cfg%N_pipe-1
+      front_event=0;front_remap=0.0_wp
+      if(front_cell==0)then
+        if(.not.ieee_is_finite(junction_config_last))return
+        if(nint(junction_config_last)/=7)return
+        call front_alpha_of(iN,an,fc)
+        if(fc==0)call front_alpha_of(iN-1,an2,fc)
+        if(fc/=0)then
+          finstatus=6201;return
+        endif
+        front_cell=iN;front_offset=an-an2;front_formed=front_formed+1;front_event=1
+      else
+        m=front_cell
+        if(allocated(ulo))then
+          call front_split(this,U(m,:),thetav(m),front_alpha_s,frus,frul,frphi,frsf,fc,ulo(m))
+        else
+          call front_split(this,U(m,:),thetav(m),front_alpha_s,frus,frul,frphi,frsf,fc)
+        endif
+        if(fc/=0)then
+          finstatus=6201;return
+        endif
+        if(frphi>=1.0_wp)then
+          if(m-2<lo)then
+            finstatus=6202;return
+          endif
+          call front_alpha_of(m-1,an,fc)
+          if(fc==0)call front_alpha_of(m-2,an2,fc)
+          if(fc/=0)then
+            finstatus=6201;return
+          endif
+          d=U(m,:)-frul;U(m,:)=frul;U(m-1,:)=U(m-1,:)+d
+          if(allocated(ulo))then
+            ulo(m-1)=ulo(m-1)+ulo(m);ulo(m)=0.0_wp
+          endif
+          front_cell=m-1;front_offset=an-an2;front_cross_up=front_cross_up+1;front_event=2;front_remap=d
+        else if(frphi<=0.0_wp)then
+          if(m==iN)then
+            front_cell=0;front_offset=0.0_wp;front_vanished=front_vanished+1;front_event=4
+          else
+            d=U(m,:)-frus;U(m,:)=frus;U(m+1,:)=U(m+1,:)+d
+            if(allocated(ulo))then
+              ulo(m+1)=ulo(m+1)+ulo(m);ulo(m)=0.0_wp
+            endif
+            front_cell=m+1;front_offset=0.0_wp;front_cross_down=front_cross_down+1;front_event=3;front_remap=d
+          endif
+        endif
+        if(front_event==2.or.front_event==3)call apply_ghost_cells(U,this%cfg%num_dummy_cells)
+      endif
+      call front_refresh()
+    end subroutine front_update
     subroutine write_boundary_record(dts)
       use module_feed_contracts,only:inlet_mass_fluxes
       use module_lapack_small,only:dgeev_3x3
@@ -3164,10 +3729,12 @@ contains
       fm_=ieee_value(0.0_wp,ieee_quiet_nan);fp_=fm_;c2=0
       if(this%cfg%N_pipe>0.and.jn<hi)then
         if(allocated(this%lagged_dissipation))then
-          call this%face_pair(U(jn,:),U(jn+1,:),thetav(jn),thetav(jn+1),fm_,fp_,c2, &
-            dissipation_matrix=this%lagged_dissipation(:,:,jn),left_cell=jn)
+          call front_face_states(this,U,jn,dga,dgb,dgf,dgc)
+          call this%face_pair(dga,dgb,thetav(jn),thetav(jn+1),fm_,fp_,c2, &
+            dissipation_matrix=this%lagged_dissipation(:,:,jn),left_cell=jn,force_ids=dgf)
         else
-          call this%face_pair(U(jn,:),U(jn+1,:),thetav(jn),thetav(jn+1),fm_,fp_,c2,left_cell=jn)
+          call front_face_states(this,U,jn,dga,dgb,dgf,dgc)
+          call this%face_pair(dga,dgb,thetav(jn),thetav(jn+1),fm_,fp_,c2,left_cell=jn,force_ids=dgf)
         endif
       endif
       ip=0;gs=0;fs=0;rs=0
@@ -3281,12 +3848,14 @@ contains
         endif
         baseplus=baseflux
       else if(allocated(this%lagged_dissipation))then
-        call this%face_pair(U(ib,:),U(ib+1,:),thetav(ib),thetav(ib+1),baseflux,baseplus,cc, &
+        call front_face_states(this,U,ib,dga,dgb,dgf,dgc)
+        call this%face_pair(dga,dgb,thetav(ib),thetav(ib+1),baseflux,baseplus,cc, &
           blocking_active=blocked,junction_trace=trace,dissipation_matrix=this%lagged_dissipation(:,:,ib),left_cell=ib, &
-          junction_seal_info=sealinfo)
+          junction_seal_info=sealinfo,force_ids=dgf)
       else
-        call this%face_pair(U(ib,:),U(ib+1,:),thetav(ib),thetav(ib+1),baseflux,baseplus,cc, &
-          blocking_active=blocked,junction_trace=trace,left_cell=ib,junction_seal_info=sealinfo)
+        call front_face_states(this,U,ib,dga,dgb,dgf,dgc)
+        call this%face_pair(dga,dgb,thetav(ib),thetav(ib+1),baseflux,baseplus,cc, &
+          blocking_active=blocked,junction_trace=trace,left_cell=ib,junction_seal_info=sealinfo,force_ids=dgf)
       endif
       t1status=cc
       if(step==0)then
