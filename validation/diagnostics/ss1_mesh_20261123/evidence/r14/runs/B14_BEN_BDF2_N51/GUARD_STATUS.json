@@ -1,0 +1,101 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/decks/B14_BEN_BDF2_N51.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r14c",
+ "limits": {
+  "max_wall_s": 14400.0,
+  "window_s": 600.0,
+  "min_advance_s": 0.01
+ },
+ "wall_s": 420.1369983460172,
+ "wall_clock_incl_suspension_s": 420.136999130249,
+ "last_monitor_time_s": 56.00330283521115,
+ "returncode": 3,
+ "verdict": "FAIL:NEWTON_GLOBALIZATION_FAILURE",
+ "solver_status": {
+  "status": "6000",
+  "reached_time_s": "5.6003302835211151E+01",
+  "requested_time_s": "4.0000000000000000E+02",
+  "accepted_steps": "480",
+  "rejected_steps": "26",
+  "last_rejection_status": "6000",
+  "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+  "cpu_seconds": "2.0346311500000002E+02",
+  "wall_seconds": "3.9694314787100001E+02",
+  "newton_iterations_total": "1669",
+  "jacobian_evaluations_total": "1669",
+  "residual_evaluations_total": "3787",
+  "linear_solves_total": "1669",
+  "backtrack_trials_total": "2118",
+  "junction_face_solves_total": "5702",
+  "junction_face_cpu_s": "1.931243E+02",
+  "junction_face_implicit_jacobians_total": "1669",
+  "junction_seal_map_evaluations_total": "400857",
+  "prepare_calls_total": "506",
+  "bdf2_steps": "468",
+  "bdf2_backward_euler_steps": "12",
+  "bdf2_event_restarts": "3",
+  "bdf2_dissipation_fallbacks": "0",
+  "bdf2_positivity_restarts": "34",
+  "bdf2_failure_restarts": "0",
+  "alpha2gamma_calls": "224715052",
+  "alpha2gamma_memo_hits": "218954938"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.001,
+   5.431852759837296
+  ],
+  [
+   60.008,
+   12.93185275983726
+  ],
+  [
+   90.025,
+   19.431852759837227
+  ],
+  [
+   120.028,
+   22.30685275983721
+  ],
+  [
+   150.03,
+   27.681852759837266
+  ],
+  [
+   180.032,
+   35.68185275983739
+  ],
+  [
+   210.032,
+   38.43185275983743
+  ],
+  [
+   240.032,
+   42.4318527598375
+  ],
+  [
+   270.036,
+   48.30685275983759
+  ],
+  [
+   300.038,
+   48.5568527598376
+  ],
+  [
+   330.081,
+   52.30685275983765
+  ],
+  [
+   360.125,
+   55.999040259837706
+  ],
+  [
+   390.129,
+   56.003302332884594
+  ],
+  [
+   420.136,
+   56.00330283521115
+  ]
+ ]
+}

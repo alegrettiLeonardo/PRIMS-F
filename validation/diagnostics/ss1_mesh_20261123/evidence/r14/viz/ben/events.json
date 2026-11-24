@@ -1,0 +1,80 @@
+{
+ "series": {
+  "BENDIKSEN_N51": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/runs/LAX_BEN_N51",
+   "interval_s": [
+    0.0,
+    56.82495304714729
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 51.55685275983764,
+     "t_last_H4_s": 51.43185275983764,
+     "t_refined_estimate_s": 51.473698655719495
+    }
+   ]
+  },
+  "CHEXAL_N51": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/DLT_N51_dt0.125",
+   "interval_s": [
+    0.0,
+    64.4884708611816
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.806852759837284,
+     "t_last_H4_s": 28.68185275983728,
+     "t_refined_estimate_s": 28.704932443102457
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 35.43185275983739,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 57.05685275983773,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 64.18185275983784,
+     "t_last_H4_s": 64.05685275983784,
+     "t_refined_estimate_s": 64.07674460600381
+    }
+   ]
+  }
+ },
+ "animations": {
+  "N51_BENDIKSEN": {
+   "gif": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/viz/ben/ss1_3d_N51_BENDIKSEN_alpha.gif",
+   "mp4": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/viz/ben/ss1_3d_N51_BENDIKSEN_alpha.mp4",
+   "snapshots": 108,
+   "t_first": 0.0,
+   "t_last": 56.82495304714729,
+   "pngs": 9
+  }
+ },
+ "spacetime": {
+  "N51_BENDIKSEN": {
+   "files": {
+    "p": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/viz/ben/spacetime_N51_BENDIKSEN_p_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/viz/ben/spacetime_N51_BENDIKSEN_p_pyvista.png"
+    ],
+    "alpha": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/viz/ben/spacetime_N51_BENDIKSEN_alpha_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/viz/ben/spacetime_N51_BENDIKSEN_alpha_pyvista.png"
+    ]
+   },
+   "snapshots": 108,
+   "t_last": 56.82495304714729
+  }
+ }
+}

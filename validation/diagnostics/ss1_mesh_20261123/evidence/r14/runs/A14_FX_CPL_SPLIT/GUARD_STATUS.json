@@ -1,0 +1,46 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/decks/A14_FX_CPL_SPLIT.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_c358c2de",
+ "limits": {
+  "max_wall_s": 14400.0,
+  "window_s": 150.0,
+  "min_advance_s": 0.0001
+ },
+ "wall_s": 60.001785106025636,
+ "wall_clock_incl_suspension_s": 60.00178575515747,
+ "last_monitor_time_s": 0.2,
+ "returncode": 0,
+ "verdict": "COMPLETED",
+ "solver_status": {
+  "status": "0",
+  "reached_time_s": "2.0000000000000001E-01",
+  "requested_time_s": "2.0000000000000001E-01",
+  "accepted_steps": "21",
+  "rejected_steps": "0",
+  "last_rejection_status": "0",
+  "termination_reason": "COMPLETED",
+  "cpu_seconds": "3.5754595999999999E+01",
+  "wall_seconds": "3.5807123971999999E+01",
+  "newton_iterations_total": "46",
+  "jacobian_evaluations_total": "46",
+  "residual_evaluations_total": "92",
+  "linear_solves_total": "46",
+  "backtrack_trials_total": "46",
+  "junction_face_solves_total": "156",
+  "junction_face_cpu_s": "3.137827E+01",
+  "junction_face_implicit_jacobians_total": "46",
+  "junction_seal_map_evaluations_total": "11678",
+  "prepare_calls_total": "21",
+  "coupled_fd_columns_total": "27600"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.001,
+   0.07203510787293183
+  ],
+  [
+   60.001,
+   0.2
+  ]
+ ]
+}
