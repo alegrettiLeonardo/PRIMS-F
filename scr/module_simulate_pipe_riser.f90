@@ -67,6 +67,13 @@ module module_simulate_pipe_riser
   ! and speed evaluated by a regular face (not overwritten by lagged or junction faces).
   real(wp),save,public :: roe_last_a0(3,3)=0, roe_last_dmat(3,3)=0, roe_last_sp=0
   real(wp),save,public :: roe_last_ends(3,4)=0   ! [U_L, U_R(mapped), F(U_L), F(U_R)]
+  ! Diagnostic (write-only, round 12 P0.2): at every accepted step, the norm of the FULLY
+  ! implicit residual R_full(U) = R(U; D(U)) of the accepted state (the lagged residual
+  ! R_lag(U; D(U_old)) is what the Newton loop converges). Line: step, t, dt, norm_lag, norm_full, status.
+  logical,save,public :: full_residual_log_on=.false.
+  ! Diagnostic counter (round 12): dissipation updates of dissipation_mode='PICARD'.
+  integer(int64),save,public :: picard_updates=0
+  integer,save,public :: full_residual_log_unit=-1
   ! Diagnostic: if PRIMS_ASSEMBLY_FAIL_OUT is set, every assemble() failure appends
   ! 'status,index,stage,face_diff_last(1:6)' to that file. Unset (default): nothing is written.
   interface
@@ -110,7 +117,7 @@ contains
       if(allocated(this%lagged_dissipation))deallocate(this%lagged_dissipation)
       return
     endif
-    if(trim(this%cfg%dissipation_mode)/='LAGGED')then
+    if(trim(this%cfg%dissipation_mode)/='LAGGED'.and.trim(this%cfg%dissipation_mode)/='PICARD')then
       if(allocated(this%lagged_dissipation))deallocate(this%lagged_dissipation)
       return
     endif
@@ -184,9 +191,12 @@ contains
     if(in_pipe)cid=this%cfg%closure_pipe
   end function cell_closure
 
-  subroutine point_state(this,U,theta,v,F,S,A,dS,status,need_jac,closure_id)
+  subroutine point_state(this,U,theta,v,F,S,A,dS,status,need_jac,closure_id,u1_lo)
     class(pipeline_riser_simulator_t),intent(in)::this
     real(wp),intent(in)::U(3),theta
+    ! Round 12 (u1_storage='DELTA'): low-order word of U(1); used ONLY in the pressure
+    ! recovery (the single place where U1 is cancelled against rho_l0). Absent: unchanged.
+    real(wp),intent(in),optional::u1_lo
     real(wp),intent(out)::v(6),F(3),S(3),A(3,3),dS(3,3)
     integer,intent(out)::status
     logical,intent(in),optional::need_jac
@@ -202,7 +212,7 @@ contains
     call compute_primitive_variables(U(1),U(2),U(3),theta,this%cfg%nCg,this%cfg%nCl, &
        this%cfg%nrho_l0,this%cfg%nP_l0,this%cfg%D_H,this%cfg%AREA,this%cfg%eps,this%cfg%G, &
        this%cfg%mu_l,this%cfg%mu_g,this%cfg%sigma,this%cfg%njl,this%cfg%omega_u,this%cfg%omega_rho, &
-       this%cfg%tol,this%cfg%tola,this%maxit_root,alpha,rl,rg,p,ul,ug,idx,status=code,closure_id=cid)
+       this%cfg%tol,this%cfg%tola,this%maxit_root,alpha,rl,rg,p,ul,ug,idx,status=code,closure_id=cid,u1_lo=u1_lo)
     if(code/=0)then
       status=10+code;return
     endif
@@ -255,7 +265,7 @@ contains
   end subroutine
 
   subroutine face_pair(this,UL,UR,thetaL,thetaR,FM,FP,status,JL,JR,KL,KR,speed,fd_one_sided,blocking_active,junction_trace,dissipation_matrix,used_dissipation,left_cell, &
-      junction_seal_info)
+      junction_seal_info,u1_lo_pair)
     use module_lapack_small,only:dgeev_3x3
     use module_matrix_roe,only:calculate_roe_matrix
     class(pipeline_riser_simulator_t),intent(in)::this
@@ -270,6 +280,9 @@ contains
     real(wp),intent(in),optional::dissipation_matrix(3,3)
     real(wp),intent(out),optional::used_dissipation(3,3)
     real(wp),intent(out),optional::JL(3,3),JR(3,3),KL(3,3),KR(3,3),speed
+    ! Round 12 (u1_storage='DELTA'): low-order words of UL(1) and UR(1). They enter the
+    ! pressure of the two BASE states and the liquid-mass increment of the dissipation term.
+    real(wp),intent(in),optional::u1_lo_pair(2)
     real(wp)::vl(6),vr(6),fl(3),fr(3),sl(3),sr(3),al(3,3),ar(3,3),ds(3,3),ab(3,3),aa(3,3),amax
     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
     integer::code,k,cp,cm,n_one_sided,id_left,id_right
@@ -282,6 +295,10 @@ contains
     logical::sjac_req
     real(wp)::sjac(3,6),zsol,qsol(2)
     integer::sjac_stat,nz_last,nz_frozen
+    ! Round 12 (u1_storage='DELTA'): the last state produced by the acoustic curve (U_M on the
+    ! riser side) and the exact low-order word of its U1; t1s_curvez starts from its pressure.
+    real(wp)::aux_u(3),aux_lo
+    logical::aux_set
     if(present(used_dissipation))used_dissipation=ieee_value(0.0_wp,ieee_quiet_nan)
     if(present(dissipation_matrix))then
       ! The caller may freeze numerical viscosity at the beginning of a time
@@ -293,7 +310,7 @@ contains
       if(code/=0)return
       override_speed=maxval(hypot(eig_real,eig_imag))
     endif
-    n_one_sided=0
+    n_one_sided=0;aux_set=.false.;aux_u=0.0_wp;aux_lo=0.0_wp
     if(present(fd_one_sided))fd_one_sided=0
     jac=present(JL).or.present(JR).or.present(KL).or.present(KR)
     blocking_mode=trim(this%cfg%junction_model)=='BLOCKING'
@@ -825,7 +842,7 @@ contains
       integer,intent(out)::istat
       real(wp)::ul(3),fl(3),ur(3),fr(3),dl(6,4),dr(6,5),wp_(3),wm(3),up(3),fp_(3),um_(3),fm__(3)
       real(wp)::qp,qm,zp,zm_,h,ee(3,9),mm(3,3),rhs(3,6),fv(3,3),fw(3,6),s_,ds(9),piv,tmp(9)
-      real(wp)::lam_(3),r_(3,3),vx_(6),vy_(6),gpx_(3),gpy_(3),ga_(3),h1x,h1y
+      real(wp)::lam_(3),r_(3,3),vx_(6),vy_(6),gpx_(3),gpy_(3),ga_(3),h1x,h1y,h2x,h2y
       integer::k,code,nv,i,j,r,nr
       jac=ieee_value(0.0_wp,ieee_quiet_nan);istat=1625
       junction_face_ijac=junction_face_ijac+1
@@ -838,6 +855,13 @@ contains
       call t1_eig(y,thr_,id_right,lam_,r_,vy_,gpy_,ga_,code);if(code/=0)return
       h1x=this%cfg%junction_seal_ijac_eps*min(abs(x(1)),abs(vx_(4))/max(abs(gpx_(1)),tiny(1.0_wp)))
       h1y=this%cfg%junction_seal_ijac_eps*min(abs(y(1)),abs(vy_(4))/max(abs(gpy_(1)),tiny(1.0_wp)))
+      ! Round 12 (opt-in junction_seal_ijac_u2='PRESSURE'): the gas-mass step is at least the
+      ! one that changes the cell pressure by eps*p. With U2 ~ 1e-22 the relative step is
+      ! ~1e-28 and dp = (dp/dU2) h is far below ulp(p): the central difference returns zero
+      ! although d(F*)/dU2 = (dF*/dp)(dp/dU2) is not small. The larger step makes U2 - h
+      ! inadmissible, so t1s_col takes its existing second-order ONE-SIDED stencil (more gas).
+      h2x=this%cfg%junction_seal_ijac_eps*abs(vx_(4))/max(abs(gpx_(2)),tiny(1.0_wp))
+      h2y=this%cfg%junction_seal_ijac_eps*abs(vy_(4))/max(abs(gpy_(2)),tiny(1.0_wp))
       nz_frozen=nz_last
       ! left map derivatives: columns x1,x2,x3,p_L
       do k=1,4
@@ -845,6 +869,7 @@ contains
         if(k<=3)then
           h=this%cfg%junction_seal_ijac_eps*max(abs(x(k)),merge(0.0_wp,merge(1e-3_wp,1e-2_wp,k==1),k==2))
           if(k==1)h=h1x
+          if(k==2.and.trim(this%cfg%junction_seal_ijac_u2)=='PRESSURE')h=max(h,h2x)
           if(.not.(h>0.0_wp))goto 900   ! U2 = 0: no gas state to differentiate
           wp_(k)=x(k)+h;wm(k)=x(k)-h
         else
@@ -860,6 +885,7 @@ contains
         if(k<=3)then
           h=this%cfg%junction_seal_ijac_eps*max(abs(y(k)),merge(0.0_wp,merge(1e-3_wp,1e-2_wp,k==1),k==2))
           if(k==1)h=h1y
+          if(k==2.and.trim(this%cfg%junction_seal_ijac_u2)=='PRESSURE')h=max(h,h2y)
           if(.not.(h>0.0_wp))goto 900
           wp_(k)=y(k)+h;wm(k)=y(k)-h
         else if(k==4)then
@@ -1185,11 +1211,29 @@ contains
       integer,intent(in)::cid,fam
       real(wp),intent(out)::u1(3)
       integer,intent(out)::code
-      real(wp)::v(6),f(3),ua(3),p0
+      real(wp)::v(6),f(3),ua(3),p0,dp_,r1(3),r2(3),r3(3),r4(3)
       integer::m,ns
       ns=this%cfg%junction_t1_acoustic_substeps
-      if(ns<=1.or.trim(this%cfg%junction_t1_acoustic_curve)/='PIECEWISE')then
+      if(ns==1.or.trim(this%cfg%junction_t1_acoustic_curve)/='PIECEWISE')then
         call t1s_curvep1(u0,th,cid,fam,p1,u1,code);return
+      endif
+      if(ns<0)then
+        ! Round 12 (P1.1 cross-check, diagnostic): classical RK4 on du/dp = r/(grad p . r) with
+        ! |ns| equal pressure steps and NO event location. A different quadrature of the same
+        ! field: fourth order on smooth segments, second order through a C0 switch.
+        u1=u0
+        call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
+        p0=v(4)
+        if(p1==p0)return
+        dp_=(p1-p0)/real(-ns,wp);ua=u0
+        do m=1,-ns
+          call t1s_fieldp(ua,th,cid,fam,r1,code);if(code/=0)return
+          call t1s_fieldp(ua+0.5_wp*dp_*r1,th,cid,fam,r2,code);if(code/=0)return
+          call t1s_fieldp(ua+0.5_wp*dp_*r2,th,cid,fam,r3,code);if(code/=0)return
+          call t1s_fieldp(ua+dp_*r3,th,cid,fam,r4,code);if(code/=0)return
+          ua=ua+dp_*(r1+2*r2+2*r3+r4)/6.0_wp
+        enddo
+        u1=ua;return
       endif
       u1=u0
       call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
@@ -1220,6 +1264,17 @@ contains
       if(p1==v(4))return
       call t1s_fieldp(u0,th,cid,fam,k1,code);if(code/=0)return
       u1=u0+(p1-v(4))*k1
+      if(present(u1_lo_pair))then
+        ! exact low-order word of U1 of the curve end state (two-sum), so that the pressure
+        ! of this derived near-liquid state is not re-quantized by c_l^2 ulp(U1)
+        block
+          real(wp)::t_,b_,l0_
+          l0_=lo_of(u0)
+          t_=(p1-v(4))*k1(1);u1(1)=u0(1)+t_;b_=u1(1)-u0(1)
+          aux_lo=((u0(1)-(u1(1)-b_))+(t_-b_))+l0_
+          aux_u=u1;aux_set=.true.
+        end block
+      endif
       ! Round 20261124 (opt-in junction_t1_acoustic_curve='PIECEWISE'): on the stratified pipe
       ! side the closure is only C0 at its regime switches (Fanning Re = 2000/2300 of either
       ! phase, interfacial factor Re_l = 2000/2200), so the field r_fam/(grad p . r_fam) jumps
@@ -1426,7 +1481,7 @@ contains
       real(wp),intent(out)::f(3),v(6)
       integer,intent(out)::code
       real(wp)::q(3),a1(3,3),d1(3,3)
-      call this%point_state(u,th,v,f,q,a1,d1,code,need_jac=.false.,closure_id=cid)
+      call this%point_state(u,th,v,f,q,a1,d1,code,need_jac=.false.,closure_id=cid,u1_lo=lo_of(u))
     end subroutine t1_flux
     subroutine t1_eig(u,th,cid,lam,r,v,gp,ga,code)
       !! real eigenpairs of A=dF/dU sorted by speed; gradients of p and alpha wrt U
@@ -1438,7 +1493,7 @@ contains
       real(wp)::f(3),q(3),a1(3,3),d1(3,3),wr(3),wi(3),vr(3,3),den
       integer::idx(3),i,j,tmp
       lam=0;r=0;gp=0;ga=0
-      call this%point_state(u,th,v,f,q,a1,d1,code,need_jac=.true.,closure_id=cid)
+      call this%point_state(u,th,v,f,q,a1,d1,code,need_jac=.true.,closure_id=cid,u1_lo=lo_of(u))
       if(code/=0)return
       call dgeev_3x3(a1,wr,wi,vr,code)
       if(code/=0)return
@@ -1516,6 +1571,20 @@ contains
       if(.not.ieee_is_finite(momentum))return
       istat=0
     end subroutine momentum_trace
+    pure real(wp) function lo_of(u)
+      !! Low-order word of U1 for a state that IS one of the two cell states (bitwise);
+      !! zero for any derived, perturbed or star state (those are plain doubles).
+      real(wp),intent(in)::u(3)
+      lo_of=0.0_wp
+      if(.not.present(u1_lo_pair))return
+      if(all(u==UL))then
+        lo_of=u1_lo_pair(1)
+      else if(all(u==UR))then
+        lo_of=u1_lo_pair(2)
+      else if(aux_set)then
+        if(all(u==aux_u))lo_of=aux_lo
+      endif
+    end function lo_of
     subroutine basic(x0,y0,fm_,fp_,istat,amat,bmat,dmat,sp,was_blocked,trace,sinfo)
       real(wp),intent(in)::x0(3),y0(3)
       real(wp)::x(3),y(3),thl,thr
@@ -1524,7 +1593,7 @@ contains
       logical,intent(out),optional::was_blocked
       real(wp),intent(out),optional::trace(6),sinfo(3)
       real(wp)::mapped(3),vm(6),fs(3),ss(3),scratch(3,3),a0(3,3),pstar,rls,rgs,astl,astr
-      real(wp)::pip,kin,jsl,jsg,ax(3,3),raw_gas_flux,path_theta,path_theta_right,probe,aprobe
+      real(wp)::pip,kin,jsl,jsg,ax(3,3),raw_gas_flux,path_theta,path_theta_right,probe,aprobe,dulo(3)
       integer::ic,q,ic2
       logical::active
       active=.false.
@@ -1545,9 +1614,9 @@ contains
           istat=1400+istat;return
         endif
       endif
-      call this%point_state(x,thl,vl,fl,sl,amat,scratch,istat,closure_id=id_left)
+      call this%point_state(x,thl,vl,fl,sl,amat,scratch,istat,closure_id=id_left,u1_lo=lo_of(x))
       if(istat/=0)return
-      call this%point_state(y,thr,vr,fr,sr,bmat,scratch,istat,closure_id=id_right)
+      call this%point_state(y,thr,vr,fr,sr,bmat,scratch,istat,closure_id=id_right,u1_lo=lo_of(y))
       if(istat/=0)return
       if(match.and.t1)then
         ! T1 (EXPERIMENTAL, junction_transmission='T1'): linearized-wave
@@ -1625,7 +1694,14 @@ contains
           enddo
         endif
       endif
-      fm_=0.5_wp*(fl+fs)-0.5_wp*matmul(dmat,mapped-x)
+      if(present(u1_lo_pair).and..not.match)then
+        ! dU1 = (hi_R - hi_L) + (lo_R - lo_L): the hi difference is exact, the lo difference
+        ! restores the increment below ulp(U1) (|A|_31 ~ pi_P c_l^2 multiplies it)
+        dulo=mapped-x;dulo(1)=dulo(1)+(lo_of(y)-lo_of(x))
+        fm_=0.5_wp*(fl+fs)-0.5_wp*matmul(dmat,dulo)
+      else
+        fm_=0.5_wp*(fl+fs)-0.5_wp*matmul(dmat,mapped-x)
+      endif
       fp_=fm_
       if(match)then
         pip=this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)
@@ -1925,7 +2001,8 @@ contains
     if(present(status))status=code
   end subroutine
 
-  subroutine assemble(this,U,Uold,dt,R,A,B,C,norm,fin,fout,status,with_jac,base_mass_flux,failure_index,failure_stage,boundary_one_sided_count)
+  subroutine assemble(this,U,Uold,dt,R,A,B,C,norm,fin,fout,status,with_jac,base_mass_flux,failure_index,failure_stage,boundary_one_sided_count, &
+      u1_lo,u1_lo_old)
     class(pipeline_riser_simulator_t),intent(in)::this
     real(wp),intent(in)::U(:,:),Uold(:,:),dt
     real(wp),intent(out)::R(:,:),A(:,:,:),B(:,:,:),C(:,:,:),norm,fin(3),fout(3)
@@ -1937,6 +2014,10 @@ contains
     integer,intent(out),optional::failure_index
     character(len=*),intent(out),optional::failure_stage
     integer,intent(out),optional::boundary_one_sided_count
+    ! Round 12 (u1_storage='DELTA'): low-order words of U(:,1) and Uold(:,1) (all cells).
+    ! Unallocated actual arguments count as absent, so the standard path is untouched.
+    real(wp),intent(in),optional::u1_lo(:),u1_lo_old(:)
+    real(wp),allocatable::lo1,lopair(:)
     integer::lo,hi,n,i,k,l,q,code,cp,cm,pure_phase,fd_attempt,c2bc,pure_one_sided
     real(wp)::pure_base(2,2)
     real(wp)::v(6),f(3),s(3),fj(3,3),sj(3,3),fm(3),fp(3),jl(3,3),jr(3,3),kl(3,3),kr(3,3)
@@ -1974,11 +2055,13 @@ contains
     endif
     do i=lo,hi
       l=i-lo+1;ds=this%cfg%cell_width(i)
-      call this%point_state(U(i,:),this%cfg%thetav(i),v,f,s,fj,sj,code,with_jac,cell_closure(this,this%cfg%thetav(i),i))
+      if(present(u1_lo))lo1=u1_lo(i)
+      call this%point_state(U(i,:),this%cfg%thetav(i),v,f,s,fj,sj,code,with_jac,cell_closure(this,this%cfg%thetav(i),i),u1_lo=lo1)
       if(code/=0)then
         call failure(1000+code,i,'CELL');return
       endif
       R(:,l)=U(i,:)-Uold(i,:)-dt*s
+      if(present(u1_lo).and.present(u1_lo_old))R(1,l)=R(1,l)+(u1_lo(i)-u1_lo_old(i))
       if(with_jac)then
         B(:,:,l)=-dt*sj
         do k=1,3
@@ -1988,16 +2071,17 @@ contains
     enddo
     do i=lo,hi-1
       l=i-lo+1
+      if(present(u1_lo))lopair=[u1_lo(i),u1_lo(i+1)]
       if(with_jac.and.allocated(this%lagged_dissipation))then
         call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr, &
-            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i)
+            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair)
       else if(with_jac)then
-        call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr,left_cell=i)
+        call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr,left_cell=i,u1_lo_pair=lopair)
       else if(allocated(this%lagged_dissipation))then
         call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code, &
-            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i)
+            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair)
       else
-        call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,left_cell=i)
+        call this%face_pair(U(i,:),U(i+1,:),this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,left_cell=i,u1_lo_pair=lopair)
       endif
       if(code/=0)then
         call failure(2000+code,i,'FACE');return
@@ -2108,6 +2192,11 @@ contains
     real(wp),intent(in),optional::it_p,dt_fac_min,dt_fac_max,dt_growth,dt_shrink
     integer,intent(out),optional::status
     real(wp),allocatable::old(:,:),trial(:,:),work(:,:),r(:,:),rt(:,:),a(:,:,:),b(:,:,:),c(:,:,:),dx(:,:)
+    ! Round 12 (u1_storage='DELTA'): low-order words of U(:,1) for U, old, trial and work
+    ! (allocated only with the option; unallocated = absent in assemble).
+    real(wp),allocatable::ulo(:),ulo_old(:),ulo_trial(:),ulo_work(:),lag_keep(:,:,:)
+    real(wp)::nt_full,fi_f(3),fo_f(3)
+    integer::code_full,it_picard
     real(wp),allocatable::az(:,:,:),bz(:,:,:),cz(:,:,:),original_direction(:,:)
     real(wp)::tcur,dt,norm,nt,lambda,fin(3),fout(3),fi2(3),fo2(3),inventory0(2),inventory(2),in_sum(2),out_sum(2)
     real(wp)::next_output,next_field,last_print,wall0,wall1,remaining,dt_next
@@ -2265,9 +2354,16 @@ contains
     call write_mass_record(0.0_wp,0.0_wp,initial_flux_status)
     call write_boundary_record(0._wp)
     call write_checkpoint()
+    if(trim(this%cfg%u1_storage)=='DELTA')then
+      allocate(ulo(size(U,1)),ulo_old(size(U,1)),ulo_trial(size(U,1)),ulo_work(size(U,1)))
+      ulo=0.0_wp;ulo_old=0.0_wp;ulo_trial=0.0_wp;ulo_work=0.0_wp
+    endif
     do while(tcur<T.and.step<maxsteps.and.finstatus==0)
       remaining=T-tcur;dt=min(dt,remaining,this%max_dt)
-      old=U;trial=U;accepted=.false.;converged=.false.
+      old=U;trial=U;accepted=.false.;converged=.false.;it_picard=0
+      if(allocated(ulo))then
+        ulo_old=ulo;ulo_trial=ulo
+      endif
       termination_reason='COMPLETED'
       last_trial_status=0;last_trial_index=0;last_trial_stage='NONE';last_backtrack=0
       last_lambda=0.0_wp;proposal_norm=ieee_value(0.0_wp,ieee_quiet_nan)
@@ -2286,9 +2382,25 @@ contains
         if(it>=7.and.trim(this%cfg%newton_jacobian)=='UPGRADE_FD')this%cfg%jac_dissipation_fd=.true.
         linearized_fd=this%cfg%jac_dissipation_fd
         jacobian_evaluations=jacobian_evaluations+1;residual_evaluations=residual_evaluations+1
-        call this%assemble(trial,old,dt,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux)
+        call this%assemble(trial,old,dt,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old)
         if(code/=0)then
           lastcode=code;termination_reason='ASSEMBLY';exit
+        endif
+        if(norm<=this%cfg%tol_res.and.trim(this%cfg%dissipation_mode)=='PICARD')then
+          ! Round 12 (opt-in dissipation_mode='PICARD'): fixed point on the frozen dissipation.
+          ! The Newton solve above converged R(U; D_k) with D_k frozen; D is now recomputed AT
+          ! the converged iterate and the residual is re-assembled. The step is accepted only
+          ! when R(U; D(U)) <= tol_res, i.e. on the FULLY implicit residual, without any
+          ! difference Jacobian. Otherwise the iteration continues with the new D.
+          call this%prepare_dissipation(trial,code)
+          if(code/=0)then
+            lastcode=8000+code;termination_reason='PREPARE_DISSIPATION';exit
+          endif
+          picard_updates=picard_updates+1;it_picard=it
+          call this%assemble(trial,old,dt,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old)
+          if(code/=0)then
+            lastcode=code;termination_reason='ASSEMBLY';exit
+          endif
         endif
         if(norm<=this%cfg%tol_res)then
           call capture_mass_residual(r)
@@ -2311,9 +2423,10 @@ contains
           do i=lo,hi
             work(i,:)=trial(i,:)+lambda*dx(:,i-lo+1)
           enddo
+          if(allocated(ulo))call delta_update(lambda)
           residual_evaluations=residual_evaluations+1;backtrack_trials=backtrack_trials+1
           call this%assemble(work,old,dt,rt,az,bz,cz,nt,fi2,fo2,code,.false.,trial_base_mass_flux, &
-            last_trial_index,last_trial_stage)
+            last_trial_index,last_trial_stage,u1_lo=ulo_work,u1_lo_old=ulo_old)
           last_trial_status=code;last_backtrack=ls;last_lambda=lambda
           proposal_norm=ieee_value(0.0_wp,ieee_quiet_nan)
           if(code==0)proposal_norm=nt
@@ -2413,7 +2526,8 @@ contains
         ! the saved residual and Jacobian for offline reconstruction.
         if(it==this%cfg%newton_max.and.nt>this%cfg%tol_res)exit
         trial=work
-        if(nt<=this%cfg%tol_res)then
+        if(allocated(ulo))ulo_trial=ulo_work
+        if(nt<=this%cfg%tol_res.and.trim(this%cfg%dissipation_mode)/='PICARD')then
           norm=nt;fin=fi2;fout=fo2;base_mass_flux=trial_base_mass_flux
           call capture_mass_residual(rt)
           converged=.true.;exit
@@ -2433,9 +2547,18 @@ contains
         cycle
       endif
       U=trial;call apply_ghost_cells(U,this%cfg%num_dummy_cells)
+      if(allocated(ulo))ulo=ulo_trial
       this%cfg%jac_dissipation_fd=requested_full_jac
       tcur=tcur+dt;step=step+1
       piecewise_log_tag=step
+      if(full_residual_log_on.and.allocated(this%lagged_dissipation))then
+        ! same state, same old state, dissipation recomputed at the accepted state
+        call move_alloc(this%lagged_dissipation,lag_keep)
+        call this%assemble(U,old,dt,rt,az,bz,cz,nt_full,fi_f,fo_f,code_full,.false.,u1_lo=ulo,u1_lo_old=ulo_old)
+        call move_alloc(lag_keep,this%lagged_dissipation)
+        write(full_residual_log_unit,'(i0,4(",",es24.16),",",i0)')step,tcur*this%cfg%omega_t,dt*this%cfg%omega_t, &
+          norm,nt_full,code_full
+      endif
       accepted_in=fin(:2);accepted_out=fout(:2);accepted_base=base_mass_flux
       call mass_inventory(U,mass_current)
       step_balance(:,1)=mass_current(:,1)-mass_previous(:,1)- &
@@ -2472,7 +2595,13 @@ contains
         if(trim(this%cfg%junction_transmission)=='T1')flush(unitt1)
       endif
       dt_next=dt
-      if(it<=5)dt_next=dt*this%dt_growth
+      if(trim(this%cfg%dissipation_mode)=='PICARD')then
+        ! the step controller counts the Newton iterations of the LAST frozen-dissipation solve,
+        ! otherwise the outer fixed-point iterations alone would keep dt from ever growing
+        if(it-it_picard<=5)dt_next=dt*this%dt_growth
+      else
+        if(it<=5)dt_next=dt*this%dt_growth
+      endif
       if(it>=max(8,this%cfg%newton_max-4))dt_next=dt*0.8_wp
       dt=min(dt_next,this%max_dt)
       if(this%cfg%checkpoint_interval_s>0.and.tcur*this%cfg%omega_t>=next_checkpoint_s)then
@@ -2700,6 +2829,20 @@ contains
         accepted_in*massflow_scale,accepted_out*massflow_scale,accepted_base*massflow_scale, &
         in_sum,out_sum,base_sum,in_abs,out_abs,base_abs,error,step_balance,mass_residual,mass_residual_sum
     end subroutine
+    subroutine delta_update(lam)
+      !! work(:,1) + ulo_work = trial(:,1) + ulo_trial + lam*dx(1,:), by an error-free
+      !! two-sum (Knuth): the liquid-mass increment below ulp(U1) is kept, not rounded away.
+      real(wp),intent(in)::lam
+      real(wp)::s_,h_,b_
+      integer::ic
+      do ic=lo,hi
+        s_=ulo_trial(ic)+lam*dx(1,ic-lo+1)
+        h_=trial(ic,1)+s_
+        b_=h_-trial(ic,1)
+        ulo_work(ic)=(trial(ic,1)-(h_-b_))+(s_-b_)
+        work(ic,1)=h_
+      enddo
+    end subroutine delta_update
     subroutine write_rejected_state()
       integer::ju,ii
       open(newunit=ju,file=trim(this%cfg%out_dir)//'/last_rejected_state.dat',status='replace')

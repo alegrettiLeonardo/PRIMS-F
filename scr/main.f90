@@ -11,7 +11,7 @@ program main
   use module_boundary_conditions, only: apply_ghost_cells
   use module_find,             only: compute_primitive_variables, set_stability_params
   use module_simulate_pipe_riser, only: pipeline_riser_simulator_t, piecewise_log_unit, piecewise_log_all, &
-    piecewise_log_on
+    piecewise_log_on, full_residual_log_on, full_residual_log_unit
   use module_closure_law, only: chexal_derivative_complex_step
   use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
@@ -58,6 +58,7 @@ program main
   character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
   character(len=16) :: newton_jacobian
   integer :: junction_t1_acoustic_substeps
+  character(len=16) :: u1_storage, junction_seal_ijac_u2
   character(len=1024) :: parse_only_out
   integer :: parse_only_status
   logical :: out_dir_holds_run
@@ -106,7 +107,7 @@ program main
                     checkpoint_interval_s, dt_min_s, dt_max_s, dt_start_s, perturbation_amplitude, output_interval_s, field_interval_s, flux_scheme, junction_model, junction_trace, junction_flux, junction_riser_limit, dissipation_mode, newton_globalization, junction_transmission, &
                     junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
                     junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, &
-                    newton_jacobian, junction_t1_acoustic_substeps
+                    newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -263,6 +264,8 @@ program main
   chexal_derivative = 'FD'
   newton_jacobian = 'UPGRADE_FD'
   junction_t1_acoustic_substeps = 1
+  u1_storage = 'DOUBLE'
+  junction_seal_ijac_u2 = 'RELATIVE'
   junction_t1_acoustic_curve = 'LINEAR'
   momentum_ledger = .false.
   dissipation_mode = 'LAGGED'
@@ -355,7 +358,8 @@ program main
   if (trim(junction_trace)/='CENTER'.and.trim(junction_trace)/='STEADY') error stop 'Unknown junction_trace'
   if (trim(junction_flux)/='ROE'.and.trim(junction_flux)/='PHASE_UPWIND') error stop 'Unknown junction_flux'
   if (trim(junction_riser_limit)/='NONE'.and.trim(junction_riser_limit)/='ALPHA0') error stop 'Unknown junction_riser_limit'
-  if (trim(dissipation_mode)/='LAGGED'.and.trim(dissipation_mode)/='FULLY_IMPLICIT') error stop 'Unknown dissipation_mode'
+  if (trim(dissipation_mode)/='LAGGED'.and.trim(dissipation_mode)/='FULLY_IMPLICIT'.and.trim(dissipation_mode)/='PICARD') &
+    error stop 'Unknown dissipation_mode: LAGGED (default), FULLY_IMPLICIT or PICARD (experimental)'
   if (mu_l<=0.0_wp .or. mu_g<=0.0_wp .or. eps<0.0_wp .or. eps/D>=1.0_wp) error stop 'Invalid viscosities/roughness'
   if(trim(newton_globalization)/='LINE_SEARCH'.and.trim(newton_globalization)/='ACTIVE_SET') &
     error stop 'Unknown newton_globalization'
@@ -402,14 +406,22 @@ program main
     error stop 'Unknown junction_t1_acoustic_curve: use LINEAR (default) or PIECEWISE (experimental)'
   if(trim(junction_t1_acoustic_curve)=='PIECEWISE'.and.trim(junction_transmission)/='T1') &
     error stop 'junction_t1_acoustic_curve=PIECEWISE requires junction_transmission=T1'
-  if(junction_t1_acoustic_substeps<1.or.junction_t1_acoustic_substeps>4096) &
-    error stop 'junction_t1_acoustic_substeps must lie in [1, 4096]'
-  if(junction_t1_acoustic_substeps>1.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
-    error stop 'junction_t1_acoustic_substeps>1 requires junction_t1_acoustic_curve=PIECEWISE'
+  if(junction_t1_acoustic_substeps==0.or.abs(junction_t1_acoustic_substeps)>16384) &
+    error stop 'junction_t1_acoustic_substeps must lie in [1, 16384] (negative: RK4 cross-check, diagnostic)'
+  if(junction_t1_acoustic_substeps/=1.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
+    error stop 'junction_t1_acoustic_substeps/=1 requires junction_t1_acoustic_curve=PIECEWISE'
+  if(trim(junction_seal_ijac_u2)/='RELATIVE'.and.trim(junction_seal_ijac_u2)/='PRESSURE') &
+    error stop 'Unknown junction_seal_ijac_u2: use RELATIVE (default) or PRESSURE (experimental)'
+  if(trim(u1_storage)/='DOUBLE'.and.trim(u1_storage)/='DELTA') &
+    error stop 'Unknown u1_storage: use DOUBLE (default) or DELTA (experimental)'
+  if(trim(u1_storage)=='DELTA'.and.trim(newton_globalization)/='LINE_SEARCH') &
+    error stop 'u1_storage=DELTA requires newton_globalization=LINE_SEARCH'
   if(trim(newton_jacobian)/='UPGRADE_FD'.and.trim(newton_jacobian)/='ASSEMBLED') &
     error stop 'Unknown newton_jacobian: use UPGRADE_FD (default) or ASSEMBLED (experimental)'
-  if(trim(newton_jacobian)=='ASSEMBLED'.and.(trim(dissipation_mode)/='LAGGED'.or.jac_dissipation_fd)) &
-    error stop 'newton_jacobian=ASSEMBLED requires dissipation_mode=LAGGED and jac_dissipation_fd=.false.'
+  if(trim(newton_jacobian)=='ASSEMBLED'.and.(trim(dissipation_mode)=='FULLY_IMPLICIT'.or.jac_dissipation_fd)) &
+    error stop 'newton_jacobian=ASSEMBLED requires dissipation_mode=LAGGED or PICARD and jac_dissipation_fd=.false.'
+  if(trim(dissipation_mode)=='PICARD'.and.trim(newton_jacobian)/='ASSEMBLED') &
+    error stop 'dissipation_mode=PICARD requires newton_jacobian=ASSEMBLED'
   beta_rad = beta_deg * (acos(-1.0_wp)/180.0_wp)
 
   ! ---------------------- Geometry & properties --------------------------
@@ -547,6 +559,8 @@ program main
   cfg%junction_t1_acoustic_curve = junction_t1_acoustic_curve
   cfg%newton_jacobian = newton_jacobian
   cfg%junction_t1_acoustic_substeps = junction_t1_acoustic_substeps
+  cfg%u1_storage = u1_storage
+  cfg%junction_seal_ijac_u2 = junction_seal_ijac_u2
   cfg%junction_seal_alpha0_threshold = junction_seal_alpha0_threshold
   cfg%momentum_ledger = momentum_ledger
   cfg%dissipation_mode = dissipation_mode
@@ -745,6 +759,8 @@ program main
   if(trim(junction_t1_acoustic_curve)/='LINEAR')write(contract_unit,'(2a)')'junction_t1_acoustic_curve=',trim(junction_t1_acoustic_curve)
   if(trim(newton_jacobian)/='UPGRADE_FD')write(contract_unit,'(2a)')'newton_jacobian=',trim(newton_jacobian)
   if(junction_t1_acoustic_substeps/=1)write(contract_unit,'(a,i0)')'junction_t1_acoustic_substeps=',junction_t1_acoustic_substeps
+  if(trim(u1_storage)/='DOUBLE')write(contract_unit,'(2a)')'u1_storage=',trim(u1_storage)
+  if(trim(junction_seal_ijac_u2)/='RELATIVE')write(contract_unit,'(2a)')'junction_seal_ijac_u2=',trim(junction_seal_ijac_u2)
   write(contract_unit,'(2a)')'newton_globalization=',trim(newton_globalization)
   write(contract_unit,'(2a)')'dissipation_mode=',trim(dissipation_mode)
   write(contract_unit,'(2a)')'flux_scheme=',trim(flux_scheme)
@@ -816,6 +832,22 @@ program main
     if(ss_status==0.and.len_trim(ss_out)>0)then
       call jacobian_check(trim(ss_out))
       stop 'Jacobian check written; no time integration'
+    endif
+    ! Round 12 (P0.2): PRIMS_FULL_RESIDUAL_OUT=<csv> logs, per accepted step, the norm of the
+    ! fully implicit residual of the accepted state next to the converged lagged one.
+    call get_environment_variable('PRIMS_FULL_RESIDUAL_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      open(newunit=full_residual_log_unit,file=trim(ss_out),status='replace',action='write')
+      write(full_residual_log_unit,'(a)')'step,time_s,dt_s,norm_lagged,norm_full,status_full'
+      full_residual_log_on=.true.
+    endif
+    ! Round 12 (P0.1): PRIMS_JACOBIAN_FWD_OUT=<csv> (with PRIMS_NEWTON_PROBE_OLD/DT): gas-mass
+    ! columns with U2 below PRIMS_JACOBIAN_FWD_U2MAX (default 1e-9) by FORWARD differences
+    ! with absolute steps h >> U2 (admissible: gas mass only increases), and J v actions.
+    call get_environment_variable('PRIMS_JACOBIAN_FWD_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call jacobian_forward_check(trim(ss_out))
+      stop 'Jacobian forward check written; no time integration'
     endif
     ! Round 11 (P0.3): PRIMS_ROE_AUDIT_OUT=<csv>: per regular face of the initial state, the Roe
     ! path matrix A, |A| from roe_absA_from_A, the speed and the end states/fluxes (secant test).
@@ -1216,6 +1248,117 @@ contains
     close(iu)
     write(output_unit,'(2a)')'[ROE_AUDIT] written ',path
   end subroutine roe_audit
+
+  subroutine jacobian_forward_check(path)
+    !! Round 12 P0.1. (1) Columns dR/dU2 of cells with a tiny gas mass: the central difference
+    !! needs h <= U2 (admissibility) and is then below round-off. A FORWARD difference with
+    !! h >> U2 is admissible (the perturbed state has MORE gas) and resolvable; its truncation
+    !! is bounded by the Hoelder continuity of dF/dU2 at alpha -> 0+ (exponent 0.45), so the
+    !! error must decrease with h until the round-off level eps*|U|/h. (2) Actions J v on
+    !! admissible directions v (v2 >= 0), forward differences with Richardson in eps.
+    character(len=*),intent(in)::path
+    character(len=512)::old_file,dts,sel
+    real(wp),allocatable::uo(:,:),x(:,:),xp(:,:),r0(:,:),rp(:,:),rq(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:)
+    real(wp),allocatable::az(:,:,:),bz(:,:,:),cz(:,:,:),an(:,:),fd(:,:),v(:,:),jv(:,:)
+    real(wp)::dtn,norm,fin(3),fout(3),h,err,san,sfd,outside,fm(3),fp(3),info0(3),info(3),u2max,rmax,ee,sd
+    integer::lo,hi,np,i,j,k,m,code,iu,ist,ij,ilo,ihi,q,rows(2)
+    integer(8)::lcg
+    lo=nd+1;hi=N-nd;np=hi-lo+1;ij=nd+cfg%N_pipe
+    allocate(uo(N,3),x(N,3),xp(N,3),r0(3,np),rp(3,np),rq(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np))
+    allocate(az(3,3,np),bz(3,3,np),cz(3,3,np),an(3,np),fd(3,np),v(N,3),jv(3,np))
+    call get_environment_variable('PRIMS_NEWTON_PROBE_OLD',old_file,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_OLD required'
+    call get_environment_variable('PRIMS_NEWTON_PROBE_DT',dts,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_DT required'
+    read(dts,*)dtn
+    u2max=1e-9_wp
+    call get_environment_variable('PRIMS_JACOBIAN_FWD_U2MAX',sel,status=ist)
+    if(ist==0.and.len_trim(sel)>0)read(sel,*)u2max
+    uo=U
+    open(newunit=k,file=trim(old_file),status='old',action='read')
+    do i=lo,hi
+      read(k,*)uo(i,:)
+    enddo
+    close(k)
+    call apply_ghost_cells(uo,nd)
+    x=U
+    call sim%prepare_dissipation(uo,code)
+    if(code/=0)error stop 'forward check: prepare_dissipation(old) failed'
+    call sim%assemble(x,uo,dtn,r0,ja,jb,jc,norm,fin,fout,code,.true.)
+    if(code/=0)error stop 'forward check: assembly failed'
+    call sim%face_pair(x(ij,:),x(ij+1,:),cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,ist,left_cell=ij,junction_seal_info=info0)
+    rmax=max(maxval(abs(r0)),maxval(abs(x(lo:hi,:))))
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'kind,cell,U2,h,status,err,norm_an,norm_fd,outside_band,noise_rel,config_base,config_pert'
+    do j=1,np
+      i=lo+j-1
+      if(x(i,2)>=u2max)cycle
+      an=0;an(:,j)=jb(:,2,j);an(2,j)=an(2,j)-1.0_wp
+      if(j>1)an(:,j-1)=jc(:,2,j-1)
+      if(j<np)an(:,j+1)=ja(:,2,j+1)
+      ilo=max(1,j-1);ihi=min(np,j+1);san=maxval(abs(an(:,ilo:ihi)))
+      do m=8,18
+        h=10.0_wp**(-m)
+        xp=x;xp(i,2)=x(i,2)+h;call apply_ghost_cells(xp,nd)
+        call sim%assemble(xp,uo,dtn,rp,az,bz,cz,norm,fin,fout,code,.false.)
+        err=-1.0_wp;sfd=-1.0_wp;outside=-1.0_wp;info=-1.0_wp
+        if(code==0)then
+          fd=(rp-r0)/h;fd(2,j)=fd(2,j)-1.0_wp
+          sfd=maxval(abs(fd(:,ilo:ihi)));err=maxval(abs(fd(:,ilo:ihi)-an(:,ilo:ihi)))/max(san,tiny(1.0_wp))
+          outside=0
+          do q=1,np
+            if(q<ilo.or.q>ihi)outside=max(outside,maxval(abs(fd(:,q))))
+          enddo
+          call sim%face_pair(xp(ij,:),xp(ij+1,:),cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,ist,left_cell=ij,junction_seal_info=info)
+        endif
+        write(iu,'(a,i0,",",es24.16,",",es10.2,",",i0,5(",",es12.4),2(",",f4.1))')'FWD,',j,x(i,2),h,code,err,san,sfd, &
+          outside,epsilon(1.0_wp)*rmax/h/max(san,tiny(1.0_wp)),info0(1),info(1)
+      enddo
+    enddo
+    ! J v on admissible directions: v1 = r U1, v2 = |r| max(U2, 1e-6), v3 = r max(|U3|, 1)
+    lcg=20261123_8
+    do m=1,3
+      v=0
+      do i=lo,hi
+        do k=1,3
+          lcg=mod(lcg*6364136223846793005_8+1442695040888963407_8,9223372036854775807_8)
+          sd=real(abs(mod(lcg,2000001_8)),wp)/1.0e6_wp-1.0_wp
+          select case(k)
+          case(1);v(i,1)=sd*x(i,1)
+          case(2);v(i,2)=abs(sd)*max(x(i,2),1e-6_wp)
+          case(3);v(i,3)=sd*max(abs(x(i,3)),1.0_wp)
+          end select
+        enddo
+      enddo
+      do j=1,np
+        jv(:,j)=matmul(jb(:,:,j),v(lo+j-1,:))
+        if(j>1)jv(:,j)=jv(:,j)+matmul(ja(:,:,j),v(lo+j-2,:))
+        if(j<np)jv(:,j)=jv(:,j)+matmul(jc(:,:,j),v(lo+j,:))
+        jv(:,j)=jv(:,j)-v(lo+j-1,:)
+      enddo
+      do k=6,9
+        ee=10.0_wp**(-k)
+        xp=x;xp(lo:hi,:)=x(lo:hi,:)+ee*v(lo:hi,:);call apply_ghost_cells(xp,nd)
+        call sim%assemble(xp,uo,dtn,rp,az,bz,cz,norm,fin,fout,code,.false.)
+        xp=x;xp(lo:hi,:)=x(lo:hi,:)+0.5_wp*ee*v(lo:hi,:);call apply_ghost_cells(xp,nd)
+        call sim%assemble(xp,uo,dtn,rq,az,bz,cz,norm,fin,fout,ist,.false.)
+        err=-1.0_wp;sfd=-1.0_wp
+        if(code==0.and.ist==0)then
+          ! Richardson of the forward difference (cancels the O(eps) term), identity removed
+          fd=2.0_wp*(rq-r0)/(0.5_wp*ee)-(rp-r0)/ee
+          do j=1,np
+            fd(:,j)=fd(:,j)-v(lo+j-1,:)
+          enddo
+          sfd=maxval(abs(fd));err=maxval(abs(fd-jv))/maxval(abs(jv))
+          rows=maxloc(abs(fd-jv))
+        endif
+        write(iu,'(a,i0,",",es24.16,",",es10.2,",",i0,5(",",es12.4),2(",",f4.1))')'JV,',m,0.0_wp,ee,code+ist,err, &
+          maxval(abs(jv)),sfd,real(rows(2),wp),epsilon(1.0_wp)*rmax/ee/maxval(abs(jv)),info0(1),info0(1)
+      enddo
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[JACOBIAN_FWD] written ',path
+  end subroutine jacobian_forward_check
 
   subroutine jacobian_check(path)
     !! Column k of the assembled block-tridiagonal Jacobian versus

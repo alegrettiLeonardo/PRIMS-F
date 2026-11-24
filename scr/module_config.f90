@@ -118,6 +118,15 @@ module module_config
     ! Round 11 (P1.1 reference): pressure sub-intervals of the PIECEWISE acoustic curve
     ! (1 = single linearization, the PIECEWISE default; M -> infinity = integral curve).
     integer :: junction_t1_acoustic_substeps = 1
+    ! Round 12 (experimental): storage of the liquid mass U1. 'DOUBLE' (default, legacy):
+    ! one double. 'DELTA': U1 = hi + lo with an error-free low-order word carried through the
+    ! Newton update, the residual (U1 - U1_old), the pressure recovery of cell states and the
+    ! dissipation increment. Same equations, same unknown; only the increment of U1 below
+    ! ulp(U1) (delta rho_l ~ 1e-16, i.e. delta p ~ c_l^2 ulp) is no longer discarded.
+    character(len=16) :: u1_storage = 'DOUBLE'
+    ! Round 12 (experimental): gas-mass step of the implicit seal Jacobian. 'RELATIVE' (legacy)
+    ! or 'PRESSURE' (at least a pressure change eps*p; one-sided when U2 - h is inadmissible).
+    character(len=16) :: junction_seal_ijac_u2 = 'RELATIVE'
     real(wp) :: junction_seal_alpha0_threshold = 1e-10_wp
     ! Opt-in integral momentum balance output (momentum_ledger.csv), round 20261122.
     logical :: momentum_ledger = .false.

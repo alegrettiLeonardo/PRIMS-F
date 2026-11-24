@@ -33,11 +33,16 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 | `fanning_audit.py` | Round 10 P0.4: 50-digit side limits, derivatives and log-slope of the implemented Fanning law at Re = 2000 and 2300 |
 | `piecewise_fixture_tests.sh` | Round 10 P0.5: H4 fixture with `junction_t1_acoustic_curve` LINEAR vs PIECEWISE (81-state family and Newton probe) |
 | `PRIMS_ASSEMBLY_FAIL_OUT=FILE` (solver env) | Round 10 P0.3: appends every `assemble` failure (status, index, stage, last face-difference attempt `face_diff_last`). Write-only diagnostic |
-| `deck_audit.py BIN OUT ROOT...` | Round 11 P0.1: every re-derived deck read by the SOLVER (`PRIMS_PARSE_ONLY_OUT`): requested vs effective values, lost keys, sha256 |
+| `deck_audit.py [--all] BIN OUT ROOT...` | Round 11 P0.1 (`--all`, round 12: every derived deck, also single-derived): every re-derived deck read by the SOLVER (`PRIMS_PARSE_ONLY_OUT`): requested vs effective values, lost keys, sha256 |
 | `test_make_deck.py` | Round 11 P0.1: derivation tests (re-derivation, duplicates, manifest) and, with a built binary, the values the solver reads and `PRIMS_REFUSE_EXISTING_OUT` |
 | `chexal_cs_branch_test.f90` + `.py` | Round 11 P0.2: complex-step Chexal derivative branch by branch (both sides of every switch, α → 0⁺, inclinations, extremes, directions) against 60-digit `coeff`, plus the solver path `chexal_derivatives_si` (CS and FD) |
 | `roe_audit.py` | Round 11 P0.3: 50-digit eigendecomposition, R\|Λ\|R⁻¹ vs the solver's \|A\|, scaled cond(R), secant defect (`PRIMS_ROE_AUDIT_OUT`) |
 | Solver env hooks (round 11) | `PRIMS_PARSE_ONLY_OUT` (effective namelist, no run); `PRIMS_REFUSE_EXISTING_OUT=1`; `PRIMS_JACOBIAN_CHECK_OUT` (+`_CELLS`, `_REL2`, with `PRIMS_NEWTON_PROBE_OLD/DT`); `PRIMS_ROE_AUDIT_OUT`; `PRIMS_PIECEWISE_EVENTS_OUT` (+`_ALL=1`) |
+| `dt_delay_analysis.py LINA.bin OUT L=RUN...` | Round 12 P0.3: modal amplitude of the dominant unstable mode from field snapshots, backward-Euler factors with the accepted step history, first trough of G_g\*, first SEAL |
+| `pressure_delta_test.f90` + `.py` | Round 12 P0.4: pressure recovery with U1 as one double vs hi + lo against a 60-digit reference |
+| `muscl_flow_equilibrium.py` | Round 12 P1.2: isolated prototype, steady NON-ZERO flow on the catenary (truncation order, discrete equilibrium, limit m → 0) |
+| Solver env hooks (round 12) | `PRIMS_JACOBIAN_FWD_OUT` (+`_U2MAX`; forward differences h ≫ U2 and J·v actions, with `PRIMS_NEWTON_PROBE_OLD/DT`); `PRIMS_FULL_RESIDUAL_OUT` (fully implicit residual of each accepted state) |
+| Solver options (round 12, all opt-in) | `u1_storage='DELTA'`; `dissipation_mode='PICARD'` (needs `newton_jacobian='ASSEMBLED'`, raise `newton_max`); `junction_seal_ijac_u2='PRESSURE'`; `junction_t1_acoustic_substeps<0` (RK4 cross-check, diagnostic) |
 | `collect_evidence.sh` | Copies light evidence from `RES` into `evidence/` |
 | `evidence/` | Decks, statuses, guard records, compressed monitors, analyses, spectra and environment |
 

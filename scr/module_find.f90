@@ -29,8 +29,14 @@ contains
     if (present(enable_switch)) requested_unqualified_switch=enable_switch
   end subroutine set_stability_params
 
-  pure real(wp) function pressure_fun_uj(u1,u2,Cg,Cl,rho_l0,P_l0) result(P)
+  pure real(wp) function pressure_fun_uj(u1,u2,Cg,Cl,rho_l0,P_l0,u1_lo) result(P)
+    !! Round 12 (opt-in u1_storage='DELTA'): u1_lo is the low-order word of the liquid mass,
+    !! U1 = u1 + u1_lo exactly (|u1_lo| <= ulp(u1)/2). In a nearly pure-liquid cell
+    !! p = Cl^2 (U1 - a + ...) and a - u1 is exact (Sterbenz), so the only loss of the
+    !! standard path is the storage quantum of u1 itself (Cl^2 ulp(u1)); subtracting u1_lo
+    !! from the already-cancelled difference keeps the small increment. Absent: unchanged.
     real(wp), intent(in) :: u1,u2,Cg,Cl,rho_l0,P_l0
+    real(wp), intent(in), optional :: u1_lo
     real(wp) :: a,b,q,disc,y
     P=ieee_value(0.0_wp,ieee_quiet_nan)
     if (.not. all(ieee_is_finite([u1,u2,Cg,Cl,rho_l0,P_l0]))) return
@@ -38,7 +44,11 @@ contains
     a=rho_l0-P_l0/(Cl*Cl)
     if (a<=0.0_wp) return
     q=u2*(Cg/Cl)**2
-    b=a-u1-q
+    if (present(u1_lo)) then
+      b=((a-u1)-u1_lo)-q
+    else
+      b=a-u1-q
+    end if
     disc=hypot(b,2.0_wp*sqrt(a)*sqrt(q))
     if (b>=0.0_wp) then
       if (b+disc<=0.0_wp) return
@@ -70,7 +80,8 @@ contains
 
   subroutine compute_primitive_variables(u1,u2,u3,theta,Cg,Cl,rho_l0,P_l0,D,AREA,EPS,G,MUL,MUG,sigma,njl_ref, &
                   w_u,w_rho,tol,tola,maxit,alpha,rhol,rhog,P,ul,ug,index,idx_prev,ul_prev,ug_prev, &
-                  status,fixed_regime,closure_id)
+                  status,fixed_regime,closure_id,u1_lo)
+    real(wp), intent(in), optional :: u1_lo   ! round 12: low-order word of u1 (pressure only)
     real(wp), intent(in) :: u1,u2,u3,theta,Cg,Cl,rho_l0,P_l0,D,AREA,EPS,G,MUL,MUG,sigma,njl_ref
     real(wp), intent(in) :: w_u,w_rho,tol,tola
     integer(i4), intent(in) :: maxit
@@ -116,7 +127,7 @@ contains
       return
     end if
     if (present(status)) status=PRIMITIVE_EOS
-    P=pressure_fun_uj(u1,u2,Cg,Cl,rho_l0,P_l0)
+    P=pressure_fun_uj(u1,u2,Cg,Cl,rho_l0,P_l0,u1_lo)
     if (.not. ieee_is_finite(P)) return
     rhog=P/(Cg*Cg)
     rhol=rho_l0+(P-P_l0)/(Cl*Cl)

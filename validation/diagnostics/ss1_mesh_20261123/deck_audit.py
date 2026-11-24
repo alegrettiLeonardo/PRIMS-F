@@ -6,7 +6,10 @@ reads (binary with PRIMS_PARSE_ONLY_OUT, so nothing is run), and the keys whose 
 value was lost. Keys compared beyond the overrides: mesh, time step, IC, BC-relevant and
 numerical/constitutive options. Output: CSV + JSON.
 
-Usage: deck_audit.py BIN OUT_PREFIX ROOT [ROOT ...]
+Usage: deck_audit.py [--all] BIN OUT_PREFIX ROOT [ROOT ...]
+
+--all (round 12): audit every derived deck (one provenance line is enough) and report a
+requested key that the solver does not echo as lost ('key?').
 """
 import csv
 import hashlib
@@ -20,7 +23,8 @@ import tempfile
 KEYS = ['out_dir', 'initial_u_file', 'time_dim', 'nodes', 'n_riser', 'dt_max_s', 'dt_start_s', 'tol_res',
         'junction_transmission', 'junction_seal', 'junction_seal_jacobian', 'junction_seal_alpha0',
         'junction_seal_alpha0_threshold', 'chexal_derivative', 'junction_t1_acoustic_curve',
-        'dissipation_mode', 'closure_riser', 'closure_pipe', 'jac_dissipation_fd', 'newton_jacobian']
+        'dissipation_mode', 'closure_riser', 'closure_pipe', 'jac_dissipation_fd', 'newton_jacobian',
+        'u1_storage', 'junction_seal_ijac_u2', 'junction_t1_acoustic_substeps']
 
 
 def norm(v):
@@ -57,7 +61,9 @@ def sha(p):
 
 
 def main():
-    binary, prefix, *roots = sys.argv[1:]
+    args = sys.argv[1:]
+    every = '--all' in args
+    binary, prefix, *roots = [x for x in args if x != '--all']
     rows = []
     for root in roots:
         for dp, dn, fn in os.walk(root):
@@ -67,7 +73,7 @@ def main():
                 p = os.path.join(dp, f)
                 L = open(p, errors='replace').read().split('\n')
                 hdr = [l for l in L if l.startswith('! derived from')]
-                if len(hdr) < 2:
+                if len(hdr) < (1 if every else 2):
                     continue
                 req = dict(re.findall(r"(\w+)=('[^']*'|\S+)", hdr[0].split(' with: ', 1)[1]))
                 eff = eff_namelist(binary, p)
@@ -78,7 +84,9 @@ def main():
                     for k, v in req.items():
                         if k.lower() in eff and norm(eff[k.lower()]) != norm(v):
                             lost.append(k)
-                rows.append(dict(deck=p, sha256=sha(p), parent=hdr[1].split(' with: ')[0].replace('! derived from ', ''),
+                        elif every and k.lower() not in eff:
+                            lost.append(k + '?')
+                rows.append(dict(deck=p, sha256=sha(p), parent=hdr[min(1, len(hdr) - 1)].split(' with: ')[0].replace('! derived from ', ''),
                                  requested=req, lost=lost,
                                  effective={k: (norm(eff[k]) if eff and k in eff else None) for k in KEYS}))
     with open(prefix + '.json', 'w') as f:
@@ -88,7 +96,7 @@ def main():
         w.writerow(['deck', 'sha256', 'lost_keys'] + ['eff_' + k for k in KEYS])
         for r in rows:
             w.writerow([r['deck'], r['sha256'][:12], ' '.join(r['lost'])] + [r['effective'][k] for k in KEYS])
-    print('re-derived decks:', len(rows), '; with lost overrides:', sum(1 for r in rows if r['lost']))
+    print('derived decks:' if every else 're-derived decks:', len(rows), '; with lost overrides:', sum(1 for r in rows if r['lost']))
 
 
 if __name__ == '__main__':
