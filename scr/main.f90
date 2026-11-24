@@ -11,7 +11,8 @@ program main
   use module_boundary_conditions, only: apply_ghost_cells
   use module_find,             only: compute_primitive_variables, set_stability_params
   use module_simulate_pipe_riser, only: pipeline_riser_simulator_t, piecewise_log_unit, piecewise_log_all, &
-    piecewise_log_on, full_residual_log_on, full_residual_log_unit, picard_trace_on, picard_trace_unit
+    piecewise_log_on, full_residual_log_on, full_residual_log_unit, picard_trace_on, picard_trace_unit, &
+    seal_lax_log_on, seal_lax_log_unit
   use module_closure_law, only: chexal_derivative_complex_step
   use mod_void_helpers, only: alpha2gamma_mode
   use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
@@ -905,6 +906,13 @@ program main
       open(newunit=full_residual_log_unit,file=trim(ss_out),status='replace',action='write')
       write(full_residual_log_unit,'(a)')'step,time_s,dt_s,norm_lagged,norm_full,status_full'
       full_residual_log_on=.true.
+    endif
+    ! Round 14 (P0.5): PRIMS_SEAL_LAX_OUT=<csv> logs, per accepted step, the Lax margin of the H7 front.
+    call get_environment_variable('PRIMS_SEAL_LAX_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      open(newunit=seal_lax_log_unit,file=trim(ss_out),status='replace',action='write')
+      write(seal_lax_log_unit,'(a)')'step,time_s,configuration,front_speed_m_s,lax_margin_m_s,alpha_UL1,ug_UL1_m_s'
+      seal_lax_log_on=.true.
     endif
     ! Round 13 (P0.3): PRIMS_PICARD_TRACE_OUT=<csv> logs every dissipation update of
     ! dissipation_mode='PICARD' (write-only).

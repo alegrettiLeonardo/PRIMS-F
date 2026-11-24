@@ -83,6 +83,21 @@ module module_simulate_pipe_riser
   ! Round 13: junction configuration (4 = H4, 7 = H7; NaN without the seal model) of the last
   ! BASE evaluation of the junction face; read by the BDF2 history restart only.
   real(wp),save,public :: junction_config_last=0
+  ! Diagnostic (write-only, round 14 P0.5): data of the last wave-configuration refusal of the
+  ! seal face (status 1621): [site (1 common limit g0 = 0, 2 H4, 3 H7), front speed s (0 if not
+  ! H7), lambda_1..3 of the pipe star state, lambda_1..3 of the riser state tested (U_M for
+  ! sites 1 and 3, U_R* for site 2), alpha and u_g of the pipe star state]. With
+  ! PRIMS_SEAL_WAVE_OUT set, every FACE failure of assemble() appends it to that file.
+  real(wp),save,public :: junction_seal_wave_last(10)=0
+  ! Diagnostic (write-only, round 14): Lax margin lambda_2(U_L1) - s of the last ACCEPTED-type
+  ! H7 solution of the seal face (the front is a compressive shock only while it is positive),
+  ! with alpha and u_g of U_L1; NaN after any other exit.
+  real(wp),save,public :: junction_seal_lax_last(3)=0
+  ! Diagnostic (write-only, round 14): with PRIMS_SEAL_LAX_OUT set (main opens the unit), one
+  ! line per accepted step: step, t(s), configuration, front speed (m/s), Lax margin
+  ! lambda_2(U_L1) - s (m/s), alpha and u_g (m/s) of U_L1.
+  logical,save,public :: seal_lax_log_on=.false.
+  integer,save,public :: seal_lax_log_unit=-1
   ! Diagnostic counters (round 13): BDF2 steps, backward-Euler steps of a BDF2 run (start-up
   ! and restarts), history restarts at a change of junction configuration, steps whose
   ! extrapolated dissipation state was inadmissible (frozen at U^n instead), and difference
@@ -689,6 +704,7 @@ contains
       flux=ieee_value(0.0_wp,ieee_quiet_nan);spd=flux(1);istat=1625
       if(present(info))info=flux
       junction_seal_front=flux(1)
+      junction_seal_lax_last=flux
       call t1_eig(x,thl_,id_left,lamx,rx,vx,gpx,gax,code)
       if(code/=0)then
         istat=merge(1620,1625,code==-7);return
@@ -781,6 +797,7 @@ contains
               istat=merge(1620,1625,code==-7);return
             endif
             if(.not.(l1(1)<0.0_wp.and.l3(2)>0.0_wp.and.l3(3)>0.0_wp))then
+              junction_seal_wave_last=[1.0_wp,0.0_wp,l1,l3,v1(1),v1(6)]
               istat=1621;return
             endif
             if(this%cfg%junction_seal_curve_steps>0)then
@@ -861,6 +878,7 @@ contains
         ! characteristic count of H4: exactly one outgoing family on the pipe side
         ! (lambda1<0<lambda2 at U_L*), two on the riser side (lambda2, lambda3 > 0)
         if(.not.(l1(1)<0.0_wp.and.l1(2)>0.0_wp.and.l2(2)>0.0_wp.and.l3(3)>0.0_wp))then
+          junction_seal_wave_last=[2.0_wp,0.0_wp,l1,l2,v1(1),v1(6)]
           istat=1621;return
         endif
         ! Transmitted flux evaluated on the RISER trace: there Gg is a smooth function
@@ -890,6 +908,7 @@ contains
         istat=merge(1620,1625,code==-7);return
       endif
       if(.not.(l1(1)<0.0_wp.and.l1(2)>sfront.and.l3(2)>0.0_wp.and.l3(3)>0.0_wp))then
+        junction_seal_wave_last=[3.0_wp,sfront,l1,l3,v1(1),v1(6)]
         istat=1621;return
       endif
       if(this%cfg%junction_seal_curve_steps>0)then
@@ -902,6 +921,7 @@ contains
       endif
       flux=fstar;istat=0
       junction_seal_front=[sfront,ust(:,1),ust(:,2),v1(4),vstar(4)]
+      junction_seal_lax_last=[l1(2)-sfront,v1(1),v1(6)]
       if(present(trace))trace=[v1(4),flux(1),flux(2),0.0_wp,0.0_wp,vstar(4)]
       if(sjac_req)call t1s_ijac(7,0.0_wp,q,x,y,thl_,thr_,sjac,sjac_stat)
     end subroutine t1s_face
@@ -2284,6 +2304,13 @@ contains
         write(diag_unit,'(i0,",",i0,",",a,6(",",i0),",",l1)')code_at_site,location,trim(stage),face_diff_last,with_jac
         close(diag_unit)
       endif
+      call get_environment_variable('PRIMS_SEAL_WAVE_OUT',diag_path,status=diag_ist)
+      if(diag_ist==0.and.len_trim(diag_path)>0.and.stage=='FACE')then
+        open(newunit=diag_unit,file=trim(diag_path),position='append',action='write')
+        write(diag_unit,'(i0,",",i0,10(",",es24.16),6(",",es24.16))')code_at_site,location,junction_seal_wave_last, &
+          U(location,:),U(min(location+1,size(U,1)),:)
+        close(diag_unit)
+      endif
     end subroutine failure
   end subroutine
 
@@ -2307,7 +2334,8 @@ contains
     real(wp),allocatable::old2(:,:),ulo_old2(:),hist(:,:)
     real(wp)::dte,dt_prev,gam_h,rat,inc_in(2),inc_out(2),inc_base(2,2),cfg_now,cfg_prev
     logical::bdf2_on,have_hist,use_hist,have_cfg,retry_be,ext_ok
-    integer::ext_code
+    integer::ext_code,unitbdf
+    character(len=12)::bdf_reason
     real(wp)::nt_full,fi_f(3),fo_f(3)
     integer::code_full,it_picard
     real(wp),allocatable::az(:,:,:),bz(:,:,:),cz(:,:,:),original_direction(:,:)
@@ -2476,6 +2504,9 @@ contains
     have_hist=.false.;use_hist=.false.;have_cfg=.false.;dt_prev=0.0_wp;gam_h=0.0_wp;dte=dt;retry_be=.false.
     inc_in=0.0_wp;inc_out=0.0_wp;inc_base=0.0_wp;cfg_now=0.0_wp;cfg_prev=0.0_wp
     if(bdf2_on)then
+      ! Round 14 (write-only, BDF2 runs only): method of every accepted step and why.
+      open(newunit=unitbdf,file=trim(this%cfg%out_dir)//'/bdf2_steps.csv',status='replace')
+      write(unitbdf,'(a)')'step,time_s,dt_s,method,reason,configuration,rejections_before,lax_margin_H7,alpha_pipe_front'
       allocate(old2(size(U,1),3));old2=U
       if(allocated(ulo))then
         allocate(ulo_old2(size(U,1)));ulo_old2=ulo
@@ -2494,6 +2525,13 @@ contains
       prepare_calls=prepare_calls+1
       dte=dt;gam_h=0.0_wp;use_hist=.false.;ext_code=-1
       ext_ok=.false.
+      if(.not.have_hist)then
+        if(step==0)then
+          bdf_reason='START'
+        else if(bdf_reason/='REJECTION')then
+          bdf_reason='EVENT'
+        endif
+      endif
       if(bdf2_on.and.have_hist.and..not.retry_be)then
         if(dt>2.0_wp*dt_prev)dt=2.0_wp*dt_prev
         ! Order reduction, not a clipping: when the linear extrapolation of a phase mass,
@@ -2501,7 +2539,9 @@ contains
         ! for an inadmissible mass. That step is taken with backward Euler.
         work=old+(dt/dt_prev)*(old-old2)
         ext_ok=all(work(lo:hi,1:2)>0.0_wp)
-        if(.not.ext_ok)bdf2_positivity_restarts=bdf2_positivity_restarts+1
+        if(.not.ext_ok)then
+          bdf2_positivity_restarts=bdf2_positivity_restarts+1;bdf_reason='POSITIVITY'
+        endif
       endif
       if(ext_ok)then
         ! variable-step BDF2, r = dt/dt_prev <= 2 (zero-stable for r < 1 + sqrt(2)):
@@ -2698,7 +2738,7 @@ contains
         call write_rejected_state()
         if(bdf2_on.and.use_hist)then
           ! a rejected BDF2 attempt is retried with backward Euler (order reduction on failure)
-          retry_be=.true.;bdf2_failure_restarts=bdf2_failure_restarts+1
+          retry_be=.true.;bdf2_failure_restarts=bdf2_failure_restarts+1;bdf_reason='REJECTION'
         endif
         rej=rej+1;dt=dt*this%dt_shrink
         if(dt<this%min_dt)then
@@ -2726,10 +2766,21 @@ contains
           endif
         endif
         cfg_prev=cfg_now;have_cfg=.true.
+        write(unitbdf,'(i0,2(",",es24.16),",",a,",",a,",",f4.1,",",i0,2(",",es16.8))')step+1,(tcur+dt)*this%cfg%omega_t, &
+          dt*this%cfg%omega_t,trim(merge('BDF2','BE  ',use_hist)),trim(merge('-           ',bdf_reason,use_hist)),cfg_now,rej, &
+          junction_seal_lax_last(1:2)
+        if(have_hist)then
+          bdf_reason='-'
+        else
+          bdf_reason='EVENT'
+        endif
       endif
       this%cfg%jac_dissipation_fd=requested_full_jac
       tcur=tcur+dt;step=step+1
       piecewise_log_tag=step
+      if(seal_lax_log_on)write(seal_lax_log_unit,'(i0,6(",",es24.16))')step,tcur*this%cfg%omega_t,junction_config_last, &
+        junction_seal_front(1)*this%cfg%omega_u,junction_seal_lax_last(1)*this%cfg%omega_u,junction_seal_lax_last(2), &
+        junction_seal_lax_last(3)*this%cfg%omega_u
       if(full_residual_log_on.and.allocated(this%lagged_dissipation))then
         ! same state, same old state, dissipation recomputed at the accepted state
         call move_alloc(this%lagged_dissipation,lag_keep)
@@ -2817,6 +2868,7 @@ contains
     close(unitbc)
     close(unitmon);close(unitfield);close(unittrials);close(unitsteps);close(unitmass)
     if(this%cfg%momentum_ledger)close(unitmom)
+    if(bdf2_on)close(unitbdf)
     if(trim(this%cfg%junction_transmission)=='T1')close(unitt1)
     if(trim(this%cfg%newton_globalization)=='ACTIVE_SET')close(unitactive)
     if(diagnose_burr15)close(unitburr15)
