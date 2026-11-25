@@ -2986,6 +2986,8 @@ contains
     real(wp)::diag_gaspos_mass,diag_rh_max(3),diag_remap_max(3),diag_remap_sum(3),diag_mass_max(2),diag_mom_max
     real(wp)::diag_last_seal,diag_last_period,head_alpha_last
     real(wp)::diag_gas_relres,diag_gas_absres_max,diag_gas_absres_sum,diag_gas_min
+    real(wp)::diag_mompre_max(2),diag_mompre_summax,diag_bin_rel(8),diag_bin_abs(8),diag_remap_defect(3)
+    integer::diag_bin_n(8)
     logical::gas_exp,riser_on
     integer::unitriser,head_event,riser_counts(4)
     real(wp)::hg_fm(3),hg_fp(3),hg_cand(6),hg_keep(2)
@@ -3092,6 +3094,7 @@ contains
     diag_remap_max=0;diag_remap_sum=0;diag_mass_max=0;diag_mom_max=0;diag_last_seal=-1;diag_last_period=0;head_alpha_last=0
     boundary_forward_total=0;junction_h4_expand_count=0
     diag_gas_relres=0;diag_gas_absres_max=0;diag_gas_absres_sum=0;diag_gas_min=huge(1.0_wp)
+    diag_mompre_max=0;diag_mompre_summax=0;diag_bin_rel=0;diag_bin_abs=0;diag_remap_defect=0;diag_bin_n=0
     gas_exp=trim(this%cfg%newton_gas_update)=='EXPONENTIAL'
     riser_on=trim(this%cfg%riser_front)=='HEAD'.and.front_subcell_on
     head_cell=0;head_alpha=0;head_pref=0;junction_rstar_last=0
@@ -3725,6 +3728,17 @@ contains
       write(unitstat,'(a,es24.16)') 'evanescent_gas_residual_max_relative=',diag_gas_relres
       write(unitstat,'(a,es24.16)') 'evanescent_gas_residual_max_abs_step_kg=',diag_gas_absres_max
       write(unitstat,'(a,es24.16)') 'evanescent_gas_residual_abs_sum_kg=',diag_gas_absres_sum
+      write(unitstat,'(a,2(es24.16,1x))') 'momentum_converged_residual_max_abs_pipe_riser_Pa=',diag_mompre_max
+      write(unitstat,'(a,es24.16)') 'momentum_converged_residual_max_abs_total_Pa=',diag_mompre_summax
+      write(unitstat,'(a)') 'gas_residual_bins=cell_steps,max_relative_residual,max_abs_residual_kg'
+      write(unitstat,'(a,i0,2(1x,es12.4))') 'gas_residual_U2_ge_1e-4_kg_m3=',diag_bin_n(1),diag_bin_rel(1),diag_bin_abs(1)
+      write(unitstat,'(a,i0,2(1x,es12.4))') 'gas_residual_U2_1e-7_1e-4=',diag_bin_n(2),diag_bin_rel(2),diag_bin_abs(2)
+      write(unitstat,'(a,i0,2(1x,es12.4))') 'gas_residual_U2_1e-10_1e-7=',diag_bin_n(3),diag_bin_rel(3),diag_bin_abs(3)
+      write(unitstat,'(a,i0,2(1x,es12.4))') 'gas_residual_U2_1e-13_1e-10=',diag_bin_n(4),diag_bin_rel(4),diag_bin_abs(4)
+      write(unitstat,'(a,i0,2(1x,es12.4))') 'gas_residual_U2_1e-16_1e-13=',diag_bin_n(5),diag_bin_rel(5),diag_bin_abs(5)
+      write(unitstat,'(a,i0,2(1x,es12.4))') 'gas_residual_U2_1e-20_1e-16=',diag_bin_n(6),diag_bin_rel(6),diag_bin_abs(6)
+      write(unitstat,'(a,i0,2(1x,es12.4))') 'gas_residual_U2_1e-30_1e-20=',diag_bin_n(7),diag_bin_rel(7),diag_bin_abs(7)
+      write(unitstat,'(a,i0,2(1x,es12.4))') 'gas_residual_U2_lt_1e-30=',diag_bin_n(8),diag_bin_rel(8),diag_bin_abs(8)
     endif
     if(trim(this%cfg%junction_h4_start)/='CELL')write(unitstat,'(a,i0)') 'junction_h4_expanded_solves=',junction_h4_expand_count
     if(gaspos_mode>0)then
@@ -3764,6 +3778,7 @@ contains
       write(unitstat,'(a,i0)') 'conservative_remaps=',diag_remaps
       write(unitstat,'(a,3(es24.16,1x))') 'remap_max_abs_nondim=',diag_remap_max
       write(unitstat,'(a,3(es24.16,1x))') 'remap_net_sum_nondim=',diag_remap_sum
+      write(unitstat,'(a,3(es24.16,1x))') 'remap_conservation_defect_max_abs_nondim=',diag_remap_defect
     endif
     if(trim(this%cfg%newton_jacobian)=='COUPLED')write(unitstat,'(a,i0)') 'coupled_fd_columns_total=',coupled_fd_columns
     if(alpha2gamma_mode>0)then
@@ -3863,7 +3878,7 @@ contains
       !!                 US, the difference goes to the downstream (liquid) cell; in the last pipe
       !!                 cell the front reaches the junction and disappears (no state is changed).
       integer::iN,m,fc
-      real(wp)::d(3),an,an2
+      real(wp)::d(3),an,an2,tot(3)
       iN=lo+this%cfg%N_pipe-1
       front_event=0;front_remap=0.0_wp
       if(front_cell==0)then
@@ -3894,7 +3909,10 @@ contains
           if(fc/=0)then
             finstatus=6201;return
           endif
+          tot=U(m,:)*this%cfg%cell_width(m)+U(m-1,:)*this%cfg%cell_width(m-1)
           d=U(m,:)-frul;U(m,:)=frul;U(m-1,:)=U(m-1,:)+d
+          diag_remap_defect=max(diag_remap_defect,abs(U(m,:)*this%cfg%cell_width(m)+U(m-1,:)*this%cfg%cell_width(m-1)-tot)/ &
+            this%cfg%cell_width(m))
           if(allocated(ulo))then
             ulo(m-1)=ulo(m-1)+ulo(m);ulo(m)=0.0_wp
           endif
@@ -3903,7 +3921,10 @@ contains
           if(m==iN)then
             front_cell=0;front_offset=0.0_wp;front_vanished=front_vanished+1;front_event=4
           else
+            tot=U(m,:)*this%cfg%cell_width(m)+U(m+1,:)*this%cfg%cell_width(m+1)
             d=U(m,:)-frus;U(m,:)=frus;U(m+1,:)=U(m+1,:)+d
+            diag_remap_defect=max(diag_remap_defect,abs(U(m,:)*this%cfg%cell_width(m)+U(m+1,:)*this%cfg%cell_width(m+1)-tot)/ &
+              this%cfg%cell_width(m))
             if(allocated(ulo))then
               ulo(m+1)=ulo(m+1)+ulo(m);ulo(m)=0.0_wp
             endif
@@ -3927,9 +3948,12 @@ contains
       !! conservative remap of a face crossing: cell ifrom becomes unew, the difference goes to ito
       integer,intent(in)::ifrom,ito
       real(wp),intent(in)::unew(3)
-      real(wp)::d(3),rat
+      real(wp)::d(3),rat,tot(3)
       rat=this%cfg%cell_width(ifrom)/this%cfg%cell_width(ito)
+      tot=U(ifrom,:)*this%cfg%cell_width(ifrom)+U(ito,:)*this%cfg%cell_width(ito)
       d=U(ifrom,:)-unew;U(ifrom,:)=unew;U(ito,:)=U(ito,:)+d*rat
+      diag_remap_defect=max(diag_remap_defect,abs(U(ifrom,:)*this%cfg%cell_width(ifrom)+U(ito,:)*this%cfg%cell_width(ito)-tot)/ &
+        this%cfg%cell_width(ifrom))
       if(allocated(ulo))then
         ulo(ito)=ulo(ito)+ulo(ifrom)*rat;ulo(ifrom)=0.0_wp
       endif
@@ -4153,9 +4177,25 @@ contains
     end subroutine
     subroutine capture_mass_residual(residual)
       real(wp),intent(in)::residual(:,:)
-      integer::phase,np,ic
-      real(wp)::ab
+      integer::phase,np,ic,kb
+      real(wp)::ab,u2si,mp(2)
+      real(wp),parameter::edges(7)=[1e-4_wp,1e-7_wp,1e-10_wp,1e-13_wp,1e-16_wp,1e-20_wp,1e-30_wp]
       np=this%cfg%N_pipe
+      ! Round 19c (diagnostic only): momentum residual of the converged assembly, summed over the
+      ! pipe and over the riser (Pa), with the reconstruction that the step actually used.
+      mp(1)=sum(residual(3,1:np)*this%cfg%cell_width(lo:ib))
+      mp(2)=sum(residual(3,np+1:n)*this%cfg%cell_width(ib+1:hi))
+      mp=mp/dte*this%cfg%omega_rho*this%cfg%omega_u**2
+      diag_mompre_max=max(diag_mompre_max,abs(mp));diag_mompre_summax=max(diag_mompre_summax,abs(mp(1)+mp(2)))
+      ! local gas residual by level of gas content of the cell (kg/m3)
+      do ic=lo,hi
+        if(.not.(trial(ic,2)>0.0_wp))cycle
+        u2si=trial(ic,2)*this%cfg%omega_rho
+        kb=1+count(u2si<edges)
+        diag_bin_n(kb)=diag_bin_n(kb)+1
+        diag_bin_rel(kb)=max(diag_bin_rel(kb),abs(residual(2,ic-lo+1))/trial(ic,2))
+        diag_bin_abs(kb)=max(diag_bin_abs(kb),abs(residual(2,ic-lo+1))*this%cfg%cell_width(ic)*mass_scale)
+      enddo
       ! Round 19 (diagnostic only): local gas balance of the cells with evanescent gas at the state
       ! that met tol_res. The convergence norm scales the gas residual with max(U2,1e-7); here it is
       ! measured against the gas content of the cell itself and as an absolute gas mass.
