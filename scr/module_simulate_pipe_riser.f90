@@ -20,7 +20,7 @@ module module_simulate_pipe_riser
   use mod_void_helpers, only: ffan,Dffan,alpha2gamma,alpha2gamma_mode,alpha2gamma_calls,alpha2gamma_hits
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite,ieee_value,ieee_quiet_nan
   use, intrinsic :: iso_c_binding,only:c_int,c_char,c_null_char
-  use, intrinsic :: iso_fortran_env, only: output_unit,int64
+  use, intrinsic :: iso_fortran_env, only: output_unit,int64,int32
   implicit none
   private
   public :: pipeline_riser_simulator_t,junction_phase_upwind
@@ -3003,6 +3003,7 @@ contains
     real(wp)::regime_maxm
     integer::unitburr15,unitsteps,unitmass,unittrials,unitbc,ib,initial_flux_status,unitmom
     real(wp)::next_checkpoint_s
+    logical::restarted
     integer::last_trial_status,last_trial_index,last_backtrack
     real(wp)::last_lambda,proposal_norm
     logical::linearized_fd
@@ -3036,6 +3037,7 @@ contains
     dt=min(this%cfg%dt_start,this%max_dt)
     if(dt<=0)dt=min(0.01_wp/this%cfg%omega_t,this%max_dt)
     tcur=0;step=0;rej=0;in_sum=0;out_sum=0;lastcode=0;finstatus=0
+    restarted=len_trim(this%cfg%restart_file)>0
     next_output=0;next_field=0;last_print=-huge(1.0_wp)
     next_checkpoint_s=this%cfg%checkpoint_interval_s
     termination_reason='COMPLETED'
@@ -3190,13 +3192,15 @@ contains
       initial_flux_status=3000+code
       finstatus=code
       termination_reason='INITIAL_OUTLET'
-    else
+    else if(.not.restarted)then
       call write_monitor(0.0_wp,0)
       call write_field()
     endif
+    if(.not.restarted)then
     call write_mass_record(0.0_wp,0.0_wp,initial_flux_status)
     call write_boundary_record(0._wp)
     call write_checkpoint()
+    endif
     if(trim(this%cfg%u1_storage)=='DELTA')then
       allocate(ulo(size(U,1)),ulo_old(size(U,1)),ulo_trial(size(U,1)),ulo_work(size(U,1)))
       ulo=0.0_wp;ulo_old=0.0_wp;ulo_trial=0.0_wp;ulo_work=0.0_wp
@@ -3215,6 +3219,7 @@ contains
       endif
     endif
     if(front_subcell_on)call front_initial()
+    if(restarted)call restart_read()
     do while(tcur<T.and.step<maxsteps.and.finstatus==0)
       remaining=T-tcur;dt=min(dt,remaining,this%max_dt)
       old=U;trial=U;accepted=.false.;converged=.false.;it_picard=0
@@ -4163,6 +4168,206 @@ contains
       rename_status=checkpoint_rename(trim(this%cfg%out_dir)//'/checkpoint.next'//c_null_char, &
         trim(this%cfg%out_dir)//'/checkpoint.dat'//c_null_char)
       if(rename_status/=0)error stop 'Checkpoint atomic rename failed (I/O, not physical failure)'
+      if(trim(this%cfg%restart_write)/='OFF')call restart_write_file()
+    end subroutine
+    subroutine restart_signature(sig,isg,rsg)
+      !! what a restart file must agree with: mesh, closures, option set and scales
+      character(len=32),intent(out)::sig(15)
+      integer,intent(out)::isg(5)
+      real(wp),intent(out)::rsg(5)
+
+      sig(1)=this%cfg%time_scheme
+      sig(2)=this%cfg%junction_front
+      sig(3)=this%cfg%riser_front
+      sig(4)=this%cfg%front_momentum_jump
+      sig(5)=this%cfg%gas_flux_positivity
+      sig(6)=this%cfg%newton_gas_update
+      sig(7)=this%cfg%boundary_jacobian_u2
+      sig(8)=this%cfg%junction_seal_ijac_u2
+      sig(9)=this%cfg%u1_storage
+      sig(10)=this%cfg%dissipation_mode
+      sig(11)=this%cfg%junction_model
+      sig(12)=this%cfg%junction_seal
+      sig(13)=this%cfg%gas_eos
+      sig(14)=this%cfg%newton_globalization
+      sig(15)=this%cfg%newton_jacobian
+      isg=[size(U,1),this%cfg%num_dummy_cells,this%cfg%N_pipe,this%cfg%closure_pipe,this%cfg%closure_riser]
+      rsg=[this%cfg%omega_t,this%cfg%omega_u,this%cfg%omega_rho,this%cfg%omega_P,this%cfg%tol_res]
+    end subroutine
+    function restart_hash() result(h)
+      !! rolling checksum (mod 2^31-1) of the conservative state, the DELTA words and the front state
+      integer(int64)::h
+      integer(int32),allocatable::w(:)
+      integer::q
+      w=transfer(U,[0_int32])
+      if(allocated(ulo))w=[w,transfer(ulo,[0_int32])]
+      w=[w,transfer([tcur,dt,front_offset,front_alpha_s,front_pref,head_alpha,head_pref,head_offset],[0_int32]),front_cell,head_cell,step]
+      h=7_int64
+      do q=1,size(w)
+        h=mod(h*31_int64+iand(int(w(q),int64),4294967295_int64),2147483647_int64)
+      enddo
+    end function
+    subroutine restart_write_file()
+      !! Round 20: complete state of the accepted step (unformatted stream, exact bits), written to
+      !! restart.next and renamed (atomic). Derived data (lagged dissipation of the next step, face
+      !! states) are rebuilt; warm-start arrays are stored because they are not derived from U.
+      integer::un,rs
+      character(len=32)::sig(15)
+      integer::isg(5)
+      real(wp)::rsg(5)
+      character(len=600)::fn
+      call restart_signature(sig,isg,rsg)
+      fn=trim(this%cfg%out_dir)//'/restart.next'
+      open(newunit=un,file=trim(fn),access='stream',form='unformatted',status='replace')
+      write(un)'PRIMSFRS',1,isg,rsg,sig
+      write(un)this%cfg%cell_width,thetav
+      write(un) &
+
+        tcur,dt,in_sum,out_sum,inventory0,next_output,next_field,next_checkpoint_s,base_sum,base_abs,in_abs, &
+          out_abs,mass0,mass_previous,mass_residual_sum,accepted_in,accepted_out,accepted_base,front_offset, &
+          front_alpha_s,front_last,front_pref,front_xmax,head_alpha,head_pref,head_offset,head_alpha_last, &
+          junction_rstar_last,junction_config_last,junction_seal_front,junction_seal_inner_last, &
+          junction_seal_wave_last,junction_seal_lax_last,junction_seal_res_fail,gaspos_run_min,gaspos_dflux, &
+          diag_gaspos_mass,diag_rh_max,diag_remap_max,diag_remap_sum,diag_mass_max,diag_mom_max, &
+          diag_last_seal,diag_last_period,diag_gas_relres,diag_gas_absres_max,diag_gas_absres_sum, &
+          diag_gas_min,diag_mompre_max,diag_mompre_summax,diag_bin_rel,diag_bin_abs,diag_remap_defect, &
+          riser_diag,dt_prev,inc_in,inc_out,inc_base,cfg_now,cfg_prev
+      write(un) &
+        step,rej,front_cell,head_cell,front_formed,front_cross_up,front_cross_down,front_vanished, &
+          front_lax_bad,front_steps,riser_counts,gaspos_steps,diag_remaps,diag_head_fallbacks,diag_bin_n, &
+          jacobian_evaluations,residual_evaluations,linear_solves,backtrack_trials,newton_iterations, &
+          prepare_calls,regime_updates_total,regime_inconsistent_steps,regime_changes_total
+      write(un) &
+        diag_gaspos_faces,diag_exp_updates,boundary_forward_total,junction_h4_expand_count, &
+          junction_face_solves,junction_face_ijac,junction_seal_res_calls
+      write(un)have_hist,have_cfg,retry_be
+      write(un)U
+      write(un)allocated(ulo)
+      if(allocated(ulo))write(un)ulo
+      write(un)allocated(this%ul_prev),allocated(this%lagged_dissipation),allocated(dyn_closure),allocated(old2)
+      if(allocated(this%ul_prev))write(un)size(this%ul_prev),this%ul_prev,this%ug_prev,this%idx_prev
+      if(allocated(this%lagged_dissipation))write(un)shape(this%lagged_dissipation),this%lagged_dissipation
+      if(allocated(dyn_closure))write(un)size(dyn_closure),dyn_closure
+      write(un)restart_hash(),'ENDPRIMS'
+      close(un)
+      rs=checkpoint_rename(trim(fn)//c_null_char,trim(this%cfg%out_dir)//'/restart.dat'//c_null_char)
+      if(rs/=0)error stop 'Restart atomic rename failed (I/O, not physical failure)'
+      if(trim(this%cfg%restart_write)=='ALL')then
+        ! a second, independent atomic write under the step name
+        write(fn,'(a,i0,a)')trim(this%cfg%out_dir)//'/restart_step',step,'.next'
+        call restart_copy(trim(this%cfg%out_dir)//'/restart.dat',trim(fn))
+        rs=checkpoint_rename(trim(fn)//c_null_char,fn(1:len_trim(fn)-5)//'.dat'//c_null_char)
+        if(rs/=0)error stop 'Restart atomic rename failed (I/O, not physical failure)'
+      endif
+    end subroutine
+    subroutine restart_copy(src,dst)
+      character(len=*),intent(in)::src,dst
+      integer::u1,u2,sz
+      character(len=1),allocatable::buf(:)
+      inquire(file=src,size=sz)
+      allocate(buf(sz))
+      open(newunit=u1,file=src,access='stream',form='unformatted',status='old',action='read')
+      read(u1)buf;close(u1)
+      open(newunit=u2,file=dst,access='stream',form='unformatted',status='replace')
+      write(u2)buf;close(u2)
+    end subroutine
+    subroutine restart_read()
+      !! Continue from a restart file. Anything that does not agree with this run is refused.
+      integer::un,ios,q,sz,shp(3),ver
+      character(len=8)::magic,tail
+      character(len=32)::sig(15),sig0(15)
+      integer::isg(5),isg0(5)
+      real(wp)::rsg(5),rsg0(5)
+      real(wp),allocatable::cw(:),th(:)
+      logical::f1,f2,f3,f4
+      integer(int64)::h0
+      call restart_signature(sig,isg,rsg)
+      open(newunit=un,file=trim(this%cfg%restart_file),access='stream',form='unformatted',status='old',action='read',iostat=ios)
+      if(ios/=0)error stop 'restart_file cannot be opened'
+      read(un,iostat=ios)magic,ver
+      if(ios/=0.or.magic/='PRIMSFRS')error stop 'restart_file: not a PRIMS-F restart file'
+      if(ver/=1)error stop 'restart_file: unsupported format version'
+      read(un,iostat=ios)isg0,rsg0,sig0
+      if(ios/=0)error stop 'restart_file: truncated header'
+      if(any(isg0/=isg))then
+        write(*,'(a,5(1x,i0),a,5(1x,i0))')'restart_file mesh/closures',isg0,' run',isg
+        error stop 'restart_file: number of cells, ghost cells, pipe cells or closures differ from this run'
+      endif
+      if(any(rsg0/=rsg))error stop 'restart_file: scales or tol_res differ from this run'
+      do q=1,size(sig)
+        if(sig0(q)/=sig(q))then
+          write(*,'(a,i0,4a)')'restart_file option ',q,': file=',trim(sig0(q)),' run=',trim(sig(q))
+          error stop 'restart_file: option set differs from this run'
+        endif
+      enddo
+      if(trim(this%cfg%time_scheme)/='BE')error stop 'restart_file: only time_scheme=BE is qualified for restart'
+      allocate(cw(size(this%cfg%cell_width)),th(size(thetav)))
+      read(un,iostat=ios)cw,th
+      if(ios/=0)error stop 'restart_file: truncated geometry'
+      if(any(cw/=this%cfg%cell_width).or.any(th/=thetav))error stop 'restart_file: geometry differs from this run'
+      read(un,iostat=ios) &
+
+        tcur,dt,in_sum,out_sum,inventory0,next_output,next_field,next_checkpoint_s,base_sum,base_abs,in_abs, &
+          out_abs,mass0,mass_previous,mass_residual_sum,accepted_in,accepted_out,accepted_base,front_offset, &
+          front_alpha_s,front_last,front_pref,front_xmax,head_alpha,head_pref,head_offset,head_alpha_last, &
+          junction_rstar_last,junction_config_last,junction_seal_front,junction_seal_inner_last, &
+          junction_seal_wave_last,junction_seal_lax_last,junction_seal_res_fail,gaspos_run_min,gaspos_dflux, &
+          diag_gaspos_mass,diag_rh_max,diag_remap_max,diag_remap_sum,diag_mass_max,diag_mom_max, &
+          diag_last_seal,diag_last_period,diag_gas_relres,diag_gas_absres_max,diag_gas_absres_sum, &
+          diag_gas_min,diag_mompre_max,diag_mompre_summax,diag_bin_rel,diag_bin_abs,diag_remap_defect, &
+          riser_diag,dt_prev,inc_in,inc_out,inc_base,cfg_now,cfg_prev
+      if(ios/=0)error stop 'restart_file: truncated record (reals)'
+      read(un,iostat=ios) &
+        step,rej,front_cell,head_cell,front_formed,front_cross_up,front_cross_down,front_vanished, &
+          front_lax_bad,front_steps,riser_counts,gaspos_steps,diag_remaps,diag_head_fallbacks,diag_bin_n, &
+          jacobian_evaluations,residual_evaluations,linear_solves,backtrack_trials,newton_iterations, &
+          prepare_calls,regime_updates_total,regime_inconsistent_steps,regime_changes_total
+      if(ios/=0)error stop 'restart_file: truncated record (integers)'
+      read(un,iostat=ios) &
+        diag_gaspos_faces,diag_exp_updates,boundary_forward_total,junction_h4_expand_count, &
+          junction_face_solves,junction_face_ijac,junction_seal_res_calls
+      if(ios/=0)error stop 'restart_file: truncated record (counters)'
+      read(un,iostat=ios)have_hist,have_cfg,retry_be
+      if(ios/=0)error stop 'restart_file: truncated record (flags)'
+      read(un,iostat=ios)U
+      if(ios/=0)error stop 'restart_file: truncated state'
+      read(un,iostat=ios)f1
+      if(ios/=0)error stop 'restart_file: truncated record'
+      if(f1.neqv.allocated(ulo))error stop 'restart_file: DELTA storage differs from this run'
+      if(f1)read(un,iostat=ios)ulo
+      if(ios/=0)error stop 'restart_file: truncated DELTA words'
+      read(un,iostat=ios)f1,f2,f3,f4
+      if(ios/=0)error stop 'restart_file: truncated record'
+      if(f4)error stop 'restart_file: BDF2 history present; restart of BDF2 is not qualified'
+      if(f1)then
+        read(un,iostat=ios)sz
+        if(ios/=0)error stop 'restart_file: truncated record'
+        if(allocated(this%ul_prev))deallocate(this%ul_prev,this%ug_prev,this%idx_prev)
+        allocate(this%ul_prev(sz),this%ug_prev(sz),this%idx_prev(sz))
+        read(un,iostat=ios)this%ul_prev,this%ug_prev,this%idx_prev
+        if(ios/=0)error stop 'restart_file: truncated warm-start arrays'
+      endif
+      if(f2)then
+        read(un,iostat=ios)shp
+        if(ios/=0)error stop 'restart_file: truncated record'
+        if(allocated(this%lagged_dissipation))deallocate(this%lagged_dissipation)
+        allocate(this%lagged_dissipation(shp(1),shp(2),shp(3)))
+        read(un,iostat=ios)this%lagged_dissipation
+        if(ios/=0)error stop 'restart_file: truncated dissipation'
+      endif
+      if(f3)then
+        read(un,iostat=ios)sz
+        if(ios/=0)error stop 'restart_file: truncated record'
+        if(.not.allocated(dyn_closure))error stop 'restart_file: dynamic closures present but not active in this run'
+        if(sz/=size(dyn_closure))error stop 'restart_file: dynamic closure size differs'
+        read(un,iostat=ios)dyn_closure
+        if(ios/=0)error stop 'restart_file: truncated dynamic closures'
+      endif
+      read(un,iostat=ios)h0,tail
+      if(ios/=0.or.tail/='ENDPRIMS')error stop 'restart_file: truncated (end marker missing)'
+      if(h0/=restart_hash())error stop 'restart_file: integrity check failed (checksum)'
+      close(un)
+      write(*,'(a,i0,a,es24.16,a)')'[RESTART] continuing after step ',step,' at t = ',tcur*this%cfg%omega_t,' s'
     end subroutine
 
     subroutine mass_inventory(state,mass)

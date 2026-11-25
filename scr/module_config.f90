@@ -173,6 +173,12 @@ module module_config
     ! 'FORWARD': for U2 < 1e-12 the second-order one-sided stencil towards MORE gas, with the
     ! step of a gas mass of 1e-5 (always admissible; the state is not changed).
     character(len=12) :: boundary_jacobian_u2 = 'CENTERED'
+    ! Round 20 (opt-in): native restart. restart_write: OFF (default), LAST (restart.dat rewritten at
+    ! every checkpoint time and at termination), ALL (also restart_step<step>.dat kept).
+    ! restart_file: complete state of an accepted step (fronts, DELTA words, controller, ledgers);
+    ! the run continues from it. Incompatible files are refused.
+    character(len=8) :: restart_write = 'OFF'
+    character(len=512) :: restart_file = ''
     ! Round 18 (opt-in; needs junction_front='SUBCELL', gas_flux_positivity='LIMITED' and the
     ! Bendiksen riser closure, whose void wave is a contact discontinuity): 'HEAD' follows, inside
     ! the riser, the gas penetration front of the blowout (mixture below, liquid above) with the
