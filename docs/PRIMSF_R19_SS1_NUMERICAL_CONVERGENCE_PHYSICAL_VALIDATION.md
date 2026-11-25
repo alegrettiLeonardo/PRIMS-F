@@ -708,8 +708,9 @@ Chexal não foi alterado.
 ## 5. Visualização
 
 `evidence/r19/fig/`: `ss1_cycle_N51.gif` (um ciclo estabelecido, 327–400 s, holdup por célula sobre a
-geometria real do oleoduto e da catenária, com as duas frentes rastreadas e a pressão de entrada),
-`ss1_cycle_N51_frames.png`, `ss1_cycle_N51_profiles.png` (perfis de vazio do riser na penetração),
+geometria real do oleoduto e da catenária, com as duas frentes rastreadas e a pressão de entrada) e
+`ss1_cycle_N201.gif` (o mesmo no nível mais fino qualificado: N201, Δt máx. 0,03125 s, 628–702 s),
+cada um com `_frames.png` (seis instantes) e `_profiles.png` (perfis de vazio do riser na penetração),
 `period_per_cycle.png`, `refinement_period.png`, `refinement_amplitude.png`, `refinement_xmax.png`,
 `cycle_stages.png` e as figuras da referência de Nemoto. Só saídas do solver; nada é interpolado no
 espaço ou no tempo; a escala vertical exagerada está indicada nas figuras. GIF em vez de MP4.
