@@ -28,6 +28,9 @@ program nemoto_figs
   if(command_argument_count()>=2)then
     call get_command_argument(2,arg);read(arg,*)jfmode
   endif
+  if(command_argument_count()>=3)then
+    call get_command_argument(3,arg);read(arg,*)sig
+  endif
   area=0.25d0*pi*diam**2
   fj=ql0/area
   frl0=ql0/area/dsqrt(grav*diam)
