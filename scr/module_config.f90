@@ -182,6 +182,10 @@ module module_config
     ! Round 20 (opt-in): CELL (default: the outlet boundary uses the average of the last cell) or
     ! TRACE (with riser_front='HEAD': the liquid part of the cell while the head is tracked in it).
     character(len=8) :: riser_head_outlet = 'CELL'
+    ! Round 20 (opt-in): OFF (default) | NO_LIQUID (dissolve the head when the cell it enters has no liquid part)
+    character(len=12) :: riser_head_dissolve = 'OFF'
+    ! Round 20 (opt-in): LIST (default: 0.1, then the round-19 candidates) | FIXED_POINT
+    character(len=12) :: riser_head_start = 'LIST'
     ! Round 20 (opt-in, write-only): global_balance.csv, independent balance of liquid mass, gas
     ! mass and momentum per accepted step (inventories, boundary fluxes, sources, bookkeeping).
     logical :: global_balance = .false.

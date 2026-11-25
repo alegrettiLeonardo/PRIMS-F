@@ -3036,6 +3036,8 @@ contains
     logical::restarted
     ! Round 20 (global_balance): independent balance of the accepted step
     integer::unitgb,gb_code
+    ! Round 20: dissolved heads; fixed-point start of the head (roots found, selections without a root)
+    integer::diag_head_dissolved,diag_head_roots,diag_head_noroot,unithr
     real(wp)::gb_inv0(3),gb_inv1(3),gb_inv2(3),gb_src(3),gb_grav,gb_jump(3),gb_res(3),gb_cum(3),gb_fin(3),gb_fout(3),gb_dt
     integer::last_trial_status,last_trial_index,last_backtrack
     real(wp)::last_lambda,proposal_norm
@@ -3072,6 +3074,11 @@ contains
     tcur=0;step=0;rej=0;in_sum=0;out_sum=0;lastcode=0;finstatus=0
     restarted=len_trim(this%cfg%restart_file)>0
     outlet_trace_on=trim(this%cfg%riser_head_outlet)=='TRACE';outlet_trace_count=0;gb_cum=0;asm_junction_f3=0
+    diag_head_dissolved=0;diag_head_roots=0;diag_head_noroot=0
+    if(trim(this%cfg%riser_head_start)=='FIXED_POINT')then
+      open(newunit=unithr,file=trim(this%cfg%out_dir)//'/riser_head_roots.csv',status='replace')
+      write(unithr,'(a)')'step,time_s,kind,alpha_B,junction_status,alpha_riser_trace,residual'
+    endif
     if(this%cfg%global_balance)then
       open(newunit=unitgb,file=trim(this%cfg%out_dir)//'/global_balance.csv',status='replace')
       write(unitgb,'(a)')'step,time_s,dt_s,front_event,head_event,source_status,'// &
@@ -3718,6 +3725,7 @@ contains
     close(unitmon);close(unitfield);close(unittrials);close(unitsteps);close(unitmass)
     if(this%cfg%momentum_ledger)close(unitmom)
     if(this%cfg%global_balance)close(unitgb)
+    if(trim(this%cfg%riser_head_start)=='FIXED_POINT')close(unithr)
     if(bdf2_on)close(unitbdf)
     if(trim(this%cfg%junction_transmission)=='T1')close(unitt1)
     if(trim(this%cfg%newton_globalization)=='ACTIVE_SET')close(unitactive)
@@ -3830,6 +3838,11 @@ contains
       write(unitstat,'(a,3(es24.16,1x))') 'remap_net_sum_nondim=',diag_remap_sum
       write(unitstat,'(a,3(es24.16,1x))') 'remap_conservation_defect_max_abs_nondim=',diag_remap_defect
       if(outlet_trace_on)write(unitstat,'(a,i0)') 'riser_head_outlet_trace_evaluations=',outlet_trace_count
+      if(trim(this%cfg%riser_head_dissolve)/='OFF')write(unitstat,'(a,i0)') 'riser_head_dissolved=',diag_head_dissolved
+      if(trim(this%cfg%riser_head_start)=='FIXED_POINT')then
+        write(unitstat,'(a,i0)') 'riser_head_start_roots_found=',diag_head_roots
+        write(unitstat,'(a,i0)') 'riser_head_start_without_root=',diag_head_noroot
+      endif
     endif
     if(trim(this%cfg%newton_jacobian)=='COUPLED')write(unitstat,'(a,i0)') 'coupled_fd_columns_total=',coupled_fd_columns
     if(alpha2gamma_mode>0)then
@@ -4016,8 +4029,11 @@ contains
       !! 3 crossed the lower face, 4 back at the junction, 5 left through the top of the riser.
       !! Crossings are the conservative remap of riser_move. The cells ahead of the front are
       !! regular riser cells (their evanescent gas is never removed).
-      integer::iN,h,fc
-      real(wp)::u2p(3),ulq(3),frac,sf,an,an2
+      integer::iN,h,fc,ks,nroot,kb,sa,sb,sm
+      real(wp)::u2p(3),ulq(3),frac,sf,an,an2,u2q(3),ulq2(3),frac2,sf2
+      integer,parameter::NSC=49
+      real(wp)::asc(NSC),rsc(NSC),roots(8),ra,rb,rm,xa,xb,xm,best,tgt
+      integer::ssc(NSC)
       iN=lo+this%cfg%N_pipe-1
       head_event=0;fc=0
       if(head_cell>0)then
@@ -4032,6 +4048,20 @@ contains
           else
             call riser_move(h,h+1,u2p)
             head_cell=h+1;head_offset=0.0_wp;head_event=2;riser_counts(2)=riser_counts(2)+1
+            if(trim(this%cfg%riser_head_dissolve)=='NO_LIQUID')then
+              ! Round 20: frac of the cell just entered, with the same reference (alpha_B, pressure).
+              ! After a crossing with -1 < frac < 0 into a LIQUID cell the new liquid fraction is
+              ! 1 - |frac| w_h/w_{h+1} > 0. A value <= 0 means that the cell already held gas up to the
+              ! level of the mixture: there is no liquid state ahead and the jump (alpha_B | liquid) does
+              ! not exist in it. The head is no longer tracked; no state is changed (the crossing was
+              ! the conservative relabelling of riser_move).
+              call apply_ghost_cells(U,this%cfg%num_dummy_cells)
+              call tracked_split(this,U,h+1,3,u2q,ulq2,frac2,sf2,fc)
+              if(fc==0.and.frac2<=0.0_wp)then
+                head_cell=0;head_event=6;diag_head_dissolved=diag_head_dissolved+1
+              endif
+              fc=0
+            endif
           endif
         else if(frac>=1.0_wp)then
           if(h==iN+1)then
@@ -4071,9 +4101,80 @@ contains
         else if(hg_k>1)then
           diag_head_fallbacks=diag_head_fallbacks+1
         endif
+        if(trim(this%cfg%riser_head_start)=='FIXED_POINT')then
+          ! Round 20: the reference of the first penetration step is the void fraction that the
+          ! junction solution itself gives to the riser side: root of g(a) = alpha_R*(a) - a.
+          ! Scan of the solvable range (logarithmic, 1e-4 ... 0.6), bisection of every sign change
+          ! between two solvable points, all roots logged. Selection: the root nearest to the value
+          ! of the previous penetration (continuation of the branch); without a previous value, the
+          ! smallest root. Without any root the round-19 choice above is kept and counted.
+          nroot=0
+          do ks=1,NSC
+            asc(ks)=10.0_wp**(-4.0_wp+(ks-1)*(log10(0.6_wp)+4.0_wp)/(NSC-1))
+            call head_trace(asc(ks),ssc(ks),rsc(ks))
+            write(unithr,'(i0,",",es24.16,",scan,",es24.16,",",i0,2(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t, &
+              asc(ks),ssc(ks),rsc(ks)+asc(ks),rsc(ks)
+          enddo
+          do ks=1,NSC-1
+            if(ssc(ks)/=0.or.ssc(ks+1)/=0)cycle
+            if(rsc(ks)==0.0_wp.or.(rsc(ks)<0.0_wp.neqv.rsc(ks+1)<0.0_wp))then
+              xa=asc(ks);xb=asc(ks+1);ra=rsc(ks);rb=rsc(ks+1);sm=0
+              do kb=1,60
+                xm=0.5_wp*(xa+xb);call head_trace(xm,sm,rm)
+                if(sm/=0)exit
+                if(rm<0.0_wp.eqv.ra<0.0_wp)then
+                  xa=xm;ra=rm
+                else
+                  xb=xm;rb=rm
+                endif
+                if(xb-xa<=1e-13_wp*xa)exit
+              enddo
+              ! a sign change that does not close to a zero is a jump of the map, not a root
+              if(sm==0.and.max(abs(ra),abs(rb))<=1e-8_wp.and.nroot<8)then
+                nroot=nroot+1;roots(nroot)=0.5_wp*(xa+xb)
+                write(unithr,'(i0,",",es24.16,",root,",es24.16,",",i0,2(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t, &
+                  roots(nroot),0,roots(nroot)+0.5_wp*(ra+rb),0.5_wp*(ra+rb)
+              endif
+            endif
+          enddo
+          if(nroot>0)then
+            tgt=head_alpha_last;best=roots(1)
+            if(tgt>0.0_wp)then
+              do ks=2,nroot
+                if(abs(roots(ks)-tgt)<abs(best-tgt))best=roots(ks)
+              enddo
+            endif
+            head_alpha=best;diag_head_roots=diag_head_roots+nroot
+            write(unithr,'(i0,",",es24.16,",selected,",es24.16,",",i0,2(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t,best,nroot,best,0.0_wp
+          else
+            diag_head_noroot=diag_head_noroot+1
+            write(unithr,'(i0,",",es24.16,",no_root,",es24.16,",",i0,2(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t,head_alpha,dgc,0.0_wp,0.0_wp
+          endif
+          junction_rstar_last=hg_keep(1);junction_config_last=hg_keep(2)
+        endif
       endif
       if(head_event==2.or.head_event==3)call apply_ghost_cells(U,this%cfg%num_dummy_cells)
     end subroutine riser_update
+    subroutine head_trace(a_,st_,res_)
+      !! junction face with the head reference a_: status and g = alpha_R* - a_ (no state is changed)
+      real(wp),intent(in)::a_
+      integer,intent(out)::st_
+      real(wp),intent(out)::res_
+      integer::jn_
+      real(wp)::keep_
+      jn_=lo+this%cfg%N_pipe-1
+      keep_=head_alpha;head_alpha=a_;res_=0.0_wp;junction_rstar_last=0.0_wp
+      call front_face_states(this,U,jn_,dga,dgb,dgf,st_)
+      if(st_==0)call this%face_pair(dga,dgb,thetav(jn_),thetav(jn_+1),hg_fm,hg_fp,st_,left_cell=jn_,force_ids=dgf)
+      if(st_==0)then
+        if(junction_rstar_last>0.0_wp)then
+          res_=junction_rstar_last-a_
+        else
+          st_=-1      ! solved without a gas-transmitting riser trace
+        endif
+      endif
+      head_alpha=keep_
+    end subroutine head_trace
     subroutine riser_refresh()
       !! reference void fraction of the penetration front for the next step and diagnostics: in the
       !! riser base cell the void fraction of the riser trace of the junction; above it the cell
@@ -4322,7 +4423,7 @@ contains
       call restart_signature(sig,isg,rsg)
       fn=trim(this%cfg%out_dir)//'/restart.next'
       open(newunit=un,file=trim(fn),access='stream',form='unformatted',status='replace')
-      write(un)'PRIMSFRS',1,isg,rsg,sig
+      write(un)'PRIMSFRS',2,isg,rsg,sig
       write(un)this%cfg%cell_width,thetav
       write(un) &
 
@@ -4410,7 +4511,7 @@ contains
       if(ios/=0)error stop 'restart_file cannot be opened'
       read(un,iostat=ios)magic,ver
       if(ios/=0.or.magic/='PRIMSFRS')error stop 'restart_file: not a PRIMS-F restart file'
-      if(ver/=1)error stop 'restart_file: unsupported format version'
+      if(ver/=1.and.ver/=2)error stop 'restart_file: unsupported format version'
       read(un,iostat=ios)isg0,rsg0,sig0
       if(ios/=0)error stop 'restart_file: truncated header'
       if(any(isg0/=isg))then
@@ -4492,7 +4593,11 @@ contains
       close(un)
       inquire(file=trim(this%cfg%restart_file),size=sz)
       hfile=file_hash(trim(this%cfg%restart_file),sz-16)
-      if(h0/=hfile)error stop 'restart_file: integrity check failed (checksum)'
+      if(h0/=hfile)then
+        ! version 1 written by the first binary of round 20: checksum of the state only
+        if(ver/=1.or.h0/=restart_hash())error stop 'restart_file: integrity check failed (checksum)'
+        write(*,'(a)')'[RESTART] version-1 file with the checksum of the state only (accepted)'
+      endif
       write(*,'(a,i0,a,es24.16,a)')'[RESTART] continuing after step ',step,' at t = ',tcur*this%cfg%omega_t,' s'
     end subroutine
 
