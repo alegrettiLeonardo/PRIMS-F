@@ -11,6 +11,7 @@ module module_time_step
     procedure::solver_ivp
     procedure::compute_residual_vector
     procedure::solve_block_tridiagonal_3x3
+    procedure::solve_block_pentadiagonal_3x3
     procedure::invert_3x3
   end type
   interface
@@ -146,6 +147,47 @@ contains
           ab(diag+row-col,col)=B(i,j,k)
           if(k>1)ab(diag+row-(col-3),col-3)=A(i,j,k)
           if(k<nb)ab(diag+row-(col+3),col+3)=C(i,j,k)
+        enddo
+      enddo
+    enddo
+    rhs(:,1)=reshape(D,[n])
+    call dgbsv(n,kl,ku,1,ab,ldab,ipiv,rhs,n,info)
+    if(info/=0)return
+    if(.not.all(ieee_is_finite(rhs)))then
+      info=-101;return
+    endif
+    X=reshape(rhs(:,1),shape(X))
+  end subroutine
+  subroutine solve_block_pentadiagonal_3x3(this,A2,A,B,C,C2,D,X,info)
+    !! Round 21: block row k is A2_k X_{k-2} + A_k X_{k-1} + B_k X_k + C_k X_{k+1} + C2_k X_{k+2} = D_k.
+    !! Pivoted LAPACK band solve, KL = KU = 8, LDAB = 2 KL + KU + 1 = 25.
+    class(time_integrator_t),intent(in)::this
+    real(wp),intent(in)::A2(:,:,:),A(:,:,:),B(:,:,:),C(:,:,:),C2(:,:,:),D(:,:)
+    real(wp),intent(out)::X(:,:)
+    integer(i4),intent(out)::info
+    integer,parameter::kl=8,ku=8,ldab=25,diag=17
+    real(wp),allocatable::ab(:,:),rhs(:,:)
+    integer,allocatable::ipiv(:)
+    integer::nb,n,k,i,j,row,col
+    X=ieee_value(0.0_wp,ieee_quiet_nan);info=-100
+    if(size(D,1)/=3.or.any(shape(X)/=shape(D)))return
+    nb=size(D,2)
+    if(nb<1.or.size(B,3)/=nb.or.size(A2,3)/=nb.or.size(C2,3)/=nb)return
+    if(.not.all(ieee_is_finite(A)).or..not.all(ieee_is_finite(B)).or..not.all(ieee_is_finite(C)).or. &
+      .not.all(ieee_is_finite(A2)).or..not.all(ieee_is_finite(C2)).or..not.all(ieee_is_finite(D)))return
+    n=3*nb
+    allocate(ab(ldab,n),rhs(n,1),ipiv(n))
+    ab=0.0_wp
+    do k=1,nb
+      do j=1,3
+        col=3*(k-1)+j
+        do i=1,3
+          row=3*(k-1)+i
+          ab(diag+row-col,col)=B(i,j,k)
+          if(k>1)ab(diag+row-(col-3),col-3)=A(i,j,k)
+          if(k<nb)ab(diag+row-(col+3),col+3)=C(i,j,k)
+          if(k>2)ab(diag+row-(col-6),col-6)=A2(i,j,k)
+          if(k<nb-1)ab(diag+row-(col+6),col+6)=C2(i,j,k)
         enddo
       enddo
     enddo

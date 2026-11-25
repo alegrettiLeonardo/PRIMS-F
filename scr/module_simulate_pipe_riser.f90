@@ -119,6 +119,13 @@ module module_simulate_pipe_riser
   ! boundary Jacobians taken with the one-sided stencil of boundary_jacobian_u2='FORWARD'.
   real(wp),save,public :: gaspos_dflux=0
   integer(int64),save,public :: boundary_forward_total=0
+  ! Round 21 (spatial_reconstruction='MUSCL'): active flag, limiter (1 minmod, 2 van Leer, 3 MC),
+  ! reconstructed face evaluations and cells kept at zero slope (non-regular stencil) of the last assembly.
+  logical,save,public :: muscl_on=.false.
+  integer,save,public :: muscl_kind=1
+  integer(int64),save,public :: muscl_faces_total=0
+  integer,save,public :: muscl_flat_cells=0, muscl_faces_last=0
+  public :: muscl_slope, muscl_limit
   ! Round 20: riser_head_outlet='TRACE' active; evaluations of the outlet with the liquid trace;
   ! momentum fluxes [leaving the pipe, entering the riser] of the junction face of the last assembly.
   logical,save,public :: outlet_trace_on=.false.
@@ -213,6 +220,10 @@ contains
     type(sim_config_t),intent(in)::cfg
     this%cfg=cfg
     this%min_dt=cfg%dt_min;this%max_dt=cfg%dt_max
+    muscl_on=trim(cfg%spatial_reconstruction)=='MUSCL'
+    muscl_kind=1
+    if(trim(cfg%muscl_limiter)=='VANLEER')muscl_kind=2
+    if(trim(cfg%muscl_limiter)=='MC')muscl_kind=3
     this%maxit_root=cfg%maxit
     call this%ensure_prev_arrays(cfg%nCells)
   end subroutine
@@ -490,6 +501,155 @@ contains
     enddo
   end subroutine front_cell_jac
 
+  pure subroutine muscl_ratios(kind,a,b,cl,cr)
+    !! Round 21: phi(a,b)/a and phi(a,b)/b on the branch of the limiter (0 where a b <= 0)
+    integer,intent(in)::kind
+    real(wp),intent(in)::a,b
+    real(wp),intent(out)::cl,cr
+    real(wp)::c(3)
+    cl=0.0_wp;cr=0.0_wp
+    if(.not.(a*b>0.0_wp))return
+    select case(kind)
+    case(2)
+      cl=2.0_wp*b/(a+b);cr=2.0_wp*a/(a+b)
+    case(3)
+      c=[2.0_wp*abs(a),0.5_wp*abs(a+b),2.0_wp*abs(b)]
+      if(c(1)<=c(2).and.c(1)<=c(3))then
+        cl=2.0_wp;cr=2.0_wp*a/b
+      else if(c(3)<=c(2))then
+        cl=2.0_wp*b/a;cr=2.0_wp
+      else
+        cl=0.5_wp*(a+b)/a;cr=0.5_wp*(a+b)/b
+      endif
+    case default
+      if(abs(a)<=abs(b))then
+        cl=1.0_wp;cr=a/b
+      else
+        cl=b/a;cr=1.0_wp
+      endif
+    end select
+  end subroutine muscl_ratios
+  pure subroutine muscl_limit(kind,a,b,phi,pa,pb)
+    !! Round 21: limited slope phi(a,b) of the one-sided slopes a (left) and b (right) and its partial
+    !! derivatives on the selected branch (0 where a b <= 0). kind 1 minmod, 2 van Leer, 3 MC.
+    integer,intent(in)::kind
+    real(wp),intent(in)::a,b
+    real(wp),intent(out)::phi,pa,pb
+    real(wp)::sg,c(3)
+    phi=0.0_wp;pa=0.0_wp;pb=0.0_wp
+    if(.not.(a*b>0.0_wp))return
+    select case(kind)
+    case(2)
+      phi=2.0_wp*a*b/(a+b);pa=2.0_wp*b*b/(a+b)**2;pb=2.0_wp*a*a/(a+b)**2
+    case(3)
+      sg=sign(1.0_wp,a);c=[2.0_wp*abs(a),0.5_wp*abs(a+b),2.0_wp*abs(b)]
+      if(c(1)<=c(2).and.c(1)<=c(3))then
+        phi=2.0_wp*a;pa=2.0_wp
+      else if(c(3)<=c(2))then
+        phi=2.0_wp*b;pb=2.0_wp
+      else
+        phi=0.5_wp*(a+b);pa=0.5_wp;pb=0.5_wp
+      endif
+    case default
+      if(abs(a)<=abs(b))then
+        phi=a;pa=1.0_wp
+      else
+        phi=b;pb=1.0_wp
+      endif
+    end select
+  end subroutine muscl_limit
+  subroutine muscl_slope(this,U,i,sig,dsg,ok,u1_lo,incl,incr,side)
+    !! Round 21: limited slope (per unit nondimensional length) of the conservative variables of cell i
+    !! and its derivatives: dsg(k,1..3) = d sig_k / d U_k of cells i-1, i, i+1 (componentwise limiter).
+    !! Only for a regular stencil: three physical cells of the same section (pipe or riser), none of them
+    !! tracked, the same closure, no liquid closure, positive gas mass. Otherwise ok = .false., sig = 0.
+    class(pipeline_riser_simulator_t),intent(in)::this
+    real(wp),intent(in)::U(:,:)
+    integer,intent(in)::i
+    real(wp),intent(out)::sig(3),dsg(3,3)
+    logical,intent(out)::ok
+    real(wp),intent(in),optional::u1_lo(:)
+    ! face increments: left face U_i - incl, right face U_i + incr (ratio form, see muscl_ratios)
+    real(wp),intent(out),optional::incl(3),incr(3)
+    ! side: 0 no reconstruction, 1 left face only (one-sided slope from i-1), 2 right face only
+    ! (one-sided from i+1), 3 both faces (centred limited slope)
+    integer,intent(out),optional::side
+    integer::lo,hi,iN,k,c0,sd
+    logical::okl,okr
+    real(wp)::dm,dp,dl,dr,phi,pa,pb,cl,cr
+    ok=.false.;sig=0.0_wp;dsg=0.0_wp;sd=0
+    if(present(incl))incl=0.0_wp
+    if(present(incr))incr=0.0_wp
+    if(present(side))side=0
+    lo=first_physical_cell(this%cfg);hi=last_physical_cell(this%cfg);iN=lo+this%cfg%N_pipe-1
+    if(i<lo.or.i>hi)return
+    if(i==front_cell.or.i==head_cell)return
+    c0=cell_closure(this,this%cfg%thetav(i),i)
+    if(c0==CLOSURE_LIQUID.or..not.(U(i,2)>0.0_wp))return
+    okl=nb_ok(i-1);okr=nb_ok(i+1)
+    if(okl.and.okr)then
+      sd=3
+    else if(okl.and.i==hi)then
+      sd=1      ! outlet cell: one-sided toward the interior
+    else if(okr.and.i==lo)then
+      sd=2      ! inlet cell: one-sided toward the interior
+    else
+      return
+    endif
+    if(present(side))side=sd
+    if(sd/=3)then
+      ! one-sided slope: linear interpolation to the face toward the regular neighbour
+      do k=1,3
+        if(sd==1)then
+          dm=0.5_wp*(this%cfg%cell_width(i-1)+this%cfg%cell_width(i))
+          dl=U(i,k)-U(i-1,k)
+          if(k==1.and.present(u1_lo))then
+            if(size(u1_lo)>=i)dl=dl+(u1_lo(i)-u1_lo(i-1))
+          endif
+          sig(k)=dl/dm;dsg(k,1)=-1.0_wp/dm;dsg(k,2)=1.0_wp/dm
+          if(present(incl))incl(k)=(0.5_wp*this%cfg%cell_width(i)/dm)*dl
+        else
+          dp=0.5_wp*(this%cfg%cell_width(i)+this%cfg%cell_width(i+1))
+          dr=U(i+1,k)-U(i,k)
+          if(k==1.and.present(u1_lo))then
+            if(size(u1_lo)>=i+1)dr=dr+(u1_lo(i+1)-u1_lo(i))
+          endif
+          sig(k)=dr/dp;dsg(k,2)=-1.0_wp/dp;dsg(k,3)=1.0_wp/dp
+          if(present(incr))incr(k)=(0.5_wp*this%cfg%cell_width(i)/dp)*dr
+        endif
+      enddo
+      return
+    endif
+    dm=0.5_wp*(this%cfg%cell_width(i-1)+this%cfg%cell_width(i))
+    dp=0.5_wp*(this%cfg%cell_width(i)+this%cfg%cell_width(i+1))
+    do k=1,3
+      dl=U(i,k)-U(i-1,k);dr=U(i+1,k)-U(i,k)
+      if(k==1.and.present(u1_lo))then
+        if(size(u1_lo)>=i+1)then
+          dl=dl+(u1_lo(i)-u1_lo(i-1));dr=dr+(u1_lo(i+1)-u1_lo(i))
+        endif
+      endif
+      call muscl_limit(muscl_kind,dl/dm,dr/dp,phi,pa,pb)
+      sig(k)=phi;dsg(k,1)=-pa/dm;dsg(k,2)=pa/dm-pb/dp;dsg(k,3)=pb/dp
+      if(present(incl).or.present(incr))then
+        call muscl_ratios(muscl_kind,dl/dm,dr/dp,cl,cr)
+        if(present(incl))incl(k)=(0.5_wp*this%cfg%cell_width(i)/dm*cl)*dl
+        if(present(incr))incr(k)=(0.5_wp*this%cfg%cell_width(i)/dp*cr)*dr
+      endif
+    enddo
+    ok=.true.
+  contains
+    logical function nb_ok(j)
+      !! neighbour j is a regular cell of the same section and closure, with gas, not tracked
+      integer,intent(in)::j
+      nb_ok=.false.
+      if(j<lo.or.j>hi)return
+      if((j<=iN).neqv.(i<=iN))return
+      if(j==front_cell.or.j==head_cell)return
+      if(cell_closure(this,this%cfg%thetav(j),j)/=c0)return
+      nb_ok=U(j,2)>0.0_wp
+    end function nb_ok
+  end subroutine muscl_slope
   subroutine front_face_states(this,U,i,ua,ub,fid,code,u1_lo,kl,kr)
     !! Rounds 17/18: the two states (and closures) seen by the fixed face i|i+1 when interfaces are
     !! tracked. A tracked cell shows to each of its faces the part of its reconstruction that
@@ -2704,7 +2864,7 @@ contains
   end subroutine
 
   subroutine assemble(this,U,Uold,dt,R,A,B,C,norm,fin,fout,status,with_jac,base_mass_flux,failure_index,failure_stage,boundary_one_sided_count, &
-      u1_lo,u1_lo_old,bdf_hist)
+      u1_lo,u1_lo_old,bdf_hist,A2,C2)
     class(pipeline_riser_simulator_t),intent(in)::this
     real(wp),intent(in)::U(:,:),Uold(:,:),dt
     real(wp),intent(out)::R(:,:),A(:,:,:),B(:,:,:),C(:,:,:),norm,fin(3),fout(3)
@@ -2723,6 +2883,14 @@ contains
     ! gamma = r^2/(1+2r); dt is then the effective step dt (1+r)/(1+2r). With these two the
     ! variable-step BDF2 residual is  U - U^n - bdf_hist + dt_eff L(U) = 0  (same form as BE).
     real(wp),intent(in),optional::bdf_hist(:,:)
+    ! Round 21 (MUSCL): blocks dR_l/dU_{l-2} and dR_l/dU_{l+2} (absent with first-order faces)
+    real(wp),intent(inout),optional::A2(:,:,:),C2(:,:,:)
+    real(wp),allocatable::msig(:,:),mds(:,:,:),minl(:,:),minr(:,:)
+    logical,allocatable::mok(:)
+    integer,allocatable::mside(:)
+    logical::mface
+    integer::off,cidl,cidr
+    real(wp)::ha,hb,Pa(3,3,-1:2),Pb(3,3,-1:2),GL(3,3),GR(3,3),cLw,cRw,s2,e2
     real(wp),allocatable::lo1,lopair(:)
     integer::lo,hi,n,i,k,l,q,code,cp,cm,pure_phase,fd_attempt,c2bc,pure_one_sided
     real(wp)::pure_base(2,2)
@@ -2807,6 +2975,7 @@ contains
         enddo
       endif
     enddo
+    if(.not.muscl_on)then
     do i=lo,hi-1
       l=i-lo+1
       if(present(u1_lo))lopair=[u1_lo(i),u1_lo(i+1)]
@@ -2860,6 +3029,118 @@ contains
         B(:,:,l+1)=B(:,:,l+1)-dt*kr/this%cfg%cell_width(i+1)
       endif
     enddo
+    else
+    ! ---------------- Round 21: MUSCL faces (spatial_reconstruction='MUSCL') ----------------
+    if(present(A2))A2=0.0_wp
+    if(present(C2))C2=0.0_wp
+    allocate(msig(3,size(U,1)),mds(3,3,size(U,1)),mok(size(U,1)),minl(3,size(U,1)),minr(3,size(U,1)),mside(size(U,1)))
+    mside=0
+    msig=0.0_wp;mds=0.0_wp;mok=.false.;muscl_faces_last=0;muscl_flat_cells=0;minl=0.0_wp;minr=0.0_wp
+    do i=lo,hi
+      call muscl_slope(this,U,i,msig(:,i),mds(:,:,i),mok(i),u1_lo,minl(:,i),minr(:,i),mside(i))
+      if(mside(i)==0)muscl_flat_cells=muscl_flat_cells+1
+    enddo
+    do i=lo,hi-1
+      l=i-lo+1
+      if(present(u1_lo))lopair=[u1_lo(i),u1_lo(i+1)]
+      call front_face_states(this,U,i,ua,ub,fid,code,u1_lo,tkl,tkr)
+      if(code/=0)then
+        call failure(2631,i,'FACE');return
+      endif
+      if(allocated(lopair))then
+        if(tkr/=0)lopair(2)=0.0_wp
+        if(tkl/=0)lopair(1)=0.0_wp
+      endif
+      mface=tkl==0.and.tkr==0.and..not.allocated(fid).and.i/=lo+this%cfg%N_pipe-1
+      if(mface)then
+        cidl=cell_closure(this,this%cfg%thetav(i),i);cidr=cell_closure(this,this%cfg%thetav(i+1),i+1)
+        mface=cidl==cidr.and.cidl/=CLOSURE_LIQUID
+      endif
+      ha=0.5_wp*this%cfg%cell_width(i);hb=0.5_wp*this%cfg%cell_width(i+1)
+      if(mface.and.(mside(i)>=2.or.mside(i+1)==1.or.mside(i+1)==3))then
+        muscl_faces_last=muscl_faces_last+1
+        if(mside(i)>=2)then
+          ua=U(i,:)+minr(:,i)
+          if(allocated(lopair))then
+            ! two-sum: the reconstructed U1 keeps the DELTA low word
+            e2=lopair(1)+minr(1,i);s2=U(i,1)+e2;lopair(1)=e2-(s2-U(i,1));ua(1)=s2
+          endif
+        endif
+        if(mside(i+1)==1.or.mside(i+1)==3)then
+          ub=U(i+1,:)-minl(:,i+1)
+          if(allocated(lopair))then
+            e2=lopair(2)-minl(1,i+1);s2=U(i+1,1)+e2;lopair(2)=e2-(s2-U(i+1,1));ub(1)=s2
+          endif
+        endif
+      endif
+      if(with_jac.and.allocated(this%lagged_dissipation))then
+        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr, &
+            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair,force_ids=fid)
+      else if(with_jac)then
+        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr,left_cell=i,u1_lo_pair=lopair,force_ids=fid)
+      else if(allocated(this%lagged_dissipation))then
+        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code, &
+            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair,force_ids=fid)
+      else
+        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,left_cell=i,u1_lo_pair=lopair,force_ids=fid)
+      endif
+      if(code/=0)then
+        call failure(2000+code,i,'FACE');return
+      endif
+      if(present(base_mass_flux))then
+        if(i==lo+this%cfg%N_pipe-1)then
+          base_mass_flux(:,1)=fm(:2);base_mass_flux(:,2)=fp(:2)
+        endif
+      endif
+      if(i==lo+this%cfg%N_pipe-1)asm_junction_f3=[fm(3),fp(3)]
+      R(:,l)=R(:,l)+dt*fm/this%cfg%cell_width(i)
+      R(:,l+1)=R(:,l+1)-dt*fp/this%cfg%cell_width(i+1)
+      if(flux_scale)then
+        gthru(l)=gthru(l)+dt*abs(fm(2))/this%cfg%cell_width(i);gthru(l+1)=gthru(l+1)+dt*abs(fp(2))/this%cfg%cell_width(i+1)
+      endif
+      if(with_jac)then
+        ! d(ua)/dU_{i+off} and d(ub)/dU_{i+off}, off = -1..2: identity (or the derivative of the tracked
+        ! reconstruction) plus the derivative of the limited slope (diagonal per component)
+        Pa=0.0_wp;Pb=0.0_wp
+        do k=1,3
+          Pa(k,k,0)=1.0_wp;Pb(k,k,1)=1.0_wp
+        enddo
+        if(tkl/=0)Pa(:,:,0)=dlq(:,:,tkl)
+        if(tkr/=0)Pb(:,:,1)=d2p(:,:,tkr)
+        if(mface.and.mside(i)>=2)then
+          do k=1,3
+            Pa(k,k,-1)=Pa(k,k,-1)+ha*mds(k,1,i);Pa(k,k,0)=Pa(k,k,0)+ha*mds(k,2,i);Pa(k,k,1)=Pa(k,k,1)+ha*mds(k,3,i)
+          enddo
+        endif
+        if(mface.and.(mside(i+1)==1.or.mside(i+1)==3))then
+          do k=1,3
+            Pb(k,k,0)=Pb(k,k,0)-hb*mds(k,1,i+1);Pb(k,k,1)=Pb(k,k,1)-hb*mds(k,2,i+1);Pb(k,k,2)=Pb(k,k,2)-hb*mds(k,3,i+1)
+          enddo
+        endif
+        cLw=dt/this%cfg%cell_width(i);cRw=dt/this%cfg%cell_width(i+1)
+        do off=-1,2
+          GL=matmul(jl,Pa(:,:,off))+matmul(jr,Pb(:,:,off))
+          GR=matmul(kl,Pa(:,:,off))+matmul(kr,Pb(:,:,off))
+          if(all(GL==0.0_wp).and.all(GR==0.0_wp))cycle
+          select case(off)
+          case(-1)
+            if(l>1)A(:,:,l)=A(:,:,l)+cLw*GL
+            if(present(A2).and.l+1>2)A2(:,:,l+1)=A2(:,:,l+1)-cRw*GR
+          case(0)
+            B(:,:,l)=B(:,:,l)+cLw*GL
+            A(:,:,l+1)=A(:,:,l+1)-cRw*GR
+          case(1)
+            C(:,:,l)=C(:,:,l)+cLw*GL
+            B(:,:,l+1)=B(:,:,l+1)-cRw*GR
+          case(2)
+            if(present(C2).and.l+2<=n)C2(:,:,l)=C2(:,:,l)+cLw*GL
+            if(l+2<=n)C(:,:,l+1)=C(:,:,l+1)-cRw*GR
+          end select
+        enddo
+      endif
+    enddo
+    muscl_faces_total=muscl_faces_total+muscl_faces_last
+    endif
     do q=1,2
       i=lo;l=1
       if(q==2)then
@@ -3016,6 +3297,7 @@ contains
     ! Round 13 (time_scheme='BDF2'): previous accepted state, its DELTA low word, history
     ! increment, effective step, step ratio data, ledger increments and configuration memory.
     real(wp),allocatable::old2(:,:),ulo_old2(:),hist(:,:)
+    real(wp),allocatable::a2(:,:,:),c2(:,:,:)
     real(wp)::dte,dt_prev,gam_h,rat,inc_in(2),inc_out(2),inc_base(2,2),cfg_now,cfg_prev
     logical::bdf2_on,have_hist,use_hist,have_cfg,retry_be,ext_ok,hist_adm
     integer::unithist
@@ -3300,8 +3582,12 @@ contains
         allocate(ulo_old2(size(U,1)));ulo_old2=ulo
       endif
     endif
+    if(muscl_on)then
+      allocate(a2(3,3,n),c2(3,3,n));a2=0.0_wp;c2=0.0_wp;muscl_faces_total=0
+    endif
     if(front_subcell_on)call front_initial()
     if(restarted)call restart_read()
+    if(muscl_on)call initial_residual_report()
     do while(tcur<T.and.step<maxsteps.and.finstatus==0)
       remaining=T-tcur;dt=min(dt,remaining,this%max_dt)
       old=U;trial=U;accepted=.false.;converged=.false.;it_picard=0
@@ -3385,7 +3671,8 @@ contains
         if(it>=7.and.trim(this%cfg%newton_jacobian)=='UPGRADE_FD')this%cfg%jac_dissipation_fd=.true.
         linearized_fd=this%cfg%jac_dissipation_fd
         jacobian_evaluations=jacobian_evaluations+1;residual_evaluations=residual_evaluations+1
-        call this%assemble(trial,old,dte,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old,bdf_hist=hist)
+        call this%assemble(trial,old,dte,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old,bdf_hist=hist, &
+          A2=a2,C2=c2)
         if(code/=0)then
           lastcode=code;termination_reason='ASSEMBLY';exit
         endif
@@ -3417,7 +3704,11 @@ contains
           accepted=.true.;converged=.true.;exit
         endif
         linear_solves=linear_solves+1
+        if(muscl_on)then
+          call this%ti%solve_block_pentadiagonal_3x3(a2,a,b,c,c2,-r,dx,info)
+        else
         call this%ti%solve_block_tridiagonal_3x3(a,b,c,-r,dx,info)
+        endif
         if(info/=0)then
           lastcode=5000+info;termination_reason='LINEAR_SOLVE';exit
         endif
@@ -3885,6 +4176,11 @@ contains
       write(unitstat,'(a,3(es24.16,1x))') 'remap_net_sum_nondim=',diag_remap_sum
       write(unitstat,'(a,3(es24.16,1x))') 'remap_conservation_defect_max_abs_nondim=',diag_remap_defect
       if(outlet_trace_on)write(unitstat,'(a,i0)') 'riser_head_outlet_trace_evaluations=',outlet_trace_count
+      if(muscl_on)then
+        write(unitstat,'(a,i0)') 'muscl_reconstructed_face_evaluations=',muscl_faces_total
+        write(unitstat,'(a,i0)') 'muscl_zero_slope_cells_last_assembly=',muscl_flat_cells
+        write(unitstat,'(a,i0)') 'muscl_reconstructed_faces_last_assembly=',muscl_faces_last
+      endif
       if(trim(this%cfg%riser_head_dissolve)/='OFF')write(unitstat,'(a,i0)') 'riser_head_dissolved=',diag_head_dissolved
       if(trim(this%cfg%riser_head_start)=='FIXED_POINT')then
         write(unitstat,'(a,i0)') 'riser_head_start_roots_found=',diag_head_roots
@@ -4370,9 +4666,14 @@ contains
       !! same front state), two steps and Richardson extrapolation. One row per column (cell, component).
       !! The difference of the two step sizes estimates the error of the reference itself.
       real(wp),allocatable::rp(:,:),rm(:,:),d1(:,:),d2(:,:),dd(:,:),aa_(:,:,:),bb_(:,:,:),cc_(:,:,:),ut(:,:)
-      real(wp)::nn_,fi_(3),fo_(3),h_,asm(3,-1:1),ref(3,-1:1),er(3,-1:1),mxa,mxd,mxr,mxe,nonloc,den_
-      integer::ua_,j_,k_,l_,c_,m_,kind_,iN_,pass_
+      real(wp)::nn_,fi_(3),fo_(3),h_,asm(3,-2:2),ref(3,-2:2),er(3,-2:2),mxa,mxd,mxr,mxe,nonloc,den_
+      integer::ua_,j_,k_,l_,c_,m_,kind_,iN_,pass_,hst_
+      real(wp)::hrel_
+      character(len=64)::hstr_
       iN_=lo+this%cfg%N_pipe-1
+      hrel_=1e-5_wp
+      call get_environment_variable('PRIMS_JAC_AUDIT_HREL',hstr_,status=hst_)
+      if(hst_==0.and.len_trim(hstr_)>0)read(hstr_,*)hrel_
       allocate(rp(3,n),rm(3,n),d1(3,n),d2(3,n),dd(3,n),aa_(3,3,n),bb_(3,3,n),cc_(3,3,n),ut(size(U,1),3))
       open(newunit=ua_,file=trim(jac_audit_path),status='replace')
       write(ua_,'(a)')'step,time_s,cell,component,cell_kind,U_value,fd_step,max_abs_assembled,max_abs_difference,'// &
@@ -4387,7 +4688,7 @@ contains
         if(j_==front_cell)kind_=3
         if(j_==head_cell)kind_=4
         do k_=1,3
-          h_=1e-5_wp*max(abs(trial(j_,k_)),merge(1e-6_wp,1e-3_wp,k_==2))
+          h_=hrel_*max(abs(trial(j_,k_)),merge(1e-6_wp,1e-3_wp,k_==2))
           if(k_==2.and.trial(j_,2)>0.0_wp)h_=min(h_,0.25_wp*trial(j_,2))
           if(k_==2.and.trial(j_,2)==0.0_wp)then
             ! exactly absent gas (liquid closure): the gas content is not an unknown of the cell
@@ -4418,12 +4719,20 @@ contains
           if(l_<n)then
             asm(:,1)=a(:,k_,l_+1);ref(:,1)=dd(:,l_+1);er(:,1)=abs(d2(:,l_+1)-d1(:,l_+1))/3.0_wp
           endif
+          if(allocated(a2))then
+            if(l_>2)then
+              asm(:,-2)=c2(:,k_,l_-2);ref(:,-2)=dd(:,l_-2);er(:,-2)=abs(d2(:,l_-2)-d1(:,l_-2))/3.0_wp
+            endif
+            if(l_<n-1)then
+              asm(:,2)=a2(:,k_,l_+2);ref(:,2)=dd(:,l_+2);er(:,2)=abs(d2(:,l_+2)-d1(:,l_+2))/3.0_wp
+            endif
+          endif
           mxa=maxval(abs(asm));mxd=maxval(abs(asm-ref));mxe=maxval(er)
           den_=max(maxval(abs(ref)),mxa,tiny(1.0_wp))
           mxr=mxd/den_
           nonloc=0.0_wp
           do m_=1,n
-            if(abs(m_-l_)>1)nonloc=max(nonloc,maxval(abs(dd(:,m_))))
+            if(abs(m_-l_)>merge(2,1,allocated(a2)))nonloc=max(nonloc,maxval(abs(dd(:,m_))))
           enddo
           write(ua_,'(i0,",",es24.16,3(",",i0),7(",",es16.8),",",i0)')step+1,(tcur+dt)*this%cfg%omega_t,j_-lo+1,k_,kind_,trial(j_,k_),h_, &
             mxa,mxd,mxr,mxe,nonloc,c_
@@ -4455,6 +4764,25 @@ contains
           endif
         enddo
       enddo
+    end subroutine
+    subroutine initial_residual_report()
+      !! Round 21 (MUSCL): steady residual of the initial state, L(U0) per cell, with the MUSCL operator and
+      !! with the first-order operator, written to initial_residual.csv (diagnostic only; no state changed).
+      real(wp),allocatable::r1(:,:),r2(:,:),aa_(:,:,:),bb_(:,:,:),cc_(:,:,:)
+      real(wp)::nn_,fi_(3),fo_(3)
+      integer::u_,c1_,c2_,j_
+      allocate(r1(3,n),r2(3,n),aa_(3,3,n),bb_(3,3,n),cc_(3,3,n))
+      call this%prepare_dissipation(U,c1_)
+      call this%assemble(U,U,1.0_wp,r2,aa_,bb_,cc_,nn_,fi_,fo_,c2_,.false.,u1_lo=ulo,u1_lo_old=ulo)
+      muscl_on=.false.
+      call this%assemble(U,U,1.0_wp,r1,aa_,bb_,cc_,nn_,fi_,fo_,c1_,.false.,u1_lo=ulo,u1_lo_old=ulo)
+      muscl_on=.true.
+      open(newunit=u_,file=trim(this%cfg%out_dir)//'/initial_residual.csv',status='replace')
+      write(u_,'(a)')'cell,s_m,theta_rad,L1_first_order,L2_first_order,L3_first_order,L1_muscl,L2_muscl,L3_muscl,status_fo,status_muscl'
+      do j_=lo,hi
+        write(u_,'(i0,8(",",es24.16),2(",",i0))')j_-lo+1,vns(j_)*this%cfg%Lr,thetav(j_),r1(:,j_-lo+1),r2(:,j_-lo+1),c1_,c2_
+      enddo
+      close(u_)
     end subroutine
     subroutine gb_pre()
       !! Round 20: quantities of the independent global balance at the CONVERGED state of the step,
