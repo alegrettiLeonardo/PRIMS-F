@@ -3342,9 +3342,12 @@ contains
     integer::unitgb,gb_code
     ! Round 20: dissolved heads; fixed-point start of the head (roots found, selections without a root)
     integer::diag_head_dissolved,diag_head_roots,diag_head_noroot,unithr
-    character(len=512)::jac_audit_path
+    character(len=512)::jac_audit_path,jac_audit_base
     integer::jac_audit_stat
     logical::jac_audit_done
+    ! Round 21 (diagnostic): audits at given physical times (PRIMS_JAC_AUDIT_TIMES)
+    real(wp)::jac_audit_times(16)
+    integer::jac_audit_ntimes,jac_audit_next
     real(wp)::gb_inv0(3),gb_inv1(3),gb_inv2(3),gb_src(3),gb_grav,gb_jump(3),gb_res(3),gb_cum(3),gb_fin(3),gb_fout(3),gb_dt
     integer::last_trial_status,last_trial_index,last_backtrack
     real(wp)::last_lambda,proposal_norm
@@ -3384,6 +3387,8 @@ contains
     diag_head_dissolved=0;diag_head_roots=0;diag_head_noroot=0
     call get_environment_variable('PRIMS_JAC_AUDIT_OUT',jac_audit_path,status=jac_audit_stat)
     jac_audit_done=.not.(jac_audit_stat==0.and.len_trim(jac_audit_path)>0)
+    jac_audit_base=jac_audit_path;jac_audit_ntimes=0;jac_audit_next=1
+    if(.not.jac_audit_done)call jac_audit_read_times()
     if(trim(this%cfg%riser_head_start)=='FIXED_POINT')then
       open(newunit=unithr,file=trim(this%cfg%out_dir)//'/riser_head_roots.csv',status='replace')
       write(unithr,'(a)')'step,time_s,kind,alpha_B,junction_status,alpha_riser_trace,residual'
@@ -3677,7 +3682,13 @@ contains
           lastcode=code;termination_reason='ASSEMBLY';exit
         endif
         if(.not.jac_audit_done.and.it==1)then
-          call jac_audit();jac_audit_done=.true.
+          if(jac_audit_ntimes==0)then
+            call jac_audit();jac_audit_done=.true.
+          else if((tcur+dt)*this%cfg%omega_t>=jac_audit_times(jac_audit_next))then
+            write(jac_audit_path,'(a,"_t",i0,".csv")')trim(jac_audit_base),jac_audit_next
+            call jac_audit()
+            jac_audit_next=jac_audit_next+1;jac_audit_done=jac_audit_next>jac_audit_ntimes
+          endif
         endif
         if(norm<=this%cfg%tol_res.and.trim(this%cfg%dissipation_mode)=='PICARD')then
           ! Round 12 (opt-in dissipation_mode='PICARD'): fixed point on the frozen dissipation.
@@ -4055,6 +4066,11 @@ contains
     if(tcur<T.and.finstatus==0)then
       finstatus=7000
       termination_reason='MAX_TIME_STEPS'
+    endif
+    ! Round 21: failures of the bookkeeping of the tracked fronts after an accepted step
+    if(trim(termination_reason)=='COMPLETED')then
+      if(finstatus==6201.or.finstatus==6202)termination_reason='FRONT_BOOKKEEPING'
+      if(finstatus==6204)termination_reason='RISER_HEAD'
     endif
     call write_field()
     if(finstatus/=0)call write_monitor(0.0_wp,0)
@@ -4660,6 +4676,21 @@ contains
       if(rename_status/=0)error stop 'Checkpoint atomic rename failed (I/O, not physical failure)'
       if(trim(this%cfg%restart_write)/='OFF')call restart_write_file()
     end subroutine
+    subroutine jac_audit_read_times()
+      !! Round 21 (diagnostic): PRIMS_JAC_AUDIT_TIMES, comma-separated physical times (s)
+      character(len=1024)::ts_
+      integer::st_,k_,p_,q_
+      call get_environment_variable('PRIMS_JAC_AUDIT_TIMES',ts_,status=st_)
+      if(st_/=0.or.len_trim(ts_)==0)return
+      p_=1
+      do k_=1,size(jac_audit_times)
+        q_=index(ts_(p_:),',')
+        if(q_==0)then
+          read(ts_(p_:),*)jac_audit_times(k_);jac_audit_ntimes=k_;exit
+        endif
+        read(ts_(p_:p_+q_-2),*)jac_audit_times(k_);jac_audit_ntimes=k_;p_=p_+q_
+      enddo
+    end subroutine
     subroutine jac_audit()
       !! Round 20 (diagnostic, PRIMS_JAC_AUDIT_OUT): assembled Jacobian (a, b, c) of the residual of the
       !! first Newton iterate against central differences of the SAME residual (same lagged dissipation,
@@ -4668,12 +4699,14 @@ contains
       real(wp),allocatable::rp(:,:),rm(:,:),d1(:,:),d2(:,:),dd(:,:),aa_(:,:,:),bb_(:,:,:),cc_(:,:,:),ut(:,:)
       real(wp)::nn_,fi_(3),fo_(3),h_,asm(3,-2:2),ref(3,-2:2),er(3,-2:2),mxa,mxd,mxr,mxe,nonloc,den_
       integer::ua_,j_,k_,l_,c_,m_,kind_,iN_,pass_,hst_
-      real(wp)::hrel_
+      real(wp)::hrel_,u2cap_
       character(len=64)::hstr_
       iN_=lo+this%cfg%N_pipe-1
-      hrel_=1e-5_wp
+      hrel_=1e-5_wp;u2cap_=0.25_wp
       call get_environment_variable('PRIMS_JAC_AUDIT_HREL',hstr_,status=hst_)
       if(hst_==0.and.len_trim(hstr_)>0)read(hstr_,*)hrel_
+      call get_environment_variable('PRIMS_JAC_AUDIT_U2CAP',hstr_,status=hst_)
+      if(hst_==0.and.len_trim(hstr_)>0)read(hstr_,*)u2cap_
       allocate(rp(3,n),rm(3,n),d1(3,n),d2(3,n),dd(3,n),aa_(3,3,n),bb_(3,3,n),cc_(3,3,n),ut(size(U,1),3))
       open(newunit=ua_,file=trim(jac_audit_path),status='replace')
       write(ua_,'(a)')'step,time_s,cell,component,cell_kind,U_value,fd_step,max_abs_assembled,max_abs_difference,'// &
@@ -4689,7 +4722,7 @@ contains
         if(j_==head_cell)kind_=4
         do k_=1,3
           h_=hrel_*max(abs(trial(j_,k_)),merge(1e-6_wp,1e-3_wp,k_==2))
-          if(k_==2.and.trial(j_,2)>0.0_wp)h_=min(h_,0.25_wp*trial(j_,2))
+          if(k_==2.and.trial(j_,2)>0.0_wp)h_=min(h_,u2cap_*trial(j_,2))
           if(k_==2.and.trial(j_,2)==0.0_wp)then
             ! exactly absent gas (liquid closure): the gas content is not an unknown of the cell
             write(ua_,'(i0,",",es24.16,3(",",i0),7(",",es16.8),",",i0)')step+1,(tcur+dt)*this%cfg%omega_t,j_-lo+1,k_,kind_,0.0_wp,0.0_wp, &
