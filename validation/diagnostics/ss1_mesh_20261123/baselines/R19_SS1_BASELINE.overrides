@@ -1,0 +1,9 @@
+# R19_SS1_BASELINE: option set of the round-19 campaign. It is the option set of R18_SS1_BASELINE,
+# unchanged (round 19 added diagnostics and the candidate list of the head reference only).
+junction_front='SUBCELL'
+front_momentum_jump='RANKINE_HUGONIOT'
+gas_flux_positivity='LIMITED'
+newton_gas_update='EXPONENTIAL'
+boundary_jacobian_u2='FORWARD'
+junction_seal_ijac_u2='PRESSURE'
+riser_front='HEAD'
