@@ -292,7 +292,7 @@ def main():
     # 2. refinement: period against dt (one line per mesh) and against 1/N (one line per dt)
     for q, yl, fn in [('period_s', 'período (s)', 'refinement_period.png'), ('p_in_amplitude_bar', 'amplitude da pressão de entrada (bar)', 'refinement_amplitude.png'),
                       ('x_max_m', 'penetração máxima de líquido (m)', 'refinement_xmax.png')]:
-        fig, ax = plt.subplots(1, 2, figsize=(9.6, 3.6))
+        fig, ax = plt.subplots(1, 2, figsize=(12.4, 3.6))
         for j, n in enumerate(ns):
             e = ref['temporal'].get(q, {}).get('N%d' % n)
             pts = [(i[3], res[i[0]]['summary'][q]['mean']) for i in items if i[2] == n and not res[i[0]].get('missing') and q in res[i[0]].get('summary', {})]
@@ -304,8 +304,10 @@ def main():
             if pts:
                 ax[1].plot([a for a, _ in pts], [b for _, b in pts], '-o', color=COL[j % len(COL)], lw=1.4, ms=4, label='Δt máx. %g s' % dt)
         ax[0].set_xlabel('Δt máximo (s)'); ax[1].set_xlabel('1/N (células por trecho)'); ax[0].set_ylabel(yl)
+        from matplotlib.ticker import MaxNLocator
         for a in ax:
-            style(a); a.legend(fontsize=8, frameon=False); a.set_xlim(left=0)
+            style(a); a.set_xlim(left=0); a.xaxis.set_major_locator(MaxNLocator(6))
+            a.legend(fontsize=8, frameon=False, loc='center left', bbox_to_anchor=(1.01, 0.5))
         fig.tight_layout(); fig.savefig(os.path.join(outd, fn), dpi=130); plt.close(fig)
     # 3. stages of the cycle (established cycles) per run
     labs = [i[0] for i in items if not res[i[0]].get('missing') and 'stage_blowdown_s' in res[i[0]].get('summary', {})]
