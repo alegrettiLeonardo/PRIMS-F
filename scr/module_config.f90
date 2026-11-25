@@ -214,6 +214,9 @@ module module_config
     ! dissipation is evaluated. 'EXTRAPOLATED' = U^n + r (U^n - U^{n-1}) (second order);
     ! 'OLD' = U^n (first-order lag, as in BE).
     character(len=16) :: bdf2_dissipation = 'EXTRAPOLATED'
+    ! Round 21 (opt-in): EXTRAPOLATION (default: BDF2 when U^n + r(U^n-U^{n-1}) > 0 for both masses)
+    ! or HISTORY (BDF2 when the history term (1+g)U^n - g U^{n-1} >= 0, exact zeros allowed)
+    character(len=16) :: bdf2_admissibility = 'EXTRAPOLATION'
     ! Round 13: low-order words of U1 read from a 4-column initial_u_file (u1_storage='DELTA').
     real(wp), allocatable :: u1_lo_init(:)
     real(wp) :: junction_seal_alpha0_threshold = 1e-10_wp

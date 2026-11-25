@@ -3017,7 +3017,8 @@ contains
     ! increment, effective step, step ratio data, ledger increments and configuration memory.
     real(wp),allocatable::old2(:,:),ulo_old2(:),hist(:,:)
     real(wp)::dte,dt_prev,gam_h,rat,inc_in(2),inc_out(2),inc_base(2,2),cfg_now,cfg_prev
-    logical::bdf2_on,have_hist,use_hist,have_cfg,retry_be,ext_ok
+    logical::bdf2_on,have_hist,use_hist,have_cfg,retry_be,ext_ok,hist_adm
+    integer::unithist
     integer::ext_code,unitbdf
     character(len=12)::bdf_reason
     real(wp)::nt_full,fi_f(3),fo_f(3)
@@ -3283,6 +3284,11 @@ contains
       if(allocated(this%cfg%u1_lo_init))ulo=this%cfg%u1_lo_init
     endif
     bdf2_on=trim(this%cfg%time_scheme)=='BDF2'
+    hist_adm=bdf2_on.and.trim(this%cfg%bdf2_admissibility)=='HISTORY'
+    if(hist_adm)then
+      open(newunit=unithist,file=trim(this%cfg%out_dir)//'/bdf2_history.csv',status='replace')
+      write(unithist,'(a)')'step,time_s,dt_s,ratio_r,cell,component,U_n,U_nm1,history_term'
+    endif
     have_hist=.false.;use_hist=.false.;have_cfg=.false.;dt_prev=0.0_wp;gam_h=0.0_wp;dte=dt;retry_be=.false.
     inc_in=0.0_wp;inc_out=0.0_wp;inc_base=0.0_wp;cfg_now=0.0_wp;cfg_prev=0.0_wp
     if(bdf2_on)then
@@ -3331,7 +3337,12 @@ contains
         ! U^n + r (U^n - U^{n-1}), is not positive, the history term would ask the new state
         ! for an inadmissible mass. That step is taken with backward Euler.
         work=old+(dt/dt_prev)*(old-old2)
+        if(hist_adm)then
+          ! Round 21: history term of the BDF2 residual, (1+g) U^n - g U^{n-1}, of both phase masses
+          call bdf2_history_ok(ext_ok)
+        else
         ext_ok=all(work(lo:hi,1:2)>0.0_wp)
+        endif
         if(.not.ext_ok)then
           bdf2_positivity_restarts=bdf2_positivity_restarts+1;bdf_reason='POSITIVITY'
         endif
@@ -3348,7 +3359,13 @@ contains
           ! frozen dissipation at the extrapolated state U^n + r (U^n - U^{n-1}): second order
           work=old+rat*(old-old2)
           call apply_ghost_cells(work,this%cfg%num_dummy_cells)
+          if(hist_adm)then
+            ! exact zeros of the gas mass (liquid cells) stay zero in the extrapolation
+            if(all(work(lo:hi,1)>0.0_wp).and.all(work(lo:hi,2)>0.0_wp.or.(old(lo:hi,2)==0.0_wp.and.old2(lo:hi,2)==0.0_wp))) &
+              call this%prepare_dissipation(work,ext_code)
+          else
           if(all(work(lo:hi,1:2)>0.0_wp))call this%prepare_dissipation(work,ext_code)
+          endif
           if(ext_code/=0)bdf2_dissipation_fallbacks=bdf2_dissipation_fallbacks+1
         endif
       else if(allocated(hist))then
@@ -4416,6 +4433,29 @@ contains
       ! the audit assemblies overwrote the write-only diagnostics of the face solves: redo the accepted one
       call this%assemble(trial,old,dte,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old,bdf_hist=hist)
     end subroutine
+    subroutine bdf2_history_ok(ok)
+      !! Round 21: sufficient condition of a positive BDF2 solution with the donor-bounded gas flux.
+      !! Rewriting the residual, a0 Q^{n+1} + dt_eff (outflows) = (1+g) Q^n - g Q^{n-1} + dt_eff (inflows),
+      !! g = r^2/(1+2r): with the history term h >= 0 the M-matrix argument of the backward-Euler step
+      !! applies with h in place of Q^n. A cell whose two history values are exactly zero (liquid cell of
+      !! a tracked front, U2 = 0) has h = 0 and keeps U2 = 0. The first failing cell is logged.
+      logical,intent(out)::ok
+      integer::i_,k_
+      real(wp)::r_,g_,h_
+      ok=.true.;r_=dt/dt_prev;g_=r_*r_/(1.0_wp+2.0_wp*r_)
+      do i_=lo,hi
+        do k_=1,2
+          if(old(i_,k_)==0.0_wp.and.old2(i_,k_)==0.0_wp)cycle
+          h_=(1.0_wp+g_)*old(i_,k_)-g_*old2(i_,k_)
+          if(.not.(h_>0.0_wp))then
+            ok=.false.
+            write(unithist,'(i0,3(",",es24.16),2(",",i0),3(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t,dt*this%cfg%omega_t, &
+              r_,i_-lo+1,k_,old(i_,k_)*this%cfg%omega_rho,old2(i_,k_)*this%cfg%omega_rho,h_*this%cfg%omega_rho
+            return
+          endif
+        enddo
+      enddo
+    end subroutine
     subroutine gb_pre()
       !! Round 20: quantities of the independent global balance at the CONVERGED state of the step,
       !! with the front state that the step used (before any bookkeeping): inventories, sources
@@ -4449,6 +4489,12 @@ contains
       gb_jump(1:2)=base_mass_flux(:,2)-base_mass_flux(:,1);gb_jump(3)=asm_junction_f3(2)-asm_junction_f3(1)
       if(.not.all(ieee_is_finite(gb_jump)))gb_jump=0
       gb_res=gb_inv1-gb_inv0-gb_dt*(gb_fin-gb_fout+gb_src+gb_jump)
+      if(use_hist.and.allocated(hist))then
+        ! BDF2: the step balance is  Q^{n+1} - Q^n - g(Q^n - Q^{n-1}) = dt_eff (fluxes + sources)
+        do i_=lo,hi
+          gb_res=gb_res-this%cfg%cell_width(i_)*hist(i_,:)
+        enddo
+      endif
     end subroutine
     subroutine gb_post()
       !! inventories after the front bookkeeping (remap, change of topology, exit) and the row
@@ -4522,7 +4568,7 @@ contains
       call restart_signature(sig,isg,rsg)
       fn=trim(this%cfg%out_dir)//'/restart.next'
       open(newunit=un,file=trim(fn),access='stream',form='unformatted',status='replace')
-      write(un)'PRIMSFRS',2,isg,rsg,sig
+      write(un)'PRIMSFRS',3,isg,rsg,sig
       write(un)this%cfg%cell_width,thetav
       write(un) &
 
@@ -4551,6 +4597,14 @@ contains
       if(allocated(this%ul_prev))write(un)size(this%ul_prev),this%ul_prev,this%ug_prev,this%idx_prev
       if(allocated(this%lagged_dissipation))write(un)shape(this%lagged_dissipation),this%lagged_dissipation
       if(allocated(dyn_closure))write(un)size(dyn_closure),dyn_closure
+      ! format 3: BDF2 history (previous accepted state, its DELTA words, reason and counters)
+      if(allocated(old2))then
+        write(un)old2
+        write(un)allocated(ulo_old2)
+        if(allocated(ulo_old2))write(un)ulo_old2
+        write(un)bdf_reason,bdf2_steps,bdf2_be_steps,bdf2_event_restarts,bdf2_dissipation_fallbacks, &
+          bdf2_positivity_restarts,bdf2_failure_restarts
+      endif
       close(un)
       hfile=file_hash(trim(fn),-1)
       open(newunit=un,file=trim(fn),access='stream',form='unformatted',status='old',position='append')
@@ -4610,7 +4664,7 @@ contains
       if(ios/=0)error stop 'restart_file cannot be opened'
       read(un,iostat=ios)magic,ver
       if(ios/=0.or.magic/='PRIMSFRS')error stop 'restart_file: not a PRIMS-F restart file'
-      if(ver/=1.and.ver/=2)error stop 'restart_file: unsupported format version'
+      if(ver<1.or.ver>3)error stop 'restart_file: unsupported format version'
       read(un,iostat=ios)isg0,rsg0,sig0
       if(ios/=0)error stop 'restart_file: truncated header'
       if(any(isg0/=isg))then
@@ -4620,11 +4674,16 @@ contains
       if(any(rsg0/=rsg))error stop 'restart_file: scales or tol_res differ from this run'
       do q=1,size(sig)
         if(sig0(q)/=sig(q))then
+          ! Round 21: a backward-Euler state may start a BDF2 run (the first step is backward Euler);
+          ! a BDF2 state never continues as backward Euler (its history would be dropped)
+          if(q==1.and.trim(sig0(1))=='BE'.and.trim(sig(1))=='BDF2')then
+            write(*,'(a)')'[RESTART] backward-Euler state continued with BDF2 (first step backward Euler)'
+            cycle
+          endif
           write(*,'(a,i0,4a)')'restart_file option ',q,': file=',trim(sig0(q)),' run=',trim(sig(q))
           error stop 'restart_file: option set differs from this run'
         endif
       enddo
-      if(trim(this%cfg%time_scheme)/='BE')error stop 'restart_file: only time_scheme=BE is qualified for restart'
       allocate(cw(size(this%cfg%cell_width)),th(size(thetav)))
       read(un,iostat=ios)cw,th
       if(ios/=0)error stop 'restart_file: truncated geometry'
@@ -4662,7 +4721,8 @@ contains
       if(ios/=0)error stop 'restart_file: truncated DELTA words'
       read(un,iostat=ios)f1,f2,f3,f4
       if(ios/=0)error stop 'restart_file: truncated record'
-      if(f4)error stop 'restart_file: BDF2 history present; restart of BDF2 is not qualified'
+      if(f4.and.ver<3)error stop 'restart_file: BDF2 history in a format older than 3'
+      if(f4.and..not.allocated(old2))error stop 'restart_file: BDF2 history present but this run is not BDF2'
       if(f1)then
         read(un,iostat=ios)sz
         if(ios/=0)error stop 'restart_file: truncated record'
@@ -4686,6 +4746,18 @@ contains
         if(sz/=size(dyn_closure))error stop 'restart_file: dynamic closure size differs'
         read(un,iostat=ios)dyn_closure
         if(ios/=0)error stop 'restart_file: truncated dynamic closures'
+      endif
+      if(f4)then
+        read(un,iostat=ios)old2
+        if(ios/=0)error stop 'restart_file: truncated BDF2 history'
+        read(un,iostat=ios)f1
+        if(ios/=0)error stop 'restart_file: truncated BDF2 history'
+        if(f1.neqv.allocated(ulo_old2))error stop 'restart_file: DELTA storage of the BDF2 history differs'
+        if(f1)read(un,iostat=ios)ulo_old2
+        if(ios/=0)error stop 'restart_file: truncated BDF2 history'
+        read(un,iostat=ios)bdf_reason,bdf2_steps,bdf2_be_steps,bdf2_event_restarts,bdf2_dissipation_fallbacks, &
+          bdf2_positivity_restarts,bdf2_failure_restarts
+        if(ios/=0)error stop 'restart_file: truncated BDF2 counters'
       endif
       read(un,iostat=ios)h0,tail
       if(ios/=0.or.tail/='ENDPRIMS')error stop 'restart_file: truncated (end marker missing)'

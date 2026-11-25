@@ -60,7 +60,7 @@ program main
   character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
   character(len=16) :: newton_jacobian
   integer :: junction_t1_acoustic_substeps
-  character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation
+  character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation, bdf2_admissibility
   character(len=8) :: time_scheme, closure_geometry_cache
   character(len=16) :: closure_selection, burr_criterion, junction_front
   integer :: front_init_cell
@@ -126,7 +126,7 @@ program main
                     junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
                     junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, &
                     newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
-                    roe_path_quadrature, time_scheme, bdf2_dissipation, closure_geometry_cache, junction_seal_unqualified_riser, &
+                    roe_path_quadrature, time_scheme, bdf2_dissipation, bdf2_admissibility, closure_geometry_cache, junction_seal_unqualified_riser, &
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
                     newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale
@@ -291,6 +291,7 @@ program main
   roe_path_quadrature = 'GAUSS'
   time_scheme = 'BE'
   bdf2_dissipation = 'EXTRAPOLATED'
+  bdf2_admissibility = 'EXTRAPOLATION'
   closure_geometry_cache = 'OFF'
   closure_selection = 'FIXED'
   junction_front = 'AT_FACE'
@@ -477,6 +478,8 @@ program main
     error stop 'time_scheme=BDF2 requires newton_globalization=LINE_SEARCH and single_phase_mode/=REDUCED'
   if(trim(bdf2_dissipation)/='EXTRAPOLATED'.and.trim(bdf2_dissipation)/='OLD') &
     error stop 'Unknown bdf2_dissipation: use EXTRAPOLATED (default) or OLD'
+  if(trim(bdf2_admissibility)/='EXTRAPOLATION'.and.trim(bdf2_admissibility)/='HISTORY') &
+    error stop 'Unknown bdf2_admissibility: use EXTRAPOLATION (default) or HISTORY'
   select case(trim(closure_geometry_cache))
   case('OFF')
     alpha2gamma_mode=0
@@ -499,9 +502,10 @@ program main
   if(trim(junction_front)=='SUBCELL'.and.(trim(junction_seal)/='LIQUID_BRIDGE'.or.closure_pipe/=1.or. &
      trim(closure_selection)/='FIXED'.or.trim(junction_seal_jacobian)/='IMPLICIT')) &
     error stop 'junction_front=SUBCELL needs junction_seal=LIQUID_BRIDGE, IMPLICIT seal Jacobian, closure_pipe=1 and closure_selection=FIXED'
-  if(trim(junction_front)=='SUBCELL'.and.(trim(time_scheme)/='BE'.or.trim(newton_globalization)/='LINE_SEARCH'.or. &
+  if(trim(junction_front)=='SUBCELL'.and.((trim(time_scheme)/='BE'.and. &
+     .not.(trim(time_scheme)=='BDF2'.and.trim(bdf2_admissibility)=='HISTORY')).or.trim(newton_globalization)/='LINE_SEARCH'.or. &
      trim(newton_jacobian)=='COUPLED'.or.trim(flux_scheme)=='RUSANOV')) &
-    error stop 'junction_front=SUBCELL needs time_scheme=BE, LINE_SEARCH, no COUPLED/RUSANOV'
+    error stop 'junction_front=SUBCELL needs time_scheme=BE (or BDF2 with bdf2_admissibility=HISTORY), LINE_SEARCH, no COUPLED/RUSANOV'
   if(front_init_cell<0.or.(front_init_cell/=0.and.trim(junction_front)/='SUBCELL')) &
     error stop 'front_init_cell needs junction_front=SUBCELL and must be >= 0'
   if(trim(front_momentum_jump)/='NONE'.and.trim(front_momentum_jump)/='RANKINE_HUGONIOT') &
@@ -707,6 +711,7 @@ program main
   cfg%u1_storage = u1_storage
   cfg%junction_seal_ijac_u2 = junction_seal_ijac_u2
   cfg%roe_path_quadrature = roe_path_quadrature
+  cfg%bdf2_admissibility = bdf2_admissibility
   cfg%time_scheme = time_scheme
   cfg%bdf2_dissipation = bdf2_dissipation
   cfg%closure_geometry_cache = closure_geometry_cache
@@ -939,6 +944,7 @@ program main
   if(trim(newton_gas_update)/='LINEAR')write(contract_unit,'(2a)')'newton_gas_update=',trim(newton_gas_update)
   if(trim(boundary_jacobian_u2)/='CENTERED')write(contract_unit,'(2a)')'boundary_jacobian_u2=',trim(boundary_jacobian_u2)
   if(trim(restart_write)/='OFF')write(contract_unit,'(2a)')'restart_write=',trim(restart_write)
+  if(trim(bdf2_admissibility)/='EXTRAPOLATION')write(contract_unit,'(2a)')'bdf2_admissibility=',trim(bdf2_admissibility)
   if(trim(riser_head_outlet)/='CELL')write(contract_unit,'(2a)')'riser_head_outlet=',trim(riser_head_outlet)
   if(global_balance)write(contract_unit,'(a)')'global_balance=T'
   if(trim(riser_head_dissolve)/='OFF')write(contract_unit,'(2a)')'riser_head_dissolve=',trim(riser_head_dissolve)
