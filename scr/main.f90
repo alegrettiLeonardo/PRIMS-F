@@ -65,6 +65,8 @@ program main
   character(len=16) :: closure_selection, burr_criterion, junction_front
   integer :: front_init_cell
   real(wp) :: front_init_offset
+  character(len=20) :: front_momentum_jump
+  character(len=12) :: gas_flux_positivity, newton_gas_update, boundary_jacobian_u2
   integer :: closure_pipe_drift, regime_max_updates
   logical :: junction_seal_unqualified_riser
   real(wp), allocatable :: u1_lo_file(:)
@@ -121,7 +123,8 @@ program main
                     newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
                     roe_path_quadrature, time_scheme, bdf2_dissipation, closure_geometry_cache, junction_seal_unqualified_riser, &
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
-                    front_init_cell, front_init_offset
+                    front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
+                    newton_gas_update, boundary_jacobian_u2
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -288,6 +291,10 @@ program main
   junction_front = 'AT_FACE'
   front_init_cell = 0
   front_init_offset = 0.0_wp
+  front_momentum_jump = 'NONE'
+  gas_flux_positivity = 'OFF'
+  newton_gas_update = 'LINEAR'
+  boundary_jacobian_u2 = 'CENTERED'
   burr_criterion = 'TAITEL_DUKLER'
   closure_pipe_drift = 3
   regime_max_updates = 4
@@ -483,6 +490,20 @@ program main
     error stop 'junction_front=SUBCELL needs time_scheme=BE, LINE_SEARCH, no COUPLED/RUSANOV'
   if(front_init_cell<0.or.(front_init_cell/=0.and.trim(junction_front)/='SUBCELL')) &
     error stop 'front_init_cell needs junction_front=SUBCELL and must be >= 0'
+  if(trim(front_momentum_jump)/='NONE'.and.trim(front_momentum_jump)/='RANKINE_HUGONIOT') &
+    error stop 'Unknown front_momentum_jump: use NONE (default) or RANKINE_HUGONIOT'
+  if(trim(front_momentum_jump)/='NONE'.and.trim(junction_front)/='SUBCELL') &
+    error stop 'front_momentum_jump needs junction_front=SUBCELL'
+  if(trim(gas_flux_positivity)/='OFF'.and.trim(gas_flux_positivity)/='PROBE'.and.trim(gas_flux_positivity)/='LIMITED') &
+    error stop 'Unknown gas_flux_positivity: use OFF (default), PROBE or LIMITED'
+  if(trim(gas_flux_positivity)=='LIMITED'.and.(trim(flux_scheme)=='RUSANOV'.or.trim(newton_jacobian)=='COUPLED')) &
+    error stop 'gas_flux_positivity=LIMITED is not available with RUSANOV or COUPLED'
+  if(trim(newton_gas_update)/='LINEAR'.and.trim(newton_gas_update)/='EXPONENTIAL') &
+    error stop 'Unknown newton_gas_update: use LINEAR (default) or EXPONENTIAL'
+  if(trim(newton_gas_update)=='EXPONENTIAL'.and.trim(newton_globalization)/='LINE_SEARCH') &
+    error stop 'newton_gas_update=EXPONENTIAL needs newton_globalization=LINE_SEARCH'
+  if(trim(boundary_jacobian_u2)/='CENTERED'.and.trim(boundary_jacobian_u2)/='FORWARD') &
+    error stop 'Unknown boundary_jacobian_u2: use CENTERED (default) or FORWARD'
   if(trim(newton_jacobian)=='ASSEMBLED'.and.(trim(dissipation_mode)=='FULLY_IMPLICIT'.or.jac_dissipation_fd)) &
     error stop 'newton_jacobian=ASSEMBLED requires dissipation_mode=LAGGED or PICARD and jac_dissipation_fd=.false.'
   if(trim(dissipation_mode)=='PICARD'.and.trim(newton_jacobian)/='ASSEMBLED') &
@@ -656,6 +677,10 @@ program main
   cfg%junction_front = junction_front
   cfg%front_init_cell = front_init_cell
   cfg%front_init_offset = front_init_offset
+  cfg%front_momentum_jump = front_momentum_jump
+  cfg%gas_flux_positivity = gas_flux_positivity
+  cfg%newton_gas_update = newton_gas_update
+  cfg%boundary_jacobian_u2 = boundary_jacobian_u2
   cfg%burr_criterion = burr_criterion
   cfg%closure_pipe_drift = closure_pipe_drift
   cfg%regime_max_updates = regime_max_updates
@@ -863,6 +888,10 @@ program main
   if(trim(roe_path_quadrature)/='GAUSS')write(contract_unit,'(2a)')'roe_path_quadrature=',trim(roe_path_quadrature)
   if(trim(closure_geometry_cache)/='OFF')write(contract_unit,'(2a)')'closure_geometry_cache=',trim(closure_geometry_cache)
   if(trim(junction_front)/='AT_FACE')write(contract_unit,'(2a)')'junction_front=',trim(junction_front)
+  if(trim(front_momentum_jump)/='NONE')write(contract_unit,'(2a)')'front_momentum_jump=',trim(front_momentum_jump)
+  if(trim(gas_flux_positivity)/='OFF')write(contract_unit,'(2a)')'gas_flux_positivity=',trim(gas_flux_positivity)
+  if(trim(newton_gas_update)/='LINEAR')write(contract_unit,'(2a)')'newton_gas_update=',trim(newton_gas_update)
+  if(trim(boundary_jacobian_u2)/='CENTERED')write(contract_unit,'(2a)')'boundary_jacobian_u2=',trim(boundary_jacobian_u2)
   if(trim(closure_selection)/='FIXED')write(contract_unit,'(4a,2(a,i0))')'closure_selection=',trim(closure_selection), &
     ' burr_criterion=',trim(burr_criterion),' closure_pipe_drift=',closure_pipe_drift,' regime_max_updates=',regime_max_updates
   if(junction_seal_unqualified_riser)write(contract_unit,'(a)')'junction_seal_unqualified_riser=T (NOT_VERIFIED: seal junction outside its qualified closures)'

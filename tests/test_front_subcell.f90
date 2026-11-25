@@ -11,7 +11,10 @@ program test_front_subcell
   !!  5. single-phase liquid closure: flux, analytic Jacobian against differences, refusal of
   !!     U2 /= 0; liquid | liquid face: consistency, exact zero gas flux, Roe flux against an
   !!     independent evaluation;
-  !!  6. derivatives of the reconstruction (front_cell_jac) against an independent difference.
+  !!  6. derivatives of the reconstruction (front_cell_jac) against an independent difference;
+  !!  7. round 18: reconstruction with the complete Rankine-Hugoniot conditions
+  !!     (front_momentum_jump='RANKINE_HUGONIOT'): manufactured cells whose liquid part carries the
+  !!     dynamic pressure jump; the three jump conditions and the three cell averages.
   use mod_kinds, only: wp
   use module_closure_law, only: STRATIFIED, BENDIKSEN
   use module_config, only: sim_config_t
@@ -26,6 +29,7 @@ program test_front_subcell
   real(wp) :: um(3),un(3),um2(3),un2(3),tot(3),h,fp(3),fm(3),vp(6),xr(3),fl(3),fr(3),ref(3)
   real(wp) :: dus(3,3),dul(3,3),dsm(3,3),du(3),usp(3),ulp(3),usm(3),ulm(3),ch,uh,wl,wr,e1,e3,a1,a3
   integer :: code,i,k,fails,nchk
+  real(wp) :: rll,dpl,urh(3),resm,pl_
   fails=0;nchk=0
   cfg%omega_u=.53_wp;cfg%omega_rho=997.05_wp;cfg%omega_P=101325.0_wp
   cfg%nCl=1498.0_wp*sqrt(cfg%omega_rho/cfg%omega_P)
@@ -128,6 +132,32 @@ program test_front_subcell
   call front_split(sim,u-du,TH,as,usm,ulm,phi2,s2,code)
   call check(maxval(abs((usp-usm)/2-matmul(dus,du))/max(abs(matmul(dus,du)),1e-12_wp))<=1e-4_wp,'dUS/dU against an independent difference')
   call check(maxval(abs((ulp-ulm)/2-matmul(dul,du))/max(abs(matmul(dul,du)),1e-12_wp))<=1e-4_wp,'dUL/dU against an independent difference')
+  ! --- 7. complete Rankine-Hugoniot reconstruction
+  sim%cfg%front_momentum_jump='RANKINE_HUGONIOT'
+  call sim%point_state(us,TH,v,f,s,a,ds,code,.false.,STRATIFIED)
+  rll=rl;dpl=0
+  do i=1,30
+    uliq=sg+(1-as)*(rl/rll)*(v(5)-sg)
+    dpl=(1-as)*rl*(v(5)-sg)*(v(5)-uliq)/pip
+    rll=rl+dpl/cfg%nCl**2
+  enddo
+  urh=[rll,0.0_wp,rll*uliq]
+  call check(dpl>0.0_wp,'dynamic pressure jump of the front is positive')
+  do i=1,size(phis)
+    u=(1-phis(i))*us+phis(i)*urh
+    call front_split(sim,u,TH,as,us2,ul2,phi2,s2,code)
+    call check(code==0.and.abs(phi2-phis(i))<=1e-9_wp,'RH: phi recovered',i)
+    call check(maxval(abs(us2-us)/max(abs(us),1e-3_wp))<=1e-8_wp.and.maxval(abs(ul2-urh)/max(abs(urh),1e-3_wp))<=1e-8_wp, &
+      'RH: both parts recovered',i)
+    call check(maxval(abs((1-phi2)*us2+phi2*ul2-u)/max(abs(u),1e-3_wp))<=1e-12_wp,'RH: three cell averages conserved',i)
+    call sim%point_state(us2,TH,vp,fp,s,a,ds,code,.false.,STRATIFIED)
+    pl_=cfg%nP_l0+cfg%nCl**2*(ul2(1)-cfg%nrho_l0)
+    call check(abs(fp(2)-s2*us2(2))<=1e-13_wp*max(abs(fp(2)),us2(2)),'RH: gas mass jump condition',i)
+    call check(abs((fp(1)-s2*us2(1))-(ul2(3)-s2*ul2(1)))<=1e-12_wp*abs(ul2(3)),'RH: liquid mass jump condition',i)
+    resm=(fp(3)-s2*us2(3))-(ul2(3)**2/ul2(1)+pip*pl_-s2*ul2(3))
+    call check(abs(resm)<=1e-10_wp*pip*pl_,'RH: momentum jump condition with the dynamic pressure jump',i)
+  enddo
+  sim%cfg%front_momentum_jump='NONE'
   if(fails/=0)then
     write(*,'(a,i0,a,i0)') 'FAIL: test_front_subcell ',fails,' of ',nchk
     error stop 1

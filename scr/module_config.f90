@@ -154,6 +154,25 @@ module module_config
     ! junction, with the given offset of the stratified void fraction.
     integer :: front_init_cell = 0
     real(wp) :: front_init_offset = 0.0_wp
+    ! Round 18 (SUBCELL only, opt-in): 'NONE' = round 17 reconstruction, both parts of the front
+    ! cell at the cell pressure. 'RANKINE_HUGONIOT' = the liquid part carries the dynamic pressure
+    ! jump of the front, so that the three jump conditions hold (mass of each phase and momentum).
+    character(len=20) :: front_momentum_jump = 'NONE'
+    ! Round 18 (opt-in): gas flux of the Roe faces limited to the donor-cell bound
+    ! -beta U2_R <= F2 <= beta U2_L (beta = spectral radius of the face). 'OFF' (default): Roe.
+    ! 'PROBE': Roe, the limiter is only evaluated and reported. 'LIMITED': convex combination
+    ! of the Roe gas flux and the upwind gas flux with the largest admissible Roe weight.
+    character(len=12) :: gas_flux_positivity = 'OFF'
+    ! Round 18 (opt-in): Newton update of the gas mass. 'LINEAR' (default): U2 + lambda dU2 with the
+    ! whole step shortened so that no phase mass loses more than 90 %. 'EXPONENTIAL': a decreasing gas
+    ! mass is updated as U2 exp(lambda dU2/U2) (same first-order update, positive for any step), so
+    ! that an evanescent gas mass does not shorten the Newton step of the whole domain.
+    character(len=12) :: newton_gas_update = 'LINEAR'
+    ! Round 18 (opt-in): difference Jacobian of the boundary flux with respect to the gas mass.
+    ! 'CENTERED' (default): step limited to 0.2 U2 (fails, status 3090, once U2 < ~4e-22).
+    ! 'FORWARD': for U2 < 1e-12 the second-order one-sided stencil towards MORE gas, with the
+    ! step of a gas mass of 1e-5 (always admissible; the state is not changed).
+    character(len=12) :: boundary_jacobian_u2 = 'CENTERED'
     character(len=16) :: closure_selection = 'FIXED'
     character(len=16) :: burr_criterion = 'TAITEL_DUKLER'
     integer(i4) :: closure_pipe_drift = 3
