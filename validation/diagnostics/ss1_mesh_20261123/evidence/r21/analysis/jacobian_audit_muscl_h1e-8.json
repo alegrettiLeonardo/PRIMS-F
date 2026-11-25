@@ -1,0 +1,872 @@
+{
+ "jacd_muscl_h1e-8_step350.csv": {
+  "step": 351,
+  "time_s": 41.181852759837476,
+  "columns": 306,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 4.42707886e-07,
+    "max_abs_difference": 6.0080593e-05,
+    "max_reference_error": 0.000415649582,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 44,
+     "U": 0.440247615,
+     "abs_difference": 6.0080593e-05,
+     "reference_error": 0.000110556368
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 5.99556349e-07,
+    "max_abs_difference": 0.0198239229,
+    "max_reference_error": 0.0057445493,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 44,
+     "U": 0.00142243386,
+     "abs_difference": 0.0198239229,
+     "reference_error": 0.0057445493
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 1.75210605e-07,
+    "max_abs_difference": 4.51972001e-06,
+    "max_reference_error": 1.41982403e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 19,
+     "U": 1.0015899,
+     "abs_difference": 4.32530928e-06,
+     "reference_error": 1.06412225e-06
+    }
+   },
+   "riser regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 2.9807895e-08,
+    "max_abs_difference": 8.74922089e-05,
+    "max_reference_error": 2.44744112e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 56,
+     "U": 0.845977305,
+     "abs_difference": 4.3379247e-05,
+     "reference_error": 1.56782745e-05
+    }
+   },
+   "riser regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 1.28168797e-07,
+    "max_abs_difference": 0.303767381,
+    "max_reference_error": 0.0742417869,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 95,
+     "U": 7.01848237e-05,
+     "abs_difference": 0.303767381,
+     "reference_error": 0.0742417869
+    }
+   },
+   "riser regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 1.0331773e-06,
+    "max_abs_difference": 1.9986206e-05,
+    "max_reference_error": 6.01624853e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 54,
+     "U": 1.02421579,
+     "abs_difference": 1.8104587e-05,
+     "reference_error": 4.62495465e-06
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 2.03831271e-05,
+    "max_abs_difference": 0.00280166068,
+    "max_reference_error": 0.000768247135,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 0.440246799,
+     "abs_difference": 0.00280166068,
+     "reference_error": 0.000768247135
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 3.6066821e-07,
+    "max_abs_difference": 0.113599251,
+    "max_reference_error": 0.0290888783,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 0.00045596342,
+     "abs_difference": 0.113599251,
+     "reference_error": 0.0290888783
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 2,
+    "consistent": 1,
+    "max_relative_difference": 1.64578577e-05,
+    "max_abs_difference": 0.000343723962,
+    "max_reference_error": 0.000150166119,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 1.01148563,
+     "abs_difference": 0.00010433039,
+     "reference_error": 3.74653e-06
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.31276985e-07,
+    "max_abs_difference": 6.58793551e-05,
+    "max_reference_error": 2.77093207e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.440200265,
+     "abs_difference": 1.09705502e-05,
+     "reference_error": 2.77093207e-05
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.42072901e-07,
+    "max_abs_difference": 0.354495856,
+    "max_reference_error": 0.0912799248,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 102,
+     "U": 4.15158236e-05,
+     "abs_difference": 0.354495856,
+     "reference_error": 0.0912799248
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 2.48969627e-07,
+    "max_abs_difference": 2.88626466e-06,
+    "max_reference_error": 9.90851903e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 1.00118497,
+     "abs_difference": 2.49546589e-06,
+     "reference_error": 3.54850881e-07
+    }
+   }
+  },
+  "inconsistent_columns": [
+   {
+    "cell": 52,
+    "component": "U3",
+    "kind": "vizinha da jun\u00e7\u00e3o",
+    "U": 1.01148563,
+    "relative_difference": 1.64578577e-05,
+    "abs_difference": 0.00010433039,
+    "reference_error": 3.74653e-06,
+    "max_abs_assembled": 6.33914058
+   }
+  ]
+ },
+ "jacd_muscl_h1e-8_step533.csv": {
+  "step": 534,
+  "time_s": 63.435852759837495,
+  "columns": 306,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 47,
+    "consistent": 47,
+    "max_relative_difference": 3.9388113e-07,
+    "max_abs_difference": 3.19761302e-05,
+    "max_reference_error": 0.000876816261,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 37,
+     "U": 0.440299355,
+     "abs_difference": 2.99297328e-05,
+     "reference_error": 8.47230259e-05
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 47,
+    "consistent": 47,
+    "max_relative_difference": 3.99905256e-07,
+    "max_abs_difference": 0.0133246157,
+    "max_reference_error": 0.00383208963,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 20,
+     "U": 0.00142154668,
+     "abs_difference": 0.0133246157,
+     "reference_error": 0.00383208963
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 47,
+    "consistent": 47,
+    "max_relative_difference": 2.66742887e-07,
+    "max_abs_difference": 6.06753636e-06,
+    "max_reference_error": 1.54106761e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 24,
+     "U": 0.999893502,
+     "abs_difference": 6.06753636e-06,
+     "reference_error": 1.42123683e-06
+    }
+   },
+   "riser regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 4.36785437e-08,
+    "max_abs_difference": 0.0856468151,
+    "max_reference_error": 96.0005922,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 54,
+     "U": 1.00008986,
+     "abs_difference": 0.0856468151,
+     "reference_error": 84.2472823
+    }
+   },
+   "riser regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 0.00202702999,
+    "max_abs_difference": 3070091.9,
+    "max_reference_error": 931769.353,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 53,
+     "U": 1.62682374e-19,
+     "abs_difference": 3070091.9,
+     "reference_error": 931769.353
+    }
+   },
+   "riser regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 1.2058789e-06,
+    "max_abs_difference": 2.58562062e-05,
+    "max_reference_error": 6.78314029e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 101,
+     "U": 0.584342142,
+     "abs_difference": 1.79947685e-05,
+     "reference_error": 4.0532346e-06
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 2.84322155e-05,
+    "max_abs_difference": 0.00600373903,
+    "max_reference_error": 0.00175855158,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 49,
+     "U": 0.531393071,
+     "abs_difference": 0.00600373903,
+     "reference_error": 0.00175855158
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 0.000235025377,
+    "max_abs_difference": 6.70966121,
+    "max_reference_error": 2.1858109,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 49,
+     "U": 0.00120590335,
+     "abs_difference": 6.70966121,
+     "reference_error": 2.1858109
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 6.46426306e-06,
+    "max_abs_difference": 0.00315372253,
+    "max_reference_error": 0.0010980791,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 49,
+     "U": 0.972234571,
+     "abs_difference": 0.00315372253,
+     "reference_error": 0.0010980791
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 2.67494432e-07,
+    "max_abs_difference": 0.390679146,
+    "max_reference_error": 303.245467,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 1.00009014,
+     "abs_difference": 0.390679146,
+     "reference_error": 303.245467
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.00441856,
+    "max_abs_difference": 41328757900.0,
+    "max_reference_error": 23585895900.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 2.21404157e-21,
+     "abs_difference": 41328757900.0,
+     "reference_error": 23585895900.0
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 1,
+    "consistent": 0,
+    "max_relative_difference": 1.91266585e-05,
+    "max_abs_difference": 0.00917041848,
+    "max_reference_error": 0.00046399998,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 0.839175508,
+     "abs_difference": 0.00917041848,
+     "reference_error": 0.00046399998
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 4.32745966e-07,
+    "max_abs_difference": 3.9682522e-05,
+    "max_reference_error": 1.12982829e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.440226112,
+     "abs_difference": 3.9682522e-05,
+     "reference_error": 1.12982829e-05
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 4.37583457e-07,
+    "max_abs_difference": 0.0297019767,
+    "max_reference_error": 0.0106853091,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.00140986481,
+     "abs_difference": 0.0128089327,
+     "reference_error": 0.00377984504
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 2.64682312e-07,
+    "max_abs_difference": 1.77246359e-06,
+    "max_reference_error": 7.77206847e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 102,
+     "U": 0.609484025,
+     "abs_difference": 1.77246359e-06,
+     "reference_error": 7.77206847e-07
+    }
+   },
+   "l\u00edquido a jusante da frente / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 8.78647512e-09,
+    "max_abs_difference": 0.00945425779,
+    "max_reference_error": 0.00210017517,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 1.0000901,
+     "abs_difference": 0.00945425779,
+     "reference_error": 0.00210017517
+    }
+   },
+   "l\u00edquido a jusante da frente / U2": {
+    "columns": 0,
+    "consistent": 0,
+    "max_relative_difference": 0.0,
+    "max_abs_difference": 0.0,
+    "max_reference_error": 0.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 2,
+    "failed": 0,
+    "worst": null
+   },
+   "l\u00edquido a jusante da frente / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 3.34504009e-05,
+    "max_abs_difference": 0.0127381734,
+    "max_reference_error": 0.00162066726,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 0.839439735,
+     "abs_difference": 0.0127381734,
+     "reference_error": 0.00162066726
+    }
+   }
+  },
+  "inconsistent_columns": [
+   {
+    "cell": 52,
+    "component": "U3",
+    "kind": "vizinha da jun\u00e7\u00e3o",
+    "U": 0.839175508,
+    "relative_difference": 1.91266585e-05,
+    "abs_difference": 0.00917041848,
+    "reference_error": 0.00046399998,
+    "max_abs_assembled": 479.457427
+   }
+  ]
+ },
+ "jacd_muscl_h1e-8_step831.csv": {
+  "step": 832,
+  "time_s": 99.741352759838,
+  "columns": 306,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 2.84524676e-07,
+    "max_abs_difference": 3.59350487e-05,
+    "max_reference_error": 0.000103832749,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 11,
+     "U": 0.440249101,
+     "abs_difference": 3.59350487e-05,
+     "reference_error": 5.48745084e-05
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 4.86610316e-07,
+    "max_abs_difference": 0.0161372822,
+    "max_reference_error": 0.00497628075,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 4,
+     "U": 0.00142785902,
+     "abs_difference": 0.0161372822,
+     "reference_error": 0.00497628075
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 2.0373364e-07,
+    "max_abs_difference": 5.00531437e-06,
+    "max_reference_error": 1.65667892e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 4,
+     "U": 1.00074847,
+     "abs_difference": 5.00531437e-06,
+     "reference_error": 1.30168741e-06
+    }
+   },
+   "riser regular / U1": {
+    "columns": 11,
+    "consistent": 11,
+    "max_relative_difference": 1.96720746e-08,
+    "max_abs_difference": 7.86123169e-05,
+    "max_reference_error": 2.39485019e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 55,
+     "U": 0.94034761,
+     "abs_difference": 7.86123169e-05,
+     "reference_error": 2.11572788e-05
+    }
+   },
+   "riser regular / U2": {
+    "columns": 11,
+    "consistent": 11,
+    "max_relative_difference": 1.50439572e-07,
+    "max_abs_difference": 0.218664698,
+    "max_reference_error": 0.0589424134,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 54,
+     "U": 0.000164251426,
+     "abs_difference": 0.212248879,
+     "reference_error": 0.0576792747
+    }
+   },
+   "riser regular / U3": {
+    "columns": 11,
+    "consistent": 11,
+    "max_relative_difference": 7.64250445e-07,
+    "max_abs_difference": 2.39129782e-05,
+    "max_reference_error": 5.52807714e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 62,
+     "U": 1.02826747,
+     "abs_difference": 2.39129782e-05,
+     "reference_error": 5.52807714e-06
+    }
+   },
+   "c\u00e9lula da frente do riser / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 3.33689366e-07,
+    "max_abs_difference": 0.00311349323,
+    "max_reference_error": 0.00403953222,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 64,
+     "U": 0.985259307,
+     "abs_difference": 0.00311349323,
+     "reference_error": 0.00403953222
+    }
+   },
+   "c\u00e9lula da frente do riser / U2": {
+    "columns": 1,
+    "consistent": 0,
+    "max_relative_difference": 3.24721652e-05,
+    "max_abs_difference": 122.562014,
+    "max_reference_error": 0.177594991,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 64,
+     "U": 3.73418877e-05,
+     "abs_difference": 122.562014,
+     "reference_error": 0.177594991
+    }
+   },
+   "c\u00e9lula da frente do riser / U3": {
+    "columns": 1,
+    "consistent": 0,
+    "max_relative_difference": 5.83096573e-06,
+    "max_abs_difference": 0.00237632756,
+    "max_reference_error": 1.60224428e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 64,
+     "U": 1.12345016,
+     "abs_difference": 0.00237632756,
+     "reference_error": 1.60224428e-05
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.59502229e-05,
+    "max_abs_difference": 0.00194553396,
+    "max_reference_error": 0.000303393753,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 0.440292633,
+     "abs_difference": 0.00194553396,
+     "reference_error": 0.000303393753
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 5.28109229e-06,
+    "max_abs_difference": 4.02352135,
+    "max_reference_error": 0.888784364,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 0.000188671282,
+     "abs_difference": 4.02352135,
+     "reference_error": 0.888784364
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 3.43590182e-05,
+    "max_abs_difference": 0.000311607073,
+    "max_reference_error": 0.000164474214,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 1.00802005,
+     "abs_difference": 0.000311607073,
+     "reference_error": 0.000164474214
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 9.91124649e-08,
+    "max_abs_difference": 1.07875418e-05,
+    "max_reference_error": 2.42098944e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.440239054,
+     "abs_difference": 1.07875418e-05,
+     "reference_error": 2.42098944e-06
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 3.22180167e-07,
+    "max_abs_difference": 0.00944865745,
+    "max_reference_error": 0.00290703513,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.00142579379,
+     "abs_difference": 0.00944865745,
+     "reference_error": 0.00290703513
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.89426285e-07,
+    "max_abs_difference": 1.88503179e-06,
+    "max_reference_error": 4.73145252e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 1.00116223,
+     "abs_difference": 1.88503179e-06,
+     "reference_error": 4.73145252e-07
+    }
+   },
+   "riser acima da frente / U1": {
+    "columns": 38,
+    "consistent": 38,
+    "max_relative_difference": 2.92985761e-08,
+    "max_abs_difference": 0.0549460726,
+    "max_reference_error": 9.5160402,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 88,
+     "U": 1.00006286,
+     "abs_difference": 0.04737038,
+     "reference_error": 3.15661602
+    }
+   },
+   "riser acima da frente / U2": {
+    "columns": 38,
+    "consistent": 34,
+    "max_relative_difference": 1.2391355,
+    "max_abs_difference": 2209494500.0,
+    "max_reference_error": 570340767.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 85,
+     "U": 4.25054679e-22,
+     "abs_difference": 2209494500.0,
+     "reference_error": 445773384.0
+    }
+   },
+   "riser acima da frente / U3": {
+    "columns": 38,
+    "consistent": 38,
+    "max_relative_difference": 5.14971366e-08,
+    "max_abs_difference": 2.94090687e-05,
+    "max_reference_error": 0.000417759679,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 80,
+     "U": 1.15551335,
+     "abs_difference": 2.94090687e-05,
+     "reference_error": 1.96772868e-05
+    }
+   }
+  },
+  "inconsistent_columns": [
+   {
+    "cell": 75,
+    "component": "U2",
+    "kind": "riser acima da frente",
+    "U": 1.02436509e-21,
+    "relative_difference": 1.17310088,
+    "abs_difference": 1084949520.0,
+    "reference_error": 36994244.5,
+    "max_abs_assembled": 876210676.0
+   },
+   {
+    "cell": 76,
+    "component": "U2",
+    "kind": "riser acima da frente",
+    "U": 1.03007389e-21,
+    "relative_difference": 0.886812702,
+    "abs_difference": 1152961360.0,
+    "reference_error": 73578435.3,
+    "max_abs_assembled": 1300118230.0
+   },
+   {
+    "cell": 79,
+    "component": "U2",
+    "kind": "riser acima da frente",
+    "U": 6.73342308e-22,
+    "relative_difference": 0.608755192,
+    "abs_difference": 744330895.0,
+    "reference_error": 28139931.3,
+    "max_abs_assembled": 1222709730.0
+   },
+   {
+    "cell": 67,
+    "component": "U2",
+    "kind": "riser acima da frente",
+    "U": 1.41027817e-21,
+    "relative_difference": 0.583860862,
+    "abs_difference": 640920070.0,
+    "reference_error": 26871019.8,
+    "max_abs_assembled": 1097727410.0
+   },
+   {
+    "cell": 64,
+    "component": "U2",
+    "kind": "c\u00e9lula da frente do riser",
+    "U": 3.73418877e-05,
+    "relative_difference": 3.24721652e-05,
+    "abs_difference": 122.562014,
+    "reference_error": 0.177594991,
+    "max_abs_assembled": 3774371.46
+   },
+   {
+    "cell": 64,
+    "component": "U3",
+    "kind": "c\u00e9lula da frente do riser",
+    "U": 1.12345016,
+    "relative_difference": 5.83096573e-06,
+    "abs_difference": 0.00237632756,
+    "reference_error": 1.60224428e-05,
+    "max_abs_assembled": 407.535847
+   }
+  ]
+ }
+}

@@ -1,0 +1,441 @@
+gfortran -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -Jtmp/release -Itmp/release -Iscr -fopenmp  -Wa,--noexecstack -O2 -c scr/module_simulate_pipe_riser.f90 -o tmp/release/module_simulate_pipe_riser.o
+scr/module_simulate_pipe_riser.f90:5035:13:
+
+ 5035 |       if(any(rsg0/=rsg))error stop 'restart_file: scales or tol_res differ from this run'
+      |             1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:5051:45:
+
+ 5051 |       if(any(cw/=this%cfg%cell_width).or.any(th/=thetav))error stop 'restart_file: geometry differs from this run'
+      |                                             1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:5051:13:
+
+ 5051 |       if(any(cw/=this%cfg%cell_width).or.any(th/=thetav))error stop 'restart_file: geometry differs from this run'
+      |             1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4790:36:
+
+ 4790 |           if(old(i_,k_)==0.0_wp.and.old2(i_,k_)==0.0_wp)cycle
+      |                                    1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4790:13:
+
+ 4790 |           if(old(i_,k_)==0.0_wp.and.old2(i_,k_)==0.0_wp)cycle
+      |             1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4726:23:
+
+ 4726 |           if(k_==2.and.trial(j_,2)==0.0_wp)then
+      |                       1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4601:25:
+
+ 4601 |           nzero(q)=count([kin-cs,kin+cs]==0);spectral(q)=0
+      |                         1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4616:17:
+
+ 4616 |           if(any(ei/=0))then
+      |                 1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4620:25:
+
+ 4620 |           nzero(q)=count(er==0)
+      |                         1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4628:13:
+
+ 4628 |           if(gl/=0)data(12)=data(9)/(abs(gl)*massscale)
+      |             1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4629:13:
+
+ 4629 |           if(gg/=0)data(13)=data(10)/(abs(gg)*massscale)
+      |             1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4479:15:
+
+ 4479 |             if(rsc(ks)==0.0_wp.or.(rsc(ks)<0.0_wp.neqv.rsc(ks+1)<0.0_wp))then
+      |               1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4280:14:
+
+ 4280 |       else if(U(iN,2)==0.0_wp)then
+      |              1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4282:29:
+
+ 4282 |         do while(ic>lo+1.and.U(ic,2)==0.0_wp)
+      |                             1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:4288:34:
+
+ 4288 |         if(front_cell<lo+1.or.any(U(front_cell+1:iN,2)/=0.0_wp))error stop 'front_init: cells downstream of the front must have U2 = 0'
+      |                                  1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:3655:99:
+
+ 3655 |             if(all(work(lo:hi,1)>0.0_wp).and.all(work(lo:hi,2)>0.0_wp.or.(old(lo:hi,2)==0.0_wp.and.old2(lo:hi,2)==0.0_wp))) &
+      |                                                                                                   1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:3655:74:
+
+ 3655 |             if(all(work(lo:hi,1)>0.0_wp).and.all(work(lo:hi,2)>0.0_wp.or.(old(lo:hi,2)==0.0_wp.and.old2(lo:hi,2)==0.0_wp))) &
+      |                                                                          1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:378:54:
+
+  378 |       if(abs(g1)<=64*epsilon(1.0_wp)*scl.or.m1==m0.or.g1==g0)exit
+      |                                                      1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:378:44:
+
+  378 |       if(abs(g1)<=64*epsilon(1.0_wp)*scl.or.m1==m0.or.g1==g0)exit
+      |                                            1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:278:7:
+
+  278 |     if(theta==0.0_wp.and.present(i).and.this%cfg%N_pipe>0)in_pipe=i<=this%cfg%num_dummy_cells+this%cfg%N_pipe
+      |       1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:3124:37:
+
+ 3124 |           if(all(GL==0.0_wp).and.all(GR==0.0_wp))cycle
+      |                                     1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:3124:17:
+
+ 3124 |           if(all(GL==0.0_wp).and.all(GR==0.0_wp))cycle
+      |                 1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:3226:13:
+
+ 3226 |           if(R(2,l)/=0.0_wp)norm=huge(1.0_wp)
+      |             1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2410:13:
+
+ 2410 |       if(all(u==UL))then
+      |             1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2412:18:
+
+ 2412 |       else if(all(u==UR))then
+      |                  1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2415:15:
+
+ 2415 |         if(all(u==aux_u))lo_of=aux_lo
+      |               1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2592:84:
+
+ 2592 |         if(ic==STEADY_NO_ROOT.and.trim(this%cfg%junction_riser_limit)=='ALPHA0'.and. &
+      |                                                                                    1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2393:9:
+
+ 2393 |       if(gl/=0.0_wp)then
+      |         1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2394:11:
+
+ 2394 |         if(alpha==1.0_wp)return
+      |           1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2397:9:
+
+ 2397 |       if(gg/=0.0_wp)then
+      |         1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2398:11:
+
+ 2398 |         if(alpha==0.0_wp)return
+      |           1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2375:9:
+
+ 2375 |       if(hq==0.0_wp)return
+      |         1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2330:13:
+
+ 2330 |       if(any(wi/=0.0_wp))then
+      |             1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2275:9:
+
+ 2275 |       if(h==0.0_wp)return
+      |         1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2210:9:
+
+ 2210 |       if(z==0.0_wp)return
+      |         1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2094:9:
+
+ 2094 |       if(p1==v(4))return
+      |         1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2133:29:
+
+ 2133 |         if(e0(k)==0.0_wp.and.e1(k)/=0.0_wp)then
+      |                             1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2133:11:
+
+ 2133 |         if(e0(k)==0.0_wp.and.e1(k)/=0.0_wp)then
+      |           1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2136:11:
+
+ 2136 |         if(e0(k)==0.0_wp.or.e0(k)*e1(k)>=0.0_wp)cycle
+      |           1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2057:11:
+
+ 2057 |         if(p1==p0)return
+      |           1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2071:9:
+
+ 2071 |       if(p1==p0)return
+      |         1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:2026:50:
+
+ 2026 |       if(this%cfg%junction_seal_curve_steps>0.and.u(2)==0.0_wp.and.ieee_is_finite(pz))then
+      |                                                  1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:1944:39:
+
+ 1944 |         if(.not.ieee_is_finite(det).or.det==0.0_wp)then
+      |                                       1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:1564:9:
+
+ 1564 |       if(x(2)/=0.0_wp.or..not.(x(1)>0.0_wp))return
+      |         1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:1627:37:
+
+ 1627 |       if(.not.ieee_is_finite(det).or.det==0.0_wp)then
+      |                                     1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:1211:39:
+
+ 1211 |         if(.not.ieee_is_finite(det).or.det==0.0_wp)then
+      |                                       1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:910:9:
+
+  910 |       if(thetaL==0.0_wp.and.thetaR>=0.0_wp)match=left_cell==this%cfg%num_dummy_cells+this%cfg%N_pipe
+      |         1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:917:42:
+
+  917 |     match=match.and.(id_left/=id_right.or.thetaL/=thetaR)
+      |                                          1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:773:9:
+
+  773 |       if(U(2)/=0.0_wp)then
+      |         1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:434:56:
+
+  434 |         if(abs(g1)<=64*epsilon(1.0_wp)*scl.or.m1==m0.or.g1==g0)exit
+      |                                                        1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:434:46:
+
+  434 |         if(abs(g1)<=64*epsilon(1.0_wp)*scl.or.m1==m0.or.g1==g0)exit
+      |                                              1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/module_simulate_pipe_riser.f90:1696:54:
+
+ 1693 |       do k=1,4
+      |              2                                        
+......
+ 1696 |           h=this%cfg%junction_seal_ijac_eps*max(abs(x(k)),merge(0.0_wp,merge(1e-3_wp,1e-2_wp,k==1),k==2))
+      |                                                      1
+Warning: Array reference at (1) out of bounds (4 > 3) in loop beginning at (2) [-Wdo-subscript]
+scr/module_simulate_pipe_riser.f90:1700:14:
+
+ 1693 |       do k=1,4
+      |              2
+......
+ 1700 |           wp_(k)=x(k)+h;wm(k)=x(k)-h
+      |              1
+Warning: Array reference at (1) out of bounds (4 > 3) in loop beginning at (2) [-Wdo-subscript]
+scr/module_simulate_pipe_riser.f90:1700:19:
+
+ 1693 |       do k=1,4
+      |              2     
+......
+ 1700 |           wp_(k)=x(k)+h;wm(k)=x(k)-h
+      |                   1
+Warning: Array reference at (1) out of bounds (4 > 3) in loop beginning at (2) [-Wdo-subscript]
+scr/module_simulate_pipe_riser.f90:1700:27:
+
+ 1693 |       do k=1,4
+      |              2             
+......
+ 1700 |           wp_(k)=x(k)+h;wm(k)=x(k)-h
+      |                           1
+Warning: Array reference at (1) out of bounds (4 > 3) in loop beginning at (2) [-Wdo-subscript]
+scr/module_simulate_pipe_riser.f90:1700:32:
+
+ 1693 |       do k=1,4
+      |              2                  
+......
+ 1700 |           wp_(k)=x(k)+h;wm(k)=x(k)-h
+      |                                1
+Warning: Array reference at (1) out of bounds (4 > 3) in loop beginning at (2) [-Wdo-subscript]
+scr/module_simulate_pipe_riser.f90:1605:54:
+
+ 1603 |       do k=1,4
+      |              2                                        
+ 1604 |         if(k<=3)then
+ 1605 |           h=this%cfg%junction_seal_ijac_eps*max(abs(y(k)),merge(0.0_wp,merge(1e-3_wp,1e-2_wp,k==1),k==2))
+      |                                                      1
+Warning: Array reference at (1) out of bounds (4 > 3) in loop beginning at (2) [-Wdo-subscript]
+scr/module_simulate_pipe_riser.f90:4391:37:
+
+ 4391 |       integer::iN,h,fc,ks,nroot,kb,sa,sb,sm
+      |                                     1
+Warning: Unused variable ‘sa’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:4391:40:
+
+ 4391 |       integer::iN,h,fc,ks,nroot,kb,sa,sb,sm
+      |                                        1
+Warning: Unused variable ‘sb’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:2426:39:
+
+ 2426 |       real(wp)::pip,kin,jsl,jsg,ax(3,3),raw_gas_flux,path_theta,path_theta_right,probe,aprobe,dulo(3)
+      |                                       1
+Warning: Unused variable ‘ax’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:1669:96:
+
+ 1669 |       real(wp)::ul(3),fl(3),ur(3),fr(3),dl(6,4),dr(6,5),wp_(3),wm(3),up(3),fp_(3),um_(3),fm__(3)
+      |                                                                                                1
+Warning: Unused variable ‘fm__’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:1669:81:
+
+ 1669 |       real(wp)::ul(3),fl(3),ur(3),fr(3),dl(6,4),dr(6,5),wp_(3),wm(3),up(3),fp_(3),um_(3),fm__(3)
+      |                                                                                 1
+Warning: Unused variable ‘fp_’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:1669:88:
+
+ 1669 |       real(wp)::ul(3),fl(3),ur(3),fr(3),dl(6,4),dr(6,5),wp_(3),wm(3),up(3),fp_(3),um_(3),fm__(3)
+      |                                                                                        1
+Warning: Unused variable ‘um_’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:1669:74:
+
+ 1669 |       real(wp)::ul(3),fl(3),ur(3),fr(3),dl(6,4),dr(6,5),wp_(3),wm(3),up(3),fp_(3),um_(3),fm__(3)
+      |                                                                          1
+Warning: Unused variable ‘up’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:867:89:
+
+  867 |     real(wp)::vl(6),vr(6),fl(3),fr(3),sl(3),sr(3),al(3,3),ar(3,3),ds(3,3),ab(3,3),aa(3,3),amax
+      |                                                                                         1
+Warning: Unused variable ‘aa’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:869:25:
+
+  869 |     integer::code,k,cp,cm,n_one_sided,id_left,id_right
+      |                         1
+Warning: Unused variable ‘cm’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:869:22:
+
+  869 |     integer::code,k,cp,cm,n_one_sided,id_left,id_right
+      |                      1
+Warning: Unused variable ‘cp’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:867:73:
+
+  867 |     real(wp)::vl(6),vr(6),fl(3),fr(3),sl(3),sr(3),al(3,3),ar(3,3),ds(3,3),ab(3,3),aa(3,3),amax
+      |                                                                         1
+Warning: Unused variable ‘ds’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:868:32:
+
+  868 |     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
+      |                                1
+Warning: Unused variable ‘fm1’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:868:46:
+
+  868 |     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
+      |                                              1
+Warning: Unused variable ‘fm2’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:868:39:
+
+  868 |     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
+      |                                       1
+Warning: Unused variable ‘fp1’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:868:53:
+
+  868 |     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
+      |                                                     1
+Warning: Unused variable ‘fp2’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:868:55:
+
+  868 |     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
+      |                                                       1
+Warning: Unused variable ‘h’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:868:25:
+
+  868 |     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
+      |                         1
+Warning: Unused variable ‘um’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:868:19:
+
+  868 |     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
+      |                   1
+Warning: Unused variable ‘up’ declared at (1) [-Wunused-variable]
+scr/module_simulate_pipe_riser.f90:834:98:
+
+  834 |         dS(3,:)=-grav*sin(theta)*dr-drag*(ff*j*abs(j)*dr+rhom*fr*j*abs(j)*dre+2*rhom*ff*abs(j)*dj)
+      |                                                                                                  ^
+Warning: ‘ff’ may be used uninitialized [-Wmaybe-uninitialized]
+scr/module_simulate_pipe_riser.f90:762:49:
+
+  762 |     real(wp)::alpha,rl,rg,p,ul,ug,rhom,j,mu,re,ff,fr,fe,pip,grav,drag
+      |                                                 ^
+note: ‘ff’ was declared here
+scr/module_simulate_pipe_riser.f90:1364:23:
+
+ 1364 |         if(istat/=0.or.gm>0.0_wp)then
+      |                       ^
+Warning: ‘gm’ may be used uninitialized [-Wmaybe-uninitialized]
+scr/module_simulate_pipe_riser.f90:1266:66:
+
+ 1266 |       real(wp)::q(2),qs(2),o(12),ust(3,3),g0,zlo,zhi,glo,ghi,zm,gm,sfront,l1(3),l2(3),l3(3),rr(3,3),v1(6),v2(6),v3(6)
+      |                                                                  ^
+note: ‘gm’ was declared here
+gfortran -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -Jtmp/release -Itmp/release -Iscr -fopenmp  -Wa,--noexecstack -O2 -c scr/main.f90 -o tmp/release/main.o
+scr/main.f90:622:7:
+
+  622 |     if(target_gl/=nmul)inlet_contract_error=abs(target_gl-nmul)/max(abs(target_gl),abs(nmul))
+      |       1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/main.f90:623:7:
+
+  623 |     if(target_gg/=nmug)inlet_contract_error=max(inlet_contract_error,abs(target_gg-nmug)/max(abs(target_gg),abs(nmug)))
+      |       1
+Warning: Inequality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/main.f90:876:22:
+
+  876 |     if(cfg%mul==0.and.cfg%mug==0)then
+      |                      1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/main.f90:876:7:
+
+  876 |     if(cfg%mul==0.and.cfg%mug==0)then
+      |       1
+Warning: Equality comparison for REAL(8) at (1) [-Wcompare-reals]
+scr/main.f90:78:40:
+
+   78 |   real(wp), allocatable :: u1_lo_file(:)
+      |                                        ^
+Warning: ‘u1_lo_file.dim[0].ubound’ may be used uninitialized [-Wmaybe-uninitialized]
+gfortran -fopenmp -Wl,-z,noexecstack -o bin/prims_f tmp/release/mod_kinds.o tmp/release/mod_rootfinding.o tmp/release/mod_void_helpers.o tmp/release/module_flow_regime.o tmp/release/module_config.o tmp/release/module_lapack_small.o tmp/release/module_chexal_1992.o tmp/release/module_closure_law.o tmp/release/module_find.o tmp/release/module_catenary.o tmp/release/module_steady_state.o tmp/release/module_jacobian.o tmp/release/module_matrix_roe.o tmp/release/module_roe_solver.o tmp/release/module_feed_contracts.o tmp/release/module_boundary_trace.o tmp/release/module_boundary_conditions.o tmp/release/module_solver_utils.o tmp/release/module_time_step.o tmp/release/module_active_set.o tmp/release/module_single_phase.o tmp/release/module_simulate_pipe_riser.o tmp/release/main.o -llapack -lblas

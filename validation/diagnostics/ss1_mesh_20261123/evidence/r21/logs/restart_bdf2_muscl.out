@@ -1,0 +1,5 @@
+PASS restart after step 602 (t = 6.0576200774148383E+01 s): 11 outputs and the final checkpoint identical bit for bit (388 BDF2 steps after the restart)
+PASS restart after step 930 (t = 1.0075092077414888E+02 s): 11 outputs and the final checkpoint identical bit for bit (73 BDF2 steps after the restart)
+PASS refusal (truncated): ERROR STOP restart_file: truncated state
+FAIL refusal (be_reads_bdf2): the incompatible restart file was not refused
+FAIL backward-Euler file read by a BDF2 run (first step 'BE,EVENT')

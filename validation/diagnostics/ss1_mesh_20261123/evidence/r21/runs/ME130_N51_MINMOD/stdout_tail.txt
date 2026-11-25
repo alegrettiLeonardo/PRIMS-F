@@ -1,0 +1,20 @@
+t(s)=     50.8158 step=511 dt(s)=  1.250E-01 Newton=9 rejects=5
+t(s)=     51.6908 step=518 dt(s)=  1.250E-01 Newton=12 rejects=5
+t(s)=     52.1658 step=522 dt(s)=  1.000E-01 Newton=17 rejects=5
+t(s)=     55.8258 step=553 dt(s)=  1.200E-01 Newton=9 rejects=5
+t(s)=     65.9664 step=643 dt(s)=  1.250E-01 Newton=6 rejects=9
+t(s)=     72.9954 step=702 dt(s)=  9.000E-02 Newton=5 rejects=11
+t(s)=     91.5354 step=856 dt(s)=  1.250E-01 Newton=3 rejects=15
+t(s)=    103.4104 step=951 dt(s)=  1.250E-01 Newton=5 rejects=15
+t(s)=    108.0354 step=988 dt(s)=  1.250E-01 Newton=8 rejects=15
+t(s)=    110.4104 step=1007 dt(s)=  1.250E-01 Newton=6 rejects=15
+t(s)=    112.9104 step=1027 dt(s)=  1.250E-01 Newton=5 rejects=15
+t(s)=    116.9104 step=1059 dt(s)=  1.250E-01 Newton=14 rejects=15
+t(s)=    118.6604 step=1073 dt(s)=  1.250E-01 Newton=7 rejects=15
+t(s)=    119.9104 step=1083 dt(s)=  1.250E-01 Newton=8 rejects=15
+t(s)=    120.9104 step=1091 dt(s)=  1.250E-01 Newton=8 rejects=15
+t(s)=    121.5354 step=1096 dt(s)=  1.250E-01 Newton=14 rejects=15
+t(s)=    121.9104 step=1099 dt(s)=  1.250E-01 Newton=25 rejects=15
+t(s)=    126.8424 step=1153 dt(s)=  1.152E-01 Newton=6 rejects=15
+t(s)=    130.0000 step=1180 dt(s)=  9.890E-02 Newton=6 rejects=16
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r21/runs/ME130_N51_MINMOD/results_ME130_N51_MINMOD.dat

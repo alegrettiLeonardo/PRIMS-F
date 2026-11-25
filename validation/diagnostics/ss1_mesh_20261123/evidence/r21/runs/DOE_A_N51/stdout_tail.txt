@@ -1,0 +1,20 @@
+t(s)=    688.8784 step=11054 dt(s)=  6.250E-02 Newton=4 rejects=5
+t(s)=    690.0034 step=11072 dt(s)=  6.250E-02 Newton=5 rejects=5
+t(s)=    692.8159 step=11117 dt(s)=  6.250E-02 Newton=5 rejects=5
+t(s)=    702.9409 step=11279 dt(s)=  6.250E-02 Newton=4 rejects=5
+t(s)=    712.6909 step=11435 dt(s)=  6.250E-02 Newton=4 rejects=5
+t(s)=    728.1909 step=11683 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=    743.7534 step=11932 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=    747.5034 step=11992 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=    749.7534 step=12028 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=    751.6284 step=12058 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=    753.9409 step=12095 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=    758.1284 step=12162 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=    759.9409 step=12191 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=    761.2534 step=12212 dt(s)=  6.250E-02 Newton=4 rejects=5
+t(s)=    762.1284 step=12226 dt(s)=  6.250E-02 Newton=8 rejects=5
+t(s)=    770.9409 step=12367 dt(s)=  6.250E-02 Newton=6 rejects=5
+t(s)=    781.0659 step=12529 dt(s)=  6.250E-02 Newton=5 rejects=5
+t(s)=    794.1284 step=12738 dt(s)=  6.250E-02 Newton=2 rejects=5
+t(s)=    800.0000 step=12832 dt(s)=  5.914E-02 Newton=2 rejects=5
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r21/runs/DOE_A_N51/results_DOE_A_N51.dat

@@ -1,3 +1,35 @@
+## Atualização: BDF2 e MUSCL no solver, DOE de dissipação numérica, EOS de Burr, 25/11/2026 (rodada 21)
+
+Relatório: [PRIMSF_R21_BDF2_MUSCL_NUMERICAL_DISSIPATION_SS1.md](PRIMSF_R21_BDF2_MUSCL_NUMERICAL_DISSIPATION_SS1.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Commits `e741697` (BDF2 + SUBCELL,
+restart formato 3, baseline R20), `72f95ce` (MUSCL), `12686e8` (auditorias de Jacobiano em instantes/quádrupla,
+status 6201/6202/6204, ferramentas, `check_restart_bdf2.sh`, `R20_SS1_BASELINE.json`) e o commit de relatório/evidências que segue
+`12686e8`. Binário final `prims_f_r21h` (d624b6be…); campanhas com `prims_f_r21e` (4aa49936…). r21b e r21d não usar.
+
+- **BDF2 com SUBCELL** (`time_scheme='BDF2'` + `bdf2_admissibility='HISTORY'`): malha fixa ⇒ GCL trivial, história
+  conservativa; recuo para Euler quando (1+g)U^n − gU^{n−1} < 0 (log `bdf2_history.csv`). Ordem 2 em G1/G2 (Cauchy
+  4,0), G3 (cruzamentos da frente do riser) sem ordem identificável. Restart formato 3 com histórico, bit a bit.
+- **MUSCL** (`spatial_reconstruction='MUSCL'`, `muscl_limiter` MINMOD/VANLEER/MC): conservativas, incrementos em
+  razão (positivo em ponto flutuante), Jacobiano exato pentadiagonal (KL=KU=8). Faces da junção/frentes em 1ª
+  ordem; unilateral só nos contornos (junto à junção estagnou o Newton). Não bem balanceado no contorno (transiente).
+- **DOE 2² N51, Δt 0,0625, 800 s**: 8 ciclos estabelecidos em A/B/C/D. Período 71,69/72,97/72,50/73,61 s;
+  E_t = +1,20 s, E_h = +0,73 s, E_th = −0,08 s (aditivos). Refino: Euler ordem 1,16 (Richardson 72,32 s); BDF2 converge
+  por cima; MUSCL N51→N101 +0,03 s (1ª ordem +0,39 s). T∞ ≈ 73,2 ± 0,2 s: erro da linha de base ≈ −1,5 s.
+- **Jacobiano (P0.5)**: colunas da junção e da frente do riser corretas (diferença ∝ 1/h é ruído da referência);
+  MUSCL correto (passo maior que ΔU entre células atravessa o limitador); U2 evanescente correto em precisão
+  quádrupla (≤ 5,3e-13; `r21_quad_build.sh`, `wp = real128`).
+- **Burr**: linha de base usa gás barotrópico C_g = 343 m/s (ρ_g 28,5 % menor que o isotérmico de Burr); junção T1
+  conservativa (|Δp| ≤ 356 Pa ≠ continuidade de p de Burr). Com `gas_eos='ISOTHERMAL'` (Burr): 77,19 s, 0,203 bar,
+  2,68 m (+5,5 s; perto do modelo BBN2010 80,4/0,22/2,92). Linha de base não alterada: decisão do usuário.
+- **Limites de robustez com baixa dissipação**: BDF2 Δt 0,125 → 9623 (ponte líquida φ = 8,9e-5, 1623); BDF2 Δt
+  0,015625 → 6200 (selo intermitente); N101 BDF2 → 3133 (refluxo na saída após blowdown); N101 BDF2+MUSCL → 6204
+  (frente do riser sem decomposição na célula 93).
+- **Pitfalls**: ID de corrida > 32 caracteres ⇒ preflight aborta (regime truncado); nunca editar um script bash em
+  execução (lê incrementalmente); build quádrupla recusa palavra baixa DELTA (`r21_u_to_quad.py`); `job20.sh` não
+  sobrepõe opção congelada.
+- **Próximos passos**: contorno de saída em refluxo; frente do riser sem decomposição; decisão sobre a EOS da linha
+  de base; N101 com BDF2/MUSCL; limitadores no ciclo estabelecido; fluxo de gás ∝ U2.
+
 ## Atualização: restart nativo com frentes, saída e dissolução da frente do riser, balanço global, 25/11/2026 (rodada 20)
 
 Relatório: [PRIMSF_R20_SUBCELL_RESTART_BDF2_MUSCL_SS1_QUALIFICATION.md](PRIMSF_R20_SUBCELL_RESTART_BDF2_MUSCL_SS1_QUALIFICATION.md).

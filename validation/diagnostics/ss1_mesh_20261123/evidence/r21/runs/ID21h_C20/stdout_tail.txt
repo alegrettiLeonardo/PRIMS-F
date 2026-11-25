@@ -1,0 +1,20 @@
+[INIT] conservative initial state read from /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r13/p13/U_BEN_N51_dp250.txt
+t(s)=      0.0010 step=1 dt(s)=  1.000E-03 Newton=3 rejects=0
+t(s)=      0.5039 step=29 dt(s)=  3.975E-02 Newton=10 rejects=1
+t(s)=      1.5136 step=50 dt(s)=  6.250E-02 Newton=5 rejects=2
+t(s)=      2.4666 step=68 dt(s)=  5.400E-02 Newton=17 rejects=3
+t(s)=      3.3246 step=82 dt(s)=  6.250E-02 Newton=12 rejects=3
+t(s)=      3.9371 step=92 dt(s)=  5.000E-02 Newton=8 rejects=3
+t(s)=      4.5871 step=105 dt(s)=  5.000E-02 Newton=12 rejects=3
+t(s)=      5.5371 step=124 dt(s)=  5.000E-02 Newton=12 rejects=3
+t(s)=      6.7971 step=149 dt(s)=  6.000E-02 Newton=10 rejects=3
+t(s)=      8.1771 step=172 dt(s)=  6.000E-02 Newton=10 rejects=3
+t(s)=      9.7371 step=198 dt(s)=  6.000E-02 Newton=9 rejects=3
+t(s)=     11.2946 step=223 dt(s)=  6.250E-02 Newton=7 rejects=3
+t(s)=     12.8571 step=248 dt(s)=  6.250E-02 Newton=17 rejects=3
+t(s)=     13.5446 step=259 dt(s)=  6.250E-02 Newton=12 rejects=3
+t(s)=     15.2946 step=287 dt(s)=  6.250E-02 Newton=4 rejects=3
+t(s)=     17.9196 step=329 dt(s)=  6.250E-02 Newton=6 rejects=3
+t(s)=     19.6696 step=357 dt(s)=  6.250E-02 Newton=11 rejects=3
+t(s)=     20.0000 step=363 dt(s)=  1.787E-02 Newton=3 rejects=3
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r21/runs/ID21h_C20/results_ID21h_C20.dat

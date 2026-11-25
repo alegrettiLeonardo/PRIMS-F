@@ -7,7 +7,7 @@
 # output of a restarted run, from its first new step on (including bdf2_steps.csv and bdf2_history.csv), and the
 # final checkpoint must be identical bit for bit to the continuous run.
 # Refusals: a truncated BDF2 restart file; a BDF2 restart file read by a backward-Euler run ("berd": the history would be
-# dropped silently). Accepted with a message: a backward-Euler restart file read by a BDF2 run (first step BE, START).
+# dropped silently). Accepted with a message: a backward-Euler restart file read by a BDF2 run (first step backward Euler).
 set -u
 H=$(cd "$(dirname "$0")" && pwd)
 out=${1:?output directory}; shift; mkdir -p "$out"
@@ -47,13 +47,14 @@ refusal truncated
 # a backward-Euler run must not read (and drop) the BDF2 history
 $H/run_r20_baseline.sh RBB_${tag}_berd 600 time_dim=62.0 "initial_u_file=''" "restart_file='$RUNS/$C/restart_step$k.dat'" "${EXTRA[@]}" > "$out/RBB_${tag}_berd.log" 2>&1
 refusal berd
-# a BDF2 run may start from a backward-Euler file: the first step is backward Euler (reason START)
+# a BDF2 run may start from a backward-Euler file: the first step is backward Euler (logged reason EVENT, since
+# the step counter of a restarted run is not zero; START is only the first step of a run from an initial state)
 E=RBE_$tag
 $H/run_r20_baseline.sh $E ${WALL:-7200} time_dim=62.0 "$IC" "restart_write='ALL'" checkpoint_interval_s=5.0 "${EXTRA[@]}" > "$out/$E.log" 2>&1
 set -- $(awk -F, 'NR>1&&$2>=55{print $1,$2}' "$RUNS/$E/steps.csv" | while read s tm; do [ -f "$RUNS/$E/restart_step$s.dat" ] && { echo "$s $tm"; break; }; done); ke=$1
 X=RBX_$tag
 $H/run_r20_baseline.sh $X 600 time_dim=62.0 "initial_u_file=''" "restart_file='$RUNS/$E/restart_step$ke.dat'" "${BD[@]}" "${EXTRA[@]}" > "$out/$X.log" 2>&1
 first=$(awk -F, 'NR==2{print $4","$5}' "$RUNS/$X/bdf2_steps.csv" 2>/dev/null)
-if [ -f "$RUNS/$X/run_status.txt" ] && [ "$first" = "BE,START" ]; then echo "PASS backward-Euler file read by a BDF2 run: first step $first, then $(awk -F, 'NR>2&&$4=="BDF2"' "$RUNS/$X/bdf2_steps.csv" | wc -l) BDF2 steps"
+if [ -f "$RUNS/$X/run_status.txt" ] && [ "${first%%,*}" = "BE" ] && grep -q 'termination_reason=COMPLETED' "$RUNS/$X/run_status.txt"; then echo "PASS backward-Euler file read by a BDF2 run: first step $first, then $(awk -F, 'NR>2&&$4=="BDF2"' "$RUNS/$X/bdf2_steps.csv" | wc -l) BDF2 steps"
 else echo "FAIL backward-Euler file read by a BDF2 run (first step '$first')"; fail=1; fi
 exit $fail

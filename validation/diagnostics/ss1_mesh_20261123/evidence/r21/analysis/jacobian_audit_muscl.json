@@ -1,0 +1,1512 @@
+{
+ "jac_muscl_N51_step350.csv": {
+  "step": 351,
+  "time_s": 41.181852759837476,
+  "columns": 306,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 49,
+    "consistent": 42,
+    "max_relative_difference": 0.700218802,
+    "max_abs_difference": 71.1365432,
+    "max_reference_error": 9.1698987,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 48,
+     "U": 0.440249479,
+     "abs_difference": 64.6920843,
+     "reference_error": 6.39534782
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 4.22930768e-09,
+    "max_abs_difference": 0.000141057768,
+    "max_reference_error": 0.62813449,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 48,
+     "U": 0.00142440873,
+     "abs_difference": 0.000141057768,
+     "reference_error": 0.627843182
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 0.00118476339,
+    "max_abs_difference": 0.0308621985,
+    "max_reference_error": 0.0541177701,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 48,
+     "U": 1.00300574,
+     "abs_difference": 0.0308621985,
+     "reference_error": 0.0541177701
+    }
+   },
+   "riser regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 3.89458033e-11,
+    "max_abs_difference": 1.1490647e-07,
+    "max_reference_error": 0.00636313988,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 55,
+     "U": 0.840800367,
+     "abs_difference": 5.50151071e-08,
+     "reference_error": 7.5954574e-05
+    }
+   },
+   "riser regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 1.65292327e-10,
+    "max_abs_difference": 0.000230350066,
+    "max_reference_error": 0.00166787467,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 56,
+     "U": 0.000390583061,
+     "abs_difference": 9.1882197e-05,
+     "reference_error": 0.00109636202
+    }
+   },
+   "riser regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 9.82939798e-10,
+    "max_abs_difference": 2.02330046e-08,
+    "max_reference_error": 3.87060022e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 62,
+     "U": 1.07714693,
+     "abs_difference": 2.02330046e-08,
+     "reference_error": 7.44967631e-07
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.15763847e-06,
+    "max_abs_difference": 0.000159114342,
+    "max_reference_error": 4.77174005e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 0.440246799,
+     "abs_difference": 0.000159114342,
+     "reference_error": 4.77174005e-05
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.17992025e-07,
+    "max_abs_difference": 0.0561206883,
+    "max_reference_error": 0.516082143,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 0.00045596342,
+     "abs_difference": 0.0561206883,
+     "reference_error": 0.000625410893
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 3.25714459e-06,
+    "max_abs_difference": 0.000376824472,
+    "max_reference_error": 0.0172726863,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 1.00312281,
+     "abs_difference": 0.000376824472,
+     "reference_error": 0.0172726863
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 0.395040036,
+    "max_abs_difference": 35.5238261,
+    "max_reference_error": 4.3430913,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.440200265,
+     "abs_difference": 35.5238261,
+     "reference_error": 4.3430913
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 4.34376375e-10,
+    "max_abs_difference": 0.000119806733,
+    "max_reference_error": 0.157454958,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.00139862778,
+     "abs_difference": 1.27452549e-05,
+     "reference_error": 0.157454958
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.69053131e-10,
+    "max_abs_difference": 4.20821067e-09,
+    "max_reference_error": 2.85181824e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 102,
+     "U": 1.43420572,
+     "abs_difference": 4.20821067e-09,
+     "reference_error": 3.17072602e-08
+    }
+   }
+  },
+  "inconsistent_columns": [
+   {
+    "cell": 48,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440249479,
+    "relative_difference": 0.700218802,
+    "abs_difference": 64.6920843,
+    "reference_error": 6.39534782,
+    "max_abs_assembled": 60.3727342
+   },
+   {
+    "cell": 9,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440190134,
+    "relative_difference": 0.687884653,
+    "abs_difference": 71.1365432,
+    "reference_error": 2.61987019,
+    "max_abs_assembled": 59.7803244
+   },
+   {
+    "cell": 7,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440190141,
+    "relative_difference": 0.364658565,
+    "abs_difference": 70.3429841,
+    "reference_error": 3.13244941,
+    "max_abs_assembled": 192.900951
+   },
+   {
+    "cell": 47,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440249178,
+    "relative_difference": 0.343901361,
+    "abs_difference": 53.4714727,
+    "reference_error": 3.95608141,
+    "max_abs_assembled": 155.484912
+   },
+   {
+    "cell": 8,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440189915,
+    "relative_difference": 0.296984987,
+    "abs_difference": 47.8966628,
+    "reference_error": 2.03480531,
+    "max_abs_assembled": 161.276377
+   },
+   {
+    "cell": 46,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440248692,
+    "relative_difference": 0.146485499,
+    "abs_difference": 19.7649597,
+    "reference_error": 1.79779513,
+    "max_abs_assembled": 134.927757
+   },
+   {
+    "cell": 45,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440248173,
+    "relative_difference": 0.143311729,
+    "abs_difference": 19.4026954,
+    "reference_error": 1.91511387,
+    "max_abs_assembled": 135.388049
+   }
+  ]
+ },
+ "jac_muscl_N51_step533.csv": {
+  "step": 534,
+  "time_s": 63.435852759837495,
+  "columns": 306,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 47,
+    "consistent": 41,
+    "max_relative_difference": 0.982632648,
+    "max_abs_difference": 104.228522,
+    "max_reference_error": 7.14582745,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 37,
+     "U": 0.440299355,
+     "abs_difference": 104.228522,
+     "reference_error": 2.83610862
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 47,
+    "consistent": 47,
+    "max_relative_difference": 2.03813907e-09,
+    "max_abs_difference": 6.26573383e-05,
+    "max_reference_error": 0.402331155,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 2,
+     "U": 0.00141070544,
+     "abs_difference": 5.94827688e-05,
+     "reference_error": 0.40188079
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 47,
+    "consistent": 47,
+    "max_relative_difference": 0.000154529823,
+    "max_abs_difference": 0.00361387779,
+    "max_reference_error": 0.0816804932,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 6,
+     "U": 1.00059476,
+     "abs_difference": 0.00361387779,
+     "reference_error": 0.0816804932
+    }
+   },
+   "riser regular / U1": {
+    "columns": 49,
+    "consistent": 34,
+    "max_relative_difference": 0.474068714,
+    "max_abs_difference": 1026324.59,
+    "max_reference_error": 118110.2,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 53,
+     "U": 1.00009004,
+     "abs_difference": 1026324.59,
+     "reference_error": 8756.22277
+    }
+   },
+   "riser regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 0.00122074608,
+    "max_abs_difference": 1848913.27,
+    "max_reference_error": 1259846.23,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 53,
+     "U": 1.62682374e-19,
+     "abs_difference": 1848913.27,
+     "reference_error": 931769.353
+    }
+   },
+   "riser regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 3.18744967e-05,
+    "max_abs_difference": 0.0177127902,
+    "max_reference_error": 0.962016782,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 68,
+     "U": 0.838010365,
+     "abs_difference": 0.0177127902,
+     "reference_error": 0.962016782
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.23791203e-07,
+    "max_abs_difference": 2.61389773e-05,
+    "max_reference_error": 3.14382044e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 49,
+     "U": 0.531393071,
+     "abs_difference": 2.61389773e-05,
+     "reference_error": 3.14382044e-06
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 3.01806701e-07,
+    "max_abs_difference": 0.00861618158,
+    "max_reference_error": 0.000788769574,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 49,
+     "U": 0.00120590335,
+     "abs_difference": 0.00861618158,
+     "reference_error": 0.000788769574
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 5.57831089e-08,
+    "max_abs_difference": 2.72149285e-05,
+    "max_reference_error": 1.73317443e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 49,
+     "U": 0.972234571,
+     "abs_difference": 2.72149285e-05,
+     "reference_error": 1.73317443e-06
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 1,
+    "consistent": 0,
+    "max_relative_difference": 0.439732385,
+    "max_abs_difference": 878811.227,
+    "max_reference_error": 6150.4683,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 1.00009014,
+     "abs_difference": 878811.227,
+     "reference_error": 6150.4683
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.00949783,
+    "max_abs_difference": 41468639800.0,
+    "max_reference_error": 23620128000.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 2.21404157e-21,
+     "abs_difference": 41468639800.0,
+     "reference_error": 23620128000.0
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 4.98602702e-08,
+    "max_abs_difference": 3.33994671e-05,
+    "max_reference_error": 0.0278042291,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 0.839175508,
+     "abs_difference": 3.33994671e-05,
+     "reference_error": 0.0278042291
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 0.000265735765,
+    "max_abs_difference": 0.0225975802,
+    "max_reference_error": 0.357422332,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.440226112,
+     "abs_difference": 0.0225975802,
+     "reference_error": 0.357422332
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 6.73282238e-10,
+    "max_abs_difference": 3.24588036e-05,
+    "max_reference_error": 0.181181412,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.00140986481,
+     "abs_difference": 1.99062779e-05,
+     "reference_error": 0.181181412
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 2.96144445e-10,
+    "max_abs_difference": 5.02456032e-09,
+    "max_reference_error": 5.31276348e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 1.00113014,
+     "abs_difference": 5.02456032e-09,
+     "reference_error": 5.31276348e-06
+    }
+   },
+   "l\u00edquido a jusante da frente / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 3.01054449e-11,
+    "max_abs_difference": 3.23934946e-05,
+    "max_reference_error": 1.52032978e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 1.0000901,
+     "abs_difference": 3.23934946e-05,
+     "reference_error": 1.52032978e-05
+    }
+   },
+   "l\u00edquido a jusante da frente / U2": {
+    "columns": 0,
+    "consistent": 0,
+    "max_relative_difference": 0.0,
+    "max_abs_difference": 0.0,
+    "max_reference_error": 0.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 2,
+    "failed": 0,
+    "worst": null
+   },
+   "l\u00edquido a jusante da frente / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 3.62663082e-09,
+    "max_abs_difference": 1.38104929e-06,
+    "max_reference_error": 6.04928725e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 0.839439735,
+     "abs_difference": 1.38104929e-06,
+     "reference_error": 6.04928725e-07
+    }
+   }
+  },
+  "inconsistent_columns": [
+   {
+    "cell": 37,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440299355,
+    "relative_difference": 0.982632648,
+    "abs_difference": 104.228522,
+    "reference_error": 2.83610862,
+    "max_abs_assembled": 75.9867142
+   },
+   {
+    "cell": 20,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440339444,
+    "relative_difference": 0.664162634,
+    "abs_difference": 73.5037126,
+    "reference_error": 4.43047262,
+    "max_abs_assembled": 67.7942337
+   },
+   {
+    "cell": 53,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00009004,
+    "relative_difference": 0.474068714,
+    "abs_difference": 1026324.59,
+    "reference_error": 8756.22277,
+    "max_abs_assembled": 2164927.91
+   },
+   {
+    "cell": 36,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440299262,
+    "relative_difference": 0.471128174,
+    "abs_difference": 70.4516247,
+    "reference_error": 2.53529613,
+    "max_abs_assembled": 149.538127
+   },
+   {
+    "cell": 52,
+    "component": "U1",
+    "kind": "vizinha da jun\u00e7\u00e3o",
+    "U": 1.00009014,
+    "relative_difference": 0.439732385,
+    "abs_difference": 878811.227,
+    "reference_error": 6150.4683,
+    "max_abs_assembled": 1998513.77
+   },
+   {
+    "cell": 54,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008986,
+    "relative_difference": 0.410465394,
+    "abs_difference": 804858.637,
+    "reference_error": 11125.9891,
+    "max_abs_assembled": 1960844.08
+   },
+   {
+    "cell": 38,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440299944,
+    "relative_difference": 0.404917128,
+    "abs_difference": 39.8520362,
+    "reference_error": 3.77916961,
+    "max_abs_assembled": 70.2360551
+   },
+   {
+    "cell": 55,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.0000896,
+    "relative_difference": 0.370286013,
+    "abs_difference": 689032.197,
+    "reference_error": 13258.4158,
+    "max_abs_assembled": 1860810.76
+   },
+   {
+    "cell": 56,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008926,
+    "relative_difference": 0.341268922,
+    "abs_difference": 614422.799,
+    "reference_error": 15160.6935,
+    "max_abs_assembled": 1800406.54
+   },
+   {
+    "cell": 57,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008885,
+    "relative_difference": 0.318848267,
+    "abs_difference": 561094.397,
+    "reference_error": 16846.3526,
+    "max_abs_assembled": 1759753.64
+   },
+   {
+    "cell": 19,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.44033976,
+    "relative_difference": 0.30362542,
+    "abs_difference": 46.7833255,
+    "reference_error": 3.656748,
+    "max_abs_assembled": 154.082374
+   },
+   {
+    "cell": 58,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008837,
+    "relative_difference": 0.300875689,
+    "abs_difference": 520696.623,
+    "reference_error": 18333.4516,
+    "max_abs_assembled": 1730603.84
+   },
+   {
+    "cell": 59,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008783,
+    "relative_difference": 0.286177287,
+    "abs_difference": 489055.077,
+    "reference_error": 19643.9661,
+    "max_abs_assembled": 1708923.45
+   },
+   {
+    "cell": 35,
+    "component": "U1",
+    "kind": "oleoduto regular",
+    "U": 0.440299681,
+    "relative_difference": 0.28290437,
+    "abs_difference": 49.2103203,
+    "reference_error": 3.58569696,
+    "max_abs_assembled": 173.946837
+   },
+   {
+    "cell": 60,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008723,
+    "relative_difference": 0.27406132,
+    "abs_difference": 463881.074,
+    "reference_error": 20805.8724,
+    "max_abs_assembled": 1692617.82
+   },
+   {
+    "cell": 61,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008659,
+    "relative_difference": 0.264156633,
+    "abs_difference": 443999.529,
+    "reference_error": 21861.0867,
+    "max_abs_assembled": 1680819.16
+   },
+   {
+    "cell": 67,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008171,
+    "relative_difference": 0.263394241,
+    "abs_difference": 499303.031,
+    "reference_error": 42025.9297,
+    "max_abs_assembled": 1895649.01
+   },
+   {
+    "cell": 66,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008271,
+    "relative_difference": 0.259993285,
+    "abs_difference": 465665.145,
+    "reference_error": 33222.7588,
+    "max_abs_assembled": 1791066.05
+   },
+   {
+    "cell": 62,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.0000859,
+    "relative_difference": 0.256418869,
+    "abs_difference": 429224.043,
+    "reference_error": 22885.7933,
+    "max_abs_assembled": 1673917.54
+   },
+   {
+    "cell": 65,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008359,
+    "relative_difference": 0.252857461,
+    "abs_difference": 435487.724,
+    "reference_error": 28317.4164,
+    "max_abs_assembled": 1722265.67
+   },
+   {
+    "cell": 63,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.00008517,
+    "relative_difference": 0.251256594,
+    "abs_difference": 420655.797,
+    "reference_error": 24035.3885,
+    "max_abs_assembled": 1674207.99
+   },
+   {
+    "cell": 64,
+    "component": "U1",
+    "kind": "riser regular",
+    "U": 1.0000844,
+    "relative_difference": 0.249666923,
+    "abs_difference": 421218.249,
+    "reference_error": 25632.9279,
+    "max_abs_assembled": 1687120.76
+   }
+  ]
+ },
+ "jac_muscl_N51_step831.csv": {
+  "step": 832,
+  "time_s": 99.741352759838,
+  "columns": 306,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 0.268033968,
+    "max_abs_difference": 44.9728008,
+    "max_reference_error": 6.16611296,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 2,
+     "U": 0.440242439,
+     "abs_difference": 44.9728008,
+     "reference_error": 6.16611296
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 2.27969595e-09,
+    "max_abs_difference": 7.42316479e-05,
+    "max_reference_error": 0.448890606,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 50,
+     "U": 0.0014548196,
+     "abs_difference": 7.35319409e-05,
+     "reference_error": 0.448890606
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 0.0392218646,
+    "max_abs_difference": 1.03023174,
+    "max_reference_error": 0.919061429,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 2,
+     "U": 1.00073381,
+     "abs_difference": 1.03023174,
+     "reference_error": 0.864715655
+    }
+   },
+   "riser regular / U1": {
+    "columns": 11,
+    "consistent": 11,
+    "max_relative_difference": 9.54090074e-09,
+    "max_abs_difference": 5.24524157e-05,
+    "max_reference_error": 0.144032035,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 63,
+     "U": 0.949929865,
+     "abs_difference": 3.81515406e-05,
+     "reference_error": 0.106640494
+    }
+   },
+   "riser regular / U2": {
+    "columns": 11,
+    "consistent": 11,
+    "max_relative_difference": 1.22592442e-10,
+    "max_abs_difference": 0.0002508529,
+    "max_reference_error": 0.0506072872,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 60,
+     "U": 0.000130213373,
+     "abs_difference": 0.0002508529,
+     "reference_error": 0.0212959036
+    }
+   },
+   "riser regular / U3": {
+    "columns": 11,
+    "consistent": 11,
+    "max_relative_difference": 7.31359772e-08,
+    "max_abs_difference": 1.5989783e-06,
+    "max_reference_error": 0.00278620069,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 61,
+     "U": 1.02832117,
+     "abs_difference": 1.5989783e-06,
+     "reference_error": 0.00278620069
+    }
+   },
+   "c\u00e9lula da frente do riser / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 4.00776077e-07,
+    "max_abs_difference": 0.00373944673,
+    "max_reference_error": 0.00100315691,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 64,
+     "U": 0.985259307,
+     "abs_difference": 0.00373944673,
+     "reference_error": 0.00100315691
+    }
+   },
+   "c\u00e9lula da frente do riser / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.10044891e-07,
+    "max_abs_difference": 0.415350295,
+    "max_reference_error": 0.000558155686,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 64,
+     "U": 3.73418877e-05,
+     "abs_difference": 0.415350295,
+     "reference_error": 0.000558155686
+    }
+   },
+   "c\u00e9lula da frente do riser / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 6.96098749e-08,
+    "max_abs_difference": 2.83685193e-05,
+    "max_reference_error": 7.09878547e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 64,
+     "U": 1.12345016,
+     "abs_difference": 2.83685193e-05,
+     "reference_error": 7.09878547e-06
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.96093963e-06,
+    "max_abs_difference": 0.000239182945,
+    "max_reference_error": 0.000234095094,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 0.440292633,
+     "abs_difference": 0.000239182945,
+     "reference_error": 5.6637804e-05
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 4.9063855e-08,
+    "max_abs_difference": 0.0562113447,
+    "max_reference_error": 0.398240218,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 0.000188671282,
+     "abs_difference": 0.0562113447,
+     "reference_error": 0.000497116707
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 8.31484198e-07,
+    "max_abs_difference": 0.00010597797,
+    "max_reference_error": 9.70073351e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 1.00122795,
+     "abs_difference": 0.00010597797,
+     "reference_error": 9.70073351e-06
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 0.000732284458,
+    "max_abs_difference": 0.0746583143,
+    "max_reference_error": 1.13573679,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.440239054,
+     "abs_difference": 0.0746583143,
+     "reference_error": 1.13573679
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 4.55596984e-10,
+    "max_abs_difference": 1.34203547e-05,
+    "max_reference_error": 0.171577948,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.00142579379,
+     "abs_difference": 1.34203547e-05,
+     "reference_error": 0.171577948
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 9.62978702e-11,
+    "max_abs_difference": 1.64011382e-09,
+    "max_reference_error": 2.627139e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 1.00116223,
+     "abs_difference": 1.64011382e-09,
+     "reference_error": 2.627139e-07
+    }
+   },
+   "riser acima da frente / U1": {
+    "columns": 38,
+    "consistent": 0,
+    "max_relative_difference": 0.443223534,
+    "max_abs_difference": 873309.277,
+    "max_reference_error": 29903.3619,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 101,
+     "U": 1.00004926,
+     "abs_difference": 873309.277,
+     "reference_error": 29876.4817
+    }
+   },
+   "riser acima da frente / U2": {
+    "columns": 38,
+    "consistent": 35,
+    "max_relative_difference": 1.2391355,
+    "max_abs_difference": 2209494500.0,
+    "max_reference_error": 570340767.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 85,
+     "U": 4.25054679e-22,
+     "abs_difference": 2209494500.0,
+     "reference_error": 445773384.0
+    }
+   },
+   "riser acima da frente / U3": {
+    "columns": 38,
+    "consistent": 36,
+    "max_relative_difference": 0.184612932,
+    "max_abs_difference": 122.075162,
+    "max_reference_error": 35.3719173,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 100,
+     "U": 1.15543602,
+     "abs_difference": 122.074378,
+     "reference_error": 9.51801015
+    }
+   }
+  },
+  "inconsistent_columns": [
+   {
+    "cell": 75,
+    "component": "U2",
+    "kind": "riser acima da frente",
+    "U": 1.02436509e-21,
+    "relative_difference": 1.17310088,
+    "abs_difference": 1084949520.0,
+    "reference_error": 36994244.5,
+    "max_abs_assembled": 876210676.0
+   },
+   {
+    "cell": 76,
+    "component": "U2",
+    "kind": "riser acima da frente",
+    "U": 1.03007389e-21,
+    "relative_difference": 0.886812702,
+    "abs_difference": 1152961360.0,
+    "reference_error": 73578435.3,
+    "max_abs_assembled": 1300118230.0
+   },
+   {
+    "cell": 79,
+    "component": "U2",
+    "kind": "riser acima da frente",
+    "U": 6.73342308e-22,
+    "relative_difference": 0.608755192,
+    "abs_difference": 744330895.0,
+    "reference_error": 28139931.3,
+    "max_abs_assembled": 1222709730.0
+   },
+   {
+    "cell": 101,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00004926,
+    "relative_difference": 0.443223534,
+    "abs_difference": 873309.277,
+    "reference_error": 29876.4817,
+    "max_abs_assembled": 1970358.54
+   },
+   {
+    "cell": 102,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00004874,
+    "relative_difference": 0.362288454,
+    "abs_difference": 735722.54,
+    "reference_error": 29155.8537,
+    "max_abs_assembled": 2030764.53
+   },
+   {
+    "cell": 66,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00008411,
+    "relative_difference": 0.230737273,
+    "abs_difference": 379003.469,
+    "reference_error": 25314.4283,
+    "max_abs_assembled": 1642575.84
+   },
+   {
+    "cell": 65,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00008493,
+    "relative_difference": 0.226987278,
+    "abs_difference": 369847.592,
+    "reference_error": 24792.2259,
+    "max_abs_assembled": 1629375.86
+   },
+   {
+    "cell": 67,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00008326,
+    "relative_difference": 0.2267495,
+    "abs_difference": 371581.786,
+    "reference_error": 25775.8668,
+    "max_abs_assembled": 1638732.55
+   },
+   {
+    "cell": 68,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.0000824,
+    "relative_difference": 0.223288512,
+    "abs_difference": 365192.225,
+    "reference_error": 26184.7103,
+    "max_abs_assembled": 1635517.3
+   },
+   {
+    "cell": 69,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00008151,
+    "relative_difference": 0.220272401,
+    "abs_difference": 359663.371,
+    "reference_error": 26547.9667,
+    "max_abs_assembled": 1632811.78
+   },
+   {
+    "cell": 70,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00008061,
+    "relative_difference": 0.217633409,
+    "abs_difference": 354856.198,
+    "reference_error": 26871.6386,
+    "max_abs_assembled": 1630522.63
+   },
+   {
+    "cell": 71,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.0000797,
+    "relative_difference": 0.215315313,
+    "abs_difference": 350657.267,
+    "reference_error": 27160.865,
+    "max_abs_assembled": 1628575.61
+   },
+   {
+    "cell": 72,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00007877,
+    "relative_difference": 0.213271306,
+    "abs_difference": 346973.503,
+    "reference_error": 27420.0473,
+    "max_abs_assembled": 1626911.33
+   },
+   {
+    "cell": 73,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00007783,
+    "relative_difference": 0.211462296,
+    "abs_difference": 343728.147,
+    "reference_error": 27652.958,
+    "max_abs_assembled": 1625481.96
+   },
+   {
+    "cell": 74,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00007688,
+    "relative_difference": 0.209855522,
+    "abs_difference": 340857.575,
+    "reference_error": 27862.8359,
+    "max_abs_assembled": 1624248.77
+   },
+   {
+    "cell": 75,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00007591,
+    "relative_difference": 0.20842344,
+    "abs_difference": 338308.808,
+    "reference_error": 28052.4665,
+    "max_abs_assembled": 1623180.23
+   },
+   {
+    "cell": 76,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00007494,
+    "relative_difference": 0.207142805,
+    "abs_difference": 336037.525,
+    "reference_error": 28224.2498,
+    "max_abs_assembled": 1622250.53
+   },
+   {
+    "cell": 77,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00007397,
+    "relative_difference": 0.205993936,
+    "abs_difference": 334006.481,
+    "reference_error": 28380.2593,
+    "max_abs_assembled": 1621438.42
+   },
+   {
+    "cell": 78,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00007298,
+    "relative_difference": 0.204960108,
+    "abs_difference": 332184.249,
+    "reference_error": 28522.2897,
+    "max_abs_assembled": 1620726.35
+   },
+   {
+    "cell": 79,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00007199,
+    "relative_difference": 0.204027063,
+    "abs_difference": 330544.195,
+    "reference_error": 28651.899,
+    "max_abs_assembled": 1620099.76
+   },
+   {
+    "cell": 80,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00007099,
+    "relative_difference": 0.203182596,
+    "abs_difference": 329063.658,
+    "reference_error": 28770.4427,
+    "max_abs_assembled": 1619546.48
+   },
+   {
+    "cell": 81,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00006999,
+    "relative_difference": 0.202416233,
+    "abs_difference": 327723.282,
+    "reference_error": 28879.1034,
+    "max_abs_assembled": 1619056.32
+   },
+   {
+    "cell": 82,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00006898,
+    "relative_difference": 0.201718949,
+    "abs_difference": 326506.472,
+    "reference_error": 28978.9152,
+    "max_abs_assembled": 1618620.73
+   },
+   {
+    "cell": 83,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00006797,
+    "relative_difference": 0.201082945,
+    "abs_difference": 325398.946,
+    "reference_error": 29070.7852,
+    "max_abs_assembled": 1618232.45
+   },
+   {
+    "cell": 84,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00006696,
+    "relative_difference": 0.200501458,
+    "abs_difference": 324388.371,
+    "reference_error": 29155.5104,
+    "max_abs_assembled": 1617885.35
+   },
+   {
+    "cell": 85,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00006594,
+    "relative_difference": 0.199968606,
+    "abs_difference": 323464.061,
+    "reference_error": 29233.7935,
+    "max_abs_assembled": 1617574.22
+   },
+   {
+    "cell": 86,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00006491,
+    "relative_difference": 0.199479259,
+    "abs_difference": 322616.725,
+    "reference_error": 29306.2549,
+    "max_abs_assembled": 1617294.58
+   },
+   {
+    "cell": 87,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00006389,
+    "relative_difference": 0.199028929,
+    "abs_difference": 321838.26,
+    "reference_error": 29373.4444,
+    "max_abs_assembled": 1617042.62
+   },
+   {
+    "cell": 88,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00006286,
+    "relative_difference": 0.198613675,
+    "abs_difference": 321121.578,
+    "reference_error": 29435.8495,
+    "max_abs_assembled": 1616815.04
+   },
+   {
+    "cell": 89,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00006182,
+    "relative_difference": 0.198230033,
+    "abs_difference": 320460.458,
+    "reference_error": 29493.9045,
+    "max_abs_assembled": 1616609.01
+   },
+   {
+    "cell": 90,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00006079,
+    "relative_difference": 0.197874944,
+    "abs_difference": 319849.429,
+    "reference_error": 29547.996,
+    "max_abs_assembled": 1616422.08
+   },
+   {
+    "cell": 91,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00005975,
+    "relative_difference": 0.197545705,
+    "abs_difference": 319283.661,
+    "reference_error": 29598.4699,
+    "max_abs_assembled": 1616252.1
+   },
+   {
+    "cell": 92,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00005871,
+    "relative_difference": 0.197239916,
+    "abs_difference": 318758.882,
+    "reference_error": 29645.6358,
+    "max_abs_assembled": 1616097.23
+   },
+   {
+    "cell": 93,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00005767,
+    "relative_difference": 0.196955446,
+    "abs_difference": 318271.304,
+    "reference_error": 29689.7713,
+    "max_abs_assembled": 1615955.85
+   },
+   {
+    "cell": 94,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00005662,
+    "relative_difference": 0.196690396,
+    "abs_difference": 317817.558,
+    "reference_error": 29731.1264,
+    "max_abs_assembled": 1615826.52
+   },
+   {
+    "cell": 95,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00005558,
+    "relative_difference": 0.196443068,
+    "abs_difference": 317394.64,
+    "reference_error": 29769.9259,
+    "max_abs_assembled": 1615708.02
+   },
+   {
+    "cell": 96,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00005453,
+    "relative_difference": 0.196211946,
+    "abs_difference": 316999.869,
+    "reference_error": 29806.3728,
+    "max_abs_assembled": 1615599.23
+   },
+   {
+    "cell": 97,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00005348,
+    "relative_difference": 0.195995666,
+    "abs_difference": 316630.843,
+    "reference_error": 29840.6509,
+    "max_abs_assembled": 1615499.21
+   },
+   {
+    "cell": 98,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00005243,
+    "relative_difference": 0.195793005,
+    "abs_difference": 316285.408,
+    "reference_error": 29872.9263,
+    "max_abs_assembled": 1615407.08
+   },
+   {
+    "cell": 99,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00005137,
+    "relative_difference": 0.195602938,
+    "abs_difference": 315961.803,
+    "reference_error": 29903.3619,
+    "max_abs_assembled": 1615322.37
+   },
+   {
+    "cell": 100,
+    "component": "U1",
+    "kind": "riser acima da frente",
+    "U": 1.00005032,
+    "relative_difference": 0.194647053,
+    "abs_difference": 313717.303,
+    "reference_error": 29844.4113,
+    "max_abs_assembled": 1611723.88
+   },
+   {
+    "cell": 100,
+    "component": "U3",
+    "kind": "riser acima da frente",
+    "U": 1.15543602,
+    "relative_difference": 0.184612932,
+    "abs_difference": 122.074378,
+    "reference_error": 9.51801015,
+    "max_abs_assembled": 661.244998
+   },
+   {
+    "cell": 101,
+    "component": "U3",
+    "kind": "riser acima da frente",
+    "U": 1.15543424,
+    "relative_difference": 0.173080298,
+    "abs_difference": 122.075162,
+    "reference_error": 9.51577004,
+    "max_abs_assembled": 661.453223
+   }
+  ]
+ }
+}

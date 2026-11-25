@@ -1,0 +1,111 @@
+{
+ "runs": {
+  "E_BARO_N51_dt0.0625": {
+   "scheme": "E_BARO",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "EOS_BARO_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 11,
+   "established_cycles_at_end": 8,
+   "qualified": true,
+   "basis": "8 established cycles",
+   "dt_mean_s": 0.062402496099843996,
+   "period_s": 71.68503124998908,
+   "p_in_amplitude_bar": 0.2603921198444631,
+   "x_max_m": 3.3152207572521215,
+   "stage_formation_s": 16.4975312499975,
+   "stage_production_s": 36.687499999994415,
+   "stage_penetration_s": 10.249999999998437,
+   "stage_blowdown_s": 8.249999999998735
+  },
+  "E_ISO_N51_dt0.0625": {
+   "scheme": "E_ISO",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "EOS_ISO_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 10,
+   "established_cycles_at_end": 7,
+   "qualified": true,
+   "basis": "7 established cycles",
+   "dt_mean_s": 0.062412232797628336,
+   "period_s": 77.18749999998825,
+   "p_in_amplitude_bar": 0.20250954022614967,
+   "x_max_m": 2.680982831574954,
+   "stage_formation_s": 16.062499999997545,
+   "stage_production_s": 41.56249999999367,
+   "stage_penetration_s": 10.749999999998368,
+   "stage_blowdown_s": 8.812499999998668
+  },
+  "A_N51_dt0.0625": {
+   "scheme": "A",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "DOE_A_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 11,
+   "established_cycles_at_end": 8,
+   "qualified": true,
+   "basis": "8 established cycles",
+   "dt_mean_s": 0.06234413965087282,
+   "period_s": 71.68749999998909,
+   "p_in_amplitude_bar": 0.26040044517578503,
+   "x_max_m": 3.3155018800694864,
+   "stage_formation_s": 16.499999999997492,
+   "stage_production_s": 36.6874999999944,
+   "stage_penetration_s": 10.24999999999844,
+   "stage_blowdown_s": 8.24999999999875
+  }
+ },
+ "refinement": {
+  "temporal": {},
+  "spatial": {}
+ },
+ "temporal": {
+  "E_BARO": [
+   [
+    0.0625,
+    71.68503124998908
+   ]
+  ],
+  "E_ISO": [
+   [
+    0.0625,
+    77.18749999998825
+   ]
+  ],
+  "A": [
+   [
+    0.0625,
+    71.68749999998909
+   ]
+  ]
+ },
+ "spatial": {
+  "E_BARO": [
+   [
+    51,
+    71.68503124998908
+   ]
+  ],
+  "E_ISO": [
+   [
+    51,
+    77.18749999998825
+   ]
+  ],
+  "A": [
+   [
+    51,
+    71.68749999998909
+   ]
+  ]
+ }
+}

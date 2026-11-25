@@ -1,0 +1,614 @@
+{
+ "runs": {
+  "A_N51_dt0.125": {
+   "scheme": "A",
+   "N": 51,
+   "dt_max_s": 0.125,
+   "run": "TR_A_N51_dt0.125",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 650.0,
+   "complete_cycles": 8,
+   "established_cycles_at_end": 1,
+   "qualified": false,
+   "basis": "1 established cycles",
+   "dt_mean_s": 0.12039266530839045,
+   "period_s": 70.9154999999904,
+   "p_in_amplitude_bar": 0.2569524930667976,
+   "x_max_m": 3.237257814178,
+   "stage_formation_s": 16.651499999998236,
+   "stage_production_s": 35.788999999994985,
+   "stage_penetration_s": 10.124999999998522,
+   "stage_blowdown_s": 8.349999999998658
+  },
+  "A_N51_dt0.0625": {
+   "scheme": "A",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "DOE_A_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 11,
+   "established_cycles_at_end": 8,
+   "qualified": true,
+   "basis": "8 established cycles",
+   "dt_mean_s": 0.06234413965087282,
+   "period_s": 71.68749999998909,
+   "p_in_amplitude_bar": 0.26040044517578503,
+   "x_max_m": 3.3155018800694864,
+   "stage_formation_s": 16.499999999997492,
+   "stage_production_s": 36.6874999999944,
+   "stage_penetration_s": 10.24999999999844,
+   "stage_blowdown_s": 8.24999999999875
+  },
+  "A_N51_dt0.03125": {
+   "scheme": "A",
+   "N": 51,
+   "dt_max_s": 0.03125,
+   "run": "TR_A_N51_dt0.03125",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 650.0,
+   "complete_cycles": 9,
+   "established_cycles_at_end": 6,
+   "qualified": true,
+   "basis": "6 established cycles",
+   "dt_mean_s": 0.031142200076657724,
+   "period_s": 72.03387323124265,
+   "p_in_amplitude_bar": 0.26190348891481474,
+   "x_max_m": 3.3538696135798367,
+   "stage_formation_s": 16.3437499999975,
+   "stage_production_s": 37.15887323124797,
+   "stage_penetration_s": 10.249999999998423,
+   "stage_blowdown_s": 8.28124999999875
+  },
+  "A_N101_dt0.0625": {
+   "scheme": "A",
+   "N": 101,
+   "dt_max_s": 0.0625,
+   "run": "DOE_A_N101",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 650.0,
+   "complete_cycles": 9,
+   "established_cycles_at_end": 6,
+   "qualified": true,
+   "basis": "6 established cycles",
+   "dt_mean_s": 0.060024009603841535,
+   "period_s": 72.07979393332424,
+   "p_in_amplitude_bar": 0.26167868091010177,
+   "x_max_m": 3.3986174143072603,
+   "stage_formation_s": 15.67780559999855,
+   "stage_production_s": 37.7669049999952,
+   "stage_penetration_s": 10.243416666665107,
+   "stage_blowdown_s": 8.391666666665387
+  },
+  "B_N51_dt0.125": {
+   "scheme": "B",
+   "N": 51,
+   "dt_max_s": 0.125,
+   "run": "TR_B_N51_dt0.125",
+   "status": "9623",
+   "termination_reason": "PREPARE_DISSIPATION",
+   "reached_time_s": 28.398447965909266,
+   "complete_cycles": 0,
+   "established_cycles_at_end": 0,
+   "qualified": false,
+   "basis": "last cycle only",
+   "dt_mean_s": 0.10326708351239733
+  },
+  "B_N51_dt0.0625": {
+   "scheme": "B",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "DOE_B_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 11,
+   "established_cycles_at_end": 8,
+   "qualified": true,
+   "basis": "8 established cycles",
+   "dt_mean_s": 0.062111801242236024,
+   "period_s": 72.96916204014899,
+   "p_in_amplitude_bar": 0.2661035377773089,
+   "x_max_m": 3.4364001892446874,
+   "stage_formation_s": 16.2738495401576,
+   "stage_production_s": 38.109374999994195,
+   "stage_penetration_s": 10.867187499998362,
+   "stage_blowdown_s": 7.718749999998835
+  },
+  "B_N51_dt0.03125": {
+   "scheme": "B",
+   "N": 51,
+   "dt_max_s": 0.03125,
+   "run": "TR_B_N51_dt0.03125",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 650.0,
+   "complete_cycles": 9,
+   "established_cycles_at_end": 6,
+   "qualified": true,
+   "basis": "6 established cycles",
+   "dt_mean_s": 0.031209487684256014,
+   "period_s": 72.62129166665565,
+   "p_in_amplitude_bar": 0.26448150501710127,
+   "x_max_m": 3.4106008002788504,
+   "stage_formation_s": 16.235874999997566,
+   "stage_production_s": 37.82291666666091,
+   "stage_penetration_s": 10.5156249999984,
+   "stage_blowdown_s": 8.046874999998778
+  },
+  "B_N101_dt0.0625": {
+   "scheme": "B",
+   "N": 101,
+   "dt_max_s": 0.0625,
+   "run": "DOE_B_N101",
+   "status": "3133",
+   "termination_reason": "ASSEMBLY",
+   "reached_time_s": 113.84140155599853,
+   "complete_cycles": 1,
+   "established_cycles_at_end": 0,
+   "qualified": false,
+   "basis": "last cycle only",
+   "dt_mean_s": 0.06120505459999921,
+   "period_s": 27.91241469265322,
+   "p_in_amplitude_bar": 0.23884687071464142,
+   "x_max_m": 0.0169151165939595,
+   "stage_formation_s": 7.974914692652906,
+   "stage_production_s": -3.062500000000046,
+   "stage_penetration_s": 12.750000000000203,
+   "stage_blowdown_s": 10.250000000000156
+  },
+  "C_N51_dt0.0625": {
+   "scheme": "C",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "DOE_C_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 11,
+   "established_cycles_at_end": 8,
+   "qualified": true,
+   "basis": "8 established cycles",
+   "dt_mean_s": 0.06229074203846453,
+   "period_s": 72.49999999998894,
+   "p_in_amplitude_bar": 0.26464664453545617,
+   "x_max_m": 3.4901275788500126,
+   "stage_formation_s": 14.937499999997726,
+   "stage_production_s": 38.812499999994074,
+   "stage_penetration_s": 10.249999999998433,
+   "stage_blowdown_s": 8.499999999998707
+  },
+  "C_N101_dt0.0625": {
+   "scheme": "C",
+   "N": 101,
+   "dt_max_s": 0.0625,
+   "run": "DOE_C_N101b",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 650.0,
+   "complete_cycles": 9,
+   "established_cycles_at_end": 6,
+   "qualified": true,
+   "basis": "6 established cycles",
+   "dt_mean_s": 0.058103155448288195,
+   "period_s": 72.53118345255022,
+   "p_in_amplitude_bar": 0.2654531879464107,
+   "x_max_m": 3.5048777816404564,
+   "stage_formation_s": 14.68910139026407,
+   "stage_production_s": 39.0536496622889,
+   "stage_penetration_s": 10.253416666665169,
+   "stage_blowdown_s": 8.535015733332074
+  },
+  "D_N51_dt0.0625": {
+   "scheme": "D",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "DOE_D_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 11,
+   "established_cycles_at_end": 8,
+   "qualified": true,
+   "basis": "8 established cycles",
+   "dt_mean_s": 0.06229074203846453,
+   "period_s": 73.61493749998883,
+   "p_in_amplitude_bar": 0.27126246395833353,
+   "x_max_m": 3.616158174836748,
+   "stage_formation_s": 14.523437499997783,
+   "stage_production_s": 40.229437499993864,
+   "stage_penetration_s": 10.851562499998366,
+   "stage_blowdown_s": 8.010499999998814
+  },
+  "D_N51_dt0.03125": {
+   "scheme": "D",
+   "N": 51,
+   "dt_max_s": 0.03125,
+   "run": "TR_D_N51_dt0.03125",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 650.0,
+   "complete_cycles": 9,
+   "established_cycles_at_end": 6,
+   "qualified": true,
+   "basis": "6 established cycles",
+   "dt_mean_s": 0.031227480182560653,
+   "period_s": 73.38541666665549,
+   "p_in_amplitude_bar": 0.2703091583154382,
+   "x_max_m": 3.5993673542714792,
+   "stage_formation_s": 14.51041666666446,
+   "stage_production_s": 40.03124999999388,
+   "stage_penetration_s": 10.526041666665074,
+   "stage_blowdown_s": 8.317708333332064
+  },
+  "D_N101_dt0.0625": {
+   "scheme": "D",
+   "N": 101,
+   "dt_max_s": 0.0625,
+   "run": "DOE_D_N101",
+   "status": "6204",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 115.23408822157302,
+   "complete_cycles": 1,
+   "established_cycles_at_end": 0,
+   "qualified": false,
+   "basis": "last cycle only",
+   "dt_mean_s": 0.05741608780347435,
+   "period_s": 28.839766480000307,
+   "p_in_amplitude_bar": 0.2506088998309162,
+   "x_max_m": 0.06516409814468867,
+   "stage_formation_s": 9.098249999999986,
+   "stage_production_s": -2.8982500000000186,
+   "stage_penetration_s": 12.54476600000018,
+   "stage_blowdown_s": 10.09500048000016
+  }
+ },
+ "refinement": {
+  "temporal": {
+   "A_N51": {
+    "dt_max_s": [
+     0.125,
+     0.0625,
+     0.03125
+    ],
+    "qualified": [
+     false,
+     true,
+     true
+    ],
+    "period_s": [
+     70.9154999999904,
+     71.68749999998909,
+     72.03387323124265
+    ],
+    "period_s_order": {
+     "observed_order": 1.156273408852338,
+     "differences": [
+      -0.771999999998684,
+      -0.34637323125356545
+     ],
+     "refinement_ratio": 2.0,
+     "richardson_extrapolation": 72.31575027502625,
+     "gci_fine_percent": 0.4891397462390901
+    },
+    "p_in_amplitude_bar": [
+     0.2569524930667976,
+     0.26040044517578503,
+     0.26190348891481474
+    ],
+    "p_in_amplitude_bar_order": {
+     "observed_order": 1.1978527432387418,
+     "differences": [
+      -0.0034479521089874066,
+      -0.001503043739029708
+     ],
+     "refinement_ratio": 2.0,
+     "richardson_extrapolation": 0.2630650554525152,
+     "gci_fine_percent": 0.5543867239576286
+    },
+    "x_max_m": [
+     3.237257814178,
+     3.3155018800694864,
+     3.3538696135798367
+    ],
+    "x_max_m_order": {
+     "observed_order": 1.028087797339151,
+     "differences": [
+      -0.07824406589148625,
+      -0.03836773351035028
+     ],
+     "refinement_ratio": 2.0,
+     "richardson_extrapolation": 3.3907858214359443,
+     "gci_fine_percent": 1.3758811503372783
+    },
+    "stage_formation_s": [
+     16.651499999998236,
+     16.499999999997492,
+     16.3437499999975
+    ],
+    "stage_formation_s_order": {
+     "observed_order": -0.04453839606934129,
+     "differences": [
+      0.1515000000007447,
+      0.1562499999999929
+     ],
+     "refinement_ratio": 2.0,
+     "note": "order outside [0.5, 2.5]: no extrapolation, no GCI"
+    },
+    "stage_production_s": [
+     35.788999999994985,
+     36.6874999999944,
+     37.15887323124797
+    ],
+    "stage_production_s_order": {
+     "observed_order": 0.9306486718205078,
+     "differences": [
+      -0.8984999999994159,
+      -0.47137323125357256
+     ],
+     "refinement_ratio": 2.0,
+     "richardson_extrapolation": 37.67907645755208,
+     "gci_fine_percent": 1.749929360972417
+    },
+    "stage_penetration_s": [
+     10.124999999998522,
+     10.24999999999844,
+     10.249999999998423
+    ],
+    "stage_penetration_s_order": {
+     "differences": [
+      -0.12499999999991829,
+      1.7763568394002505e-14
+     ],
+     "note": "differences not monotone: no observed order, no extrapolation, no GCI"
+    },
+    "stage_blowdown_s": [
+     8.349999999998658,
+     8.24999999999875,
+     8.28124999999875
+    ],
+    "stage_blowdown_s_order": {
+     "differences": [
+      0.09999999999990905,
+      -0.03125
+     ],
+     "note": "differences not monotone: no observed order, no extrapolation, no GCI"
+    }
+   },
+   "B_N51": {
+    "dt_max_s": [
+     0.0625,
+     0.03125
+    ],
+    "qualified": [
+     true,
+     true
+    ],
+    "period_s": [
+     72.96916204014899,
+     72.62129166665565
+    ],
+    "p_in_amplitude_bar": [
+     0.2661035377773089,
+     0.26448150501710127
+    ],
+    "x_max_m": [
+     3.4364001892446874,
+     3.4106008002788504
+    ],
+    "stage_formation_s": [
+     16.2738495401576,
+     16.235874999997566
+    ],
+    "stage_production_s": [
+     38.109374999994195,
+     37.82291666666091
+    ],
+    "stage_penetration_s": [
+     10.867187499998362,
+     10.5156249999984
+    ],
+    "stage_blowdown_s": [
+     7.718749999998835,
+     8.046874999998778
+    ]
+   },
+   "D_N51": {
+    "dt_max_s": [
+     0.0625,
+     0.03125
+    ],
+    "qualified": [
+     true,
+     true
+    ],
+    "period_s": [
+     73.61493749998883,
+     73.38541666665549
+    ],
+    "p_in_amplitude_bar": [
+     0.27126246395833353,
+     0.2703091583154382
+    ],
+    "x_max_m": [
+     3.616158174836748,
+     3.5993673542714792
+    ],
+    "stage_formation_s": [
+     14.523437499997783,
+     14.51041666666446
+    ],
+    "stage_production_s": [
+     40.229437499993864,
+     40.03124999999388
+    ],
+    "stage_penetration_s": [
+     10.851562499998366,
+     10.526041666665074
+    ],
+    "stage_blowdown_s": [
+     8.010499999998814,
+     8.317708333332064
+    ]
+   }
+  },
+  "spatial": {
+   "A_dt0.0625": {
+    "N": [
+     51,
+     101
+    ],
+    "qualified": [
+     true,
+     true
+    ],
+    "period_s": [
+     71.68749999998909,
+     72.07979393332424
+    ],
+    "p_in_amplitude_bar": [
+     0.26040044517578503,
+     0.26167868091010177
+    ],
+    "x_max_m": [
+     3.3155018800694864,
+     3.3986174143072603
+    ],
+    "stage_formation_s": [
+     16.499999999997492,
+     15.67780559999855
+    ],
+    "stage_production_s": [
+     36.6874999999944,
+     37.7669049999952
+    ],
+    "stage_penetration_s": [
+     10.24999999999844,
+     10.243416666665107
+    ],
+    "stage_blowdown_s": [
+     8.24999999999875,
+     8.391666666665387
+    ]
+   },
+   "C_dt0.0625": {
+    "N": [
+     51,
+     101
+    ],
+    "qualified": [
+     true,
+     true
+    ],
+    "period_s": [
+     72.49999999998894,
+     72.53118345255022
+    ],
+    "p_in_amplitude_bar": [
+     0.26464664453545617,
+     0.2654531879464107
+    ],
+    "x_max_m": [
+     3.4901275788500126,
+     3.5048777816404564
+    ],
+    "stage_formation_s": [
+     14.937499999997726,
+     14.68910139026407
+    ],
+    "stage_production_s": [
+     38.812499999994074,
+     39.0536496622889
+    ],
+    "stage_penetration_s": [
+     10.249999999998433,
+     10.253416666665169
+    ],
+    "stage_blowdown_s": [
+     8.499999999998707,
+     8.535015733332074
+    ]
+   }
+  }
+ },
+ "temporal": {
+  "A": [
+   [
+    0.125,
+    70.9154999999904
+   ],
+   [
+    0.0625,
+    71.68749999998909
+   ],
+   [
+    0.03125,
+    72.03387323124265
+   ]
+  ],
+  "B": [
+   [
+    0.0625,
+    72.96916204014899
+   ],
+   [
+    0.03125,
+    72.62129166665565
+   ]
+  ],
+  "C": [
+   [
+    0.0625,
+    72.49999999998894
+   ]
+  ],
+  "D": [
+   [
+    0.0625,
+    73.61493749998883
+   ],
+   [
+    0.03125,
+    73.38541666665549
+   ]
+  ]
+ },
+ "spatial": {
+  "A": [
+   [
+    51,
+    71.68749999998909
+   ],
+   [
+    101,
+    72.07979393332424
+   ]
+  ],
+  "B": [
+   [
+    51,
+    72.96916204014899
+   ]
+  ],
+  "C": [
+   [
+    51,
+    72.49999999998894
+   ],
+   [
+    101,
+    72.53118345255022
+   ]
+  ],
+  "D": [
+   [
+    51,
+    73.61493749998883
+   ]
+  ]
+ }
+}

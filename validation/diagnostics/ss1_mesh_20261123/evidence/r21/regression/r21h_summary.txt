@@ -1,0 +1,9 @@
+unit tests rc=0
+unit tests PASS 35 of 35
+PASS R18_SS1_BASELINE N51 130 s: 9 solver outputs identical bit for bit
+PASS restart after step 509 (t = 6.0475352759837463E+01 s): 9 outputs and the final checkpoint identical bit for bit
+PASS restart after step 841 (t = 1.0086635275983801E+02 s): 9 outputs and the final checkpoint identical bit for bit
+PASS refusal (truncated): ERROR STOP restart_file: truncated state
+PASS refusal (option): ERROR STOP restart_file: option set differs from this run
+MUSCL 20 s: r21h == r21e (6 outputs bitwise)
+Euler 20 s: r21h monitor DIFFERS from DOE_A_N51

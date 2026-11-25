@@ -1,0 +1,1 @@
+STOPPED_BY_OPERATOR 16:45: N101 Euler+MUSCL stopped to free a core; with E_th ~ 0 on N51 the MUSCL effect on N101 is estimated from D - B
