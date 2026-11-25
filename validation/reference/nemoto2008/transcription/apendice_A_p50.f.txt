@@ -1,0 +1,84 @@
+C     ===================================================================
+C     Nemoto (2008), Apendice A, p. 50 -- TRANSCRICAO FIEL (nao compilar).
+C     Transcrito visualmente do PDF "RAFAEL HORSCHUTZ NEMOTO PMR08.pdf"
+C     (pagina 63 do arquivo). Os nomes AJTOTAL_AD, AJGAS_AD e UD_AD
+C     aparecem no PDF com espaco no lugar do sublinhado (o sublinhado nao
+C     foi renderizado); aqui estao com sublinhado. Nada mais foi alterado:
+C     faltam, no original impresso, o cabecalho do programa, IMPLICIT, a
+C     definicao de PI, o valor inicial de AJGAS e a variavel ICOND_AJG.
+C     ===================================================================
+C     USO DA FORMULACAO DE BENDIKSEN
+      OPEN(UNIT=10,FILE='MAIN_RESULTS_BEND.OUT',STATUS='REPLACE')
+          WRITE(10,6030)
+6030  FORMAT(4X,'UD BENDIK',6X,'CD BENDIK',7X,'AJG BENDIK',6X,
+     *       'AJL BENDIK',6X,'AJT_BENDIK',8X,'ALFA',9X,'ICOND_AJG',
+     *        10X,'TETA')
+C     Esta parte devera ser substituida pela leitura de arquivo txt
+
+C     Definicao de CONSTANTES
+      QL0=6.49471D-05
+      DIAM=5.25018D-02
+      GRAV=9.8D0
+      EPSCONV=6.D-06
+      TETA=0D0
+C     Calculo da area da seao transversal do duto
+      AREA=0.25D0*PI*DIAM**2
+C     Fracao de vazio inicial
+      ALFA=0D0
+C     Definicao da velocidade superficial total inicial
+      AJTOTAL=6.D-01
+C     Admensionalizacao
+      AJTOTAL_AD=AJTOTAL*(AREA/QL0)
+      AJGAS_AD=AJGAS*(AREA/QL0)
+C     Numero de Froude
+      FRL0=QL0/AREA/DSQRT(GRAV*DIAM)
+
+2050  IF(ALFA.LT.0.5D0) THEN
+      C   Radianos=1.570796D0 => Graus=90
+2040  IF(TETA.LT.1.570796D0) THEN
+
+2030      IF(AJTOTAL_AD.LT.1000) THEN
+C             Uso da correlacao de Bendiksen
+2000          CALL CDUD_DRIFT(TETA, AJTOTAL_AD, FRL0, CD, UD_AD)
+
+              AJGAS_AD=ALFA*(CD*AJTOTAL_AD+UD_AD)
+
+              UD=UD_AD*(QL0/AREA)
+              AJGAS=AJGAS_AD*(QL0/AREA)
+              AJTOTAL=AJTOTAL_AD*(QL0/AREA)
+              AJLIQUIDO=AJTOTAL-AJGAS
+              WRITE(*,6200) UD, CD, AJGAS, AJLIQUIDO, AJTOTAL, ALFA,
+     *                      ICOND_AJG, TETA
+6200          FORMAT(E12.5, 1X, E12.5, 1X, E12.5, 1X, E12.5, 1X, E12.5,
+     *               1X, E12.5, 1X, E12.5, 1X, E12.5)
+
+              WRITE(10,6010) UD, CD, AJGAS, AJLIQUIDO, AJTOTAL, ALFA,
+     *                      ICOND_AJG, TETA
+6010          FORMAT(E15.8,2X,25(E12.5,4X))
+
+2060          AJTOTAL_AD=AJTOTAL_AD+5
+
+C     Admensionalizacao
+              AJGAS_AD=AJGAS*(AREA/QL0)
+              GO TO 2030
+          ENDIF
+
+
+          TETA=TETA+2.D-01
+C     Definicao da velocidade superficial total inicial
+          AJTOTAL=6.D-01
+C     Admensionalizacao
+          AJTOTAL_AD=AJTOTAL*(AREA/QL0)
+          AJGAS_AD=AJGAS*(AREA/QL0)
+          GO TO 2040
+      ENDIF
+2070      ALFA=ALFA+0.2D0
+          TETA=0D0
+C     Definicao da velocidade superficial total inicial
+          AJTOTAL=6.D-01
+C     Admensionalizacao
+          AJTOTAL_AD=AJTOTAL*(AREA/QL0)
+          AJGAS_AD=AJGAS*(AREA/QL0)
+          GO TO 2050
+      ENDIF
+      END
