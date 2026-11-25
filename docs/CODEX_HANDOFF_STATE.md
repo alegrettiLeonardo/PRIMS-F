@@ -1,3 +1,54 @@
+## Atualização: qualificação numérica do ciclo SS1, linha de base congelada, referência de Nemoto, 25/11/2026 (rodada 19)
+
+Relatório: [PRIMSF_R19_SS1_NUMERICAL_CONVERGENCE_PHYSICAL_VALIDATION.md](PRIMSF_R19_SS1_NUMERICAL_CONVERGENCE_PHYSICAL_VALIDATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Commits `712e3ba` (linha de base +
+diagnósticos; fonte do binário da campanha r19b `e0e1ac1e…`), `adfcf68` e `b1c40c8` (teste do limitador +
+diagnósticos; binário final r19c `5d7cefbd…`), `629569e` (referência Nemoto), `9911bc5` (regressão da linha de base) e
+os commits de ferramentas/evidências/documentos que seguem. O relatório é montado por
+`r19_report_tables.py` a partir de `evidence/r19/report_template.md` e dos JSON de análise.
+
+- **Linha de base `R18_SS1_BASELINE`** (`baselines/R18_SS1_BASELINE.overrides`): SUBCELL + R-H completo + fluxo
+  `LIMITED` + `EXPONENTIAL` + `FORWARD` + `PRESSURE` + `HEAD`. Lançar com `baselines/run_r18_baseline.sh`; regressão
+  bit a bit de 130 s com `baselines/check_r18_baseline.sh`. As corridas `N51_HEAD` e `N51_HEAD_RH` da rodada 18 são
+  reproduzidas bit a bit.
+- **N401 da rodada 18: causa da parada demonstrada.** O palpite fixo α_B = 0,1 da frente do riser não resolvia a face
+  de junção no passo 6921 (245,52 s; status 1623 → 9623). A criação da frente agora tenta candidatos (o 0,1 é mantido
+  quando funciona) e registra em `riser_head_guess.csv`. Aquela corrida tinha zero ciclos estabelecidos.
+- **`run_status.txt`**: contadores das opções R17/R18 escritos com qualquer integrador; com r19c também resíduo de
+  momento do passo convergido, resíduo gasoso por faixa de U2 e defeito dos remapeamentos. Ler CSV com expoentes de
+  três dígitos sem a letra (`6.88-112`): usar `num()` das ferramentas `r19_*.py`.
+- **Limitador de positividade (delimitado, não incondicional).** Cota a priori m^{n+1} ≥ (m^n + r)/(1+ν) em células
+  internas do riser; não cobre junção, contornos, célula da frente nem existência/convergência. Quando a cota atua o
+  gás sai a β ≈ c_l, não a u_g (limite assintótico não satisfeito). A linha gasosa do Jacobiano não leva dψ/dU.
+  Abaixo de ~1e-22 kg/m³ o fluxo gasoso de Roe é arredondamento. Teste: `tests/test_gas_flux_limiter.f90`.
+- **Balanço local de gás não é resolvido abaixo de 1e-13 kg/m³** (norma escalada por max(U2, 1e-7)); erro absoluto
+  ≤ 5e-19 kg por célula e passo. A massa gasosa mínima chega a 1e-150 kg/m³: risco de subfluxo não excluído.
+- **Isolamento das correções:** `FORWARD` necessária (sem ela 3090 em 91 s); `EXPONENTIAL` necessária para o passo
+  (sem ela Δt ~ 0,005 s); **`PRESSURE` redundante em N51 e N101** com a frente do riser (não retirada; N201/N401 não
+  auditadas). `junction_h4_start='EXPAND'`: 0 acionamentos na linha de base N51 (saídas idênticas).
+- **Frentes:** RH líquido 2e-13, gás 0, momento 5e-7 Pa; remapeamento conservativo a 1e-15; momento do passo
+  convergido 2e-7 Pa. O `momentum_ledger.csv` é recalculado depois da atualização das frentes e mostra valores
+  grandes que não são defeitos. Frente de penetração = salto de uma célula a u_g (contato). λ₂ − u_g medido coincide
+  com a Eq. (104) de Evje & Flåtten (2007) (0–0,7 %): o campo de vazio **não** é LD com líquido compressível.
+- **Refinamento:** período 71,0 s (N51, Δt 0,125) → 72,7 s (N201, Δt 0,03125); Richardson espacial em Δt 0,03125:
+  ordem 0,81, 73,0 s. "Mesmo Δt máx." não é "mesmo Δt" nas malhas finas (rejeições). Convergência conjunta não
+  demonstrada. Ciclo-limite qualificado (≥ 5 ciclos estabelecidos consecutivos) em N101/Δt 0,125; N51/Δt 0,125 não
+  (dispersão de ±0,1 s por quantização dos eventos).
+- **Falhas/anomalias abertas:** `B19_N51_dt0.0625` para em 36,47 s com 6200 (frente de gás fraca, α_B = 0,0028,
+  hipersensível à compressibilidade); em N51/N101 com Δt 0,03125 a frente fica retida na última célula do riser
+  durante o blowdown (fração líquida 0,4–2 %), efeito não isolado.
+- **Nemoto (2008):** `validation/reference/nemoto2008/`. As curvas de Chexal das Figuras 6–11 só são reproduzidas com
+  a rotina como impressa (`JF` nunca atribuído ⇒ j_l = 0 na correlação). `module_chexal_1992` = rotina da tese em
+  2495 pares (|ΔC0| ≤ 3e-6). Contracorrente inclinada com a ponderação da tese: 0–4 raízes; **BLOCKED**.
+- **Não fazer:** citar positividade incondicional; citar convergência de malha do período; usar `momentum_ledger.csv`
+  como medida de conservação com frentes ativas; retirar `PRESSURE` da linha de base sem auditar N201/N401;
+  reiniciar corridas com frente ativa (o checkpoint não guarda o estado das frentes); usar a rotina de Chexal da
+  tese de Nemoto como referência da correlação.
+- **Próximos passos:** estado das frentes no checkpoint (destrava reinício, BDF2 + SUBCELL e Jacobianos em alta
+  precisão nos fixtures); critério para não rastrear frentes fracas; saída da frente pela última célula; N401 em
+  mais níveis de Δt; investigação constitutiva da diferença para o experimento (vazio máximo no riser 0,33,
+  amplitude ≈ metade); MUSCL e validação com casos independentes só depois desses portões.
+
 ## Atualização: R-H completo, fluxo de gás com positividade, frente de penetração no riser — primeiro ciclo SS1, 25/11/2026 (rodada 18)
 
 Relatório: [PRIMSF_R18_FULL_RH_POSITIVITY_RISER_FRONT_SS1_CYCLE.md](PRIMSF_R18_FULL_RH_POSITIVITY_RISER_FRONT_SS1_CYCLE.md).
