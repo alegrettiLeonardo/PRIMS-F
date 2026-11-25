@@ -69,6 +69,7 @@ program main
   character(len=12) :: gas_flux_positivity, newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start
   character(len=8) :: restart_write, riser_head_outlet
   character(len=12) :: riser_head_dissolve, riser_head_start
+  character(len=8) :: gas_residual_scale
   logical :: global_balance
   character(len=512) :: restart_file
   integer :: closure_pipe_drift, regime_max_updates
@@ -128,7 +129,7 @@ program main
                     roe_path_quadrature, time_scheme, bdf2_dissipation, closure_geometry_cache, junction_seal_unqualified_riser, &
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
-                    newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start
+                    newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -303,6 +304,7 @@ program main
   riser_head_outlet = 'CELL'
   riser_head_dissolve = 'OFF'
   riser_head_start = 'LIST'
+  gas_residual_scale = 'FLOOR'
   global_balance = .false.
   restart_file = ''
   riser_front = 'OFF'
@@ -506,9 +508,12 @@ program main
     error stop 'Unknown front_momentum_jump: use NONE (default) or RANKINE_HUGONIOT'
   if(trim(front_momentum_jump)/='NONE'.and.trim(junction_front)/='SUBCELL') &
     error stop 'front_momentum_jump needs junction_front=SUBCELL'
-  if(trim(gas_flux_positivity)/='OFF'.and.trim(gas_flux_positivity)/='PROBE'.and.trim(gas_flux_positivity)/='LIMITED') &
-    error stop 'Unknown gas_flux_positivity: use OFF (default), PROBE or LIMITED'
-  if(trim(gas_flux_positivity)=='LIMITED'.and.(trim(flux_scheme)=='RUSANOV'.or.trim(newton_jacobian)=='COUPLED')) &
+  if(trim(gas_flux_positivity)/='OFF'.and.trim(gas_flux_positivity)/='PROBE'.and.trim(gas_flux_positivity)/='LIMITED' &
+     .and.trim(gas_flux_positivity)/='LIMITED_UP') &
+    error stop 'Unknown gas_flux_positivity: use OFF (default), PROBE, LIMITED or LIMITED_UP'
+  if(trim(gas_residual_scale)/='FLOOR'.and.trim(gas_residual_scale)/='FLUX') &
+    error stop 'Unknown gas_residual_scale: use FLOOR (default) or FLUX'
+  if(trim(gas_flux_positivity(1:7))=='LIMITED'.and.(trim(flux_scheme)=='RUSANOV'.or.trim(newton_jacobian)=='COUPLED')) &
     error stop 'gas_flux_positivity=LIMITED is not available with RUSANOV or COUPLED'
   if(trim(newton_gas_update)/='LINEAR'.and.trim(newton_gas_update)/='EXPONENTIAL') &
     error stop 'Unknown newton_gas_update: use LINEAR (default) or EXPONENTIAL'
@@ -534,7 +539,7 @@ program main
     error stop 'Unknown riser_front: use OFF (default) or HEAD'
   if(trim(junction_h4_start)/='CELL'.and.trim(junction_h4_start)/='EXPAND') &
     error stop 'Unknown junction_h4_start: use CELL (default) or EXPAND'
-  if(trim(riser_front)=='HEAD'.and.(trim(junction_front)/='SUBCELL'.or.closure_riser/=2.or.trim(gas_flux_positivity)/='LIMITED')) &
+  if(trim(riser_front)=='HEAD'.and.(trim(junction_front)/='SUBCELL'.or.closure_riser/=2.or.gas_flux_positivity(1:7)/='LIMITED')) &
     error stop 'riser_front=HEAD needs junction_front=SUBCELL, gas_flux_positivity=LIMITED and closure_riser=2'
   if(trim(newton_jacobian)=='ASSEMBLED'.and.(trim(dissipation_mode)=='FULLY_IMPLICIT'.or.jac_dissipation_fd)) &
     error stop 'newton_jacobian=ASSEMBLED requires dissipation_mode=LAGGED or PICARD and jac_dissipation_fd=.false.'
@@ -717,6 +722,7 @@ program main
   cfg%riser_head_outlet = riser_head_outlet
   cfg%riser_head_dissolve = riser_head_dissolve
   cfg%riser_head_start = riser_head_start
+  cfg%gas_residual_scale = gas_residual_scale
   cfg%global_balance = global_balance
   cfg%restart_file = restart_file
   cfg%riser_front = riser_front
@@ -937,6 +943,7 @@ program main
   if(global_balance)write(contract_unit,'(a)')'global_balance=T'
   if(trim(riser_head_dissolve)/='OFF')write(contract_unit,'(2a)')'riser_head_dissolve=',trim(riser_head_dissolve)
   if(trim(riser_head_start)/='LIST')write(contract_unit,'(2a)')'riser_head_start=',trim(riser_head_start)
+  if(trim(gas_residual_scale)/='FLOOR')write(contract_unit,'(2a)')'gas_residual_scale=',trim(gas_residual_scale)
   if(len_trim(restart_file)>0)write(contract_unit,'(2a)')'restart_file=',trim(restart_file)
   if(trim(riser_front)/='OFF')write(contract_unit,'(2a)')'riser_front=',trim(riser_front)
   if(trim(junction_h4_start)/='CELL')write(contract_unit,'(2a)')'junction_h4_start=',trim(junction_h4_start)

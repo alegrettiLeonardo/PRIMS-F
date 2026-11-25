@@ -186,6 +186,9 @@ module module_config
     character(len=12) :: riser_head_dissolve = 'OFF'
     ! Round 20 (opt-in): LIST (default: 0.1, then the round-19 candidates) | FIXED_POINT
     character(len=12) :: riser_head_start = 'LIST'
+    ! Round 20 (opt-in): FLOOR (default: gas residual over max(U2_old,1e-7)) | FLUX (over the gas
+    ! content and throughput of the cell in the step, no floor)
+    character(len=8) :: gas_residual_scale = 'FLOOR'
     ! Round 20 (opt-in, write-only): global_balance.csv, independent balance of liquid mass, gas
     ! mass and momentum per accepted step (inventories, boundary fluxes, sources, bookkeeping).
     logical :: global_balance = .false.

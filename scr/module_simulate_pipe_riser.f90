@@ -799,7 +799,7 @@ contains
     if(present(junction_trace))junction_trace=base_trace
     if(.not.jac)return
     lj=0.5_wp*(al+ab);rj=0.5_wp*(ar-ab);lk=lj;rk=rj
-    if(gaspos_mode==2.and.gp_base(1)<1.0_wp)then
+    if(gaspos_mode>=2.and.gp_base(1)<1.0_wp)then
       ! gas row of the limited flux: psi (Roe row) + (1-psi) (upwind row); d(psi)/dU is not carried
       lj(2,:)=gp_base(1)*lj(2,:);rj(2,:)=gp_base(1)*rj(2,:)
       if(gfl2>0.0_wp)lj(2,:)=lj(2,:)+(1.0_wp-gp_base(1))*al(2,:)
@@ -2398,8 +2398,10 @@ contains
           else if(fm_(2)<-beta*mapped(2))then
             bnd=-beta*mapped(2);psi=(bnd-fpp)/(fm_(2)-fpp)
           endif
+          ! Round 20 (LIMITED_UP, mode 3): outside the bound the upwind flux itself, not the bound
+          if(gaspos_mode==3.and.psi<1.0_wp)psi=0.0_wp
           gp_last=[psi,fm_(2),fpp,bnd,beta]
-          if(gaspos_mode==2.and.psi<1.0_wp)fm_(2)=fpp+psi*(fm_(2)-fpp)
+          if(gaspos_mode>=2.and.psi<1.0_wp)fm_(2)=fpp+psi*(fm_(2)-fpp)
         end block
       endif
       fp_=fm_
@@ -2726,6 +2728,8 @@ contains
     real(wp)::pure_base(2,2)
     real(wp)::v(6),f(3),s(3),fj(3,3),sj(3,3),fm(3),fp(3),jl(3,3),jr(3,3),kl(3,3),kr(3,3)
     real(wp)::up(3),um(3),plus(3),minus(3),h,jb(3,3),scale(3),ds
+    real(wp),allocatable::gthru(:)
+    logical::flux_scale
     ! Round 17 (tracked front): face states, reconstruction of the front cell and its derivatives
     real(wp)::ua(3),ub(3),fus(3),ful(3),fphi,fsfr,fdus(3,3),fdul(3,3)
     real(wp)::d2p(3,3,3),dlq(3,3,3)
@@ -2739,6 +2743,10 @@ contains
     if(present(boundary_one_sided_count))boundary_one_sided_count=0
     if(present(base_mass_flux))base_mass_flux=ieee_value(0.0_wp,ieee_quiet_nan)
     fin=ieee_value(0._wp,ieee_quiet_nan);fout=fin
+    flux_scale=trim(this%cfg%gas_residual_scale)=='FLUX'
+    if(flux_scale)then
+      allocate(gthru(n));gthru=0.0_wp
+    endif
     pure_phase=global_single_phase(U,this%cfg)
     if(trim(this%cfg%single_phase_mode)=='REDUCED')then
       if(.not.all(ieee_is_finite(U(lo:hi,:))) .or. .not.all(ieee_is_finite(Uold(lo:hi,:))))then
@@ -2842,6 +2850,9 @@ contains
       if(i==lo+this%cfg%N_pipe-1)asm_junction_f3=[fm(3),fp(3)]
       R(:,l)=R(:,l)+dt*fm/this%cfg%cell_width(i)
       R(:,l+1)=R(:,l+1)-dt*fp/this%cfg%cell_width(i+1)
+      if(flux_scale)then
+        gthru(l)=gthru(l)+dt*abs(fm(2))/this%cfg%cell_width(i);gthru(l+1)=gthru(l+1)+dt*abs(fp(2))/this%cfg%cell_width(i+1)
+      endif
       if(with_jac)then
         B(:,:,l)=B(:,:,l)+dt*jl/this%cfg%cell_width(i)
         C(:,:,l)=dt*jr/this%cfg%cell_width(i)
@@ -2864,6 +2875,7 @@ contains
         fout=f
       endif
       ds=this%cfg%cell_width(i)
+      if(flux_scale)gthru(l)=gthru(l)+dt*abs(f(2))/ds
       if(q==1)ds=-ds
       R(:,l)=R(:,l)+dt*f/ds
       if(with_jac)then
@@ -2925,6 +2937,15 @@ contains
     do i=lo,hi
       l=i-lo+1
       scale=[max(Uold(i,1),1e-3_wp),max(Uold(i,2),1e-7_wp),max(abs(Uold(i,3)),1.0_wp)]
+      if(flux_scale)then
+        ! Round 20: gas content and gas throughput of the cell itself; a cell without gas and
+        ! without gas flux has an identically zero gas balance (no division, no floor)
+        scale(2)=max(abs(Uold(i,2)),abs(U(i,2)),gthru(l))
+        if(.not.(scale(2)>0.0_wp))then
+          if(R(2,l)/=0.0_wp)norm=huge(1.0_wp)
+          norm=max(norm,abs(R(1,l))/scale(1),abs(R(3,l))/scale(3));cycle
+        endif
+      endif
       norm=max(norm,maxval(abs(R(:,l))/scale))
     enddo
     if(.not.ieee_is_finite(norm))call failure(4000,0,'RESIDUAL')
@@ -3038,6 +3059,9 @@ contains
     integer::unitgb,gb_code
     ! Round 20: dissolved heads; fixed-point start of the head (roots found, selections without a root)
     integer::diag_head_dissolved,diag_head_roots,diag_head_noroot,unithr
+    character(len=512)::jac_audit_path
+    integer::jac_audit_stat
+    logical::jac_audit_done
     real(wp)::gb_inv0(3),gb_inv1(3),gb_inv2(3),gb_src(3),gb_grav,gb_jump(3),gb_res(3),gb_cum(3),gb_fin(3),gb_fout(3),gb_dt
     integer::last_trial_status,last_trial_index,last_backtrack
     real(wp)::last_lambda,proposal_norm
@@ -3075,6 +3099,8 @@ contains
     restarted=len_trim(this%cfg%restart_file)>0
     outlet_trace_on=trim(this%cfg%riser_head_outlet)=='TRACE';outlet_trace_count=0;gb_cum=0;asm_junction_f3=0
     diag_head_dissolved=0;diag_head_roots=0;diag_head_noroot=0
+    call get_environment_variable('PRIMS_JAC_AUDIT_OUT',jac_audit_path,status=jac_audit_stat)
+    jac_audit_done=.not.(jac_audit_stat==0.and.len_trim(jac_audit_path)>0)
     if(trim(this%cfg%riser_head_start)=='FIXED_POINT')then
       open(newunit=unithr,file=trim(this%cfg%out_dir)//'/riser_head_roots.csv',status='replace')
       write(unithr,'(a)')'step,time_s,kind,alpha_B,junction_status,alpha_riser_trace,residual'
@@ -3158,6 +3184,7 @@ contains
     endif
     if(trim(this%cfg%gas_flux_positivity)=='PROBE')gaspos_mode=1
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED')gaspos_mode=2
+    if(trim(this%cfg%gas_flux_positivity)=='LIMITED_UP')gaspos_mode=3
     if(gaspos_mode>0)then
       open(newunit=unitgaspos,file=trim(this%cfg%out_dir)//'/gas_flux_limiter.csv',status='replace')
       write(unitgaspos,'(a)')'step,time_s,limited_faces,min_psi,face_left_cell,U2_L_kg_m3,U2_R_kg_m3,'// &
@@ -3344,6 +3371,9 @@ contains
         call this%assemble(trial,old,dte,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old,bdf_hist=hist)
         if(code/=0)then
           lastcode=code;termination_reason='ASSEMBLY';exit
+        endif
+        if(.not.jac_audit_done.and.it==1)then
+          call jac_audit();jac_audit_done=.true.
         endif
         if(norm<=this%cfg%tol_res.and.trim(this%cfg%dissipation_mode)=='PICARD')then
           ! Round 12 (opt-in dissipation_mode='PICARD'): fixed point on the frozen dissipation.
@@ -4316,6 +4346,75 @@ contains
         trim(this%cfg%out_dir)//'/checkpoint.dat'//c_null_char)
       if(rename_status/=0)error stop 'Checkpoint atomic rename failed (I/O, not physical failure)'
       if(trim(this%cfg%restart_write)/='OFF')call restart_write_file()
+    end subroutine
+    subroutine jac_audit()
+      !! Round 20 (diagnostic, PRIMS_JAC_AUDIT_OUT): assembled Jacobian (a, b, c) of the residual of the
+      !! first Newton iterate against central differences of the SAME residual (same lagged dissipation,
+      !! same front state), two steps and Richardson extrapolation. One row per column (cell, component).
+      !! The difference of the two step sizes estimates the error of the reference itself.
+      real(wp),allocatable::rp(:,:),rm(:,:),d1(:,:),d2(:,:),dd(:,:),aa_(:,:,:),bb_(:,:,:),cc_(:,:,:),ut(:,:)
+      real(wp)::nn_,fi_(3),fo_(3),h_,asm(3,-1:1),ref(3,-1:1),er(3,-1:1),mxa,mxd,mxr,mxe,nonloc,den_
+      integer::ua_,j_,k_,l_,c_,m_,kind_,iN_,pass_
+      iN_=lo+this%cfg%N_pipe-1
+      allocate(rp(3,n),rm(3,n),d1(3,n),d2(3,n),dd(3,n),aa_(3,3,n),bb_(3,3,n),cc_(3,3,n),ut(size(U,1),3))
+      open(newunit=ua_,file=trim(jac_audit_path),status='replace')
+      write(ua_,'(a)')'step,time_s,cell,component,cell_kind,U_value,fd_step,max_abs_assembled,max_abs_difference,'// &
+        'max_relative_difference,reference_error_estimate,max_abs_nonlocal,status'
+      do j_=lo,hi
+        l_=j_-lo+1
+        kind_=merge(1,2,j_<=iN_)
+        if(j_==iN_.or.j_==iN_+1)kind_=5
+        if(j_==lo.or.j_==hi)kind_=6
+        if(front_cell>0.and.j_>front_cell.and.j_<=iN_)kind_=7
+        if(head_cell>0.and.j_>head_cell)kind_=8
+        if(j_==front_cell)kind_=3
+        if(j_==head_cell)kind_=4
+        do k_=1,3
+          h_=1e-5_wp*max(abs(trial(j_,k_)),merge(1e-6_wp,1e-3_wp,k_==2))
+          if(k_==2.and.trial(j_,2)>0.0_wp)h_=min(h_,0.25_wp*trial(j_,2))
+          if(k_==2.and.trial(j_,2)==0.0_wp)then
+            ! exactly absent gas (liquid closure): the gas content is not an unknown of the cell
+            write(ua_,'(i0,",",es24.16,3(",",i0),7(",",es16.8),",",i0)')step+1,(tcur+dt)*this%cfg%omega_t,j_-lo+1,k_,kind_,0.0_wp,0.0_wp, &
+              maxval(abs(b(:,k_,l_))),0.0_wp,0.0_wp,0.0_wp,0.0_wp,-2
+            cycle
+          endif
+          c_=0
+          do pass_=1,2
+            ut=trial;ut(j_,k_)=trial(j_,k_)+h_
+            call this%assemble(ut,old,dte,rp,aa_,bb_,cc_,nn_,fi_,fo_,m_,.false.,u1_lo=ulo_trial,u1_lo_old=ulo_old,bdf_hist=hist)
+            c_=max(c_,abs(m_))
+            ut(j_,k_)=trial(j_,k_)-h_
+            call this%assemble(ut,old,dte,rm,aa_,bb_,cc_,nn_,fi_,fo_,m_,.false.,u1_lo=ulo_trial,u1_lo_old=ulo_old,bdf_hist=hist)
+            c_=max(c_,abs(m_))
+            if(pass_==1)then
+              d1=(rp-rm)/(2*h_);h_=0.5_wp*h_
+            else
+              d2=(rp-rm)/(2*h_);h_=2.0_wp*h_
+            endif
+          enddo
+          dd=(4.0_wp*d2-d1)/3.0_wp
+          asm=0;ref=0;er=0
+          asm(:,0)=b(:,k_,l_);ref(:,0)=dd(:,l_);er(:,0)=abs(d2(:,l_)-d1(:,l_))/3.0_wp
+          if(l_>1)then
+            asm(:,-1)=c(:,k_,l_-1);ref(:,-1)=dd(:,l_-1);er(:,-1)=abs(d2(:,l_-1)-d1(:,l_-1))/3.0_wp
+          endif
+          if(l_<n)then
+            asm(:,1)=a(:,k_,l_+1);ref(:,1)=dd(:,l_+1);er(:,1)=abs(d2(:,l_+1)-d1(:,l_+1))/3.0_wp
+          endif
+          mxa=maxval(abs(asm));mxd=maxval(abs(asm-ref));mxe=maxval(er)
+          den_=max(maxval(abs(ref)),mxa,tiny(1.0_wp))
+          mxr=mxd/den_
+          nonloc=0.0_wp
+          do m_=1,n
+            if(abs(m_-l_)>1)nonloc=max(nonloc,maxval(abs(dd(:,m_))))
+          enddo
+          write(ua_,'(i0,",",es24.16,3(",",i0),7(",",es16.8),",",i0)')step+1,(tcur+dt)*this%cfg%omega_t,j_-lo+1,k_,kind_,trial(j_,k_),h_, &
+            mxa,mxd,mxr,mxe,nonloc,c_
+        enddo
+      enddo
+      close(ua_)
+      ! the audit assemblies overwrote the write-only diagnostics of the face solves: redo the accepted one
+      call this%assemble(trial,old,dte,r,a,b,c,norm,fin,fout,code,.true.,base_mass_flux,u1_lo=ulo_trial,u1_lo_old=ulo_old,bdf_hist=hist)
     end subroutine
     subroutine gb_pre()
       !! Round 20: quantities of the independent global balance at the CONVERGED state of the step,
