@@ -66,6 +66,9 @@ Raw data: `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/` (`RES`), on machine 
 | Solver option (round 16, opt-in) | `closure_selection='DYNAMIC_BURR'` with `burr_criterion` (`TAITEL_DUKLER`, `BURR53`, `PRINTED`), `closure_pipe_drift` (2..7) and `regime_max_updates`; writes `regime.csv` |
 | `subcell_front_analysis.py OUT.json OUT.png RUNS [REF=RUN] LABEL=ID...` | Round 17: events of the tracked pipe front, position against the Rankine-Hugoniot integral and the liquid balance of Balino (2010), jump residuals, Lax margin, junction gas flux, mass balance (`front.csv`, `monitor.csv`) |
 | Solver option (round 17, opt-in, experimental) | `junction_front='SUBCELL'`: sharp liquid front tracked inside the pipe (sub-cell reconstruction, liquid cells, conservative remap at face crossings); `front_init_cell`, `front_init_offset` for restarts; writes `front.csv` |
+| `cycle_analysis.py OUT.json OUT.png RUNS LABEL=ID...` | Round 18: severe-slugging cycles from `front.csv` and `monitor.csv` (period, sealed time, maximum liquid penetration, pressure amplitude, mass balance), against the published references (reported, never fitted) |
+| `tail_wave_structure.f90` | Round 18: characteristic structure of the riser void wave with the Jacobian of the solver (nonlinearity of every field, integral curve to pure liquid, Rankine-Hugoniot liquid state); link against the unit-test objects |
+| Solver options (round 18, opt-in) | `front_momentum_jump='RANKINE_HUGONIOT'`, `gas_flux_positivity='PROBE'|'LIMITED'` (writes `gas_flux_limiter.csv`), `newton_gas_update='EXPONENTIAL'`, `boundary_jacobian_u2='FORWARD'`, `riser_front='HEAD'` (writes `riser_front.csv`), `junction_h4_start='EXPAND'` |
 | `collect_evidence.sh` | Copies light evidence from `RES` into `evidence/` |
 | `evidence/` | Decks, statuses, guard records, compressed monitors, analyses, spectra and environment |
 
