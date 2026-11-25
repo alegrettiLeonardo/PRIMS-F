@@ -14,7 +14,9 @@ program test_front_subcell
   !!  6. derivatives of the reconstruction (front_cell_jac) against an independent difference;
   !!  7. round 18: reconstruction with the complete Rankine-Hugoniot conditions
   !!     (front_momentum_jump='RANKINE_HUGONIOT'): manufactured cells whose liquid part carries the
-  !!     dynamic pressure jump; the three jump conditions and the three cell averages.
+  !!     dynamic pressure jump; the three jump conditions and the three cell averages;
+  !!  8. round 18: the same reconstruction with the riser closure (gas penetration front of the
+  !!     riser, riser_front='HEAD'): manufactured cells, jump conditions, cell averages.
   use mod_kinds, only: wp
   use module_closure_law, only: STRATIFIED, BENDIKSEN
   use module_config, only: sim_config_t
@@ -158,6 +160,33 @@ program test_front_subcell
     call check(abs(resm)<=1e-10_wp*pip*pl_,'RH: momentum jump condition with the dynamic pressure jump',i)
   enddo
   sim%cfg%front_momentum_jump='NONE'
+  ! --- 8. riser penetration front: mixture (Bendiksen closure, inclined riser) below, liquid above
+  as=0.06_wp
+  us=[(1-as)*rl,as*rg,(1-as)*rl*0.8_wp]
+  call sim%point_state(us,0.6_wp,v,f,s,a,ds,code,.false.,BENDIKSEN)
+  call check(code==0.and.v(6)>v(5),'riser mixture state: the gas is faster than the liquid')
+  sg=v(6);rll=rl;dpl=0
+  do i=1,30
+    uliq=sg+(1-as)*(rl/rll)*(v(5)-sg)
+    dpl=(1-as)*rl*(v(5)-sg)*(v(5)-uliq)/pip
+    rll=rl+dpl/cfg%nCl**2
+  enddo
+  urh=[rll,0.0_wp,rll*uliq]
+  call check(dpl>0.0_wp,'riser front: dynamic pressure jump is positive')
+  do i=1,size(phis)
+    u=(1-phis(i))*us+phis(i)*urh
+    call front_split(sim,u,0.6_wp,as,us2,ul2,phi2,s2,code,cid=BENDIKSEN,pref=p)
+    call check(code==0.and.abs(phi2-phis(i))<=1e-9_wp,'riser front: liquid fraction recovered',i)
+    call check(maxval(abs(us2-us)/max(abs(us),1e-3_wp))<=1e-8_wp.and.maxval(abs(ul2-urh)/max(abs(urh),1e-3_wp))<=1e-8_wp, &
+      'riser front: both parts recovered',i)
+    call check(maxval(abs((1-phi2)*us2+phi2*ul2-u)/max(abs(u),1e-3_wp))<=1e-12_wp,'riser front: three cell averages conserved',i)
+    call sim%point_state(us2,0.6_wp,vp,fp,s,a,ds,code,.false.,BENDIKSEN)
+    pl_=cfg%nP_l0+cfg%nCl**2*(ul2(1)-cfg%nrho_l0)
+    call check(abs(s2-vp(6))<=1e-12_wp*abs(s2).and.abs(fp(2)-s2*us2(2))<=1e-13_wp*max(abs(fp(2)),us2(2)),'riser front: gas mass jump condition',i)
+    call check(abs((fp(1)-s2*us2(1))-(ul2(3)-s2*ul2(1)))<=1e-12_wp*abs(ul2(3)),'riser front: liquid mass jump condition',i)
+    resm=(fp(3)-s2*us2(3))-(ul2(3)**2/ul2(1)+pip*pl_-s2*ul2(3))
+    call check(abs(resm)<=1e-10_wp*pip*pl_,'riser front: momentum jump condition',i)
+  enddo
   if(fails/=0)then
     write(*,'(a,i0,a,i0)') 'FAIL: test_front_subcell ',fails,' of ',nchk
     error stop 1

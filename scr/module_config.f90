@@ -173,6 +173,17 @@ module module_config
     ! 'FORWARD': for U2 < 1e-12 the second-order one-sided stencil towards MORE gas, with the
     ! step of a gas mass of 1e-5 (always admissible; the state is not changed).
     character(len=12) :: boundary_jacobian_u2 = 'CENTERED'
+    ! Round 18 (opt-in; needs junction_front='SUBCELL', gas_flux_positivity='LIMITED' and the
+    ! Bendiksen riser closure, whose void wave is a contact discontinuity): 'HEAD' follows, inside
+    ! the riser, the gas penetration front of the blowout (mixture below, liquid above) with the
+    ! same sub-cell reconstruction and conservative remap as the pipe front. The gas tail left by
+    ! the seal is NOT tracked: it is a continuous ramp, not a discontinuity.
+    character(len=12) :: riser_front = 'OFF'
+    ! Round 18 (opt-in): start of the root search of the gas-transmitting junction solution (H4).
+    ! 'CELL' (default): z = sqrt(alpha) of the riser cell; if that inner problem is not solvable the
+    ! face fails. 'EXPAND': when it is not solvable and alpha of the riser cell is below 1e-6
+    ! (evanescent gas), the search starts from the first solvable z of 1e-3 * 4**k. Same equations.
+    character(len=12) :: junction_h4_start = 'CELL'
     character(len=16) :: closure_selection = 'FIXED'
     character(len=16) :: burr_criterion = 'TAITEL_DUKLER'
     integer(i4) :: closure_pipe_drift = 3
