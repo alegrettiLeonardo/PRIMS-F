@@ -117,7 +117,8 @@ Para cada face de Roe, com β o raio espectral da face:
 - **Positividade:** F2* = c_L U2_L − c_R U2_R com 0 ≤ c ≤ β, logo Euler implícito dá
   U2ⁿ⁺¹ (1 + 2βΔt/Δs) ≥ U2ⁿ > 0 para qualquer Δt.
 - **Roe nas regiões regulares:** o limite vale mil vezes o fluxo upwind típico (β é a velocidade acústica), então ψ = 1
-  fora da cauda evanescente. Na corrida de 500 s o limitador atua em ? de 4228 passos, e a face mais limitada é sempre a da base do riser.
+  fora da cauda evanescente. Na corrida de 500 s só com fluxo limitado ele atua em 81 de 4228 passos, todos na face da base do riser. Com a
+  frente de penetração rastreada atua também na face logo acima dela enquanto ela sobe (570 de 4160 passos em N51).
 - Sem recorte, sem piso, sem remoção de massa: nenhum estado é alterado. Tolerâncias inalteradas.
 - Jacobiano: linha do gás ψ·(linha de Roe) + (1−ψ)·(linha upwind, analítica); a derivada de ψ não é carregada.
 
@@ -284,4 +285,9 @@ A recusa 1071, as tolerâncias, a EOS e os contornos não foram alterados.
 - A variante só com fluxo limitado não é robusta em N101/N201 (busca H4 com gás evanescente no riser).
 - A referência de α da frente de penetração é defasada de um passo e de primeira ordem, como a da frente do oleoduto.
 - A cauda de gás continua difundida numericamente (upwind de primeira ordem); só deixou de quebrar a positividade.
+- **Defeito conhecido de diagnóstico:** os contadores que as rodadas 17 e 18 acrescentaram a `run_status.txt`
+  (`front_*`, `gas_flux_*`, `riser_head_*`, `junction_h4_*`) ficaram dentro do bloco do BDF2 e não são escritos com
+  Euler implícito. A tabela da Seção 3 do relatório da rodada 17 os lista como saída; isso não vale. Todas as
+  contagens deste relatório vêm de `front.csv`, `riser_front.csv` e `gas_flux_limiter.csv`. A correção exige novo
+  binário e nova regressão e ficou para a próxima rodada.
 - Contracorrente inclinada: frente de trabalho independente, sem alteração nesta rodada.

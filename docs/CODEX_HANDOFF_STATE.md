@@ -24,6 +24,8 @@ código), d601469 (frente de penetração e busca H4), d7f90cf (relatório e evi
   reabertura: sem ela a busca H4 da junção parte de α ~ 1e-22 e falha na 2ª reabertura em N101/N201 (9623).
   `junction_h4_start='EXPAND'` não resolveu isso; fica desligada.
 - **Evje & Flåtten (2007) não foi lido** (403/502). Flåtten & Munkejord (2006) lido (Jacobiano Eq. 45; Apêndice A).
+- **Defeito conhecido:** contadores `front_*`, `gas_flux_*`, `riser_head_*` de `run_status.txt` só são escritos com
+  BDF2 (bloco errado); usar os CSV. Corrigir com novo binário e regressão.
 - **Não fazer:** citar o ciclo como validado; rastrear a cauda como frente nítida; usar só o fluxo limitado em malhas
   finas; trocar o padrão de `SUBCELL` para o salto R-H sem refazer as regressões da rodada 17.
 - **Próximos passos:** investigar a diferença de período (fechamentos do riser e do oleoduto, volume de gás a
