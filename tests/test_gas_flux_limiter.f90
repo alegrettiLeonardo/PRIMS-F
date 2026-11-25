@@ -131,8 +131,11 @@ program test_gas_flux_limiter
   ! --- 9./10. vanishing gas and the gas row of the Jacobian
   call vanishing()
 
-  print '(a,i0,a,i0)','test_gas_flux_limiter: checks ',nchk,'  failures ',fails
-  if(fails/=0)error stop 1
+  if(fails/=0)then
+    print '(a,i0,a,i0)','FAIL: test_gas_flux_limiter: checks ',nchk,'  failures ',fails
+    error stop 1
+  endif
+  print '(a,i0,a)','PASS ',nchk,' checks: test_gas_flux_limiter'
 contains
   function state(pbar,u2si,ulsi) result(u)
     real(wp),intent(in)::pbar,u2si,ulsi
