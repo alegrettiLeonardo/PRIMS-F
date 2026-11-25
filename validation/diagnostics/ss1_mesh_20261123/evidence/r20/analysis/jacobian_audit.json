@@ -1,0 +1,4911 @@
+{
+ "jac_N401_step6822.csv": {
+  "step": 6823,
+  "time_s": 241.56527084813976,
+  "columns": 2406,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 397,
+    "consistent": 397,
+    "max_relative_difference": 1.48967775e-10,
+    "max_abs_difference": 5.12289944e-08,
+    "max_reference_error": 5.07860724e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 270,
+     "U": 0.44027286,
+     "abs_difference": 5.12289944e-08,
+     "reference_error": 4.59414726e-07
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 397,
+    "consistent": 397,
+    "max_relative_difference": 2.11563265e-10,
+    "max_abs_difference": 1.64662422e-05,
+    "max_reference_error": 4.95396216e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 46,
+     "U": 0.00142938042,
+     "abs_difference": 1.64662422e-05,
+     "reference_error": 4.30818621e-06
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 397,
+    "consistent": 397,
+    "max_relative_difference": 2.32675468e-10,
+    "max_abs_difference": 2.28698411e-08,
+    "max_reference_error": 9.09213327e-08,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 264,
+     "U": 1.00030312,
+     "abs_difference": 2.28698411e-08,
+     "reference_error": 7.71889148e-08
+    }
+   },
+   "riser regular / U1": {
+    "columns": 399,
+    "consistent": 399,
+    "max_relative_difference": 2.9512608e-11,
+    "max_abs_difference": 0.000111480709,
+    "max_reference_error": 2.79682378e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 475,
+     "U": 1.00008787,
+     "abs_difference": 0.000111480709,
+     "reference_error": 2.7960632e-05
+    }
+   },
+   "riser regular / U2": {
+    "columns": 399,
+    "consistent": 46,
+    "max_relative_difference": 1.99851179,
+    "max_abs_difference": 51100092500.0,
+    "max_reference_error": 9050468160.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 740,
+     "U": 3.87989781e-23,
+     "abs_difference": 3909778540.0,
+     "reference_error": 1953433540.0
+    }
+   },
+   "riser regular / U3": {
+    "columns": 399,
+    "consistent": 399,
+    "max_relative_difference": 4.58646337e-11,
+    "max_abs_difference": 1.225917e-07,
+    "max_reference_error": 3.81175293e-08,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 501,
+     "U": 1.09362673,
+     "abs_difference": 1.225917e-07,
+     "reference_error": 3.81164682e-08
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 2.45860004e-07,
+    "max_abs_difference": 8.36085636e-05,
+    "max_reference_error": 9.17900226e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 399,
+     "U": 0.670521806,
+     "abs_difference": 8.36085636e-05,
+     "reference_error": 9.17900226e-06
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 7.35313233e-08,
+    "max_abs_difference": 0.00981488028,
+    "max_reference_error": 0.000231959275,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 399,
+     "U": 0.000857702134,
+     "abs_difference": 0.00981488028,
+     "reference_error": 0.000231959275
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.09615469e-08,
+    "max_abs_difference": 7.71276461e-06,
+    "max_reference_error": 4.02159458e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 399,
+     "U": 1.03888916,
+     "abs_difference": 7.71276461e-06,
+     "reference_error": 4.02159458e-07
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 3.93607349e-08,
+    "max_abs_difference": 0.148680957,
+    "max_reference_error": 4.88808685e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 402,
+     "U": 1.00009135,
+     "abs_difference": 0.148680957,
+     "reference_error": 4.88808685e-07
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 1,
+    "consistent": 0,
+    "max_relative_difference": 1.0,
+    "max_abs_difference": 1450503450.0,
+    "max_reference_error": 1.33226763e-15,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 402,
+     "U": 6.30599138e-26,
+     "abs_difference": 1450503450.0,
+     "reference_error": 1.33226763e-15
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 5.3149405e-09,
+    "max_abs_difference": 1.42063186e-05,
+    "max_reference_error": 3.62407172e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 402,
+     "U": 1.09376452,
+     "abs_difference": 1.42063186e-05,
+     "reference_error": 3.62407172e-06
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.12528463e-10,
+    "max_abs_difference": 3.91644426e-05,
+    "max_reference_error": 5.24002625e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.440245007,
+     "abs_difference": 3.86882562e-08,
+     "reference_error": 5.24002625e-07
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 2,
+    "consistent": 1,
+    "max_relative_difference": 1.0,
+    "max_abs_difference": 2124199380.0,
+    "max_reference_error": 3.32225075e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 802,
+     "U": 5.32554974e-23,
+     "abs_difference": 2124199380.0,
+     "reference_error": 7.40148683e-16
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 2.26857891e-11,
+    "max_abs_difference": 2.12025952e-09,
+    "max_reference_error": 9.13889385e-08,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 1.00037451,
+     "abs_difference": 1.14421539e-09,
+     "reference_error": 9.13889385e-08
+    }
+   },
+   "l\u00edquido a jusante da frente / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.65153881e-11,
+    "max_abs_difference": 6.23851083e-05,
+    "max_reference_error": 6.78932622e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 401,
+     "U": 1.00009134,
+     "abs_difference": 6.23851083e-05,
+     "reference_error": 6.78932622e-06
+    }
+   },
+   "l\u00edquido a jusante da frente / U2": {
+    "columns": 0,
+    "consistent": 0,
+    "max_relative_difference": 0.0,
+    "max_abs_difference": 0.0,
+    "max_reference_error": 0.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 2,
+    "failed": 0,
+    "worst": null
+   },
+   "l\u00edquido a jusante da frente / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.61186943e-08,
+    "max_abs_difference": 2.15503417e-05,
+    "max_reference_error": 4.61832883e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 401,
+     "U": 1.09379071,
+     "abs_difference": 2.15503417e-05,
+     "reference_error": 4.61832883e-06
+    }
+   }
+  },
+  "inconsistent_columns": [
+   {
+    "cell": 402,
+    "component": "U2",
+    "kind": "vizinha da jun\u00e7\u00e3o",
+    "U": 6.30599138e-26,
+    "relative_difference": 1.0,
+    "abs_difference": 1450503450.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1450503450.0
+   },
+   {
+    "cell": 403,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.08779701e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1450533740.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1450533740.0
+   },
+   {
+    "cell": 404,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.63477159e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1450579040.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1450579040.0
+   },
+   {
+    "cell": 405,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.93002045e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1450639340.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1450639340.0
+   },
+   {
+    "cell": 406,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.14855291e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1450714620.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1450714620.0
+   },
+   {
+    "cell": 407,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.16114998e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1450804880.0,
+    "reference_error": 2.83265888e-16,
+    "max_abs_assembled": 1450804880.0
+   },
+   {
+    "cell": 408,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.31143476e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1450910080.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1450910080.0
+   },
+   {
+    "cell": 409,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.48195246e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1451030210.0,
+    "reference_error": 2.46692134e-16,
+    "max_abs_assembled": 1451030210.0
+   },
+   {
+    "cell": 410,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.51812092e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1451165240.0,
+    "reference_error": 7.29378942e-16,
+    "max_abs_assembled": 1451165240.0
+   },
+   {
+    "cell": 411,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.65223813e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1451315140.0,
+    "reference_error": 8.14163551e-16,
+    "max_abs_assembled": 1451315140.0
+   },
+   {
+    "cell": 412,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.82653292e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1451479880.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1451479880.0
+   },
+   {
+    "cell": 413,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 9.12826088e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1451659410.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1451659410.0
+   },
+   {
+    "cell": 414,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.2252493e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1451853700.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1451853700.0
+   },
+   {
+    "cell": 415,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.31447306e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1452062690.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1452062690.0
+   },
+   {
+    "cell": 416,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.28566532e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1452286360.0,
+    "reference_error": 7.61905007e-16,
+    "max_abs_assembled": 1452286360.0
+   },
+   {
+    "cell": 417,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.16133602e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1452524630.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1452524630.0
+   },
+   {
+    "cell": 418,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.02053997e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1452777460.0,
+    "reference_error": 9.59808043e-16,
+    "max_abs_assembled": 1452777460.0
+   },
+   {
+    "cell": 419,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 8.67771329e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1453044780.0,
+    "reference_error": 0.0,
+    "max_abs_assembled": 1453044780.0
+   },
+   {
+    "cell": 420,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 7.2792372e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1453326550.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1453326550.0
+   },
+   {
+    "cell": 421,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.1103091e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1453622690.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1453622690.0
+   },
+   {
+    "cell": 422,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.51018544e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1453933130.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1453933130.0
+   },
+   {
+    "cell": 423,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.9546554e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1454257810.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1454257810.0
+   },
+   {
+    "cell": 424,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.41301579e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1454596660.0,
+    "reference_error": 2.77483476e-16,
+    "max_abs_assembled": 1454596660.0
+   },
+   {
+    "cell": 425,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.20389067e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1454949590.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1454949590.0
+   },
+   {
+    "cell": 426,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.17467861e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1455316540.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1455316540.0
+   },
+   {
+    "cell": 427,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.05347431e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1455697420.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1455697420.0
+   },
+   {
+    "cell": 428,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.99433559e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1456092150.0,
+    "reference_error": 5.18104078e-16,
+    "max_abs_assembled": 1456092150.0
+   },
+   {
+    "cell": 429,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.87380615e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1456500650.0,
+    "reference_error": 9.4827936e-16,
+    "max_abs_assembled": 1456500650.0
+   },
+   {
+    "cell": 430,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.90168531e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1456922820.0,
+    "reference_error": 3.13804249e-16,
+    "max_abs_assembled": 1456922820.0
+   },
+   {
+    "cell": 431,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.89885743e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1457358590.0,
+    "reference_error": 4.71085844e-16,
+    "max_abs_assembled": 1457358590.0
+   },
+   {
+    "cell": 432,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.84892114e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1457807860.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1457807860.0
+   },
+   {
+    "cell": 433,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.82804101e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1458270540.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1458270540.0
+   },
+   {
+    "cell": 434,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.71817992e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1458746540.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1458746540.0
+   },
+   {
+    "cell": 435,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.14048252e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1459235760.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1459235760.0
+   },
+   {
+    "cell": 436,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 8.41849789e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1459738100.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1459738100.0
+   },
+   {
+    "cell": 437,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 7.09616542e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1460253470.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1460253470.0
+   },
+   {
+    "cell": 438,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.97636832e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1460781780.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1460781780.0
+   },
+   {
+    "cell": 439,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.28889052e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1461322910.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1461322910.0
+   },
+   {
+    "cell": 440,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.53369854e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1461876770.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1461876770.0
+   },
+   {
+    "cell": 441,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.74151962e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1462443260.0,
+    "reference_error": 6.66133815e-16,
+    "max_abs_assembled": 1462443260.0
+   },
+   {
+    "cell": 442,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.55416255e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1463022270.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1463022270.0
+   },
+   {
+    "cell": 443,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.88944925e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1463613710.0,
+    "reference_error": 3.55437612e-16,
+    "max_abs_assembled": 1463613710.0
+   },
+   {
+    "cell": 444,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 7.31329716e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1464217460.0,
+    "reference_error": 1.67436956e-16,
+    "max_abs_assembled": 1464217460.0
+   },
+   {
+    "cell": 445,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 8.03258437e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1464833430.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1464833430.0
+   },
+   {
+    "cell": 446,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 8.87480295e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1465461510.0,
+    "reference_error": 4.13912249e-16,
+    "max_abs_assembled": 1465461510.0
+   },
+   {
+    "cell": 447,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 9.30961992e-25,
+    "relative_difference": 1.0,
+    "abs_difference": 1466101590.0,
+    "reference_error": 7.89154621e-16,
+    "max_abs_assembled": 1466101590.0
+   },
+   {
+    "cell": 448,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.01819587e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1466753580.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1466753580.0
+   },
+   {
+    "cell": 449,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.07172694e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1467417360.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1467417360.0
+   },
+   {
+    "cell": 450,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.1268195e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1468092830.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1468092830.0
+   },
+   {
+    "cell": 451,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.19441305e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1468779880.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1468779880.0
+   },
+   {
+    "cell": 452,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.23344539e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1469478420.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1469478420.0
+   },
+   {
+    "cell": 453,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.31833714e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1470188330.0,
+    "reference_error": 1.85759972e-16,
+    "max_abs_assembled": 1470188330.0
+   },
+   {
+    "cell": 454,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.40764596e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1470909510.0,
+    "reference_error": 6.95895164e-16,
+    "max_abs_assembled": 1470909510.0
+   },
+   {
+    "cell": 455,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.46976683e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1471641860.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1471641860.0
+   },
+   {
+    "cell": 456,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.58258533e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1472385270.0,
+    "reference_error": 6.1897102e-16,
+    "max_abs_assembled": 1472385270.0
+   },
+   {
+    "cell": 457,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.62784208e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1473139640.0,
+    "reference_error": 1.50433051e-16,
+    "max_abs_assembled": 1473139640.0
+   },
+   {
+    "cell": 458,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.69568675e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1473904860.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1473904860.0
+   },
+   {
+    "cell": 459,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.77224536e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1474680840.0,
+    "reference_error": 5.18104078e-16,
+    "max_abs_assembled": 1474680840.0
+   },
+   {
+    "cell": 460,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.83836453e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1475467470.0,
+    "reference_error": 5.32849228e-16,
+    "max_abs_assembled": 1475467470.0
+   },
+   {
+    "cell": 461,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.89964643e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1476264650.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1476264650.0
+   },
+   {
+    "cell": 462,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.96333619e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1477072280.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1477072280.0
+   },
+   {
+    "cell": 463,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.04241978e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1477890270.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1477890270.0
+   },
+   {
+    "cell": 464,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.08295187e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1478718500.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1478718500.0
+   },
+   {
+    "cell": 465,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.12177893e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1479556890.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1479556890.0
+   },
+   {
+    "cell": 466,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.1584929e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1480405330.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1480405330.0
+   },
+   {
+    "cell": 467,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.20423291e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1481263730.0,
+    "reference_error": 9.62193288e-16,
+    "max_abs_assembled": 1481263730.0
+   },
+   {
+    "cell": 468,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.24133939e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1482132000.0,
+    "reference_error": 1.77635684e-15,
+    "max_abs_assembled": 1482132000.0
+   },
+   {
+    "cell": 469,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.28879608e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1483010040.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1483010040.0
+   },
+   {
+    "cell": 470,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.49243058e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1483897750.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1483897750.0
+   },
+   {
+    "cell": 471,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.56889445e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1484795050.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1484795050.0
+   },
+   {
+    "cell": 472,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.46431041e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1485701840.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1485701840.0
+   },
+   {
+    "cell": 473,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.24909445e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1486618030.0,
+    "reference_error": 9.04477592e-16,
+    "max_abs_assembled": 1486618030.0
+   },
+   {
+    "cell": 474,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.1652463e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1487543540.0,
+    "reference_error": 4.6421923e-16,
+    "max_abs_assembled": 1487543540.0
+   },
+   {
+    "cell": 475,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.08386456e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1488478270.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1488478270.0
+   },
+   {
+    "cell": 476,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.01336326e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1489422140.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1489422140.0
+   },
+   {
+    "cell": 477,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.95815714e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1490375060.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1490375060.0
+   },
+   {
+    "cell": 478,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.9553637e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1491336940.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1491336940.0
+   },
+   {
+    "cell": 479,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.01652161e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1492307720.0,
+    "reference_error": 1.48029737e-16,
+    "max_abs_assembled": 1492307720.0
+   },
+   {
+    "cell": 480,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.03561504e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1493287290.0,
+    "reference_error": 1.48029737e-15,
+    "max_abs_assembled": 1493287290.0
+   },
+   {
+    "cell": 481,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.08359599e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1494275580.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1494275580.0
+   },
+   {
+    "cell": 482,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.12821227e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1495272510.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1495272510.0
+   },
+   {
+    "cell": 483,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.15658037e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1496278000.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1496278000.0
+   },
+   {
+    "cell": 484,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.16530682e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1497291970.0,
+    "reference_error": 4.64210195e-16,
+    "max_abs_assembled": 1497291970.0
+   },
+   {
+    "cell": 485,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.24438791e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1498314350.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1498314350.0
+   },
+   {
+    "cell": 486,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.27648648e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1499345060.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1499345060.0
+   },
+   {
+    "cell": 487,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.31278052e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1500384020.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1500384020.0
+   },
+   {
+    "cell": 488,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.34538492e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1501431170.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1501431170.0
+   },
+   {
+    "cell": 489,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.38028154e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1502486430.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1502486430.0
+   },
+   {
+    "cell": 490,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.4079103e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1503549730.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1503549730.0
+   },
+   {
+    "cell": 491,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.43482364e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1504621000.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1504621000.0
+   },
+   {
+    "cell": 492,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.4989617e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1505700170.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1505700170.0
+   },
+   {
+    "cell": 493,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.50037628e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1506787170.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1506787170.0
+   },
+   {
+    "cell": 494,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.53585149e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1507881950.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1507881950.0
+   },
+   {
+    "cell": 495,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.58212796e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1508984430.0,
+    "reference_error": 1.48029737e-15,
+    "max_abs_assembled": 1508984430.0
+   },
+   {
+    "cell": 496,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.61273606e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1510094550.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1510094550.0
+   },
+   {
+    "cell": 497,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.62318205e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1511212250.0,
+    "reference_error": 8.11091645e-16,
+    "max_abs_assembled": 1511212250.0
+   },
+   {
+    "cell": 498,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.66480163e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1512337460.0,
+    "reference_error": 5.34583951e-16,
+    "max_abs_assembled": 1512337460.0
+   },
+   {
+    "cell": 499,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.6879552e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1513470130.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1513470130.0
+   },
+   {
+    "cell": 500,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.69862056e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1514610200.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1514610200.0
+   },
+   {
+    "cell": 501,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.70331491e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1515757600.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1515757600.0
+   },
+   {
+    "cell": 502,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.72104232e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1516912280.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1516912280.0
+   },
+   {
+    "cell": 503,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.73191779e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1518074190.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1518074190.0
+   },
+   {
+    "cell": 504,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.74736774e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1519243270.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1519243270.0
+   },
+   {
+    "cell": 505,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.75604592e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1520419470.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1520419470.0
+   },
+   {
+    "cell": 506,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.7580344e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1521602730.0,
+    "reference_error": 1.3033104e-15,
+    "max_abs_assembled": 1521602730.0
+   },
+   {
+    "cell": 507,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.7712753e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1522793000.0,
+    "reference_error": 2.59743218e-16,
+    "max_abs_assembled": 1522793000.0
+   },
+   {
+    "cell": 508,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.75097755e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1523990230.0,
+    "reference_error": 5.22305362e-16,
+    "max_abs_assembled": 1523990230.0
+   },
+   {
+    "cell": 509,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.77297276e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1525194380.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1525194380.0
+   },
+   {
+    "cell": 510,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.77795234e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1526405380.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1526405380.0
+   },
+   {
+    "cell": 511,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.76166734e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1527623200.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1527623200.0
+   },
+   {
+    "cell": 512,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.7679653e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1528847790.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1528847790.0
+   },
+   {
+    "cell": 513,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.75279981e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1530079100.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1530079100.0
+   },
+   {
+    "cell": 514,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.76396282e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1531317090.0,
+    "reference_error": 1.6283271e-15,
+    "max_abs_assembled": 1531317090.0
+   },
+   {
+    "cell": 515,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.73397396e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1532561710.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1532561710.0
+   },
+   {
+    "cell": 516,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.74520744e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1533812920.0,
+    "reference_error": 2.22044605e-16,
+    "max_abs_assembled": 1533812920.0
+   },
+   {
+    "cell": 517,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.77940704e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1535070680.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1535070680.0
+   },
+   {
+    "cell": 518,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.76203892e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1536334950.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1536334950.0
+   },
+   {
+    "cell": 519,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.72039053e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1537605680.0,
+    "reference_error": 5.2660603e-16,
+    "max_abs_assembled": 1537605680.0
+   },
+   {
+    "cell": 520,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.69789177e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1538882840.0,
+    "reference_error": 5.29795392e-16,
+    "max_abs_assembled": 1538882840.0
+   },
+   {
+    "cell": 521,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.69216678e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1540166400.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1540166400.0
+   },
+   {
+    "cell": 522,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.65845568e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1541456300.0,
+    "reference_error": 1.77635684e-15,
+    "max_abs_assembled": 1541456300.0
+   },
+   {
+    "cell": 523,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.68222686e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1542752510.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1542752510.0
+   },
+   {
+    "cell": 524,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.70030926e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1544055010.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1544055010.0
+   },
+   {
+    "cell": 525,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.67874656e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1545363750.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1545363750.0
+   },
+   {
+    "cell": 526,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.71214802e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1546678690.0,
+    "reference_error": 2.63876739e-16,
+    "max_abs_assembled": 1546678690.0
+   },
+   {
+    "cell": 527,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.78070014e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1547999810.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1547999810.0
+   },
+   {
+    "cell": 528,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.81091518e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1549327080.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1549327080.0
+   },
+   {
+    "cell": 529,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.89348305e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1550660460.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1550660460.0
+   },
+   {
+    "cell": 530,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.92660367e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1551999910.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1551999910.0
+   },
+   {
+    "cell": 531,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.04513901e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1553345410.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1553345410.0
+   },
+   {
+    "cell": 532,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.1296985e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1554696940.0,
+    "reference_error": 5.18104078e-16,
+    "max_abs_assembled": 1554696940.0
+   },
+   {
+    "cell": 533,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.25480849e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1556054450.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1556054450.0
+   },
+   {
+    "cell": 534,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.36264921e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1557417930.0,
+    "reference_error": 6.7361481e-16,
+    "max_abs_assembled": 1557417930.0
+   },
+   {
+    "cell": 535,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.45187594e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1558787340.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1558787340.0
+   },
+   {
+    "cell": 536,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.60312148e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1560162650.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1560162650.0
+   },
+   {
+    "cell": 537,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.72991648e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1561543850.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1561543850.0
+   },
+   {
+    "cell": 538,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.86868209e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1562930900.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1562930900.0
+   },
+   {
+    "cell": 539,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.98873038e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1564323790.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1564323790.0
+   },
+   {
+    "cell": 540,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.12559505e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1565722480.0,
+    "reference_error": 9.62193288e-16,
+    "max_abs_assembled": 1565722480.0
+   },
+   {
+    "cell": 541,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.23760559e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1567126950.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1567126950.0
+   },
+   {
+    "cell": 542,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.36824049e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1568537180.0,
+    "reference_error": 1.82480261e-16,
+    "max_abs_assembled": 1568537180.0
+   },
+   {
+    "cell": 543,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.50064285e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1569953150.0,
+    "reference_error": 3.56169449e-16,
+    "max_abs_assembled": 1569953150.0
+   },
+   {
+    "cell": 544,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.5974677e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1571374840.0,
+    "reference_error": 5.18104078e-16,
+    "max_abs_assembled": 1571374840.0
+   },
+   {
+    "cell": 545,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.72546704e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1572802220.0,
+    "reference_error": 5.18104078e-16,
+    "max_abs_assembled": 1572802220.0
+   },
+   {
+    "cell": 546,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.8342944e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1574235270.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1574235270.0
+   },
+   {
+    "cell": 547,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.91912451e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1575673980.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1575673980.0
+   },
+   {
+    "cell": 548,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.00950256e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1577118320.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1577118320.0
+   },
+   {
+    "cell": 549,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.08527241e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1578568280.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1578568280.0
+   },
+   {
+    "cell": 550,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.21289946e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1580023830.0,
+    "reference_error": 6.66133815e-16,
+    "max_abs_assembled": 1580023830.0
+   },
+   {
+    "cell": 551,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.27942368e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1581484970.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1581484970.0
+   },
+   {
+    "cell": 552,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.33603808e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1582951660.0,
+    "reference_error": 3.09205425e-16,
+    "max_abs_assembled": 1582951660.0
+   },
+   {
+    "cell": 553,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.4154491e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1584423910.0,
+    "reference_error": 8.14163551e-16,
+    "max_abs_assembled": 1584423910.0
+   },
+   {
+    "cell": 554,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.49080617e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1585901680.0,
+    "reference_error": 0.0,
+    "max_abs_assembled": 1585901680.0
+   },
+   {
+    "cell": 555,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.58425158e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1587384970.0,
+    "reference_error": 1.48029737e-15,
+    "max_abs_assembled": 1587384970.0
+   },
+   {
+    "cell": 556,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.67453194e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1588873750.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1588873750.0
+   },
+   {
+    "cell": 557,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.75567856e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1590368020.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1590368020.0
+   },
+   {
+    "cell": 558,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.87051021e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1591867760.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1591867760.0
+   },
+   {
+    "cell": 559,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 6.9789448e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1593372950.0,
+    "reference_error": 5.18104078e-16,
+    "max_abs_assembled": 1593372950.0
+   },
+   {
+    "cell": 560,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 7.08765e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1594883590.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1594883590.0
+   },
+   {
+    "cell": 561,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 7.21182839e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1596399660.0,
+    "reference_error": 1.48029737e-15,
+    "max_abs_assembled": 1596399660.0
+   },
+   {
+    "cell": 562,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 7.33791769e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1597921150.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1597921150.0
+   },
+   {
+    "cell": 563,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 7.47931372e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1599448040.0,
+    "reference_error": 6.66133815e-16,
+    "max_abs_assembled": 1599448040.0
+   },
+   {
+    "cell": 564,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 7.63127118e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1600980330.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1600980330.0
+   },
+   {
+    "cell": 565,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 7.76203568e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1602518000.0,
+    "reference_error": 5.04804532e-16,
+    "max_abs_assembled": 1602518000.0
+   },
+   {
+    "cell": 566,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 7.93136991e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1604061040.0,
+    "reference_error": 7.4104315e-16,
+    "max_abs_assembled": 1604061040.0
+   },
+   {
+    "cell": 567,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 8.12049235e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1605609450.0,
+    "reference_error": 2.41253053e-16,
+    "max_abs_assembled": 1605609450.0
+   },
+   {
+    "cell": 568,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 8.29639277e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1607163210.0,
+    "reference_error": 4.72287501e-16,
+    "max_abs_assembled": 1607163210.0
+   },
+   {
+    "cell": 569,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 8.49237405e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1608722320.0,
+    "reference_error": 2.30691117e-16,
+    "max_abs_assembled": 1608722320.0
+   },
+   {
+    "cell": 570,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 8.71138075e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1610286760.0,
+    "reference_error": 8.14163551e-16,
+    "max_abs_assembled": 1610286760.0
+   },
+   {
+    "cell": 571,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 9.30973907e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1611856520.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1611856520.0
+   },
+   {
+    "cell": 572,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 9.54620555e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1613431610.0,
+    "reference_error": 2.22044605e-16,
+    "max_abs_assembled": 1613431610.0
+   },
+   {
+    "cell": 573,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 9.71128535e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1615012010.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1615012010.0
+   },
+   {
+    "cell": 574,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 9.8499338e-24,
+    "relative_difference": 1.0,
+    "abs_difference": 1616597710.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1616597710.0
+   },
+   {
+    "cell": 575,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.00101587e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1618188710.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1618188710.0
+   },
+   {
+    "cell": 576,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.01917913e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1619785000.0,
+    "reference_error": 7.68916181e-16,
+    "max_abs_assembled": 1619785000.0
+   },
+   {
+    "cell": 577,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.03998516e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1621386580.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1621386580.0
+   },
+   {
+    "cell": 578,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.06237897e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1622993430.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1622993430.0
+   },
+   {
+    "cell": 579,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.08711738e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1624605550.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1624605550.0
+   },
+   {
+    "cell": 580,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.11290242e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1626222950.0,
+    "reference_error": 1.48029737e-15,
+    "max_abs_assembled": 1626222950.0
+   },
+   {
+    "cell": 581,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.13583283e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1627845600.0,
+    "reference_error": 5.18104078e-16,
+    "max_abs_assembled": 1627845600.0
+   },
+   {
+    "cell": 582,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.16314387e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1629473520.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1629473520.0
+   },
+   {
+    "cell": 583,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.18852025e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1631106690.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1631106690.0
+   },
+   {
+    "cell": 584,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.21320827e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1632745110.0,
+    "reference_error": 24403021.4,
+    "max_abs_assembled": 1632745110.0
+   },
+   {
+    "cell": 585,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.23757116e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1634388780.0,
+    "reference_error": 23922622.2,
+    "max_abs_assembled": 1634388780.0
+   },
+   {
+    "cell": 586,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.26423185e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1636037690.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1636037690.0
+   },
+   {
+    "cell": 587,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.28994242e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1637691840.0,
+    "reference_error": 4.55635963e-16,
+    "max_abs_assembled": 1637691840.0
+   },
+   {
+    "cell": 588,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.31533906e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1639351230.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1639351230.0
+   },
+   {
+    "cell": 589,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.34247517e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1641015860.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1641015860.0
+   },
+   {
+    "cell": 590,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.36983684e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1642685730.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1642685730.0
+   },
+   {
+    "cell": 591,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.39893951e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1644360820.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1644360820.0
+   },
+   {
+    "cell": 592,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.42524256e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1646041150.0,
+    "reference_error": 6.66133815e-16,
+    "max_abs_assembled": 1646041150.0
+   },
+   {
+    "cell": 593,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.45484666e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1647726710.0,
+    "reference_error": 5.38658744e-16,
+    "max_abs_assembled": 1647726710.0
+   },
+   {
+    "cell": 594,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.48080761e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1649417500.0,
+    "reference_error": 6.66133815e-16,
+    "max_abs_assembled": 1649417500.0
+   },
+   {
+    "cell": 595,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.51049492e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1651113520.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1651113520.0
+   },
+   {
+    "cell": 596,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.53934714e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1652814770.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1652814770.0
+   },
+   {
+    "cell": 597,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.56825577e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1654521250.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1654521250.0
+   },
+   {
+    "cell": 598,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.59680343e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1656232960.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1656232960.0
+   },
+   {
+    "cell": 599,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.62620885e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1657949900.0,
+    "reference_error": 7.22846623e-16,
+    "max_abs_assembled": 1657949900.0
+   },
+   {
+    "cell": 600,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.65264003e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1659672070.0,
+    "reference_error": 2.37096945e-16,
+    "max_abs_assembled": 1659672070.0
+   },
+   {
+    "cell": 601,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.68464212e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1661399480.0,
+    "reference_error": 6.97774448e-16,
+    "max_abs_assembled": 1661399480.0
+   },
+   {
+    "cell": 602,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.71418299e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1663132120.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1663132120.0
+   },
+   {
+    "cell": 603,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.74079516e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1664870000.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1664870000.0
+   },
+   {
+    "cell": 604,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.76930835e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1666613110.0,
+    "reference_error": 1.6283271e-15,
+    "max_abs_assembled": 1666613110.0
+   },
+   {
+    "cell": 605,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.79704704e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1668361470.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1668361470.0
+   },
+   {
+    "cell": 606,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.82230846e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1670115070.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1670115070.0
+   },
+   {
+    "cell": 607,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.84891598e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1671873910.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1671873910.0
+   },
+   {
+    "cell": 608,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.87504901e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1673638000.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1673638000.0
+   },
+   {
+    "cell": 609,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.89883345e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1675407350.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1675407350.0
+   },
+   {
+    "cell": 610,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.92652865e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1677181950.0,
+    "reference_error": 2.22044605e-16,
+    "max_abs_assembled": 1677181950.0
+   },
+   {
+    "cell": 611,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.95211412e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1678961810.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1678961810.0
+   },
+   {
+    "cell": 612,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 1.9775737e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1680746930.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1680746930.0
+   },
+   {
+    "cell": 613,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.00158369e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1682537320.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1682537320.0
+   },
+   {
+    "cell": 614,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.02665406e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1684332980.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1684332980.0
+   },
+   {
+    "cell": 615,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.0526472e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1686133920.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1686133920.0
+   },
+   {
+    "cell": 618,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.12768936e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1691568430.0,
+    "reference_error": 3.68312513e-16,
+    "max_abs_assembled": 1691568430.0
+   },
+   {
+    "cell": 619,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.15522441e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1693390520.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1693390520.0
+   },
+   {
+    "cell": 620,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.17926884e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1695217920.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1695217920.0
+   },
+   {
+    "cell": 622,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.23119383e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1698888640.0,
+    "reference_error": 1.48029737e-16,
+    "max_abs_assembled": 1698888640.0
+   },
+   {
+    "cell": 623,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.25821302e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1700731980.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1700731980.0
+   },
+   {
+    "cell": 624,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.27906478e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1702580640.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1702580640.0
+   },
+   {
+    "cell": 626,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.32286099e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1706293990.0,
+    "reference_error": 6372733.32,
+    "max_abs_assembled": 1706293990.0
+   },
+   {
+    "cell": 627,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.34032294e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1708158670.0,
+    "reference_error": 3.34855841e-16,
+    "max_abs_assembled": 1708158670.0
+   },
+   {
+    "cell": 628,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.35582822e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1710028720.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1710028720.0
+   },
+   {
+    "cell": 629,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.37030401e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1711904130.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1711904130.0
+   },
+   {
+    "cell": 630,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.38296513e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1713784910.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1713784910.0
+   },
+   {
+    "cell": 631,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.39239888e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1715671070.0,
+    "reference_error": 1.48029737e-16,
+    "max_abs_assembled": 1715671070.0
+   },
+   {
+    "cell": 632,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.39773757e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1717562610.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1717562610.0
+   },
+   {
+    "cell": 633,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.40473043e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1719459550.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1719459550.0
+   },
+   {
+    "cell": 634,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.40651726e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1721361890.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1721361890.0
+   },
+   {
+    "cell": 635,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.40739213e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1723269650.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1723269650.0
+   },
+   {
+    "cell": 636,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.40506645e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1725182830.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1725182830.0
+   },
+   {
+    "cell": 637,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.40063389e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1727101440.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1727101440.0
+   },
+   {
+    "cell": 638,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.39682418e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1729025490.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1729025490.0
+   },
+   {
+    "cell": 639,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.38947796e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1730954980.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1730954980.0
+   },
+   {
+    "cell": 640,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.38277169e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1732889940.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1732889940.0
+   },
+   {
+    "cell": 641,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.37335472e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1734830370.0,
+    "reference_error": 12474303.6,
+    "max_abs_assembled": 1734830370.0
+   },
+   {
+    "cell": 642,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.36621389e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1736776270.0,
+    "reference_error": 12511948.9,
+    "max_abs_assembled": 1736776270.0
+   },
+   {
+    "cell": 643,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.35669914e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1738727660.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1738727660.0
+   },
+   {
+    "cell": 644,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.34867666e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1740684550.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1740684550.0
+   },
+   {
+    "cell": 645,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.34046741e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1742646960.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1742646960.0
+   },
+   {
+    "cell": 646,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.3308121e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1744614880.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1744614880.0
+   },
+   {
+    "cell": 647,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.32544851e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1746588330.0,
+    "reference_error": 2.22044605e-16,
+    "max_abs_assembled": 1746588330.0
+   },
+   {
+    "cell": 648,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.31955412e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1748567330.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1748567330.0
+   },
+   {
+    "cell": 649,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.31197302e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1750551880.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1750551880.0
+   },
+   {
+    "cell": 652,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.29321866e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1756538960.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1756538960.0
+   },
+   {
+    "cell": 653,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.29223547e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1758545840.0,
+    "reference_error": 1.70942543e-16,
+    "max_abs_assembled": 1758545840.0
+   },
+   {
+    "cell": 655,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.28632542e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1762576450.0,
+    "reference_error": 6474569.85,
+    "max_abs_assembled": 1762576450.0
+   },
+   {
+    "cell": 656,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.28424313e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1764600200.0,
+    "reference_error": 6480472.01,
+    "max_abs_assembled": 1764600200.0
+   },
+   {
+    "cell": 657,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.28326853e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1766629600.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1766629600.0
+   },
+   {
+    "cell": 658,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.28304613e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1768664670.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1768664670.0
+   },
+   {
+    "cell": 659,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.28113602e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1770705410.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1770705410.0
+   },
+   {
+    "cell": 660,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.2813855e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1772751830.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1772751830.0
+   },
+   {
+    "cell": 662,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.28211883e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1776861810.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1776861810.0
+   },
+   {
+    "cell": 663,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.2843483e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1778925380.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1778925380.0
+   },
+   {
+    "cell": 665,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.29116538e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1783069770.0,
+    "reference_error": 6460892.68,
+    "max_abs_assembled": 1783069770.0
+   },
+   {
+    "cell": 666,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.29340221e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1785150610.0,
+    "reference_error": 6454591.19,
+    "max_abs_assembled": 1785150610.0
+   },
+   {
+    "cell": 667,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.29503548e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1787237230.0,
+    "reference_error": 1.48029737e-16,
+    "max_abs_assembled": 1787237230.0
+   },
+   {
+    "cell": 668,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.30200403e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1789329650.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1789329650.0
+   },
+   {
+    "cell": 669,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.30776372e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1791427890.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1791427890.0
+   },
+   {
+    "cell": 671,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.31757354e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1795641860.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1795641860.0
+   },
+   {
+    "cell": 672,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.32721223e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1797757630.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1797757630.0
+   },
+   {
+    "cell": 673,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.3368218e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1799879260.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1799879260.0
+   },
+   {
+    "cell": 674,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.34371725e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1802006790.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1802006790.0
+   },
+   {
+    "cell": 676,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.36366972e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1806279570.0,
+    "reference_error": 6.63089014e-16,
+    "max_abs_assembled": 1806279570.0
+   },
+   {
+    "cell": 677,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.37427874e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1808424850.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1808424850.0
+   },
+   {
+    "cell": 678,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.38651174e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1810576080.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1810576080.0
+   },
+   {
+    "cell": 679,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.39968779e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1812733290.0,
+    "reference_error": 9.79712188e-16,
+    "max_abs_assembled": 1812733290.0
+   },
+   {
+    "cell": 680,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.41156995e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1814896470.0,
+    "reference_error": 1.62485766e-16,
+    "max_abs_assembled": 1814896470.0
+   },
+   {
+    "cell": 681,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.42865763e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1817065660.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1817065660.0
+   },
+   {
+    "cell": 682,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.44486667e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1819240860.0,
+    "reference_error": 1.48029737e-15,
+    "max_abs_assembled": 1819240860.0
+   },
+   {
+    "cell": 683,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.45957108e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1821422090.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1821422090.0
+   },
+   {
+    "cell": 684,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.47707568e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1823609370.0,
+    "reference_error": 3.16370194e-16,
+    "max_abs_assembled": 1823609370.0
+   },
+   {
+    "cell": 685,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.49436289e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1825802720.0,
+    "reference_error": 3.14174685e-16,
+    "max_abs_assembled": 1825802720.0
+   },
+   {
+    "cell": 687,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.53095217e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1830207700.0,
+    "reference_error": 1.54815035e-16,
+    "max_abs_assembled": 1830207700.0
+   },
+   {
+    "cell": 688,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.55088142e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1832419350.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1832419350.0
+   },
+   {
+    "cell": 689,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.57268301e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1834637140.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1834637140.0
+   },
+   {
+    "cell": 690,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.59055688e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1836861090.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1836861090.0
+   },
+   {
+    "cell": 691,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.61527427e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1839091210.0,
+    "reference_error": 5.99297268e-16,
+    "max_abs_assembled": 1839091210.0
+   },
+   {
+    "cell": 694,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.68374737e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1845818780.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1845818780.0
+   },
+   {
+    "cell": 695,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.70752356e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1848073770.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1848073770.0
+   },
+   {
+    "cell": 696,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.73253702e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1850335030.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1850335030.0
+   },
+   {
+    "cell": 697,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.75561532e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1852602570.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1852602570.0
+   },
+   {
+    "cell": 698,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.77983523e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1854876410.0,
+    "reference_error": 1.48029737e-16,
+    "max_abs_assembled": 1854876410.0
+   },
+   {
+    "cell": 699,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.80514491e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1857156570.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1857156570.0
+   },
+   {
+    "cell": 701,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.85503606e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1861735950.0,
+    "reference_error": 5.48972218e-16,
+    "max_abs_assembled": 1861735950.0
+   },
+   {
+    "cell": 702,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.88124103e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1864035190.0,
+    "reference_error": 5.18104078e-16,
+    "max_abs_assembled": 1864035190.0
+   },
+   {
+    "cell": 703,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.90677855e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1866340840.0,
+    "reference_error": 5.39196328e-16,
+    "max_abs_assembled": 1866340840.0
+   },
+   {
+    "cell": 704,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.93310084e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1868652910.0,
+    "reference_error": 5.34358076e-16,
+    "max_abs_assembled": 1868652910.0
+   },
+   {
+    "cell": 705,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 2.95917094e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1870971410.0,
+    "reference_error": 1.05930166e-15,
+    "max_abs_assembled": 1870971410.0
+   },
+   {
+    "cell": 707,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.01186062e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1875627830.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1875627830.0
+   },
+   {
+    "cell": 708,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.03970297e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1877965780.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1877965780.0
+   },
+   {
+    "cell": 709,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.06667156e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1880310250.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1880310250.0
+   },
+   {
+    "cell": 710,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.09246227e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1882661270.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1882661270.0
+   },
+   {
+    "cell": 711,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.12203796e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1885018850.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1885018850.0
+   },
+   {
+    "cell": 712,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.14979179e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1887383020.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1887383020.0
+   },
+   {
+    "cell": 713,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.17556244e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1889753800.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1889753800.0
+   },
+   {
+    "cell": 714,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.20317968e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1892131200.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1892131200.0
+   },
+   {
+    "cell": 715,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.23032301e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1894515250.0,
+    "reference_error": 4.85189507e-16,
+    "max_abs_assembled": 1894515250.0
+   },
+   {
+    "cell": 716,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.25573193e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1896905980.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1896905980.0
+   },
+   {
+    "cell": 718,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.31291231e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1901707540.0,
+    "reference_error": 4468266.07,
+    "max_abs_assembled": 1901707540.0
+   },
+   {
+    "cell": 719,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.34065499e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1904118420.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 1904118420.0
+   },
+   {
+    "cell": 720,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.36622296e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1906536060.0,
+    "reference_error": 2.22044605e-16,
+    "max_abs_assembled": 1906536060.0
+   },
+   {
+    "cell": 721,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.39409253e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1908960480.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1908960480.0
+   },
+   {
+    "cell": 722,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.41983808e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1911391710.0,
+    "reference_error": 1.4062825e-15,
+    "max_abs_assembled": 1911391710.0
+   },
+   {
+    "cell": 723,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.44648663e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1913829780.0,
+    "reference_error": 4295090.99,
+    "max_abs_assembled": 1913829780.0
+   },
+   {
+    "cell": 725,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.49770546e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1918726480.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1918726480.0
+   },
+   {
+    "cell": 726,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.52415233e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1921185180.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 1921185180.0
+   },
+   {
+    "cell": 727,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.5519183e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1923650790.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 1923650790.0
+   },
+   {
+    "cell": 728,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.57801799e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1926123360.0,
+    "reference_error": 4137199.34,
+    "max_abs_assembled": 1926123360.0
+   },
+   {
+    "cell": 729,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.60366081e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1928602890.0,
+    "reference_error": 4107759.98,
+    "max_abs_assembled": 1928602890.0
+   },
+   {
+    "cell": 730,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.62832008e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1931089430.0,
+    "reference_error": 1.48029737e-15,
+    "max_abs_assembled": 1931089430.0
+   },
+   {
+    "cell": 732,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.67802778e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1936083580.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 1936083580.0
+   },
+   {
+    "cell": 733,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.70696917e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1938591250.0,
+    "reference_error": 0.0,
+    "max_abs_assembled": 1938591250.0
+   },
+   {
+    "cell": 734,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.73124439e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1941106010.0,
+    "reference_error": 1.48029737e-16,
+    "max_abs_assembled": 1941106010.0
+   },
+   {
+    "cell": 736,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.78125217e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1946156930.0,
+    "reference_error": 1.33226763e-15,
+    "max_abs_assembled": 1946156930.0
+   },
+   {
+    "cell": 738,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.8302382e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1951236520.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1951236520.0
+   },
+   {
+    "cell": 739,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.85480663e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1953787140.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1953787140.0
+   },
+   {
+    "cell": 741,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.9042505e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1958910140.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1958910140.0
+   },
+   {
+    "cell": 743,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 3.95220377e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1964062340.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 1964062340.0
+   },
+   {
+    "cell": 746,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.02580387e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1971845850.0,
+    "reference_error": 3677023.06,
+    "max_abs_assembled": 1971845850.0
+   },
+   {
+    "cell": 749,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.09735946e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1979696280.0,
+    "reference_error": 0.0,
+    "max_abs_assembled": 1979696280.0
+   },
+   {
+    "cell": 750,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.12154779e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1982328080.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 1982328080.0
+   },
+   {
+    "cell": 752,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.17097402e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1987614340.0,
+    "reference_error": 2.22044605e-16,
+    "max_abs_assembled": 1987614340.0
+   },
+   {
+    "cell": 754,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.22080889e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1992931010.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 1992931010.0
+   },
+   {
+    "cell": 755,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.24518058e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 1995600820.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 1995600820.0
+   },
+   {
+    "cell": 757,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.29090332e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2000963520.0,
+    "reference_error": 3449850.2,
+    "max_abs_assembled": 2000963520.0
+   },
+   {
+    "cell": 758,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.31564504e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2003656470.0,
+    "reference_error": 3.63171588e-16,
+    "max_abs_assembled": 2003656470.0
+   },
+   {
+    "cell": 759,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.33893495e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2006357190.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 2006357190.0
+   },
+   {
+    "cell": 761,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.38635029e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2011782080.0,
+    "reference_error": 3374781.46,
+    "max_abs_assembled": 2011782080.0
+   },
+   {
+    "cell": 764,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.45554043e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2019978460.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 2019978460.0
+   },
+   {
+    "cell": 765,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.4799435e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2022726460.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 2022726460.0
+   },
+   {
+    "cell": 766,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.50177977e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2025482430.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 2025482430.0
+   },
+   {
+    "cell": 767,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.52240259e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2028246430.0,
+    "reference_error": 5.19852354e-16,
+    "max_abs_assembled": 2028246430.0
+   },
+   {
+    "cell": 768,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.54778781e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2031018470.0,
+    "reference_error": 1.72315865e-16,
+    "max_abs_assembled": 2031018470.0
+   },
+   {
+    "cell": 771,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.61479644e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2039383180.0,
+    "reference_error": 1.01889254e-15,
+    "max_abs_assembled": 2039383180.0
+   },
+   {
+    "cell": 772,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.63474695e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2042187720.0,
+    "reference_error": 5.07253021e-16,
+    "max_abs_assembled": 2042187720.0
+   },
+   {
+    "cell": 773,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.65635643e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2045000470.0,
+    "reference_error": 3.70074342e-16,
+    "max_abs_assembled": 2045000470.0
+   },
+   {
+    "cell": 776,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.71814462e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2053488260.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 2053488260.0
+   },
+   {
+    "cell": 778,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.76254664e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2059188410.0,
+    "reference_error": 4.4408921e-16,
+    "max_abs_assembled": 2059188410.0
+   },
+   {
+    "cell": 780,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.80428268e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2064922170.0,
+    "reference_error": 3081203.72,
+    "max_abs_assembled": 2064922170.0
+   },
+   {
+    "cell": 781,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.82475996e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2067801730.0,
+    "reference_error": 1.03620816e-15,
+    "max_abs_assembled": 2067801730.0
+   },
+   {
+    "cell": 782,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.84530822e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2070689800.0,
+    "reference_error": 5.18104078e-16,
+    "max_abs_assembled": 2070689800.0
+   },
+   {
+    "cell": 783,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.86697794e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2073586410.0,
+    "reference_error": 3041512.38,
+    "max_abs_assembled": 2073586410.0
+   },
+   {
+    "cell": 784,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.88767839e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2076491580.0,
+    "reference_error": 3028630.87,
+    "max_abs_assembled": 2076491580.0
+   },
+   {
+    "cell": 785,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.90845778e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2079405370.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 2079405370.0
+   },
+   {
+    "cell": 787,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.95288078e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2085258890.0,
+    "reference_error": 8.8817842e-16,
+    "max_abs_assembled": 2085258890.0
+   },
+   {
+    "cell": 788,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.97377925e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2088198710.0,
+    "reference_error": 8.14163551e-16,
+    "max_abs_assembled": 2088198710.0
+   },
+   {
+    "cell": 794,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.10801807e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2106022540.0,
+    "reference_error": 1.18423789e-15,
+    "max_abs_assembled": 2106022540.0
+   },
+   {
+    "cell": 796,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.15595422e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2112035150.0,
+    "reference_error": 3.03983184e-16,
+    "max_abs_assembled": 2112035150.0
+   },
+   {
+    "cell": 797,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.1828333e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2115054990.0,
+    "reference_error": 5.92118946e-16,
+    "max_abs_assembled": 2115054990.0
+   },
+   {
+    "cell": 798,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.20866686e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2118083910.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 2118083910.0
+   },
+   {
+    "cell": 800,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.26194701e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2124169140.0,
+    "reference_error": 2.97857442e-16,
+    "max_abs_assembled": 2124169140.0
+   },
+   {
+    "cell": 801,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 5.28977703e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2127224850.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 2127224850.0
+   },
+   {
+    "cell": 802,
+    "component": "U2",
+    "kind": "c\u00e9lula de contorno",
+    "U": 5.32554974e-23,
+    "relative_difference": 1.0,
+    "abs_difference": 2124199380.0,
+    "reference_error": 7.40148683e-16,
+    "max_abs_assembled": 2124199380.0
+   },
+   {
+    "cell": 774,
+    "component": "U2",
+    "kind": "riser regular",
+    "U": 4.67803274e-23,
+    "relative_difference": 0.789790866,
+    "abs_difference": 7677485910.0,
+    "reference_error": 2.96059473e-16,
+    "max_abs_assembled": 2047821450.0
+   }
+  ]
+ },
+ "jac_N51_step350.csv": {
+  "step": 351,
+  "time_s": 41.181852759837476,
+  "columns": 306,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 0.00133288118,
+    "max_abs_difference": 0.135770858,
+    "max_reference_error": 0.140510386,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 48,
+     "U": 0.440249479,
+     "abs_difference": 0.135770858,
+     "reference_error": 0.140510386
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 5.51093759e-10,
+    "max_abs_difference": 1.22156356e-05,
+    "max_reference_error": 3.44389374e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 14,
+     "U": 0.00140650933,
+     "abs_difference": 1.22156356e-05,
+     "reference_error": 2.35751446e-06
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 0.000930064775,
+    "max_abs_difference": 0.0305383481,
+    "max_reference_error": 0.0305377876,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 48,
+     "U": 1.00300574,
+     "abs_difference": 0.0305383481,
+     "reference_error": 0.0305377876
+    }
+   },
+   "riser regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 3.67011849e-11,
+    "max_abs_difference": 5.22863957e-08,
+    "max_reference_error": 0.000155833847,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 53,
+     "U": 0.82849521,
+     "abs_difference": 3.09581765e-08,
+     "reference_error": 4.75699039e-07
+    }
+   },
+   "riser regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 1.24130453e-10,
+    "max_abs_difference": 0.000220569331,
+    "max_reference_error": 7.4277729e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 86,
+     "U": 0.000123307844,
+     "abs_difference": 0.000122084864,
+     "reference_error": 3.45741088e-05
+    }
+   },
+   "riser regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 6.25273409e-10,
+    "max_abs_difference": 1.67690963e-08,
+    "max_reference_error": 4.42990948e-09,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 61,
+     "U": 1.06931108,
+     "abs_difference": 1.67690963e-08,
+     "reference_error": 4.42990948e-09
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.15763847e-06,
+    "max_abs_difference": 0.000159114342,
+    "max_reference_error": 4.77174005e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 0.440246799,
+     "abs_difference": 0.000159114342,
+     "reference_error": 4.77174005e-05
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.71290573e-07,
+    "max_abs_difference": 0.0561613961,
+    "max_reference_error": 0.000357377634,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 0.00045596342,
+     "abs_difference": 0.0561613961,
+     "reference_error": 0.000357377634
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 2,
+    "consistent": 1,
+    "max_relative_difference": 2.25056555e-06,
+    "max_abs_difference": 0.000260371669,
+    "max_reference_error": 8.57080209e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 1.00312281,
+     "abs_difference": 0.000260371669,
+     "reference_error": 8.57080209e-06
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 2.21080912e-10,
+    "max_abs_difference": 6.3853804e-08,
+    "max_reference_error": 0.000189936556,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.440200265,
+     "abs_difference": 2.28099282e-08,
+     "reference_error": 1.61467323e-06
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.14306058e-10,
+    "max_abs_difference": 0.000271700323,
+    "max_reference_error": 4.56399284e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 102,
+     "U": 4.15158236e-05,
+     "abs_difference": 0.000271700323,
+     "reference_error": 4.56399284e-05
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.48105916e-10,
+    "max_abs_difference": 3.7952077e-09,
+    "max_reference_error": 2.85181823e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 102,
+     "U": 1.43420572,
+     "abs_difference": 3.7952077e-09,
+     "reference_error": 3.30283948e-10
+    }
+   }
+  },
+  "inconsistent_columns": [
+   {
+    "cell": 51,
+    "component": "U3",
+    "kind": "vizinha da jun\u00e7\u00e3o",
+    "U": 1.00312281,
+    "relative_difference": 2.25056555e-06,
+    "abs_difference": 0.000260371669,
+    "reference_error": 8.57080209e-06,
+    "max_abs_assembled": 115.691402
+   }
+  ]
+ },
+ "jac_N51_step515.csv": {
+  "step": 516,
+  "time_s": 61.35035275983748,
+  "columns": 306,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 48,
+    "consistent": 48,
+    "max_relative_difference": 3.70093154e-10,
+    "max_abs_difference": 3.51984255e-08,
+    "max_reference_error": 1.33026087e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 27,
+     "U": 0.440263964,
+     "abs_difference": 3.51984255e-08,
+     "reference_error": 7.92694687e-07
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 48,
+    "consistent": 48,
+    "max_relative_difference": 4.68783315e-10,
+    "max_abs_difference": 1.03961044e-05,
+    "max_reference_error": 3.13376953e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 21,
+     "U": 0.0014069314,
+     "abs_difference": 1.03961044e-05,
+     "reference_error": 2.52515059e-06
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 48,
+    "consistent": 48,
+    "max_relative_difference": 1.84436262e-10,
+    "max_abs_difference": 5.46634382e-09,
+    "max_reference_error": 2.32189562e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 16,
+     "U": 1.00006187,
+     "abs_difference": 5.46634382e-09,
+     "reference_error": 1.73006453e-07
+    }
+   },
+   "riser regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 2.36911233e-07,
+    "max_abs_difference": 0.242396298,
+    "max_reference_error": 107.990195,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 66,
+     "U": 1.00007491,
+     "abs_difference": 0.242396298,
+     "reference_error": 64.0465172
+    }
+   },
+   "riser regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 4.42522128e-06,
+    "max_abs_difference": 1864.9016,
+    "max_reference_error": 443.989284,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 53,
+     "U": 1.70705078e-16,
+     "abs_difference": 1864.9016,
+     "reference_error": 443.989284
+    }
+   },
+   "riser regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 9.09390367e-10,
+    "max_abs_difference": 3.51052449e-08,
+    "max_reference_error": 8.69715677e-09,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 99,
+     "U": 0.438370873,
+     "abs_difference": 1.86405309e-08,
+     "reference_error": 4.32232324e-09
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 5.21575549e-07,
+    "max_abs_difference": 0.000180537081,
+    "max_reference_error": 5.57935323e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 50,
+     "U": 0.896347026,
+     "abs_difference": 0.000180537081,
+     "reference_error": 5.57935323e-07
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 9.92836462e-08,
+    "max_abs_difference": 0.011837331,
+    "max_reference_error": 0.000143845003,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 50,
+     "U": 0.000264270812,
+     "abs_difference": 0.011837331,
+     "reference_error": 0.000143845003
+    }
+   },
+   "c\u00e9lula da frente do oleoduto / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.73265077e-07,
+    "max_abs_difference": 1.78509427e-05,
+    "max_reference_error": 1.10575632e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 50,
+     "U": 0.807301313,
+     "abs_difference": 1.78509427e-05,
+     "reference_error": 1.10575632e-06
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 6.15510304e-08,
+    "max_abs_difference": 0.0662272123,
+    "max_reference_error": 7.9649811e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 1.00008875,
+     "abs_difference": 0.0662272123,
+     "reference_error": 7.9649811e-06
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 0.999544275,
+    "max_abs_difference": 1604991650.0,
+    "max_reference_error": 325636218.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 8.0996354e-20,
+     "abs_difference": 1604991650.0,
+     "reference_error": 325636218.0
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.72071329e-08,
+    "max_abs_difference": 1.31150524e-05,
+    "max_reference_error": 5.86806133e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 0.763651877,
+     "abs_difference": 1.31150524e-05,
+     "reference_error": 5.86806133e-07
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 3.00773219e-10,
+    "max_abs_difference": 3.0897823e-08,
+    "max_reference_error": 1.58128664e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.440208003,
+     "abs_difference": 3.0897823e-08,
+     "reference_error": 1.58128664e-06
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 5.83362438e-10,
+    "max_abs_difference": 1.2932509e-05,
+    "max_reference_error": 3.59052016e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.00139444295,
+     "abs_difference": 1.2932509e-05,
+     "reference_error": 1.9532866e-06
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.57373747e-09,
+    "max_abs_difference": 1.63602465e-08,
+    "max_reference_error": 2.76801429e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 102,
+     "U": 0.443705724,
+     "abs_difference": 1.63602465e-08,
+     "reference_error": 3.20276605e-09
+    }
+   },
+   "l\u00edquido a jusante da frente / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.00604455e-11,
+    "max_abs_difference": 1.08247623e-05,
+    "max_reference_error": 3.49269249e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 1.0000887,
+     "abs_difference": 1.08247623e-05,
+     "reference_error": 3.49269249e-06
+    }
+   },
+   "l\u00edquido a jusante da frente / U2": {
+    "columns": 0,
+    "consistent": 0,
+    "max_relative_difference": 0.0,
+    "max_abs_difference": 0.0,
+    "max_reference_error": 0.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 1,
+    "failed": 0,
+    "worst": null
+   },
+   "l\u00edquido a jusante da frente / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 8.047109e-08,
+    "max_abs_difference": 3.06423815e-05,
+    "max_reference_error": 1.04508097e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 0.763927234,
+     "abs_difference": 3.06423815e-05,
+     "reference_error": 1.04508097e-05
+    }
+   }
+  },
+  "inconsistent_columns": []
+ },
+ "jac_N51_step831.csv": {
+  "step": 832,
+  "time_s": 99.741352759838,
+  "columns": 306,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 4.30697246e-10,
+    "max_abs_difference": 4.28223217e-08,
+    "max_reference_error": 1.39860529e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 46,
+     "U": 0.440287656,
+     "abs_difference": 4.28223217e-08,
+     "reference_error": 1.39379805e-06
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 6.09839766e-10,
+    "max_abs_difference": 1.35204602e-05,
+    "max_reference_error": 3.86286435e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 26,
+     "U": 0.00144087847,
+     "abs_difference": 1.35204602e-05,
+     "reference_error": 3.86286435e-06
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 1.61710861e-10,
+    "max_abs_difference": 4.96826047e-09,
+    "max_reference_error": 2.4435737e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 9,
+     "U": 1.00079184,
+     "abs_difference": 4.96826047e-09,
+     "reference_error": 2.25537153e-07
+    }
+   },
+   "riser regular / U1": {
+    "columns": 11,
+    "consistent": 11,
+    "max_relative_difference": 1.65542326e-11,
+    "max_abs_difference": 4.69581209e-08,
+    "max_reference_error": 2.50079643e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 61,
+     "U": 0.949427543,
+     "abs_difference": 4.69581209e-08,
+     "reference_error": 2.44254766e-05
+    }
+   },
+   "riser regular / U2": {
+    "columns": 11,
+    "consistent": 11,
+    "max_relative_difference": 1.55405964e-10,
+    "max_abs_difference": 0.000158681476,
+    "max_reference_error": 4.28140629e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 55,
+     "U": 0.000154896103,
+     "abs_difference": 0.00014974887,
+     "reference_error": 4.28140629e-05
+    }
+   },
+   "riser regular / U3": {
+    "columns": 11,
+    "consistent": 11,
+    "max_relative_difference": 6.34536203e-10,
+    "max_abs_difference": 2.61476885e-08,
+    "max_reference_error": 7.24913936e-09,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 63,
+     "U": 1.04552043,
+     "abs_difference": 2.61476885e-08,
+     "reference_error": 7.24913936e-09
+    }
+   },
+   "c\u00e9lula da frente do riser / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 4.00776077e-07,
+    "max_abs_difference": 0.00373944673,
+    "max_reference_error": 0.00100315691,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 64,
+     "U": 0.985259307,
+     "abs_difference": 0.00373944673,
+     "reference_error": 0.00100315691
+    }
+   },
+   "c\u00e9lula da frente do riser / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.10044891e-07,
+    "max_abs_difference": 0.415350295,
+    "max_reference_error": 0.000558155686,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 64,
+     "U": 3.73418877e-05,
+     "abs_difference": 0.415350295,
+     "reference_error": 0.000558155686
+    }
+   },
+   "c\u00e9lula da frente do riser / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 6.96098748e-08,
+    "max_abs_difference": 2.83685193e-05,
+    "max_reference_error": 7.09878547e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 64,
+     "U": 1.12345016,
+     "abs_difference": 2.83685193e-05,
+     "reference_error": 7.09878547e-06
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.96093963e-06,
+    "max_abs_difference": 0.000239182945,
+    "max_reference_error": 5.6637804e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 0.440292633,
+     "abs_difference": 0.000239182945,
+     "reference_error": 5.6637804e-05
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 7.06942042e-08,
+    "max_abs_difference": 0.0562382741,
+    "max_reference_error": 3.51496662e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 0.000188671282,
+     "abs_difference": 0.0562382741,
+     "reference_error": 3.51496662e-05
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 8.31484198e-07,
+    "max_abs_difference": 0.00010597797,
+    "max_reference_error": 9.70073351e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 1.00122795,
+     "abs_difference": 0.00010597797,
+     "reference_error": 9.70073351e-06
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 2.581277e-11,
+    "max_abs_difference": 2.68344991e-09,
+    "max_reference_error": 1.49294349e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.440239054,
+     "abs_difference": 2.68344991e-09,
+     "reference_error": 1.49294349e-06
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 3.92341223e-11,
+    "max_abs_difference": 8.69807991e-07,
+    "max_reference_error": 1.66116176e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.00142579379,
+     "abs_difference": 8.69807991e-07,
+     "reference_error": 1.66116176e-07
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 6.38117764e-11,
+    "max_abs_difference": 1.0868213e-09,
+    "max_reference_error": 2.63187047e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 1.00116223,
+     "abs_difference": 1.0868213e-09,
+     "reference_error": 2.63187047e-07
+    }
+   },
+   "riser acima da frente / U1": {
+    "columns": 38,
+    "consistent": 38,
+    "max_relative_difference": 2.93952289e-11,
+    "max_abs_difference": 3.16328369e-05,
+    "max_reference_error": 7.96606764e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 100,
+     "U": 1.00005032,
+     "abs_difference": 3.16328369e-05,
+     "reference_error": 7.96428261e-06
+    }
+   },
+   "riser acima da frente / U2": {
+    "columns": 38,
+    "consistent": 36,
+    "max_relative_difference": 1.37949355,
+    "max_abs_difference": 1734163330.0,
+    "max_reference_error": 327311199.0,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 88,
+     "U": 4.75292313e-22,
+     "abs_difference": 720269343.0,
+     "reference_error": 199327927.0
+    }
+   },
+   "riser acima da frente / U3": {
+    "columns": 38,
+    "consistent": 38,
+    "max_relative_difference": 4.40161608e-11,
+    "max_abs_difference": 3.35489858e-08,
+    "max_reference_error": 9.01691995e-09,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 66,
+     "U": 1.15574893,
+     "abs_difference": 3.35489858e-08,
+     "reference_error": 9.01691995e-09
+    }
+   }
+  },
+  "inconsistent_columns": [
+   {
+    "cell": 101,
+    "component": "U2",
+    "kind": "riser acima da frente",
+    "U": 2.17399827e-22,
+    "relative_difference": 0.998821203,
+    "abs_difference": 1131698780.0,
+    "reference_error": 87156492.2,
+    "max_abs_assembled": 597160469.0
+   },
+   {
+    "cell": 67,
+    "component": "U2",
+    "kind": "riser acima da frente",
+    "U": 1.41027817e-21,
+    "relative_difference": 0.0939529953,
+    "abs_difference": 45443030.4,
+    "reference_error": 78723.6909,
+    "max_abs_assembled": 439267243.0
+   }
+  ]
+ },
+ "jac_N51_step895.csv": {
+  "step": 896,
+  "time_s": 107.74135275983812,
+  "columns": 306,
+  "groups": {
+   "oleoduto regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 5.20033915e-10,
+    "max_abs_difference": 5.1908259e-08,
+    "max_reference_error": 3.46623529e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 23,
+     "U": 0.440143363,
+     "abs_difference": 5.1908259e-08,
+     "reference_error": 3.10922627e-06
+    }
+   },
+   "oleoduto regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 9.18701237e-10,
+    "max_abs_difference": 2.03616829e-05,
+    "max_reference_error": 6.19306746e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 44,
+     "U": 0.00139590545,
+     "abs_difference": 2.03616829e-05,
+     "reference_error": 6.19306746e-06
+    }
+   },
+   "oleoduto regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 1.65396894e-10,
+    "max_abs_difference": 5.23503374e-09,
+    "max_reference_error": 6.13507633e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 8,
+     "U": 1.00126217,
+     "abs_difference": 5.23503374e-09,
+     "reference_error": 3.23362502e-07
+    }
+   },
+   "riser regular / U1": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 4.73887983e-11,
+    "max_abs_difference": 2.8548377e-08,
+    "max_reference_error": 3.56173283e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 56,
+     "U": 0.766101348,
+     "abs_difference": 2.8548377e-08,
+     "reference_error": 1.68182813e-07
+    }
+   },
+   "riser regular / U2": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 1.17243999e-10,
+    "max_abs_difference": 6.73012764e-05,
+    "max_reference_error": 1.92022805e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 61,
+     "U": 0.000503253649,
+     "abs_difference": 3.37629463e-05,
+     "reference_error": 7.53012137e-06
+    }
+   },
+   "riser regular / U3": {
+    "columns": 49,
+    "consistent": 49,
+    "max_relative_difference": 9.11538794e-10,
+    "max_abs_difference": 2.03138413e-08,
+    "max_reference_error": 5.28419974e-09,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 58,
+     "U": 1.07572437,
+     "abs_difference": 2.03138413e-08,
+     "reference_error": 5.28419974e-09
+    }
+   },
+   "c\u00e9lula da frente do riser / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 1.01814998e-09,
+    "max_abs_difference": 1.25245606e-06,
+    "max_reference_error": 3.83138399e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 102,
+     "U": 0.919230105,
+     "abs_difference": 1.25245606e-06,
+     "reference_error": 3.83138399e-06
+    }
+   },
+   "c\u00e9lula da frente do riser / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 8.04836545e-10,
+    "max_abs_difference": 0.000535834697,
+    "max_reference_error": 7.84744043e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 102,
+     "U": 0.000144871216,
+     "abs_difference": 0.000535834697,
+     "reference_error": 7.84744043e-05
+    }
+   },
+   "c\u00e9lula da frente do riser / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 2.90583588e-10,
+    "max_abs_difference": 4.32959268e-09,
+    "max_reference_error": 8.74471458e-10,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 102,
+     "U": 1.6250786,
+     "abs_difference": 4.32959268e-09,
+     "reference_error": 8.74471458e-10
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U1": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 1.93504557e-06,
+    "max_abs_difference": 0.000195860767,
+    "max_reference_error": 5.52766229e-05,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 0.440165784,
+     "abs_difference": 0.000195860767,
+     "reference_error": 5.52766229e-05
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U2": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 9.29627835e-08,
+    "max_abs_difference": 0.0206799633,
+    "max_reference_error": 0.000264274645,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 52,
+     "U": 0.000666785867,
+     "abs_difference": 0.0206799633,
+     "reference_error": 0.000264274645
+    }
+   },
+   "vizinha da jun\u00e7\u00e3o / U3": {
+    "columns": 2,
+    "consistent": 2,
+    "max_relative_difference": 5.84662324e-07,
+    "max_abs_difference": 7.76501347e-05,
+    "max_reference_error": 9.39603982e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 51,
+     "U": 1.00495948,
+     "abs_difference": 7.76501347e-05,
+     "reference_error": 9.39603982e-06
+    }
+   },
+   "c\u00e9lula de contorno / U1": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 7.19260796e-11,
+    "max_abs_difference": 7.37178141e-09,
+    "max_reference_error": 1.74206151e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.44016473,
+     "abs_difference": 7.37178141e-09,
+     "reference_error": 1.74206151e-06
+    }
+   },
+   "c\u00e9lula de contorno / U2": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 7.85245748e-10,
+    "max_abs_difference": 1.74061715e-05,
+    "max_reference_error": 1.98236739e-06,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 0.0013739872,
+     "abs_difference": 1.74061715e-05,
+     "reference_error": 1.98236739e-06
+    }
+   },
+   "c\u00e9lula de contorno / U3": {
+    "columns": 1,
+    "consistent": 1,
+    "max_relative_difference": 3.11299271e-11,
+    "max_abs_difference": 5.3566751e-10,
+    "max_reference_error": 3.07293514e-07,
+    "max_abs_nonlocal": 0.0,
+    "not_evaluated": 0,
+    "failed": 0,
+    "worst": {
+     "cell": 1,
+     "U": 1.00120891,
+     "abs_difference": 5.3566751e-10,
+     "reference_error": 3.07293514e-07
+    }
+   }
+  },
+  "inconsistent_columns": []
+ }
+}

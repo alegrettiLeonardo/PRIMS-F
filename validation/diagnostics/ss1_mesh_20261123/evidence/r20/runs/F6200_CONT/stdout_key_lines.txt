@@ -1,0 +1,2 @@
+ERROR STOP 3
+Time step exhausted at t(s)=  3.646507E+01 status=6200

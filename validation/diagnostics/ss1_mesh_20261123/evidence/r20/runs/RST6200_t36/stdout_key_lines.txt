@@ -1,0 +1,3 @@
+[RESTART] continuing after step 596 at t =   3.6025236863347786E+01 s
+ERROR STOP 3
+Time step exhausted at t(s)=  3.646507E+01 status=6200

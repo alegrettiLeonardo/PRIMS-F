@@ -1,3 +1,39 @@
+## Atualização: restart nativo com frentes, saída e dissolução da frente do riser, balanço global, 25/11/2026 (rodada 20)
+
+Relatório: [PRIMSF_R20_SUBCELL_RESTART_BDF2_MUSCL_SS1_QUALIFICATION.md](PRIMSF_R20_SUBCELL_RESTART_BDF2_MUSCL_SS1_QUALIFICATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Commits `9e90fc6` (baseline R19),
+`fc62d70` (restart), `ba87e19` (TRACE + balanço global), `da2ea78` (dissolução + ponto fixo), `4ed2005`/`405e982`
+(regressão do restart), `10b4a48` (auditoria de Jacobiano, LIMITED_UP, FLUX), `8bbeac2` (JF de Nemoto) e os de
+ferramentas/evidências/documentos. Binário final `prims_f_r20g` (658e9a2b…). r20b tinha E/S recursiva: não usar.
+
+- **Baseline R19 congelado**: `baselines/R19_SS1_BASELINE.json` (+ `.overrides`, mesmo conjunto da R18). As N401 da
+  R18 (r18g, sem RH) e da R19 (r19b, com RH) são campanhas diferentes.
+- **Restart nativo** (`restart_write='LAST'|'ALL'`, `restart_file=`; formato v2 com checksum do arquivo, v1 lido):
+  12 reinícios bit a bit em pontos críticos; recusa malha/opções/arquivo truncado ou corrompido; BDF2 recusado.
+  Regressão: `baselines/check_restart.sh`. Use restart files como fixtures curtas (ex.: `r20/runs/GBC_N51/
+  restart_step*.dat`, `F6200_CONT/restart_step596.dat`, `F9623_CONT/restart_step6822.dat`).
+- **Frente retida no topo** era artefato do contorno (média da célula na saída). `riser_head_outlet='TRACE'`
+  (opt-in) resolve: 10–14 s → 0,2 s. **Não muda período, amplitude, α máx., Fr máx.**
+- **6200**: frente fraca entra em células já com gás; após o cruzamento φ ≤ 0 ⇒ não existe salto (α_B | líquido).
+  `riser_head_dissolve='NO_LIQUID'` (opt-in) para de rastrear sem mudar U. N51/Δt 0,0625 completa 500 s.
+- **1623/9623 da N401**: `riser_head_start='FIXED_POINT'` (opt-in) resolve α_R*(a)=a (raiz 0,3154). Raízes
+  tangentes não detectadas.
+- **Balanço global** `global_balance=.true.`: ≤1,6e-13 kg, ≤4e-15 kg, ≤1,2e-10 kg m/s por passo, incluindo
+  remapeamento/topologia/saída. Use-o, não `momentum_ledger.csv`, para conservação.
+- **Jacobiano** (`PRIMS_JAC_AUDIT_OUT=`): 2286/2289 colunas consistentes; colunas de gás evanescente (U2~1e-21)
+  não verificáveis em dupla precisão; complex-step não aplicável (resíduo não analítico).
+- **LIMITED_UP** (assintótico nas faces limitadas) e **gas_residual_scale='FLUX'** (resolve o balanço local, mas
+  Newton falha em 61,23 s no piso de arredondamento do fluxo gasoso de Roe ~3e-20): EXPLORATORY.
+- **Recessão da frente do riser BLOQUEADA**: subir a pressão do separador inverte a saída → `BC_DATA_REQUIRED`.
+- **Convergência**: ordem temporal ≈1 (N51 1,00; N101 0,93); envelope T∞ ∈ [72,9; 74,1] s, ordem espacial não
+  identificável. Usar Δt efetivo, nunca Δt máx.
+- **Nemoto JF**: lido sem definição (aviso do gfortran; varia com o modelo de memória). Referência determinística
+  que reproduz as figuras: `JF=0`.
+- **Não implementado**: BDF2+SUBCELL, restart BDF2, MUSCL, casos independentes, mapas de estabilidade. Suíte
+  completa de regressão não reexecutada com r20g.
+- **Próximos passos**: BDF2+SUBCELL com histórico no restart; MUSCL; contorno de saída com refluxo; fluxo gasoso
+  com arredondamento ∝ U2; N401 em mais Δt; suíte completa.
+
 ## Atualização: qualificação numérica do ciclo SS1, linha de base congelada, referência de Nemoto, 25/11/2026 (rodada 19)
 
 Relatório: [PRIMSF_R19_SS1_NUMERICAL_CONVERGENCE_PHYSICAL_VALIDATION.md](PRIMSF_R19_SS1_NUMERICAL_CONVERGENCE_PHYSICAL_VALIDATION.md).

@@ -1,0 +1,1 @@
+STOPPED_BY_OPERATOR: recursive I/O in the restart checksum of binary r20b (fixed in r20c)
