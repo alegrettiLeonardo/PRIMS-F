@@ -67,7 +67,8 @@ program main
   real(wp) :: front_init_offset
   character(len=20) :: front_momentum_jump
   character(len=12) :: gas_flux_positivity, newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start
-  character(len=8) :: restart_write
+  character(len=8) :: restart_write, riser_head_outlet
+  logical :: global_balance
   character(len=512) :: restart_file
   integer :: closure_pipe_drift, regime_max_updates
   logical :: junction_seal_unqualified_riser
@@ -126,7 +127,7 @@ program main
                     roe_path_quadrature, time_scheme, bdf2_dissipation, closure_geometry_cache, junction_seal_unqualified_riser, &
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
-                    newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file
+                    newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -298,6 +299,8 @@ program main
   newton_gas_update = 'LINEAR'
   boundary_jacobian_u2 = 'CENTERED'
   restart_write = 'OFF'
+  riser_head_outlet = 'CELL'
+  global_balance = .false.
   restart_file = ''
   riser_front = 'OFF'
   junction_h4_start = 'CELL'
@@ -512,6 +515,10 @@ program main
     error stop 'Unknown boundary_jacobian_u2: use CENTERED (default) or FORWARD'
   if(trim(restart_write)/='OFF'.and.trim(restart_write)/='LAST'.and.trim(restart_write)/='ALL') &
     error stop 'Unknown restart_write: use OFF (default), LAST or ALL'
+  if(trim(riser_head_outlet)/='CELL'.and.trim(riser_head_outlet)/='TRACE') &
+    error stop 'Unknown riser_head_outlet: use CELL (default) or TRACE'
+  if(trim(riser_head_outlet)=='TRACE'.and.trim(riser_front)/='HEAD') &
+    error stop 'riser_head_outlet=TRACE needs riser_front=HEAD'
   if(len_trim(restart_file)>0.and.len_trim(initial_u_file)>0) &
     error stop 'restart_file and initial_u_file are mutually exclusive'
   if(trim(riser_front)/='OFF'.and.trim(riser_front)/='HEAD') &
@@ -698,6 +705,8 @@ program main
   cfg%newton_gas_update = newton_gas_update
   cfg%boundary_jacobian_u2 = boundary_jacobian_u2
   cfg%restart_write = restart_write
+  cfg%riser_head_outlet = riser_head_outlet
+  cfg%global_balance = global_balance
   cfg%restart_file = restart_file
   cfg%riser_front = riser_front
   cfg%junction_h4_start = junction_h4_start
@@ -913,6 +922,8 @@ program main
   if(trim(newton_gas_update)/='LINEAR')write(contract_unit,'(2a)')'newton_gas_update=',trim(newton_gas_update)
   if(trim(boundary_jacobian_u2)/='CENTERED')write(contract_unit,'(2a)')'boundary_jacobian_u2=',trim(boundary_jacobian_u2)
   if(trim(restart_write)/='OFF')write(contract_unit,'(2a)')'restart_write=',trim(restart_write)
+  if(trim(riser_head_outlet)/='CELL')write(contract_unit,'(2a)')'riser_head_outlet=',trim(riser_head_outlet)
+  if(global_balance)write(contract_unit,'(a)')'global_balance=T'
   if(len_trim(restart_file)>0)write(contract_unit,'(2a)')'restart_file=',trim(restart_file)
   if(trim(riser_front)/='OFF')write(contract_unit,'(2a)')'riser_front=',trim(riser_front)
   if(trim(junction_h4_start)/='CELL')write(contract_unit,'(2a)')'junction_h4_start=',trim(junction_h4_start)

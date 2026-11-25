@@ -179,6 +179,12 @@ module module_config
     ! the run continues from it. Incompatible files are refused.
     character(len=8) :: restart_write = 'OFF'
     character(len=512) :: restart_file = ''
+    ! Round 20 (opt-in): CELL (default: the outlet boundary uses the average of the last cell) or
+    ! TRACE (with riser_front='HEAD': the liquid part of the cell while the head is tracked in it).
+    character(len=8) :: riser_head_outlet = 'CELL'
+    ! Round 20 (opt-in, write-only): global_balance.csv, independent balance of liquid mass, gas
+    ! mass and momentum per accepted step (inventories, boundary fluxes, sources, bookkeeping).
+    logical :: global_balance = .false.
     ! Round 18 (opt-in; needs junction_front='SUBCELL', gas_flux_positivity='LIMITED' and the
     ! Bendiksen riser closure, whose void wave is a contact discontinuity): 'HEAD' follows, inside
     ! the riser, the gas penetration front of the blowout (mixture below, liquid above) with the

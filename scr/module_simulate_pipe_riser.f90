@@ -119,6 +119,11 @@ module module_simulate_pipe_riser
   ! boundary Jacobians taken with the one-sided stencil of boundary_jacobian_u2='FORWARD'.
   real(wp),save,public :: gaspos_dflux=0
   integer(int64),save,public :: boundary_forward_total=0
+  ! Round 20: riser_head_outlet='TRACE' active; evaluations of the outlet with the liquid trace;
+  ! momentum fluxes [leaving the pipe, entering the riser] of the junction face of the last assembly.
+  logical,save,public :: outlet_trace_on=.false.
+  integer(int64),save,public :: outlet_trace_count=0
+  real(wp),save,public :: asm_junction_f3(2)=0
   integer,parameter,public :: CLOSURE_LIQUID=8
   public :: front_eos, front_split, front_cell_eval, front_cell_jac
   ! Round 18 (gas_flux_positivity): limiter of the last residual assembly. gaspos_mode 0 off,
@@ -2834,6 +2839,7 @@ contains
           base_mass_flux(:,1)=fm(:2);base_mass_flux(:,2)=fp(:2)
         endif
       endif
+      if(i==lo+this%cfg%N_pipe-1)asm_junction_f3=[fm(3),fp(3)]
       R(:,l)=R(:,l)+dt*fm/this%cfg%cell_width(i)
       R(:,l+1)=R(:,l+1)-dt*fp/this%cfg%cell_width(i+1)
       if(with_jac)then
@@ -2848,7 +2854,7 @@ contains
       if(q==2)then
         i=hi;l=n
       endif
-      call boundary_flux(U(i,:),this%cfg%thetav(i),this%cfg,q==1,f,code)
+      call bflux(U(i,:),q,f,code)
       if(code/=0)then
         call failure(3000+code,i,'BOUNDARY');return
       endif
@@ -2867,9 +2873,9 @@ contains
             ! round 18: evanescent gas at the boundary cell. The centred step (<= 0.2 U2) is below
             ! round-off; the derivative is taken on the admissible side, towards more gas.
             up=U(i,:);up(2)=U(i,2)+h
-            call boundary_flux(up,this%cfg%thetav(i),this%cfg,q==1,plus,cp)
+            call bflux(up,q,plus,cp)
             up(2)=U(i,2)+2*h
-            call boundary_flux(up,this%cfg%thetav(i),this%cfg,q==1,fp,c2bc)
+            call bflux(up,q,fp,c2bc)
             if(cp/=0.or.c2bc/=0)then
               call failure(3090,i,'BOUNDARY_JAC');return
             endif
@@ -2885,13 +2891,13 @@ contains
           do fd_attempt=1,10
             if(h<=32*epsilon(1._wp)*max(abs(U(i,k)),1e-8_wp))exit
             up=U(i,:);um=up;up(k)=up(k)+h;um(k)=um(k)-h
-            call boundary_flux(up,this%cfg%thetav(i),this%cfg,q==1,plus,cp)
-            call boundary_flux(um,this%cfg%thetav(i),this%cfg,q==1,minus,cm)
+            call bflux(up,q,plus,cp)
+            call bflux(um,q,minus,cm)
             if(cp==0.and.cm==0)then
               jb(:,k)=(plus-minus)/(2*h);exit
             else if(cp==0)then
               up(k)=U(i,k)+2*h
-              call boundary_flux(up,this%cfg%thetav(i),this%cfg,q==1,fp,c2bc)
+              call bflux(up,q,fp,c2bc)
               if(c2bc==0)then
                 jb(:,k)=(-3*f+4*plus-fp)/(2*h)
                 if(present(boundary_one_sided_count))boundary_one_sided_count=boundary_one_sided_count+1
@@ -2899,7 +2905,7 @@ contains
               endif
             else if(cm==0)then
               um(k)=U(i,k)-2*h
-              call boundary_flux(um,this%cfg%thetav(i),this%cfg,q==1,fp,c2bc)
+              call bflux(um,q,fp,c2bc)
               if(c2bc==0)then
                 jb(:,k)=(3*f-4*minus+fp)/(2*h)
                 if(present(boundary_one_sided_count))boundary_one_sided_count=boundary_one_sided_count+1
@@ -2923,6 +2929,30 @@ contains
     enddo
     if(.not.ieee_is_finite(norm))call failure(4000,0,'RESIDUAL')
   contains
+    subroutine bflux(uc,q_,f_,code_)
+      !! boundary flux of the residual. Round 20 (riser_head_outlet='TRACE'): while the gas head is
+      !! tracked in the last riser cell the outlet sees the state next to it, the liquid part of the
+      !! reconstruction (as every interior face of a tracked cell does), through the single-phase
+      !! liquid outlet with the same prescribed pressure. Default: the cell average, unchanged.
+      real(wp),intent(in)::uc(3)
+      integer,intent(in)::q_
+      real(wp),intent(out)::f_(3)
+      integer,intent(out)::code_
+      real(wp),allocatable::ut(:,:)
+      real(wp)::p2(3),lq(3),fr_,sf_
+      if(q_==2.and.head_cell==hi.and.outlet_trace_on)then
+        ut=U;ut(hi,:)=uc
+        call tracked_split(this,ut,hi,3,p2,lq,fr_,sf_,code_,u1_lo)
+        if(code_/=0)then
+          code_=600+abs(code_);return
+        endif
+        ut(hi,:)=lq
+        call single_phase_boundary(ut,this%cfg,1,.false.,f_,code_)
+        outlet_trace_count=outlet_trace_count+1
+      else
+        call boundary_flux(uc,this%cfg%thetav(hi*(q_-1)+lo*(2-q_)),this%cfg,q_==1,f_,code_)
+      endif
+    end subroutine
     subroutine failure(code_at_site,location,stage)
       integer,intent(in)::code_at_site,location
       character(len=*),intent(in)::stage
@@ -3004,6 +3034,9 @@ contains
     integer::unitburr15,unitsteps,unitmass,unittrials,unitbc,ib,initial_flux_status,unitmom
     real(wp)::next_checkpoint_s
     logical::restarted
+    ! Round 20 (global_balance): independent balance of the accepted step
+    integer::unitgb,gb_code
+    real(wp)::gb_inv0(3),gb_inv1(3),gb_inv2(3),gb_src(3),gb_grav,gb_jump(3),gb_res(3),gb_cum(3),gb_fin(3),gb_fout(3),gb_dt
     integer::last_trial_status,last_trial_index,last_backtrack
     real(wp)::last_lambda,proposal_norm
     logical::linearized_fd
@@ -3038,6 +3071,15 @@ contains
     if(dt<=0)dt=min(0.01_wp/this%cfg%omega_t,this%max_dt)
     tcur=0;step=0;rej=0;in_sum=0;out_sum=0;lastcode=0;finstatus=0
     restarted=len_trim(this%cfg%restart_file)>0
+    outlet_trace_on=trim(this%cfg%riser_head_outlet)=='TRACE';outlet_trace_count=0;gb_cum=0;asm_junction_f3=0
+    if(this%cfg%global_balance)then
+      open(newunit=unitgb,file=trim(this%cfg%out_dir)//'/global_balance.csv',status='replace')
+      write(unitgb,'(a)')'step,time_s,dt_s,front_event,head_event,source_status,'// &
+        'Ml_before_kg,Ml_converged_kg,Ml_after_kg,Ml_in_kg,Ml_out_kg,Ml_junction_jump_kg,Ml_residual_kg,Ml_residual_cum_kg,Ml_bookkeeping_kg,'// &
+        'Mg_before_kg,Mg_converged_kg,Mg_after_kg,Mg_in_kg,Mg_out_kg,Mg_junction_jump_kg,Mg_residual_kg,Mg_residual_cum_kg,Mg_bookkeeping_kg,'// &
+        'P_before_kg_m_s,P_converged_kg_m_s,P_after_kg_m_s,P_in_kg_m_s,P_out_kg_m_s,P_gravity_kg_m_s,P_friction_kg_m_s,'// &
+        'P_junction_jump_kg_m_s,P_residual_kg_m_s,P_residual_cum_kg_m_s,P_bookkeeping_kg_m_s,P_residual_relative'
+    endif
     next_output=0;next_field=0;last_print=-huge(1.0_wp)
     next_checkpoint_s=this%cfg%checkpoint_interval_s
     termination_reason='COMPLETED'
@@ -3504,6 +3546,7 @@ contains
         endif
         if(nchg>0)regime_inconsistent_steps=regime_inconsistent_steps+1
       endif
+      if(this%cfg%global_balance)call gb_pre()
       U=trial;call apply_ghost_cells(U,this%cfg%num_dummy_cells)
       if(allocated(ulo))ulo=ulo_trial
       if(gaspos_mode>0)then
@@ -3519,6 +3562,7 @@ contains
           gaspos_info(3:5)*this%cfg%omega_rho*this%cfg%omega_u,gaspos_info(6)*this%cfg%omega_u
       endif
       if(front_subcell_on)call front_update()
+      if(this%cfg%global_balance)call gb_post()
       if(bdf2_on)then
         cfg_now=junction_config_last
         if(use_hist)then
@@ -3673,6 +3717,7 @@ contains
     close(unitbc)
     close(unitmon);close(unitfield);close(unittrials);close(unitsteps);close(unitmass)
     if(this%cfg%momentum_ledger)close(unitmom)
+    if(this%cfg%global_balance)close(unitgb)
     if(bdf2_on)close(unitbdf)
     if(trim(this%cfg%junction_transmission)=='T1')close(unitt1)
     if(trim(this%cfg%newton_globalization)=='ACTIVE_SET')close(unitactive)
@@ -3784,6 +3829,7 @@ contains
       write(unitstat,'(a,3(es24.16,1x))') 'remap_max_abs_nondim=',diag_remap_max
       write(unitstat,'(a,3(es24.16,1x))') 'remap_net_sum_nondim=',diag_remap_sum
       write(unitstat,'(a,3(es24.16,1x))') 'remap_conservation_defect_max_abs_nondim=',diag_remap_defect
+      if(outlet_trace_on)write(unitstat,'(a,i0)') 'riser_head_outlet_trace_evaluations=',outlet_trace_count
     endif
     if(trim(this%cfg%newton_jacobian)=='COUPLED')write(unitstat,'(a,i0)') 'coupled_fd_columns_total=',coupled_fd_columns
     if(alpha2gamma_mode>0)then
@@ -4170,6 +4216,62 @@ contains
       if(rename_status/=0)error stop 'Checkpoint atomic rename failed (I/O, not physical failure)'
       if(trim(this%cfg%restart_write)/='OFF')call restart_write_file()
     end subroutine
+    subroutine gb_pre()
+      !! Round 20: quantities of the independent global balance at the CONVERGED state of the step,
+      !! with the front state that the step used (before any bookkeeping): inventories, sources
+      !! evaluated cell by cell with the dispatch of assemble, boundary fluxes and junction fluxes of
+      !! the accepting assembly. Nothing here is taken from the residual vector.
+      integer::i_,tk_,cd_
+      real(wp)::v_(6),f_(3),s_(3),fj_(3,3),sj_(3,3),us_(3),ul_(3),ph_,sf_,lo1_,grav_
+      gb_code=0;gb_src=0;gb_grav=0;gb_inv0=0;gb_inv1=0;lo1_=0
+      grav_=this%cfg%G*this%cfg%Lr/this%cfg%omega_u**2
+      do i_=lo,hi
+        if(allocated(ulo))lo1_=ulo_trial(i_)
+        tk_=0
+        if(i_==front_cell)tk_=1
+        if(i_==head_cell)tk_=3
+        if(tk_==1)then
+          call front_cell_eval(this,trial(i_,:),thetav(i_),front_alpha_s,us_,ul_,ph_,sf_,s_,cd_,lo1_)
+        else if(tk_==3)then
+          call front_cell_eval(this,trial(i_,:),thetav(i_),head_alpha,us_,ul_,ph_,sf_,s_,cd_,lo1_,this%cfg%closure_riser,head_pref)
+        else
+          call this%point_state(trial(i_,:),thetav(i_),v_,f_,s_,fj_,sj_,cd_,.false.,cell_closure(this,thetav(i_),i_),u1_lo=lo1_)
+        endif
+        if(cd_/=0)gb_code=max(gb_code,abs(cd_))
+        gb_src=gb_src+this%cfg%cell_width(i_)*s_
+        gb_grav=gb_grav-this%cfg%cell_width(i_)*(trial(i_,1)+trial(i_,2))*grav_*sin(thetav(i_))
+        gb_inv0=gb_inv0+this%cfg%cell_width(i_)*old(i_,:);gb_inv1=gb_inv1+this%cfg%cell_width(i_)*trial(i_,:)
+        if(allocated(ulo))then
+          gb_inv0(1)=gb_inv0(1)+this%cfg%cell_width(i_)*ulo_old(i_);gb_inv1(1)=gb_inv1(1)+this%cfg%cell_width(i_)*ulo_trial(i_)
+        endif
+      enddo
+      gb_fin=fin;gb_fout=fout;gb_dt=dte
+      gb_jump(1:2)=base_mass_flux(:,2)-base_mass_flux(:,1);gb_jump(3)=asm_junction_f3(2)-asm_junction_f3(1)
+      if(.not.all(ieee_is_finite(gb_jump)))gb_jump=0
+      gb_res=gb_inv1-gb_inv0-gb_dt*(gb_fin-gb_fout+gb_src+gb_jump)
+    end subroutine
+    subroutine gb_post()
+      !! inventories after the front bookkeeping (remap, change of topology, exit) and the row
+      integer::i_
+      real(wp)::sc_(3),den_,fric_
+      gb_inv2=0
+      do i_=lo,hi
+        gb_inv2=gb_inv2+this%cfg%cell_width(i_)*U(i_,:)
+        if(allocated(ulo))gb_inv2(1)=gb_inv2(1)+this%cfg%cell_width(i_)*ulo(i_)
+      enddo
+      sc_(1:2)=mass_scale;sc_(3)=mass_scale*this%cfg%omega_u
+      gb_cum=gb_cum+gb_res
+      fric_=gb_src(3)-gb_grav
+      den_=abs(gb_inv1(3)-gb_inv0(3))+gb_dt*(abs(gb_fin(3))+abs(gb_fout(3))+abs(gb_grav)+abs(fric_))
+      write(unitgb,'(i0,2(",",es24.16),3(",",i0),31(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t,dt*this%cfg%omega_t, &
+        front_event,head_event,gb_code, &
+        gb_inv0(1)*sc_(1),gb_inv1(1)*sc_(1),gb_inv2(1)*sc_(1),gb_dt*gb_fin(1)*sc_(1),gb_dt*gb_fout(1)*sc_(1),gb_dt*gb_jump(1)*sc_(1), &
+        gb_res(1)*sc_(1),gb_cum(1)*sc_(1),(gb_inv2(1)-gb_inv1(1))*sc_(1), &
+        gb_inv0(2)*sc_(2),gb_inv1(2)*sc_(2),gb_inv2(2)*sc_(2),gb_dt*gb_fin(2)*sc_(2),gb_dt*gb_fout(2)*sc_(2),gb_dt*gb_jump(2)*sc_(2), &
+        gb_res(2)*sc_(2),gb_cum(2)*sc_(2),(gb_inv2(2)-gb_inv1(2))*sc_(2), &
+        gb_inv0(3)*sc_(3),gb_inv1(3)*sc_(3),gb_inv2(3)*sc_(3),gb_dt*gb_fin(3)*sc_(3),gb_dt*gb_fout(3)*sc_(3),gb_dt*gb_grav*sc_(3), &
+        gb_dt*fric_*sc_(3),gb_dt*gb_jump(3)*sc_(3),gb_res(3)*sc_(3),gb_cum(3)*sc_(3),(gb_inv2(3)-gb_inv1(3))*sc_(3),abs(gb_res(3))/max(den_,tiny(1.0_wp))
+    end subroutine
     subroutine restart_signature(sig,isg,rsg)
       !! what a restart file must agree with: mesh, closures, option set and scales
       character(len=32),intent(out)::sig(15)
@@ -4212,6 +4314,7 @@ contains
       !! restart.next and renamed (atomic). Derived data (lagged dissipation of the next step, face
       !! states) are rebuilt; warm-start arrays are stored because they are not derived from U.
       integer::un,rs
+      integer(int64)::hfile
       character(len=32)::sig(15)
       integer::isg(5)
       real(wp)::rsg(5)
@@ -4248,7 +4351,10 @@ contains
       if(allocated(this%ul_prev))write(un)size(this%ul_prev),this%ul_prev,this%ug_prev,this%idx_prev
       if(allocated(this%lagged_dissipation))write(un)shape(this%lagged_dissipation),this%lagged_dissipation
       if(allocated(dyn_closure))write(un)size(dyn_closure),dyn_closure
-      write(un)restart_hash(),'ENDPRIMS'
+      close(un)
+      hfile=file_hash(trim(fn),-1)
+      open(newunit=un,file=trim(fn),access='stream',form='unformatted',status='old',position='append')
+      write(un)hfile,'ENDPRIMS'
       close(un)
       rs=checkpoint_rename(trim(fn)//c_null_char,trim(this%cfg%out_dir)//'/restart.dat'//c_null_char)
       if(rs/=0)error stop 'Restart atomic rename failed (I/O, not physical failure)'
@@ -4260,6 +4366,24 @@ contains
         if(rs/=0)error stop 'Restart atomic rename failed (I/O, not physical failure)'
       endif
     end subroutine
+    function file_hash(path,nbytes) result(h)
+      !! rolling checksum (mod 2^31-1) of the first nbytes bytes of a file (all of it when nbytes < 0)
+      character(len=*),intent(in)::path
+      integer,intent(in)::nbytes
+      integer(int64)::h
+      character(len=1),allocatable::buf(:)
+      integer::q,nb,uq
+      inquire(file=path,size=nb)
+      if(nbytes>=0)nb=min(nb,nbytes)
+      allocate(buf(max(nb,0)))
+      open(newunit=uq,file=path,access='stream',form='unformatted',status='old',action='read')
+      if(nb>0)read(uq)buf
+      close(uq)
+      h=7_int64
+      do q=1,nb
+        h=mod(h*31_int64+int(ichar(buf(q)),int64),2147483647_int64)
+      enddo
+    end function
     subroutine restart_copy(src,dst)
       character(len=*),intent(in)::src,dst
       integer::u1,u2,sz
@@ -4280,7 +4404,7 @@ contains
       real(wp)::rsg(5),rsg0(5)
       real(wp),allocatable::cw(:),th(:)
       logical::f1,f2,f3,f4
-      integer(int64)::h0
+      integer(int64)::h0,hfile
       call restart_signature(sig,isg,rsg)
       open(newunit=un,file=trim(this%cfg%restart_file),access='stream',form='unformatted',status='old',action='read',iostat=ios)
       if(ios/=0)error stop 'restart_file cannot be opened'
@@ -4365,8 +4489,10 @@ contains
       endif
       read(un,iostat=ios)h0,tail
       if(ios/=0.or.tail/='ENDPRIMS')error stop 'restart_file: truncated (end marker missing)'
-      if(h0/=restart_hash())error stop 'restart_file: integrity check failed (checksum)'
       close(un)
+      inquire(file=trim(this%cfg%restart_file),size=sz)
+      hfile=file_hash(trim(this%cfg%restart_file),sz-16)
+      if(h0/=hfile)error stop 'restart_file: integrity check failed (checksum)'
       write(*,'(a,i0,a,es24.16,a)')'[RESTART] continuing after step ',step,' at t = ',tcur*this%cfg%omega_t,' s'
     end subroutine
 
