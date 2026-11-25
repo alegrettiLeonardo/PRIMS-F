@@ -1,3 +1,35 @@
+## Atualização: R-H completo, fluxo de gás com positividade, frente de penetração no riser — primeiro ciclo SS1, 25/11/2026 (rodada 18)
+
+Relatório: [PRIMSF_R18_FULL_RH_POSITIVITY_RISER_FRONT_SS1_CYCLE.md](PRIMSF_R18_FULL_RH_POSITIVITY_RISER_FRONT_SS1_CYCLE.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Commits `b551060` (checkpoint de
+código), d601469 (frente de penetração e busca H4), d7f90cf (relatório e evidência), (o commit seguinte a d7f90cf) desta entrada. Binário final
+`ec1049bf…` (`prims_f_r18_final`).
+
+- **Primeiro ciclo-limite de SS1** (riser Bendiksen, oleoduto estratificado, Euler implícito). Conjunto de opções:
+  `junction_front='SUBCELL'`, `gas_flux_positivity='LIMITED'`, `newton_gas_update='EXPONENTIAL'`,
+  `boundary_jacobian_u2='FORWARD'`, `junction_seal_ijac_u2='PRESSURE'`, e `riser_front='HEAD'` nas malhas finas.
+  N51: período 70,9 s, x máx. 3,23 m, ΔP 0,26 bar; N101: 71,4 s, 3,33 m. Experimento 85,6 s / 0,51 bar; modelo
+  publicado 80,4 s / 0,22 bar / 2,92 m. **Nada ajustado; a diferença não foi investigada.**
+- **`front_momentum_jump='RANKINE_HUGONIOT'`**: trecho líquido da célula de frente com o salto de pressão dinâmica;
+  resíduo de momento 250–550 Pa → 3e-7 Pa; efeito de 0,02 s no período. O padrão segue pressão única (rodada 17 bit a bit).
+- **`gas_flux_positivity`** (`PROBE`, `LIMITED`): fluxo de gás limitado ao intervalo da célula doadora
+  −βU2_R ≤ F2 ≤ βU2_L, combinação convexa Roe/upwind com o maior peso de Roe admissível. Conservativo; Euler
+  implícito mantém U2 ≥ 0 para qualquer Δt. Atua só na cauda evanescente da base do riser.
+- **Falhas de fase evanescente achadas em sequência:** regra dos 90 % do Newton (→ `EXPONENTIAL`); Jacobiano do
+  contorno de saída, 3090 (→ `FORWARD`); Jacobiano da junção em U2 do riser (→ `PRESSURE`, já existente).
+- **Cauda de gás no riser:** campo linearmente degenerado com Bendiksen (N₂ ~ 1e-7; Bhagwat não, N₂ até −0,3), mas a
+  cauda do SS1 é uma **rampa contínua**, não um salto. Rastreá-la como frente falha 0,3 s após o selo; não entrou no
+  código (patch e corridas `FT18_*` guardados em `evidence/r18/attempt_tail_tracking`).
+- **`riser_front='HEAD'`**: frente de penetração do gás rastreada no riser (salto real 0 → 0,053). Dá robustez à
+  reabertura: sem ela a busca H4 da junção parte de α ~ 1e-22 e falha na 2ª reabertura em N101/N201 (9623).
+  `junction_h4_start='EXPAND'` não resolveu isso; fica desligada.
+- **Evje & Flåtten (2007) não foi lido** (403/502). Flåtten & Munkejord (2006) lido (Jacobiano Eq. 45; Apêndice A).
+- **Não fazer:** citar o ciclo como validado; rastrear a cauda como frente nítida; usar só o fluxo limitado em malhas
+  finas; trocar o padrão de `SUBCELL` para o salto R-H sem refazer as regressões da rodada 17.
+- **Próximos passos:** investigar a diferença de período (fechamentos do riser e do oleoduto, volume de gás a
+  montante, Δt); BDF2 com `SUBCELL`; Chexal (recusa 1071); terminar/analisar N201 e N401 se ainda em execução.
+  Contracorrente inclinada segue como frente independente, sem alteração.
+
 ## Atualização: frente líquida nítida no oleoduto (subcelular, ALE localizado), 24/11/2026 (rodada 17)
 
 Relatório: [PRIMSF_R17_SUBCELL_LIQUID_FRONT_ALE.md](PRIMSF_R17_SUBCELL_LIQUID_FRONT_ALE.md).
