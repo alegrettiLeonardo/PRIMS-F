@@ -43,7 +43,9 @@ de análise (nenhum número de tabela foi digitado à mão).
    85,6 s; modelo publicado 80,4 s. **A convergência conjunta espaço–tempo não está demonstrada**
    (§3.1–3.2); a corrida N51 com Δt máx. 0,0625 **falhou** (status 6200).
 8. **Ciclo-limite** qualificado pelo critério fixado a priori (≥ 5 ciclos estabelecidos
-   consecutivos) em N101/Δt 0,125 (11 ciclos); ver §3.3 para os demais níveis.
+   consecutivos) em N51, N101 e N201 com Δt máx. 0,03125 s (8 ciclos cada, corridas de 800 s) e em
+   N101 com Δt máx. 0,125 s (11 ciclos). N51 com Δt máx. 0,125 s **não** qualifica (dispersão de
+   ±0,1 s por quantização dos eventos); N401 tem só 2 ciclos estabelecidos (NOT_VERIFIED).
 9. **Nemoto (2008).** Referência executável independente criada. As curvas de Chexal das Figuras
    6–11 da tese só são reproduzidas com a rotina *como impressa*, em que `JF` nunca é atribuído
    (velocidade superficial de líquido nula na correlação). O `module_chexal_1992` do PRIMS-F
@@ -58,13 +60,13 @@ de análise (nenhum número de tabela foi digitado à mão).
 | P0.1 N401: resultado completo ou causa da interrupção | **PASS** | `P01_N401_HEAD_noRH` (prefixo idêntico à R18, `riser_head_guess.csv`); `B19_N401_dt0.125` completa 400 s |
 | P0.2 Linha de base `R18_SS1_BASELINE` reproduzível | **PASS** | reprodução bit a bit de `N51_HEAD` e `N51_HEAD_RH`; `baselines/check_r18_baseline.sh` |
 | P0.2 Reinício a partir de checkpoint com frentes | **NOT_IMPLEMENTED** | o estado das frentes não é gravado no checkpoint (ver P2.1) |
-| P0.3 `run_status.txt` e auditoria de `junction_h4_start='EXPAND'` | **PASS** (contadores) / ver §2.3 (EXPAND) | confronto com CSV; `H4X_N51_RH`, `H4X_N401_HEAD_noRH` |
+| P0.3 `run_status.txt` e auditoria de `junction_h4_start='EXPAND'` | **PASS** (contadores); EXPAND: nenhum acionamento nas duas corridas auditadas, mantida desligada e não removida | confronto com CSV; `H4X_N51_RH`, `H4X_N401_HEAD_noRH` |
 | P0.4 Positividade do limitador: demonstração e domínio | **PASS no domínio delimitado**; limite assintótico **FAIL** onde a cota atua; contornos e face de junção **NOT_VERIFIED** | §2.4; `tests/test_gas_flux_limiter.f90` (11 924 verificações) |
 | P0.5 Três correções de gás evanescente, isoladas | **PASS** (isolamento) / Jacobianos em alta precisão **NOT_VERIFIED** / balanço local de gás em U2 < 10⁻¹³ kg/m³ **FAIL** (relativo) | corridas `L1O_*`; faixas de resíduo do binário r19c |
 | P0.6 RH, remapeamento, GCL nas duas frentes | **PASS** (frente do oleoduto, remapeamento, momento, frente de penetração como salto espacial); recessão da frente do riser e resíduo RH da frente do riser em corrida **NOT_VERIFIED**; N51 Δt 0,0625 **FAIL** (6200) | §2.6 |
 | P1.1 Refinamento temporal | **EXPLORATORY** (N101: ordem ≈ 0,9; N201 não monótono; N51 com um nível falho) | §3.1 |
 | P1.2 Refinamento espacial | **EXPLORATORY** (ordem 0,81 em Δt 0,03125; convergência conjunta não demonstrada) | §3.2 |
-| P1.3 Ciclo-limite | **PASS** em N101/Δt 0,125; demais níveis em §3.3 | critério a priori |
+| P1.3 Ciclo-limite | **PASS** em N51, N101, N201 (Δt 0,03125) e N101 (Δt 0,125); N51/Δt 0,125 **não qualificado**; N401 **NOT_VERIFIED** (2 ciclos) | critério a priori, §3.3 |
 | P1.4 Decomposição do ciclo e discrepâncias | **EXPLORATORY** | §3.4 |
 | P1.5 Auditoria executável de Nemoto (2008) | **PASS** (reprodução parcial declarada) | `validation/reference/nemoto2008/` |
 | P1.6 Chexal e contracorrente inclinada | **BLOCKED** (evidência reforçada; nenhum fechamento candidato com base suficiente) | §3.6 |
@@ -170,7 +172,12 @@ A solução não muda: saídas idênticas byte a byte (§2.2) e padrões inalter
 
 {{H4X}}
 
-A opção é mantida, desligada, com esta evidência. Não foi removida.
+Nas duas corridas a partida expandida **não é acionada nenhuma vez** e a trajetória é idêntica à da
+corrida sem a opção. Em particular, ela não atua na falha de 245,52 s da corrida N401 da R18 (o
+candidato 0,1 continua falhando com 1623; quem resolve é o segundo candidato de α_B). Somando à
+evidência da R18 (não resolveu as falhas de N101/N201 só com positividade), a opção não mostrou
+efeito em nenhum caso examinado. É candidata a remoção; **não foi removida nesta rodada** porque
+"sem efeito nos casos examinados" não é prova de redundância em geral, e a evidência fica guardada.
 
 ### 2.4 P0.4 — Positividade do fluxo gasoso limitado
 
@@ -451,7 +458,13 @@ Corridas longas em Δt máx. = 0,03125 s (r19b):
 
 {{T800_SUMMARY}}
 
+- Δt máx. 0,03125 s: N51, N101 e N201 **qualificados**, com 8 ciclos estabelecidos consecutivos
+  cada. Em N51 (corrida sem rejeições) o retorno de Poincaré cai geometricamente de 2·10⁻⁶ a
+  5·10⁻⁹: a órbita periódica é atratora, com fator de contração ≈ 0,2 por ciclo. Em N101 e N201 o
+  retorno fica em 10⁻⁴–10⁻³ (rejeições ocasionais perturbam o instante dos eventos).
+- Os períodos das corridas de 800 s confirmam os das de 500 s (72,03; 72,45; 72,69 s).
 - N101/Δt 0,125: qualificado.
+- N401/Δt 0,125: 2 ciclos estabelecidos em 400 s — **NOT_VERIFIED** por duração, não por falha.
 - N51/Δt 0,125: **não qualificado** pelo critério — a maior sequência tem 4 ciclos; o retorno de
   Poincaré oscila em torno do limite (3·10⁻⁴ a 5,8·10⁻³) e o período tem dispersão de ±0,1 s, da
   ordem de Δt (os eventos são detectados em passos aceitos). O critério foi mantido; não foi
@@ -575,6 +588,19 @@ espaço ou no tempo; a escala vertical exagerada está indicada nas figuras. GIF
 ## 6. Regressões
 
 {{REGRESSION}}
+
+Leitura do resumo:
+
+- **Comportamento padrão inalterado byte a byte** contra `R0_N51_dt0.125_T20` (inclusive
+  `run_status.txt`, exceto tempos: as linhas novas só são escritas com as opções ligadas).
+- Opções das rodadas 10–13 (ASM, CS, PW, DELTA, IJU2, MEMO, NEWTONG, SPLIT, BDF2, PICARD,
+  COUPLED+SPLIT), Bendiksen fixo (R14), `DYNAMIC_BURR` (R16), `SUBCELL` (R17) e o ponto de controle
+  `LIMITED` da R18: reproduzidos bit a bit pelo binário final.
+- A linha `make test … 33/34` foi produzida **antes** do commit `b1c40c8`: o teste novo cumpria todas
+  as verificações mas não imprimia o marcador `PASS` exigido pelo executor (`MISSING_PASS_MARKER`).
+  Corrigido o marcador (nenhuma verificação alterada), a suíte foi reexecutada: **34 de 34**
+  (linha `unit tests PASS 34 of 34`).
+- Regressão da linha de base (130 s): PASS, 9 saídas idênticas.
 
 ## 7. Limitações e pendências (em ordem de prioridade)
 

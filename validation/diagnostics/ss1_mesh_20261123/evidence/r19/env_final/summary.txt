@@ -27,3 +27,18 @@ DEFAULT IDENTICAL closure_contract (except input_file)
 ASM: r19 final == round-13 option run (monitor, checkpoint, junction bitwise)
 CS: r19 final == round-13 option run (monitor, checkpoint, junction bitwise)
 PW: r19 final == round-13 option run (monitor, checkpoint, junction bitwise)
+DELTA: r19 final == round-13 option run (monitor, checkpoint, junction bitwise)
+IJU2: r19 final == round-13 option run (monitor, checkpoint, junction bitwise)
+MEMO: r19 final == round-13 option run (monitor, checkpoint, junction bitwise)
+NEWTONG: r19 final == round-13 option run (monitor, checkpoint, junction bitwise)
+SPLIT: r19 final == round-13 option run (monitor, checkpoint, junction bitwise)
+BDF2: r19 final == round-13 option run (monitor, checkpoint, junction bitwise)
+PICARD: r19 final == round-13 option run (monitor bitwise)
+COUPLED+SPLIT: r19 final == round-13 option run (monitor bitwise)
+BENDIKSEN fixed: r19 final == round-14 run R0q_BEN_T30_MEMO (bitwise)
+DYNAMIC_BURR fixture: r19 final == round-16 run FX16_BEN_DYN3 (monitor, checkpoint, junction, regime bitwise)
+SUBCELL round 17: r19 final == S17H_BEN_SUB_N51 (monitor, checkpoint, junction, front bitwise)
+LIMITED checkpoint: r19 final == P18D_LIM of binary r18c (monitor, checkpoint, junction, front, limiter bitwise)
+unit tests rc=0
+unit tests PASS 34 of 34
+PASS R18_SS1_BASELINE N51 130 s: 9 solver outputs identical bit for bit

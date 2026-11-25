@@ -6,4 +6,4 @@ lambda=  1.0000000000000000E+000
 proposal_status=0
 proposal_index=0
 proposal_stage=NONE
-proposal_norm=  3.3714603364962747E-001
+proposal_norm=  1.6458049456706092E-001

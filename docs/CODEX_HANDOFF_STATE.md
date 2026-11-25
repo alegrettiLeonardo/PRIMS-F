@@ -25,15 +25,17 @@ os commits de ferramentas/evidências/documentos que seguem. O relatório é mon
   ≤ 5e-19 kg por célula e passo. A massa gasosa mínima chega a 1e-150 kg/m³: risco de subfluxo não excluído.
 - **Isolamento das correções:** `FORWARD` necessária (sem ela 3090 em 91 s); `EXPONENTIAL` necessária para o passo
   (sem ela Δt ~ 0,005 s); **`PRESSURE` redundante em N51 e N101** com a frente do riser (não retirada; N201/N401 não
-  auditadas). `junction_h4_start='EXPAND'`: 0 acionamentos na linha de base N51 (saídas idênticas).
+  auditadas). `junction_h4_start='EXPAND'`: 0 acionamentos na linha de base N51 e na corrida N401 da R18 (não atua
+  na falha de 245,52 s); candidata a remoção, não removida.
 - **Frentes:** RH líquido 2e-13, gás 0, momento 5e-7 Pa; remapeamento conservativo a 1e-15; momento do passo
   convergido 2e-7 Pa. O `momentum_ledger.csv` é recalculado depois da atualização das frentes e mostra valores
   grandes que não são defeitos. Frente de penetração = salto de uma célula a u_g (contato). λ₂ − u_g medido coincide
   com a Eq. (104) de Evje & Flåtten (2007) (0–0,7 %): o campo de vazio **não** é LD com líquido compressível.
 - **Refinamento:** período 71,0 s (N51, Δt 0,125) → 72,7 s (N201, Δt 0,03125); Richardson espacial em Δt 0,03125:
   ordem 0,81, 73,0 s. "Mesmo Δt máx." não é "mesmo Δt" nas malhas finas (rejeições). Convergência conjunta não
-  demonstrada. Ciclo-limite qualificado (≥ 5 ciclos estabelecidos consecutivos) em N101/Δt 0,125; N51/Δt 0,125 não
-  (dispersão de ±0,1 s por quantização dos eventos).
+  demonstrada. Ciclo-limite qualificado (≥ 5 ciclos estabelecidos consecutivos) em N51/N101/N201 com Δt 0,03125
+  (8 ciclos cada; em N51 o retorno de Poincaré contrai ~0,2 por ciclo até 5e-9) e em N101/Δt 0,125; N51/Δt 0,125 não
+  (dispersão de ±0,1 s por quantização dos eventos); N401 com 2 ciclos.
 - **Falhas/anomalias abertas:** `B19_N51_dt0.0625` para em 36,47 s com 6200 (frente de gás fraca, α_B = 0,0028,
   hipersensível à compressibilidade); em N51/N101 com Δt 0,03125 a frente fica retida na última célula do riser
   durante o blowdown (fração líquida 0,4–2 %), efeito não isolado.
