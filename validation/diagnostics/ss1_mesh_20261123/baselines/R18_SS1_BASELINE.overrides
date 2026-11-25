@@ -1,0 +1,10 @@
+# R18_SS1_BASELINE: experimental option set of the first SS1 limit cycle (round 18), frozen in round 19.
+# One namelist override per line; applied on top of a deck by run_r18_baseline.sh (make_deck.py / run_preflight.sh).
+# Riser closure, mesh, initial state, EOS, boundary conditions and tolerances come from the deck and are not changed.
+junction_front='SUBCELL'
+front_momentum_jump='RANKINE_HUGONIOT'
+gas_flux_positivity='LIMITED'
+newton_gas_update='EXPONENTIAL'
+boundary_jacobian_u2='FORWARD'
+junction_seal_ijac_u2='PRESSURE'
+riser_front='HEAD'
