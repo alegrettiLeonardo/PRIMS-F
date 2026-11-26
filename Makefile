@@ -170,7 +170,7 @@ $(DIR_OBJ)/module_boundary_conditions.o: $(DIR_OBJ)/module_feed_contracts.o $(DI
 
 $(DIR_OBJ)/module_time_step.o:        $(DIR_OBJ)/module_lapack_small.o
 
-$(DIR_OBJ)/module_single_phase.o: $(DIR_OBJ)/module_config.o $(DIR_OBJ)/mod_void_helpers.o
+$(DIR_OBJ)/module_single_phase.o: $(DIR_OBJ)/module_config.o $(DIR_OBJ)/mod_void_helpers.o $(DIR_OBJ)/module_feed_contracts.o
 
 $(DIR_OBJ)/module_simulate_pipe_riser.o: $(DIR_OBJ)/module_single_phase.o \
                                       $(DIR_OBJ)/module_active_set.o \

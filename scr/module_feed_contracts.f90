@@ -11,7 +11,11 @@ module module_feed_contracts
     character(16)::liquid_mode='MASS',gas_mode='MASS'
     real(wp)::liquid_mass=0,gas_mass=0,liquid_j=0,gas_j=0
   end type
-  public::gas_eos_coefficient,resolve_feed,inlet_mass_fluxes
+  public::gas_eos_coefficient,resolve_feed,inlet_mass_fluxes,separator_np
+  ! Round 23 (inlet_gas_table / separator_pressure_table): values of the current step (new time level), set by
+  ! the time loop before the Newton iterations of each attempt; non-dimensional like cfg%mug and cfg%nPs
+  logical,save,public::bc_tab_gas_on=.false.,bc_tab_ps_on=.false.
+  real(wp),save,public::bc_mug_now=0,bc_nps_now=0
 contains
   subroutine gas_eos_coefficient(eos,R,T,c_fixed,c,status)
     character(*),intent(in)::eos
@@ -90,6 +94,7 @@ contains
     integer,intent(out)::status
     real(wp)::rl,rg
     gl=cfg%mul;gg=cfg%mug;status=FEED_INVALID
+    if(bc_tab_gas_on)gg=bc_mug_now
     if(.not.all(ieee_is_finite([p,cfg%nCl,cfg%nCg,cfg%mul,cfg%mug,cfg%njl,cfg%njg])))return
     if(min(p,cfg%nCl,cfg%nCg)<=0)return
     rl=cfg%nrho_l0+(p-cfg%nP_l0)/cfg%nCl**2;rg=p/cfg%nCg**2
@@ -101,9 +106,16 @@ contains
     end select
     select case(trim(cfg%gas_inlet_basis))
     case('MASS')
+      if(bc_tab_gas_on)gg=bc_mug_now
     case('LOCAL_VOLUME');gg=rg*cfg%njg
     case default;return
     end select
     status=0
   end subroutine
+  real(wp) function separator_np(cfg) result(p)
+    !! separator (outlet) pressure of the current step: the table value when separator_pressure_table is active
+    type(sim_config_t),intent(in)::cfg
+    p=cfg%nPs
+    if(bc_tab_ps_on)p=bc_nps_now
+  end function
 end module

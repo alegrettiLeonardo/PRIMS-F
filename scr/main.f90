@@ -72,9 +72,11 @@ program main
   character(len=12) :: riser_head_dissolve, riser_head_start
   character(len=8) :: riser_head_exit
   character(len=12) :: eigen_gas_row, outlet_backflow
-  character(len=8) :: front_split_start
+  character(len=8) :: front_split_start, bdf2_remap_history, gas_flux_jacobian
+  character(len=512) :: inlet_gas_table, separator_pressure_table
+  character(len=12) :: newton_linear_scaling
   real(wp) :: outlet_reservoir_alpha
-  character(len=8) :: gas_residual_scale
+  character(len=12) :: gas_residual_scale
   character(len=8) :: spatial_reconstruction, muscl_limiter
   logical :: global_balance
   character(len=512) :: restart_file
@@ -136,7 +138,8 @@ program main
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
                     newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale, spatial_reconstruction, muscl_limiter, &
-                    riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, front_split_start
+                    riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
+                    inlet_gas_table, separator_pressure_table, newton_linear_scaling
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -316,6 +319,11 @@ program main
   eigen_gas_row = 'LAPACK'
   outlet_backflow = 'REFUSE'
   front_split_start = 'CELL'
+  bdf2_remap_history = 'NONE'
+  gas_flux_jacobian = 'PSI'
+  inlet_gas_table = ''
+  separator_pressure_table = ''
+  newton_linear_scaling = 'NONE'
   outlet_reservoir_alpha = -1.0_wp
   gas_residual_scale = 'FLOOR'
   spatial_reconstruction = 'NONE'
@@ -529,8 +537,8 @@ program main
   if(trim(gas_flux_positivity)/='OFF'.and.trim(gas_flux_positivity)/='PROBE'.and.trim(gas_flux_positivity)/='LIMITED' &
      .and.trim(gas_flux_positivity)/='LIMITED_UP') &
     error stop 'Unknown gas_flux_positivity: use OFF (default), PROBE, LIMITED or LIMITED_UP'
-  if(trim(gas_residual_scale)/='FLOOR'.and.trim(gas_residual_scale)/='FLUX') &
-    error stop 'Unknown gas_residual_scale: use FLOOR (default) or FLUX'
+  if(trim(gas_residual_scale)/='FLOOR'.and.trim(gas_residual_scale)/='FLUX'.and.trim(gas_residual_scale)/='FLUX_FROZEN') &
+    error stop 'Unknown gas_residual_scale: use FLOOR (default), FLUX or FLUX_FROZEN'
   if(trim(spatial_reconstruction)/='NONE'.and.trim(spatial_reconstruction)/='MUSCL') &
     error stop 'Unknown spatial_reconstruction: use NONE (default) or MUSCL'
   if(trim(muscl_limiter)/='MINMOD'.and.trim(muscl_limiter)/='VANLEER'.and.trim(muscl_limiter)/='MC') &
@@ -559,6 +567,12 @@ program main
     error stop 'Unknown riser_head_start: use LIST (default) or FIXED_POINT'
   if((trim(riser_head_dissolve)/='OFF'.or.trim(riser_head_start)/='LIST').and.trim(riser_front)/='HEAD') &
     error stop 'riser_head_dissolve / riser_head_start need riser_front=HEAD'
+  if(trim(newton_linear_scaling)/='NONE'.and.trim(newton_linear_scaling)/='EQUILIBRATED') &
+    error stop 'Unknown newton_linear_scaling: use NONE (default) or EQUILIBRATED'
+  if(trim(gas_flux_jacobian)/='PSI'.and.trim(gas_flux_jacobian)/='EXACT') &
+    error stop 'Unknown gas_flux_jacobian: use PSI (default) or EXACT'
+  if(trim(bdf2_remap_history)/='NONE'.and.trim(bdf2_remap_history)/='RESTART') &
+    error stop 'Unknown bdf2_remap_history: use NONE (default) or RESTART'
   if(trim(front_split_start)/='CELL'.and.trim(front_split_start)/='ROBUST') &
     error stop 'Unknown front_split_start: use CELL (default) or ROBUST'
   if(trim(outlet_backflow)/='REFUSE'.and.trim(outlet_backflow)/='RESERVOIR') &
@@ -767,6 +781,11 @@ program main
   cfg%eigen_gas_row = eigen_gas_row
   cfg%outlet_backflow = outlet_backflow
   cfg%front_split_start = front_split_start
+  cfg%bdf2_remap_history = bdf2_remap_history
+  cfg%gas_flux_jacobian = gas_flux_jacobian
+  cfg%inlet_gas_table = inlet_gas_table
+  cfg%separator_pressure_table = separator_pressure_table
+  cfg%newton_linear_scaling = newton_linear_scaling
   cfg%outlet_reservoir_alpha = outlet_reservoir_alpha
   structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
   cfg%gas_residual_scale = gas_residual_scale
@@ -996,6 +1015,11 @@ program main
   if(trim(riser_head_exit)/='NONE')write(contract_unit,'(2a)')'riser_head_exit=',trim(riser_head_exit)
   if(trim(eigen_gas_row)/='LAPACK')write(contract_unit,'(2a)')'eigen_gas_row=',trim(eigen_gas_row)
   if(trim(front_split_start)/='CELL')write(contract_unit,'(2a)')'front_split_start=',trim(front_split_start)
+  if(trim(bdf2_remap_history)/='NONE')write(contract_unit,'(2a)')'bdf2_remap_history=',trim(bdf2_remap_history)
+  if(trim(gas_flux_jacobian)/='PSI')write(contract_unit,'(2a)')'gas_flux_jacobian=',trim(gas_flux_jacobian)
+  if(len_trim(inlet_gas_table)>0)write(contract_unit,'(2a)')'inlet_gas_table=',trim(inlet_gas_table)
+  if(len_trim(separator_pressure_table)>0)write(contract_unit,'(2a)')'separator_pressure_table=',trim(separator_pressure_table)
+  if(trim(newton_linear_scaling)/='NONE')write(contract_unit,'(2a)')'newton_linear_scaling=',trim(newton_linear_scaling)
   if(trim(outlet_backflow)/='REFUSE')write(contract_unit,'(2a,a,es25.16)')'outlet_backflow=',trim(outlet_backflow), &
     ' outlet_reservoir_alpha=',outlet_reservoir_alpha
   if(trim(gas_residual_scale)/='FLOOR')write(contract_unit,'(2a)')'gas_residual_scale=',trim(gas_residual_scale)

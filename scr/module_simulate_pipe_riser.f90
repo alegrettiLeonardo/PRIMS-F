@@ -12,6 +12,7 @@ module module_simulate_pipe_riser
   use module_flow_regime, only: burr15_result_t,burr15_stability,BURR15_NOT_EVALUATED,stratified_stability_margin
   use module_jacobian, only: DFduj
   use module_boundary_conditions, only: outlet_reservoir_count
+  use module_feed_contracts, only: bc_tab_gas_on, bc_tab_ps_on, bc_mug_now, bc_nps_now, separator_np
   use module_roe_solver, only: roe_solver_t,roe_absA_from_A
   use module_time_step, only: time_integrator_t
   use module_solver_utils, only: fluid_dynamics_t
@@ -140,6 +141,10 @@ module module_simulate_pipe_riser
   ! 1 probe, 2 limited. gaspos_info = [U2_L, U2_R, Roe gas flux, upwind gas flux, bound, beta] of
   ! the face with the smallest Roe weight psi (nondimensional).
   integer,save,public :: gaspos_mode=0, gaspos_count=0, gaspos_face=0
+  ! Round 23 (gas_residual_scale='FLUX_FROZEN'): gas scale of the base iterate, norm of the last assembly with it
+  real(wp),allocatable,save,public :: gscale_frz(:)
+  real(wp),save,public :: norm_frz_last=0
+  logical,save,public :: gscale_frz_on=.false.
   real(wp),save,public :: gaspos_min_psi=1, gaspos_info(6)=0
   integer,save,public :: regime_updates_total=0,regime_inconsistent_steps=0,regime_changes_total=0
   ! Diagnostic (write-only, round 14): with PRIMS_SEAL_LAX_OUT set (main opens the unit), one
@@ -906,7 +911,7 @@ contains
     real(wp)::du_last(3),du_base(3)
     ! Round 18 (gas_flux_positivity): Roe weight, Roe and upwind gas fluxes, bound and beta of the
     ! last flux formed by basic, and their copies for the base states.
-    real(wp)::gp_last(5),gp_base(5),gfl2,gfr2
+    real(wp)::gp_last(10),gp_base(10),gfl2,gfr2
     if(present(used_dissipation))used_dissipation=ieee_value(0.0_wp,ieee_quiet_nan)
     if(present(dissipation_matrix))then
       ! The caller may freeze numerical viscosity at the beginning of a time
@@ -958,7 +963,7 @@ contains
     nz_frozen=0;nz_last=0;zsol=0;qsol=0;sjac=ieee_value(0.0_wp,ieee_quiet_nan);sjac_stat=-1
     sjac_req=jac.and.match.and.t1.and.trim(this%cfg%junction_seal)/='OFF'.and. &
       trim(this%cfg%junction_seal_jacobian)=='IMPLICIT'
-    du_last=0.0_wp;gp_last=[1.0_wp,0.0_wp,0.0_wp,0.0_wp,0.0_wp]
+    du_last=0.0_wp;gp_last=0.0_wp;gp_last(1)=1.0_wp
     call basic(UL,UR,FM,FP,status,al,ar,ab,amax,base_blocked,base_trace,base_seal)
     sjac_req=.false.
     du_base=du_last;gp_base=gp_last;gfl2=fl(2);gfr2=fr(2)
@@ -986,6 +991,29 @@ contains
       if(gfl2>0.0_wp)lj(2,:)=lj(2,:)+(1.0_wp-gp_base(1))*al(2,:)
       if(gfr2<0.0_wp)rj(2,:)=rj(2,:)+(1.0_wp-gp_base(1))*ar(2,:)
       lk=lj;rk=rj
+    endif
+    if(gaspos_mode==2.and.gp_base(1)<1.0_wp.and.trim(this%cfg%gas_flux_jacobian)=='EXACT')then
+      ! round 23: exact derivative of the active bound G = beta U2_L (upper) or -beta U2_R (lower). With the frozen
+      ! dissipation, beta = max(sp, |u_g,L|, |u_g,R|) depends on U only through the velocity argument, and
+      ! U2 grad u_g = (row 2 of dF/dU) - u_g e2.
+      block
+        real(wp)::e2(3),gl_(3),gr_(3),x2,y2,bet
+        e2=[0.0_wp,1.0_wp,0.0_wp];bet=gp_base(5);x2=gp_base(8);y2=gp_base(9)
+        gl_=0.0_wp;gr_=0.0_wp
+        ! U2_L grad(beta) wrt UL and U2_R grad(beta) wrt UR (zero unless the velocity is the argument of beta)
+        if(nint(gp_base(7))==1)gl_=sign(1.0_wp,vl(6))*(al(2,:)-vl(6)*e2)
+        if(nint(gp_base(7))==2)gr_=sign(1.0_wp,vr(6))*(ar(2,:)-vr(6)*e2)
+        if(nint(gp_base(6))==1)then
+          lj(2,:)=bet*e2+gl_
+          rj(2,:)=0.0_wp
+          if(y2>0.0_wp)rj(2,:)=(x2/y2)*gr_
+        else
+          rj(2,:)=-bet*e2-gr_
+          lj(2,:)=0.0_wp
+          if(x2>0.0_wp)lj(2,:)=-(y2/x2)*gl_
+        endif
+        lk=lj;rk=rj
+      end block
     endif
     if(match.and.t1.and.trim(this%cfg%junction_seal)/='OFF'.and.trim(this%cfg%junction_seal_jacobian)=='IMPLICIT')then
       ! dF*/dW of the converged H4/H7 equations (implicit function theorem); the SAME
@@ -2581,7 +2609,21 @@ contains
           endif
           ! Round 20 (LIMITED_UP, mode 3): outside the bound the upwind flux itself, not the bound
           if(gaspos_mode==3.and.psi<1.0_wp)psi=0.0_wp
-          gp_last=[psi,fm_(2),fpp,bnd,beta]
+          ! round 23: branch of the bound (6: +1 upper, -1 lower), argument of beta (7: 0 sp, 1 u_g,L, 2 u_g,R),
+          ! gas masses and gas velocities of the two face states (8-10 and the sign below)
+          gp_last=0.0_wp
+          gp_last(1:5)=[psi,fm_(2),fpp,bnd,beta]
+          if(psi<1.0_wp)then
+            gp_last(6)=merge(1.0_wp,-1.0_wp,fm_(2)>beta*x(2))
+            if(sp>=abs(vl(6)).and.sp>=abs(vr(6)))then
+              gp_last(7)=0.0_wp
+            else if(abs(vl(6))>=abs(vr(6)))then
+              gp_last(7)=1.0_wp
+            else
+              gp_last(7)=2.0_wp
+            endif
+            gp_last(8)=x(2);gp_last(9)=mapped(2)
+          endif
           if(gaspos_mode>=2.and.psi<1.0_wp)fm_(2)=fpp+psi*(fm_(2)-fpp)
         end block
       endif
@@ -2932,7 +2974,7 @@ contains
     if(present(boundary_one_sided_count))boundary_one_sided_count=0
     if(present(base_mass_flux))base_mass_flux=ieee_value(0.0_wp,ieee_quiet_nan)
     fin=ieee_value(0._wp,ieee_quiet_nan);fout=fin
-    flux_scale=trim(this%cfg%gas_residual_scale)=='FLUX'
+    flux_scale=trim(this%cfg%gas_residual_scale)=='FLUX'.or.trim(this%cfg%gas_residual_scale)=='FLUX_FROZEN'
     if(flux_scale)then
       allocate(gthru(n));gthru=0.0_wp
     endif
@@ -3235,10 +3277,26 @@ contains
         B(:,:,l)=B(:,:,l)+dt*jb/ds
       endif
     enddo
-    norm=0
+    norm=0;norm_frz_last=0
+    if(gscale_frz_on.and.with_jac)then
+      if(allocated(gscale_frz))then
+        if(size(gscale_frz)/=n)deallocate(gscale_frz)
+      endif
+      if(.not.allocated(gscale_frz))allocate(gscale_frz(n))
+    endif
     do i=lo,hi
       l=i-lo+1
       scale=[max(Uold(i,1),1e-3_wp),max(Uold(i,2),1e-7_wp),max(abs(Uold(i,3)),1.0_wp)]
+      if(gscale_frz_on.and.allocated(gscale_frz))then
+        ! round 23: norm with the gas scale of the base iterate (descent test of the line search)
+        if(with_jac)gscale_frz(l)=max(abs(Uold(i,2)),abs(U(i,2)),gthru(l))
+        if(gscale_frz(l)>0.0_wp)then
+          norm_frz_last=max(norm_frz_last,abs(R(1,l))/scale(1),abs(R(2,l))/gscale_frz(l),abs(R(3,l))/scale(3))
+        else
+          if(R(2,l)/=0.0_wp)norm_frz_last=huge(1.0_wp)
+          norm_frz_last=max(norm_frz_last,abs(R(1,l))/scale(1),abs(R(3,l))/scale(3))
+        endif
+      endif
       if(flux_scale)then
         ! Round 20: gas content and gas throughput of the cell itself; a cell without gas and
         ! without gas flux has an identically zero gas balance (no division, no floor)
@@ -3318,6 +3376,13 @@ contains
     ! Round 13 (time_scheme='BDF2'): previous accepted state, its DELTA low word, history
     ! increment, effective step, step ratio data, ledger increments and configuration memory.
     real(wp),allocatable::old2(:,:),ulo_old2(:),hist(:,:)
+    ! round 23 (bdf2_remap_history): remap increments of the accepted step, and counters
+    real(wp),allocatable::rmp(:,:),rmp_lo(:)
+    ! round 23: tabulated boundary data (time s, value) and the conversion to non-dimensional units
+    real(wp),allocatable::tabg(:,:),tabp(:,:)
+    integer::tab_code
+    logical::rmp_shift,rmp_restart,rmp_event
+    integer::diag_rmp_shifts,diag_rmp_restarts
     real(wp),allocatable::a2(:,:,:),c2(:,:,:)
     real(wp)::dte,dt_prev,gam_h,rat,inc_in(2),inc_out(2),inc_base(2,2),cfg_now,cfg_prev
     logical::bdf2_on,have_hist,use_hist,have_cfg,retry_be,ext_ok,hist_adm
@@ -3420,6 +3485,12 @@ contains
     head_exit_on=trim(this%cfg%riser_head_exit)=='REMAP'
     exit_out_corr=0.0_wp;exit_remap_event=.false.
     head_nojump=trim(this%cfg%riser_head_dissolve)=='NO_JUMP';head_dissolve_pending=.false.;diag_head_nojump=0
+    rmp_shift=.false.;rmp_restart=trim(this%cfg%bdf2_remap_history)=='RESTART'
+    rmp_event=.false.;diag_rmp_shifts=0;diag_rmp_restarts=0
+    allocate(rmp(size(U,1),3),rmp_lo(size(U,1)));rmp=0.0_wp;rmp_lo=0.0_wp
+    bc_tab_gas_on=len_trim(this%cfg%inlet_gas_table)>0;bc_tab_ps_on=len_trim(this%cfg%separator_pressure_table)>0
+    if(bc_tab_gas_on)call read_table(trim(this%cfg%inlet_gas_table),tabg)
+    if(bc_tab_ps_on)call read_table(trim(this%cfg%separator_pressure_table),tabp)
     if(head_exit_on)then
       open(newunit=unithx,file=trim(this%cfg%out_dir)//'/riser_head_exit.csv',status='replace')
       write(unithx,'(a)')'step,time_s,dt_s,phi,alpha_B,head_speed_m_s,overshoot_m,dM_liquid_kg,dM_gas_kg,dP_momentum_kg_m_s,'// &
@@ -3513,6 +3584,7 @@ contains
     if(trim(this%cfg%gas_flux_positivity)=='PROBE')gaspos_mode=1
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED')gaspos_mode=2
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED_UP')gaspos_mode=3
+    gscale_frz_on=trim(this%cfg%gas_residual_scale)=='FLUX_FROZEN'
     if(gaspos_mode>0)then
       open(newunit=unitgaspos,file=trim(this%cfg%out_dir)//'/gas_flux_limiter.csv',status='replace')
       write(unitgaspos,'(a)')'step,time_s,limited_faces,min_psi,face_left_cell,U2_L_kg_m3,U2_R_kg_m3,'// &
@@ -3709,6 +3781,13 @@ contains
         termination_reason='PREPARE_DISSIPATION'
         exit
       endif
+      if(bc_tab_gas_on.or.bc_tab_ps_on)then
+        ! round 23: boundary data of the new time level of this attempt (no extrapolation outside the table)
+        call set_table_bc((tcur+dt)*this%cfg%omega_t,tab_code)
+        if(tab_code/=0)then
+          finstatus=9700+tab_code;termination_reason='BC_TABLE_RANGE';exit
+        endif
+      endif
       do it=1,this%cfg%newton_max
         newton_iterations=newton_iterations+1
         ! A frozen |A| is an inexact Newton matrix. Upgrade to the complete
@@ -3755,7 +3834,9 @@ contains
           accepted=.true.;converged=.true.;exit
         endif
         linear_solves=linear_solves+1
-        if(muscl_on)then
+        if(trim(this%cfg%newton_linear_scaling)=='EQUILIBRATED')then
+          call equilibrated_solve(info)
+        else if(muscl_on)then
           call this%ti%solve_block_pentadiagonal_3x3(a2,a,b,c,c2,-r,dx,info)
         else
         call this%ti%solve_block_tridiagonal_3x3(a,b,c,-r,dx,info)
@@ -3797,7 +3878,7 @@ contains
           proposal_norm=ieee_value(0.0_wp,ieee_quiet_nan)
           if(code==0)proposal_norm=nt
           if(code==0)then
-            if(nt<norm*(1-1e-4_wp*lambda).or.nt<=this%cfg%tol_res)then
+            if(merge(norm_frz_last,nt,gscale_frz_on)<norm*(1-1e-4_wp*lambda).or.nt<=this%cfg%tol_res)then
               accepted=.true.;exit
             endif
           else
@@ -3848,7 +3929,7 @@ contains
                       active_candidate_margin,active_candidate_status)
                     if(active_candidate_status==0)then
                       if(active_candidate_margin>=0.0_wp)then
-                        if(nt<norm*(1-1e-4_wp*lambda).or.nt<=this%cfg%tol_res)then
+                        if(merge(norm_frz_last,nt,gscale_frz_on)<norm*(1-1e-4_wp*lambda).or.nt<=this%cfg%tol_res)then
                           accepted=.true.
                           exit
                         endif
@@ -3963,6 +4044,7 @@ contains
           gaspos_count,gaspos_min_psi,gaspos_face,gaspos_info(1:2)*this%cfg%omega_rho, &
           gaspos_info(3:5)*this%cfg%omega_rho*this%cfg%omega_u,gaspos_info(6)*this%cfg%omega_u
       endif
+      rmp=0.0_wp;rmp_lo=0.0_wp;rmp_event=.false.
       if(front_subcell_on)call front_update()
       if(this%cfg%global_balance)call gb_post()
       if(bdf2_on)then
@@ -3974,6 +4056,15 @@ contains
         endif
         old2=old;dt_prev=dt;have_hist=.true.;retry_be=.false.
         if(allocated(ulo))ulo_old2=ulo_old
+        if(rmp_event.and.rmp_shift)then
+          ! round 23: the remap of this step is a relabelling, not a rate: it enters U^{n-1} as well
+          old2=old2+rmp
+          if(allocated(ulo))ulo_old2=ulo_old2+rmp_lo
+          diag_rmp_shifts=diag_rmp_shifts+1
+        endif
+        if(rmp_event.and.rmp_restart.and.have_hist)then
+          have_hist=.false.;bdf2_event_restarts=bdf2_event_restarts+1;diag_rmp_restarts=diag_rmp_restarts+1
+        endif
         ! A change of junction configuration (H4 <-> H7) is a non-smooth event: the next step
         ! restarts the history with backward Euler.
         if(have_cfg.and.ieee_is_finite(cfg_now).and.ieee_is_finite(cfg_prev))then
@@ -4250,6 +4341,8 @@ contains
       endif
       if(trim(this%cfg%riser_head_dissolve)/='OFF')write(unitstat,'(a,i0)') 'riser_head_dissolved=',diag_head_dissolved
       if(head_nojump)write(unitstat,'(a,i0)') 'riser_head_dissolved_no_jump=',diag_head_nojump
+      if(rmp_shift)write(unitstat,'(a,i0)') 'bdf2_remap_history_shifts=',diag_rmp_shifts
+      if(rmp_restart)write(unitstat,'(a,i0)') 'bdf2_remap_history_restarts=',diag_rmp_restarts
       if(trim(this%cfg%front_split_start)=='ROBUST')write(unitstat,'(a,i0,1x,i0)') 'front_split_robust_starts_halvings=', &
         split_robust_starts,split_robust_halvings
       if(trim(this%cfg%outlet_backflow)=='RESERVOIR')write(unitstat,'(a,i0)') 'outlet_reservoir_evaluations=',outlet_reservoir_count
@@ -4394,6 +4487,10 @@ contains
           endif
           tot=U(m,:)*this%cfg%cell_width(m)+U(m-1,:)*this%cfg%cell_width(m-1)
           d=U(m,:)-frul;U(m,:)=frul;U(m-1,:)=U(m-1,:)+d
+          rmp(m,:)=rmp(m,:)-d;rmp(m-1,:)=rmp(m-1,:)+d;rmp_event=.true.
+          if(allocated(ulo))then
+            rmp_lo(m-1)=rmp_lo(m-1)+ulo(m);rmp_lo(m)=rmp_lo(m)-ulo(m)
+          endif
           diag_remap_defect=max(diag_remap_defect,abs(U(m,:)*this%cfg%cell_width(m)+U(m-1,:)*this%cfg%cell_width(m-1)-tot)/ &
             this%cfg%cell_width(m))
           if(allocated(ulo))then
@@ -4406,6 +4503,10 @@ contains
           else
             tot=U(m,:)*this%cfg%cell_width(m)+U(m+1,:)*this%cfg%cell_width(m+1)
             d=U(m,:)-frus;U(m,:)=frus;U(m+1,:)=U(m+1,:)+d
+            rmp(m,:)=rmp(m,:)-d;rmp(m+1,:)=rmp(m+1,:)+d;rmp_event=.true.
+            if(allocated(ulo))then
+              rmp_lo(m+1)=rmp_lo(m+1)+ulo(m);rmp_lo(m)=rmp_lo(m)-ulo(m)
+            endif
             diag_remap_defect=max(diag_remap_defect,abs(U(m,:)*this%cfg%cell_width(m)+U(m+1,:)*this%cfg%cell_width(m+1)-tot)/ &
               this%cfg%cell_width(m))
             if(allocated(ulo))then
@@ -4435,6 +4536,10 @@ contains
       rat=this%cfg%cell_width(ifrom)/this%cfg%cell_width(ito)
       tot=U(ifrom,:)*this%cfg%cell_width(ifrom)+U(ito,:)*this%cfg%cell_width(ito)
       d=U(ifrom,:)-unew;U(ifrom,:)=unew;U(ito,:)=U(ito,:)+d*rat
+      rmp(ifrom,:)=rmp(ifrom,:)-d;rmp(ito,:)=rmp(ito,:)+d*rat;rmp_event=.true.
+      if(allocated(ulo))then
+        rmp_lo(ito)=rmp_lo(ito)+ulo(ifrom)*rat;rmp_lo(ifrom)=rmp_lo(ifrom)-ulo(ifrom)
+      endif
       diag_remap_defect=max(diag_remap_defect,abs(U(ifrom,:)*this%cfg%cell_width(ifrom)+U(ito,:)*this%cfg%cell_width(ito)-tot)/ &
         this%cfg%cell_width(ifrom))
       if(allocated(ulo))then
@@ -4578,6 +4683,114 @@ contains
       endif
       if(head_event==2.or.head_event==3.or.(head_event==5.and.head_exit_on))call apply_ghost_cells(U,this%cfg%num_dummy_cells)
     end subroutine riser_update
+    subroutine equilibrated_solve(info_)
+      !! round 23: the Newton system after the diagonal change of variables dx = Cs y and of equations Rs
+      integer,intent(out)::info_
+      real(wp),allocatable::cs(:,:),rs(:,:),sa(:,:,:),sb(:,:,:),sc(:,:,:),sa2(:,:,:),sc2(:,:,:),y(:,:)
+      integer::nb_,k_,q_,ii
+      real(wp)::s2
+      nb_=size(r,2)
+      allocate(cs(3,nb_),rs(3,nb_),y(3,nb_))
+      do k_=1,nb_
+        ii=lo+k_-1
+        s2=max(abs(trial(ii,2)),abs(old(ii,2)))
+        ! round 23: with the frozen FLUX scale, the scale of the gas equation (content and throughput of the step)
+        if(gscale_frz_on.and.allocated(gscale_frz))then
+          if(size(gscale_frz)==nb_)s2=max(s2,gscale_frz(k_))
+        endif
+        if(.not.(s2>0.0_wp))s2=1.0_wp   ! a gas-free cell (U2 = 0 exactly): the gas unknown keeps unit scale
+        cs(:,k_)=[max(abs(trial(ii,1)),1e-3_wp),s2,max(abs(trial(ii,3)),1.0_wp)]
+        rs(:,k_)=1.0_wp/[max(old(ii,1),1e-3_wp),s2,max(abs(old(ii,3)),1.0_wp)]
+      enddo
+      sa=a;sb=b;sc=c
+      do k_=1,nb_
+        do q_=1,3
+          sb(q_,:,k_)=rs(q_,k_)*b(q_,:,k_)*cs(:,k_)
+          if(k_>1)sa(q_,:,k_)=rs(q_,k_)*a(q_,:,k_)*cs(:,k_-1)
+          if(k_<nb_)sc(q_,:,k_)=rs(q_,k_)*c(q_,:,k_)*cs(:,k_+1)
+        enddo
+      enddo
+      if(muscl_on)then
+        sa2=a2;sc2=c2
+        do k_=1,nb_
+          do q_=1,3
+            if(k_>2)sa2(q_,:,k_)=rs(q_,k_)*a2(q_,:,k_)*cs(:,k_-2)
+            if(k_<nb_-1)sc2(q_,:,k_)=rs(q_,k_)*c2(q_,:,k_)*cs(:,k_+2)
+          enddo
+        enddo
+        call this%ti%solve_block_pentadiagonal_3x3(sa2,sa,sb,sc,sc2,-rs*r,y,info_)
+      else
+        call this%ti%solve_block_tridiagonal_3x3(sa,sb,sc,-rs*r,y,info_)
+      endif
+      if(info_==0)dx=cs*y
+    end subroutine equilibrated_solve
+    subroutine read_table(path,tab)
+      !! two columns (time s, value), '#' comments, increasing times; refused otherwise
+      character(len=*),intent(in)::path
+      real(wp),allocatable,intent(out)::tab(:,:)
+      integer::un_,ios_,n_
+      character(len=512)::line_
+      real(wp)::a_,b_
+      real(wp),allocatable::tmp_(:,:)
+      allocate(tmp_(2,200000));n_=0
+      open(newunit=un_,file=path,status='old',action='read',iostat=ios_)
+      if(ios_/=0)error stop 'boundary table cannot be opened'
+      do
+        read(un_,'(a)',iostat=ios_)line_
+        if(ios_/=0)exit
+        line_=adjustl(line_)
+        if(len_trim(line_)==0.or.line_(1:1)=='#'.or.line_(1:1)=='t')cycle
+        read(line_,*,iostat=ios_)a_,b_
+        if(ios_/=0)error stop 'boundary table: unreadable line'
+        n_=n_+1;tmp_(:,n_)=[a_,b_]
+      enddo
+      close(un_)
+      if(n_<2)error stop 'boundary table needs at least two rows'
+      if(any(tmp_(1,2:n_)<=tmp_(1,1:n_-1)))error stop 'boundary table: times must increase'
+      if(.not.all(ieee_is_finite(tmp_(:,1:n_))))error stop 'boundary table: non-finite value'
+      tab=tmp_(:,1:n_)
+    end subroutine read_table
+    subroutine set_table_bc(t_,code_)
+      real(wp),intent(in)::t_
+      integer,intent(out)::code_
+      real(wp)::v_
+      code_=0
+      if(bc_tab_gas_on)then
+        call interp(tabg,t_,v_,code_)
+        if(code_/=0)then
+          code_=1;return
+        endif
+        if(.not.(v_>=0.0_wp))then
+          code_=1;return
+        endif
+        bc_mug_now=v_/(this%cfg%AREA*this%cfg%omega_rho*this%cfg%omega_u)
+      endif
+      if(bc_tab_ps_on)then
+        call interp(tabp,t_,v_,code_)
+        if(code_/=0)then
+          code_=2;return
+        endif
+        if(.not.(v_>0.0_wp))then
+          code_=2;return
+        endif
+        bc_nps_now=v_/this%cfg%omega_P
+      endif
+    end subroutine set_table_bc
+    subroutine interp(tab,t_,v_,code_)
+      real(wp),intent(in)::tab(:,:),t_
+      real(wp),intent(out)::v_
+      integer,intent(out)::code_
+      integer::k_,n_
+      real(wp)::w_,tol_
+      n_=size(tab,2);code_=1;v_=0.0_wp;tol_=1e-9_wp*max(1.0_wp,abs(t_))
+      if(t_<tab(1,1)-tol_.or.t_>tab(1,n_)+tol_)return
+      k_=1
+      do while(k_<n_-1.and.tab(1,k_+1)<t_)
+        k_=k_+1
+      enddo
+      w_=(t_-tab(1,k_))/(tab(1,k_+1)-tab(1,k_));w_=min(max(w_,0.0_wp),1.0_wp)
+      v_=(1.0_wp-w_)*tab(2,k_)+w_*tab(2,k_+1);code_=0
+    end subroutine interp
     subroutine riser_exit_remap(ub,ul_,phi_,s_)
       !! Round 22: the head left through the outlet face during the accepted step (phi_ <= 0 in the last
       !! cell). The residual of the step used the liquid trace at the outlet for the whole step, as an
@@ -4678,7 +4891,7 @@ contains
       endif
       massscale=this%cfg%AREA*this%cfg%omega_rho*this%cfg%omega_u
       pip=this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)
-      data(1:2)=accepted_in*massscale;data(8)=this%cfg%nPs*this%cfg%omega_P
+      data(1:2)=accepted_in*massscale;data(8)=separator_np(this%cfg)*this%cfg%omega_P
       angle=[thetav(lo),thetav(hi)]
       if(trim(this%cfg%boundary_method)=='STEADY_TRACE')angle=[-this%cfg%beta,atan(this%cfg%Lr/this%cfg%CA)]
       do q=1,2
@@ -5449,10 +5662,10 @@ contains
         mr(k)=sum(U(ib+1:hi,k)*this%cfg%cell_width(ib+1:hi))*conv
       enddo
       inventory=mpi+mr;err=inventory-inventory0-in_sum+out_sum
-      rlout=this%cfg%nrho_l0+(this%cfg%nPs-this%cfg%nP_l0)/this%cfg%nCl**2
-      rgout=this%cfg%nPs/this%cfg%nCg**2
+      rlout=this%cfg%nrho_l0+(separator_np(this%cfg)-this%cfg%nP_l0)/this%cfg%nCl**2
+      rgout=separator_np(this%cfg)/this%cfg%nCg**2
       write(unitmon,'(*(es24.16,:,","))') tcur*this%cfg%omega_t,dts,pr(4,:)*this%cfg%omega_P, &
-        this%cfg%nPs*this%cfg%omega_P,pr(1,2:4), &
+        separator_np(this%cfg)*this%cfg%omega_P,pr(1,2:4), &
         accepted_out(1)/rlout*this%cfg%omega_u,accepted_out(2)/rgout*this%cfg%omega_u, &
         accepted_out*this%cfg%omega_rho*this%cfg%omega_u*this%cfg%AREA, &
         inventory,mpi,mr,in_sum,out_sum,err,real(nit,wp),real(rej,wp),baseflux(:2)*massflow_scale, &

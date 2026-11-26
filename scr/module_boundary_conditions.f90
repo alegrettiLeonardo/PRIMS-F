@@ -4,7 +4,7 @@ module module_boundary_conditions
   use mod_kinds,only:wp,i4
   use module_boundary_trace,only:steady_boundary_trace,check_boundary_characteristics,BC_GEOMETRY_REQUIRED, &
     outlet_incoming_count,BC_DATA_REQUIRED
-  use module_feed_contracts,only:inlet_mass_fluxes
+  use module_feed_contracts,only:inlet_mass_fluxes,separator_np
   use module_config,only:sim_config_t
   use module_closure_law,only:is_chexal
   use module_find,only:compute_primitive_variables,pressure_fun_uj
@@ -112,7 +112,7 @@ contains
       endif
       ! Impose pressure at the face; retain interior void fraction and total
       ! momentum, then recover velocities under the selected closure at Pout.
-      p=cfg%nPs
+      p=separator_np(cfg)
       if(.not.ieee_is_finite(p))return
       if(p<=0.0_wp)return
       rhol=cfg%nrho_l0+(p-cfg%nP_l0)/cfg%nCl**2

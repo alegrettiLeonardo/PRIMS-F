@@ -221,10 +221,23 @@ module module_config
     ! evaluable is halved towards the last evaluable one (at most 40 times). The equation, its tolerance
     ! and the accepted root are unchanged; a failure is still reported when no evaluable path reaches it.
     character(len=8) :: front_split_start = 'CELL'
+    ! Round 23 (opt-in, BDF2 with tracked fronts): NONE (default) | RESTART. The conservative remap at a face crossing
+    ! corrects, in one step, the flux error of the step in which the front crossed the face: an impulse, not a rate.
+    ! The BDF2 history g (U^n - U^{n-1}) extrapolates it into the next steps (non-monotone void peak behind the riser
+    ! head, growing with the number of crossings). RESTART takes the next step with backward Euler after any crossing.
+    ! (Round-23 variant SHIFT, the remap added to U^{n-1}, made the peak worse and was removed.)
+    character(len=8) :: bdf2_remap_history = 'NONE'
+    ! Round 23 (opt-in): PSI (default) | EXACT: derivative of the LIMITED gas flux (see module_simulate_pipe_riser)
+    character(len=8) :: gas_flux_jacobian = 'PSI'
+    ! Round 23 (opt-in): tabulated inlet gas mass flow (s, kg/s) and separator pressure (s, Pa); '' = constant deck values
+    character(len=512) :: inlet_gas_table = ''
+    character(len=512) :: separator_pressure_table = ''
+    ! Round 23 (opt-in): NONE (default) | EQUILIBRATED: diagonal row/column scaling of the Newton linear system
+    character(len=12) :: newton_linear_scaling = 'NONE'
     real(wp) :: outlet_reservoir_alpha = -1.0_wp
     ! Round 20 (opt-in): FLOOR (default: gas residual over max(U2_old,1e-7)) | FLUX (over the gas
     ! content and throughput of the cell in the step, no floor)
-    character(len=8) :: gas_residual_scale = 'FLOOR'
+    character(len=12) :: gas_residual_scale = 'FLOOR'
     ! Round 20 (opt-in, write-only): global_balance.csv, independent balance of liquid mass, gas
     ! mass and momentum per accepted step (inventories, boundary fluxes, sources, bookkeeping).
     logical :: global_balance = .false.
