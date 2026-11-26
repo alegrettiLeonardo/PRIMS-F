@@ -3367,6 +3367,11 @@ contains
     integer::unithx,diag_head_exits
     real(wp)::diag_head_exit_sum(3),diag_head_exit_max(3)
     logical::head_exit_on,head_nojump,head_dissolve_pending
+    ! round 22: correction of the outlet mass integral of the step by the exit remap (kg; zero otherwise) and
+    ! its event flag: the remap changes the inventory of the domain discontinuously, so the BDF2 history
+    ! (which would carry the jump into the next steps as if it were a rate) restarts with backward Euler
+    real(wp)::exit_out_corr(2)
+    logical::exit_remap_event
     integer::diag_head_nojump
     character(len=512)::jac_audit_path,jac_audit_base
     integer::jac_audit_stat
@@ -3413,6 +3418,7 @@ contains
     diag_head_dissolved=0;diag_head_roots=0;diag_head_noroot=0
     diag_head_exits=0;diag_head_exit_sum=0;diag_head_exit_max=0
     head_exit_on=trim(this%cfg%riser_head_exit)=='REMAP'
+    exit_out_corr=0.0_wp;exit_remap_event=.false.
     head_nojump=trim(this%cfg%riser_head_dissolve)=='NO_JUMP';head_dissolve_pending=.false.;diag_head_nojump=0
     if(head_exit_on)then
       open(newunit=unithx,file=trim(this%cfg%out_dir)//'/riser_head_exit.csv',status='replace')
@@ -3975,6 +3981,9 @@ contains
             have_hist=.false.;bdf2_event_restarts=bdf2_event_restarts+1
           endif
         endif
+        if(exit_remap_event.and.have_hist)then
+          have_hist=.false.;bdf2_event_restarts=bdf2_event_restarts+1
+        endif
         cfg_prev=cfg_now;have_cfg=.true.
         write(unitbdf,'(i0,2(",",es24.16),",",a,",",a,",",f4.1,",",i0,2(",",es16.8))')step+1,(tcur+dt)*this%cfg%omega_t, &
           dt*this%cfg%omega_t,trim(merge('BDF2','BE  ',use_hist)),trim(merge('-           ',bdf_reason,use_hist)),cfg_now,rej, &
@@ -4004,7 +4013,7 @@ contains
       ! Mass increment of the step implied by the scheme: BE  dM = dt Phi;
       ! BDF2  dM^{n+1} = dt_eff Phi^{n+1} + gamma dM^n  (same recursion for every flux).
       inc_in=dte*this%cfg%omega_t*massflow_scale*accepted_in+gam_h*inc_in
-      inc_out=dte*this%cfg%omega_t*massflow_scale*accepted_out+gam_h*inc_out
+      inc_out=dte*this%cfg%omega_t*massflow_scale*accepted_out+gam_h*inc_out+exit_out_corr
       inc_base=dte*this%cfg%omega_t*massflow_scale*accepted_base+gam_h*inc_base
       if(use_hist)then
         step_balance(:,1)=mass_current(:,1)-mass_previous(:,1)-(inc_in-inc_out)
@@ -4012,11 +4021,11 @@ contains
         step_balance(:,3)=mass_current(:,3)-mass_previous(:,3)-(inc_base(:,2)-inc_out)
       else
       step_balance(:,1)=mass_current(:,1)-mass_previous(:,1)- &
-        dt*this%cfg%omega_t*massflow_scale*(accepted_in-accepted_out)
+        dt*this%cfg%omega_t*massflow_scale*(accepted_in-accepted_out)+exit_out_corr
       step_balance(:,2)=mass_current(:,2)-mass_previous(:,2)- &
         dt*this%cfg%omega_t*massflow_scale*(accepted_in-accepted_base(:,1))
       step_balance(:,3)=mass_current(:,3)-mass_previous(:,3)- &
-        dt*this%cfg%omega_t*massflow_scale*(accepted_base(:,2)-accepted_out)
+        dt*this%cfg%omega_t*massflow_scale*(accepted_base(:,2)-accepted_out)+exit_out_corr
       endif
       mass_previous=mass_current
       mass_residual_sum=mass_residual_sum+mass_residual
@@ -4032,8 +4041,9 @@ contains
         in_sum=in_sum+inc_in;out_sum=out_sum+inc_out
       else
       in_sum=in_sum+dt*fin(:2)*this%cfg%omega_t*this%cfg%omega_rho*this%cfg%omega_u*this%cfg%AREA
-      out_sum=out_sum+dt*fout(:2)*this%cfg%omega_t*this%cfg%omega_rho*this%cfg%omega_u*this%cfg%AREA
+      out_sum=out_sum+dt*fout(:2)*this%cfg%omega_t*this%cfg%omega_rho*this%cfg%omega_u*this%cfg%AREA+exit_out_corr
       endif
+      exit_out_corr=0.0_wp;exit_remap_event=.false.
       if(tcur*this%cfg%omega_t>=next_output.or.tcur>=T)call write_monitor(dt*this%cfg%omega_t,it)
       if(tcur*this%cfg%omega_t>=next_field.or.tcur>=T)call write_field()
       call write_mass_record(dt*this%cfg%omega_t,norm,0)
@@ -4595,6 +4605,7 @@ contains
       sc=[this%cfg%omega_rho*this%cfg%Lr*this%cfg%AREA,this%cfg%omega_rho*this%cfg%Lr*this%cfg%AREA, &
         this%cfg%omega_rho*this%cfg%omega_u*this%cfg%Lr*this%cfg%AREA]
       diag_head_exits=diag_head_exits+1;diag_head_exit_sum=diag_head_exit_sum+d*w_
+      exit_out_corr=d(1:2)*w_*mass_scale;exit_remap_event=.true.
       diag_head_exit_max=max(diag_head_exit_max,abs(d*w_))
       write(unithx,'(i0,14(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t,dt*this%cfg%omega_t,phi_,head_alpha, &
         s_*this%cfg%omega_u,-phi_*w_*this%cfg%Lr,-d*w_*sc,rh(1:2)*this%cfg%omega_rho*this%cfg%omega_u, &

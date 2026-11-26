@@ -96,7 +96,7 @@ def main():
                 ('mdot_l_out_max_kg_s', 'pico de líquido'), ('Mg_mean_kg', 'inventário de gás'), ('cpu_seconds', 'custo (CPU)')]
         keys = [k for k in keys if k[0] in E]
         names = ['t', 'h', 'e', 'th', 'te', 'he', 'the']
-        labs = ['tempo\n(BDF2)', 'espaço\n(MUSCL)', 'EOS\n(Burr)', 't×h', 't×e', 'h×e', 't×h×e']
+        labs = ['t', 'h', 'e', 't×h', 't×e', 'h×e', 't×h×e']
         fig, axs = plt.subplots(2, 5, figsize=(13.5, 5.2)); axs = axs.ravel()
         for a, (k, lab) in zip(axs, keys):
             v = [100 * E[k][n] / E[k]['mean'] for n in names]
@@ -104,12 +104,12 @@ def main():
             sp = 100 * E[k].get('max_cycle_spread', 0) / abs(E[k]['mean'])
             if sp > 0:
                 a.axhspan(-sp, sp, color='#eda200', alpha=0.18, lw=0)
-            a.axhline(0, color=INK, lw=0.6); a.set_xticks(range(7)); a.set_xticklabels(labs, fontsize=6.5); style(a)
+            a.axhline(0, color=INK, lw=0.6); a.set_xticks(range(7)); a.set_xticklabels(labs, fontsize=7.5); style(a)
             a.set_title('%s (média %.4g)' % (lab, E[k]['mean']), fontsize=8.5, color=INK, loc='left')
         for a in axs[len(keys):]:
             a.axis('off')
         axs[0].set_ylabel('efeito (% da média)', color=INK, fontsize=8); axs[5].set_ylabel('efeito (% da média)', color=INK, fontsize=8)
-        fig.suptitle('DOE 2³: efeitos principais e interações; faixa = maior dispersão ciclo a ciclo (não é variância de réplica)', fontsize=9, color=INK, x=0.01, ha='left')
+        fig.suptitle('DOE 2³: efeitos de t = tempo (Euler → BDF2), h = espaço (1ª ordem → MUSCL), e = EOS (dissertação → Burr) e interações; faixa = maior dispersão ciclo a ciclo (não é variância de réplica)', fontsize=9, color=INK, x=0.01, ha='left')
         save(fig, outd, 'doe23_effects.png')
     else:
         skipped.append('doe23_effects.png (DOE incomplete)')
@@ -126,11 +126,11 @@ def main():
                 if m is None:
                     continue
                 t0 = ph['events_s']['seal']; t1 = ph['events_s']['next_seal']; s = (m['time_s'] >= t0) & (m['time_s'] <= t1)
-                ax[j].plot(m['time_s'][s] - t0, m['p_riser_base_Pa'][s] / 1e5, color=COL[k], lw=1.5, label='%s (T = %.2f s)' % (NAME[k], t1 - t0))
+                ax[j].plot(m['time_s'][s] - t0, m['p_riser_base_Pa'][s] / 1e5, color=COL[k], lw=1.5, label='%s (último ciclo: %.2f s)' % (NAME[k], t1 - t0))
             ax[j].axhline(3.06, color=REFC, lw=0.8, ls=':'); ax[j].axhline(2.84, color=REFC, lw=0.8, ls=':')
-            ax[j].text(1, 2.845, 'modelo BBN 2010: 2,84–3,06 bar', fontsize=7, color=INK, va='bottom')
-            ax[j].axhline(2.55, color=REFC, lw=0.8, ls='--'); ax[j].text(1, 2.555, 'experimento: mínimo ≈ 2,55 bar (Fig. 10b)', fontsize=7, color=INK, va='bottom')
-            ax[j].set_title(ttl, fontsize=9, color=INK, loc='left'); ax[j].set_xlabel('tempo desde o selo (s)', color=INK); style(ax[j]); ax[j].legend(fontsize=7, frameon=False, loc='center')
+            ax[j].text(24, 2.845, 'modelo BBN 2010: 2,84–3,06 bar (Fig. 19)', fontsize=7, color=INK, va='bottom')
+            ax[j].axhline(2.55, color=REFC, lw=0.8, ls='--'); ax[j].text(24, 2.555, 'experimento: mínimo ≈ 2,55 bar (Fig. 10b)', fontsize=7, color=INK, va='bottom')
+            ax[j].set_title(ttl, fontsize=9, color=INK, loc='left'); ax[j].set_xlabel('tempo desde o selo (s)', color=INK); style(ax[j]); ax[j].legend(fontsize=7, frameon=False, loc='lower center', bbox_to_anchor=(0.5, 0.12))
         ax[0].set_ylabel('pressão na base do riser (bar)', color=INK)
         save(fig, outd, 'doe23_pressure.png')
         st = [('stage_formation_s', 'formação', '#2a78d6'), ('stage_production_s', 'produção', '#1baf8f'), ('stage_penetration_s', 'penetração do gás', '#eda200'), ('stage_blowdown_s', 'blowdown', '#eb6834')]
@@ -177,7 +177,8 @@ def main():
             fig, axs = plt.subplots(2, 2, figsize=(11.0, 6.2), sharex=True, sharey=True)
             for a, (col, sc, lab, cm) in zip(axs.ravel(), (('alpha', 1, 'fração de vazio', 'Blues_r'), ('p_Pa', 1e-5, 'pressão (bar)', 'Purples'),
                                                            ('ug_m_s', 1, 'u_g (m/s)', 'Greens'), ('ul_m_s', 1, 'u_l (m/s)', 'Oranges'))):
-                g = grid(col, sc); pc = a.pcolormesh(ts - t0, s0[keep] - 57.4, g.T, shading='nearest', cmap=cm)
+                g = grid(col, sc); lo, hi = np.percentile(g, [1.5, 98.5]) if col in ('ug_m_s', 'ul_m_s') else (g.min(), g.max())
+                pc = a.pcolormesh(ts - t0, s0[keep] - 57.4, g.T, shading='nearest', cmap=cm, vmin=lo, vmax=hi)
                 cb = fig.colorbar(pc, ax=a, pad=0.01); cb.ax.tick_params(labelsize=7); a.set_title(lab, fontsize=9, color=INK, loc='left')
                 a.axhline(0, color='white', lw=0.8); a.tick_params(colors=INK, labelsize=8)
                 for key in ('riser_full', 'penetration', 'head_out'):
@@ -187,7 +188,7 @@ def main():
                 a.set_xlabel('tempo desde o selo (s)', color=INK)
             for a in axs[:, 0]:
                 a.set_ylabel('s − L_p (m): oleoduto < 0 < riser', color=INK, fontsize=8)
-            fig.suptitle('%s%s: último ciclo estabelecido, campos 1D em s–t (linhas: riser sem gás, gás na base, frente no topo)' % (NAME[k], ' · baro' if k in 'ABCD' else ' · iso'), fontsize=9, color=INK, x=0.01, ha='left')
+            fig.suptitle('%s%s: último ciclo estabelecido, campos 1D em s–t (linhas: riser sem gás, gás na base, frente no topo; cor das velocidades entre os percentis 1,5 e 98,5)' % (NAME[k], ' · baro' if k in 'ABCD' else ' · iso'), fontsize=9, color=INK, x=0.01, ha='left')
             save(fig, outd, 'spacetime_%s.png' % k)
         # ---- fronts and inventories, momentum balance, compression
         fig, axs = plt.subplots(1, 3, figsize=(12.5, 3.4))

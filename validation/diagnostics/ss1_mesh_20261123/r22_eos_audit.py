@@ -45,7 +45,7 @@ def main():
     ncell, nd, npipe = int(head[0]), int(head[1]), int(head[2])
     rows = np.array([[float(v) for v in l.split()[:7]] for l in lines[2:2 + ncell]])
     U = rows[nd:ncell - nd, 4:7]
-    omega_rho, omega_P = 997.05, 101325.0
+    omega_rho, omega_P = P['rho_l0'], P['P_l0']
     f = np.genfromtxt(os.path.join(rdir, 'fields.csv'), delimiter=',', names=True)
     n = ncell - 2 * nd
     q = f[f['time_s'] == f['time_s'].max()][-n:]
