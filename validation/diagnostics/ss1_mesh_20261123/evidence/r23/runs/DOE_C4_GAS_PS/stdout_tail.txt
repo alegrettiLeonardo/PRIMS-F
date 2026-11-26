@@ -1,0 +1,30 @@
+  102 OUT     5.565E+00   6.982E+01  5.159E-02  2.091E+00  5.300E-01  5.330E-02  9.971E+02  2.485E+00
+[RESTART] continuing after step 6642 at t =   4.1401373686330004E+02 s
+t(s)=    414.0762 step=6643 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    429.7012 step=6893 dt(s)=  6.250E-02 Newton=7 rejects=0
+t(s)=    432.4512 step=6937 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    436.4512 step=7001 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    440.8887 step=7072 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    443.0762 step=7107 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    447.4512 step=7177 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    457.8832 step=7346 dt(s)=  6.250E-02 Newton=4 rejects=1
+t(s)=    469.4457 step=7531 dt(s)=  6.250E-02 Newton=4 rejects=1
+t(s)=    488.5707 step=7837 dt(s)=  6.250E-02 Newton=2 rejects=1
+t(s)=    507.1957 step=8135 dt(s)=  6.250E-02 Newton=3 rejects=1
+t(s)=    522.3322 step=8379 dt(s)=  6.250E-02 Newton=3 rejects=2
+t(s)=    538.4572 step=8637 dt(s)=  6.250E-02 Newton=3 rejects=2
+t(s)=    557.8947 step=8948 dt(s)=  6.250E-02 Newton=2 rejects=2
+t(s)=    577.6447 step=9264 dt(s)=  6.250E-02 Newton=3 rejects=2
+t(s)=    591.3947 step=9484 dt(s)=  6.250E-02 Newton=8 rejects=2
+t(s)=    594.0822 step=9527 dt(s)=  6.250E-02 Newton=4 rejects=2
+t(s)=    598.4572 step=9597 dt(s)=  6.250E-02 Newton=3 rejects=2
+t(s)=    603.2697 step=9674 dt(s)=  6.250E-02 Newton=3 rejects=2
+t(s)=    605.8947 step=9716 dt(s)=  6.250E-02 Newton=4 rejects=2
+t(s)=    610.3322 step=9787 dt(s)=  6.250E-02 Newton=5 rejects=2
+t(s)=    623.8322 step=10003 dt(s)=  6.250E-02 Newton=5 rejects=2
+t(s)=    637.1447 step=10216 dt(s)=  6.250E-02 Newton=3 rejects=2
+t(s)=    657.4572 step=10541 dt(s)=  6.250E-02 Newton=2 rejects=2
+t(s)=    675.5197 step=10830 dt(s)=  6.250E-02 Newton=4 rejects=2
+t(s)=    688.8322 step=11043 dt(s)=  6.250E-02 Newton=6 rejects=2
+t(s)=    705.0000 step=11302 dt(s)=  4.277E-02 Newton=2 rejects=2
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/DOE_C4_GAS_PS/results_DOE_C4_GAS_PS.dat

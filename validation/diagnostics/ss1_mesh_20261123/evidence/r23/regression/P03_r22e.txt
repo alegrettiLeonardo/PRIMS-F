@@ -1,0 +1,1 @@
+FAIL ledger: exits 2, event restarts 4, max |balance| liquid 3.9063675653352448E-02 kg, gas 9.7765241193974173E-05 kg (COMPLETED)

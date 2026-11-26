@@ -1,0 +1,3 @@
+#!/bin/bash
+export BIN23=/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r23f
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/rerun.sh /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/BCREF_E_N51 DOE_C3_PS "initial_u_file=''" "restart_file='/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/BCREF_E_N51/restart_step6642.dat'" time_dim=705.0 "restart_write='ALL'" checkpoint_interval_s=5.0 "separator_pressure_table='/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/analysis/bc_tables_min437/separator_pressure_table.txt'"

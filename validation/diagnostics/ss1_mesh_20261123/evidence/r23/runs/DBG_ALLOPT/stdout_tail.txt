@@ -1,0 +1,30 @@
+Fortran runtime warning: An array temporary was created for argument 'uinterior' of procedure 'boundary_flux'
+At line 737 of file scr/module_simulate_pipe_riser.f90
+Fortran runtime warning: An array temporary was created for argument 'u' of procedure 'front_split'
+At line 3025 of file scr/module_simulate_pipe_riser.f90
+Fortran runtime warning: An array temporary was created for argument 'u' of procedure 'point_state'
+At line 3020 of file scr/module_simulate_pipe_riser.f90
+Fortran runtime warning: An array temporary was created for argument 'u' of procedure 'front_cell_eval'
+At line 3211 of file scr/module_simulate_pipe_riser.f90
+Fortran runtime warning: An array temporary was created for argument 'uc' of procedure 'bflux'
+At line 3021 of file scr/module_simulate_pipe_riser.f90
+Fortran runtime warning: An array temporary was created for argument 'u' of procedure 'front_cell_jac'
+At line 5569 of file scr/module_simulate_pipe_riser.f90
+Fortran runtime warning: An array temporary was created for argument 'u' of procedure 'point_state'
+At line 5532 of file scr/module_simulate_pipe_riser.f90
+Fortran runtime warning: An array temporary was created for argument 'u' of procedure 'point_state'
+Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL
+ERROR STOP 3
+
+Error termination. Backtrace:
+#0  0x7a57c2823e59 in ???
+#1  0x7a57c2824a71 in ???
+#2  0x7a57c282617a in ???
+#3  0x5fd7e2cd2e71 in MAIN__
+	at scr/main.f90:1182
+#4  0x5fd7e2d1597c in main
+	at scr/main.f90:4
+Transient did not reach requested final time; status=6000
+[RESTART] backward-Euler state continued with BDF2 (first step backward Euler)
+[RESTART] continuing after step 1863 at t =   1.1532623686334557E+02 s
+Time step exhausted at t(s)=  1.153262E+02 status=6000

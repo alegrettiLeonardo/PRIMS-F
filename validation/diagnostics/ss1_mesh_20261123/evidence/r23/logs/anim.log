@@ -1,0 +1,194 @@
+{
+ "series": {
+  "C1": [
+   {
+    "event": "SEAL",
+    "t_step_s": 438.20123686329634,
+    "t_last_H4_s": 438.0762368632964,
+    "t_refined_estimate_s": 438.0977513046104
+   },
+   {
+    "event": "PEN",
+    "t_step_s": 495.8262368632876,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "BLOW",
+    "t_step_s": 506.45123686328594,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "SEAL",
+    "t_step_s": 515.3262368632846,
+    "t_last_H4_s": 515.2012368632846,
+    "t_refined_estimate_s": 515.2871912013394
+   },
+   {
+    "event": "PEN",
+    "t_step_s": 572.9512368632758,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "BLOW",
+    "t_step_s": 583.7012368632742,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "SEAL",
+    "t_step_s": 592.5762368632728,
+    "t_last_H4_s": 592.4512368632728,
+    "t_refined_estimate_s": 592.4735305627693
+   },
+   {
+    "event": "PEN",
+    "t_step_s": 650.2012368632641,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "BLOW",
+    "t_step_s": 660.8262368632625,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "SEAL",
+    "t_step_s": 669.7012368632611,
+    "t_last_H4_s": 669.5762368632611,
+    "t_refined_estimate_s": 669.6617854190144
+   }
+  ],
+  "C3": [
+   {
+    "event": "SEAL",
+    "t_step_s": 444.05648686329556,
+    "t_last_H4_s": 443.93148686329556,
+    "t_refined_estimate_s": 443.9373224328316
+   },
+   {
+    "event": "PEN",
+    "t_step_s": 570.2381760987048,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "SEAL",
+    "t_step_s": 571.7496760987046,
+    "t_last_H4_s": 571.6246760987046,
+    "t_refined_estimate_s": 571.7065003940309
+   },
+   {
+    "event": "PEN",
+    "t_step_s": 574.8746760987042,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "BLOW",
+    "t_step_s": 586.8746760987024,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "BLOW",
+    "t_step_s": 586.8746760987024,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "SEAL",
+    "t_step_s": 606.7496760986993,
+    "t_last_H4_s": 606.6246760986993,
+    "t_refined_estimate_s": 606.6376973671365
+   },
+   {
+    "event": "PEN",
+    "t_step_s": 607.2496760986992,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "SEAL",
+    "t_step_s": 607.4741255571275,
+    "t_last_H4_s": 607.3621321540777,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "PEN",
+    "t_step_s": 607.6125634233356,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "SEAL",
+    "t_step_s": 607.9370224210735,
+    "t_last_H4_s": 607.8202202226478,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "PEN",
+    "t_step_s": 647.3530369728253,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "BLOW",
+    "t_step_s": 658.2280369728236,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "BLOW",
+    "t_step_s": 658.2280369728236,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "BLOW",
+    "t_step_s": 658.2280369728236,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "SEAL",
+    "t_step_s": 666.4780369728223,
+    "t_last_H4_s": 666.3530369728223,
+    "t_refined_estimate_s": 666.3600027447744
+   },
+   {
+    "event": "PEN",
+    "t_step_s": 698.2280369728174,
+    "t_last_H4_s": null,
+    "t_refined_estimate_s": null
+   },
+   {
+    "event": "SEAL",
+    "t_step_s": 698.7280369728174,
+    "t_last_H4_s": 698.6030369728174,
+    "t_refined_estimate_s": 698.6776650101344
+   }
+  ]
+ },
+ "animations": {
+  "C3cycle": {
+   "gif": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/analysis/fig_r23/ss1_3d_C3cycle_alpha.gif",
+   "mp4": "NOT_WRITTEN: No module named 'imageio_ffmpeg'",
+   "snapshots": 154,
+   "t_first": 584.3121760987027,
+   "t_last": 667.7280369728221,
+   "pngs": 15
+  },
+  "C1cycle": {
+   "gif": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/analysis/fig_r23/ss1_3d_C1cycle_alpha.gif",
+   "mp4": "NOT_WRITTEN: No module named 'imageio_ffmpeg'",
+   "snapshots": 142,
+   "t_first": 592.7012368632728,
+   "t_last": 669.6387368632611,
+   "pngs": 10
+  }
+ }
+}

@@ -43,12 +43,22 @@ def _open(p):
     return gzip.open(p, 'rt') if p.endswith('.gz') else open(p)
 
 
+
+def _ff(x):
+    """float of a Fortran field; also the 3-digit exponent without E (1.17-111) written by list/ES formats"""
+    x = x.strip()
+    try:
+        return float(x)
+    except ValueError:
+        import re
+        return float(re.sub(r"(\d)([+-]\d{3})$", r"\1E\2", x))
+
 def read_csv(run, name):
     for p in (os.path.join(run, name), os.path.join(run, name + '.gz')):
         if os.path.exists(p):
             with _open(p) as f:
                 rows = list(csv.DictReader(f))
-            return {k.strip(): np.array([float(r[k]) if r[k].strip() not in ('', 'NaN') else np.nan for r in rows])
+            return {k.strip(): np.array([_ff(r[k]) if r[k].strip() not in ('', 'NaN') else np.nan for r in rows])
                     for k in rows[0]} if rows else {}
     return None
 

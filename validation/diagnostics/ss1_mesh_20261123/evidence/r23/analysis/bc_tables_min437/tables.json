@@ -1,0 +1,23 @@
+{
+ "rho_std_kg_m3": 1.2040309482308293,
+ "mdot_deck_kg_s": 0.00028714440172395887,
+ "gas_scale_factor": 0.9681521582435315,
+ "gas_mean_before_scaling_kg_s": 0.0002965901581471554,
+ "ps_shift_Pa": 586.2856737539114,
+ "texp_first_minimum_s": 1227.7894736842106,
+ "tsim_aligned_minimum_s": 437.2,
+ "table_window_sim_s": [
+  410.67372631578945,
+  708.1473263157893
+ ],
+ "gas_min_max_kg_s": [
+  0.00023453585441768262,
+  0.0004051921620058971
+ ],
+ "ps_min_max_Pa": [
+  202506.2856737539,
+  213656.2856737539
+ ],
+ "gas_rel_peak_to_peak": 0.5943222523706796,
+ "ps_peak_to_peak_bar": 0.1115
+}

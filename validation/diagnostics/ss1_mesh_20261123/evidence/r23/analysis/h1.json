@@ -1,0 +1,92 @@
+{
+ "runs": {
+  "E_N101_dt0.0625": {
+   "scheme": "E",
+   "N": 101,
+   "dt_max_s": 0.0625,
+   "run": "r22/runs/S_E_N101",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 650.0,
+   "complete_cycles": 7,
+   "established_cycles_at_end": 5,
+   "qualified": true,
+   "basis": "5 established cycles",
+   "dt_mean_s": 0.060196332654195224,
+   "period_s": 77.59394455999018,
+   "p_in_amplitude_bar": 0.203452880614131,
+   "x_max_m": 2.7459268296413795,
+   "stage_formation_s": 15.225250479998744,
+   "stage_production_s": 42.673844079994375,
+   "stage_penetration_s": 10.734849999998437,
+   "stage_blowdown_s": 8.959999999998626
+  },
+  "F_N101_dt0.0625": {
+   "scheme": "F",
+   "N": 101,
+   "dt_max_s": 0.0625,
+   "run": "r22/runs/S_F_N101",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 650.0,
+   "complete_cycles": 7,
+   "established_cycles_at_end": 5,
+   "qualified": true,
+   "basis": "5 established cycles",
+   "dt_mean_s": 0.0616464339908953,
+   "period_s": 80.05446373830515,
+   "p_in_amplitude_bar": 0.21127684389621812,
+   "x_max_m": 2.9077604697893684,
+   "stage_formation_s": 15.006463738314944,
+   "stage_production_s": 45.160499999993235,
+   "stage_penetration_s": 12.362499999998102,
+   "stage_blowdown_s": 7.5249999999988635
+  },
+  "FR_N101_dt0.0625": {
+   "scheme": "FR",
+   "N": 101,
+   "dt_max_s": 0.0625,
+   "run": "r23/runs/H1_F_N101_RESTART",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 650.0,
+   "complete_cycles": 7,
+   "established_cycles_at_end": 5,
+   "qualified": true,
+   "basis": "5 established cycles",
+   "dt_mean_s": 0.06158802349819974,
+   "period_s": 78.26005765711659,
+   "p_in_amplitude_bar": 0.2054484353252121,
+   "x_max_m": 2.8041200915202316,
+   "stage_formation_s": 14.919307657126108,
+   "stage_production_s": 43.56509999999347,
+   "stage_penetration_s": 10.763149999998394,
+   "stage_blowdown_s": 9.012499999998624
+  }
+ },
+ "refinement": {
+  "temporal": {},
+  "spatial": {}
+ },
+ "temporal": {},
+ "spatial": {
+  "E": [
+   [
+    101,
+    77.59394455999018
+   ]
+  ],
+  "F": [
+   [
+    101,
+    80.05446373830515
+   ]
+  ],
+  "FR": [
+   [
+    101,
+    78.26005765711659
+   ]
+  ]
+ }
+}

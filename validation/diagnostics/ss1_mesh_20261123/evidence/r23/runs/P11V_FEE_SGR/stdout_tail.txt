@@ -1,0 +1,30 @@
+[INIT] conservative initial state read from /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r13/p13/U_BEN_N51_dp250.txt
+t(s)=      0.0010 step=1 dt(s)=  1.000E-03 Newton=2 rejects=0
+t(s)=      4.4512 step=89 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     10.4512 step=185 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     14.3262 step=247 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     18.0137 step=306 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     21.4512 step=361 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     23.5762 step=395 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     24.8887 step=416 dt(s)=  6.250E-02 Newton=14 rejects=0
+t(s)=     28.5762 step=475 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     32.2637 step=534 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=     35.2637 step=582 dt(s)=  6.250E-02 Newton=6 rejects=0
+t(s)=     36.4835 step=609 dt(s)=  6.998E-03 Newton=3 rejects=5
+t(s)=     39.0659 step=657 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=     41.6909 step=699 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=     45.2534 step=756 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=     48.4409 step=807 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=     50.0034 step=832 dt(s)=  6.250E-02 Newton=4 rejects=5
+t(s)=     51.2534 step=852 dt(s)=  6.250E-02 Newton=6 rejects=5
+t(s)=     57.1284 step=946 dt(s)=  6.250E-02 Newton=4 rejects=5
+t(s)=     64.5659 step=1065 dt(s)=  6.250E-02 Newton=10 rejects=5
+Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL
+ERROR STOP 3
+
+Error termination. Backtrace:
+#0  0x7cd6f7223e59 in ???
+#1  0x7cd6f7224a71 in ???
+#2  0x5e94bbca2c5a in MAIN__
+#3  0x5e94bbc0458e in main
+Transient did not reach requested final time; status=9625

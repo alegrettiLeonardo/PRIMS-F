@@ -1,0 +1,3 @@
+Thu Nov 26 15:51:17 -03 2026
+15:49-15:51 C: free 12.2 GB -> 1.0 GB (Windows 0 MB at 15:52), recovered to 16.1 GB at ~15:55; Windows pagefile allocated 17796 MB (was ~11.2 GiB, back to 13234 MB); weg-linux VHDX +32 MB only; concurrent: Ubuntu-24.04 distro VHDX 13.7 GB active, git pack 560 MB in rotordin_frontend (another session). Guard stopped DOE_C2_GAS at 597 s and queues. Parallelism reduced to 2.
+15:59 launch threshold 17408 -> 14336 MB (5 GiB floor + 6.6 GB observed pagefile growth + margin), NPAR 2; guard PAUSE 12 GiB / STOP 5 GiB unchanged. Reason: C: steady at 16.1 GB after the external transient; weg-linux VHDX does not grow with the runs (ext4 reuses freed blocks).

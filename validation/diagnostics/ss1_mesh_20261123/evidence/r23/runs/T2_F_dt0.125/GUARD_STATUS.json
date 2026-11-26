@@ -1,0 +1,247 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/decks/T2_F_dt0.125.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r23c",
+ "limits": {
+  "max_wall_s": 86000.0,
+  "window_s": 3600.0,
+  "min_advance_s": 1e-05
+ },
+ "wall_s": 1050.026579076,
+ "wall_clock_incl_suspension_s": 1050.026581287384,
+ "last_monitor_time_s": 800.0,
+ "returncode": 0,
+ "verdict": "COMPLETED",
+ "solver_status": {
+  "status": "0",
+  "reached_time_s": "8.0000000000000000E+02",
+  "requested_time_s": "8.0000000000000000E+02",
+  "accepted_steps": "6703",
+  "rejected_steps": "85",
+  "last_rejection_status": "6000",
+  "termination_reason": "COMPLETED",
+  "cpu_seconds": "9.8946544800000004E+02",
+  "wall_seconds": "1.0234084009310000E+03",
+  "newton_iterations_total": "30345",
+  "jacobian_evaluations_total": "30345",
+  "residual_evaluations_total": "81787",
+  "linear_solves_total": "30345",
+  "backtrack_trials_total": "51442",
+  "junction_face_solves_total": "109284",
+  "junction_face_cpu_s": "8.258097E+02",
+  "junction_face_implicit_jacobians_total": "7215",
+  "junction_seal_map_evaluations_total": "3227999",
+  "prepare_calls_total": "6788",
+  "bdf2_steps": "5751",
+  "bdf2_backward_euler_steps": "952",
+  "bdf2_event_restarts": "571",
+  "bdf2_dissipation_fallbacks": "150",
+  "bdf2_positivity_restarts": "397",
+  "bdf2_failure_restarts": "27",
+  "time_scheme": "BDF2",
+  "mass_balance_max_abs_liquid_kg": "8.3900886238552630E-11",
+  "mass_balance_max_abs_gas_kg": "3.2973623831367149E-14",
+  "momentum_residual_max_abs_Pa": "8.5372727767880369E+03",
+  "gas_mass_min_cell_kg_m3": "6.3153979427234469-136",
+  "evanescent_gas_residual_max_relative": "2.0971122242215719E+91",
+  "evanescent_gas_residual_max_abs_step_kg": "1.1598537352441823E-17",
+  "evanescent_gas_residual_abs_sum_kg": "6.9996533370121168E-16",
+  "momentum_converged_residual_max_abs_pipe_riser_Pa": "4.1389459417077841E-06   4.1389996826452324E-06",
+  "momentum_converged_residual_max_abs_total_Pa": "1.1668028085277525E-08",
+  "gas_residual_bins": "cell_steps,max_relative_residual,max_abs_residual_kg",
+  "gas_residual_U2_ge_1e-4_kg_m3": "469499   1.1526E-10   4.3813E-14",
+  "gas_residual_U2_1e-7_1e-4": "14446   7.2286E-08   5.3173E-18",
+  "gas_residual_U2_1e-10_1e-7": "10977   7.0500E-07   4.7678E-18",
+  "gas_residual_U2_1e-13_1e-10": "9069   3.1611E-02   5.0552E-18",
+  "gas_residual_U2_1e-16_1e-13": "7980   2.2765E+01   5.3001E-18",
+  "gas_residual_U2_1e-20_1e-16": "165138   3.7695E+03   2.7169E-18",
+  "gas_residual_U2_1e-30_1e-20": "2469   8.1358E+11   2.5592E-19",
+  "gas_residual_U2_lt_1e-30": "385   2.0971E+91   3.3223E-20",
+  "gas_flux_positivity": "LIMITED",
+  "gas_flux_limited_steps": "1570",
+  "gas_flux_limited_face_evaluations": "1570",
+  "gas_flux_min_roe_weight": "0.0000000000000000E+00",
+  "gas_flux_limited_mass_kg": "1.5473851257974290E-11",
+  "newton_gas_exponential_updates": "2976701",
+  "boundary_jacobian_forward_evaluations": "9314",
+  "riser_head_created": "10",
+  "riser_head_crossings_up": "500",
+  "riser_head_crossings_down": "0",
+  "riser_head_guess_fallbacks": "0",
+  "riser_head_cell_final": "0",
+  "front_formed": "11",
+  "front_crossings_upstream": "20",
+  "front_crossings_downstream": "20",
+  "front_vanished": "10",
+  "front_cell_final": "53",
+  "front_steps": "4936",
+  "front_lax_violations": "0",
+  "front_max_position_m": "2.7258748307053167E+00",
+  "seal_events": "11",
+  "unseal_events": "10",
+  "seal_to_seal_intervals": "10",
+  "last_seal_time_s": "7.5155806266865432E+02",
+  "last_seal_to_seal_interval_s": "7.7574640621301228E+01",
+  "front_momentum_jump": "RANKINE_HUGONIOT",
+  "front_rh_liquid_max_abs_kg_m2_s": "2.3467294774093262E-13",
+  "front_rh_gas_max_abs_kg_m2_s": "0.0000000000000000E+00",
+  "front_rh_momentum_max_abs_Pa": "4.9505325735852542E-07",
+  "conservative_remaps": "540",
+  "remap_max_abs_nondim": "3.6285956789223750E-02   9.3915555088952096E-05   8.9009701260359009E-02",
+  "remap_net_sum_nondim": "-5.8269965580085810E+00   1.8255771469026794E-02  -1.3178565246754333E+01",
+  "remap_conservation_defect_max_abs_nondim": "3.5388358909926993E-16   9.0645008837319957E-19   6.1880326032943760E-16",
+  "riser_head_outlet_trace_evaluations": "555",
+  "riser_head_dissolved": "0",
+  "riser_head_dissolved_no_jump": "0",
+  "bdf2_remap_history_restarts": "540",
+  "front_split_robust_starts_halvings": "0 0",
+  "riser_head_exit_remaps": "10",
+  "riser_head_exit_remap_sum_nondim": "-4.5807513171670956E-03   1.1468858932663052E-05  -1.1507491713708545E-02",
+  "riser_head_exit_remap_max_abs_nondim": "5.2583982521413602E-04   1.3164766263412801E-06   1.3252897163401403E-03",
+  "riser_head_start_roots_found": "10",
+  "riser_head_start_without_root": "0",
+  "alpha2gamma_calls": "2415510829",
+  "alpha2gamma_memo_hits": "2357902744"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.003,
+   16.931852759837238
+  ],
+  [
+   60.003,
+   31.260219156891825
+  ],
+  [
+   90.004,
+   48.135219156892084
+  ],
+  [
+   120.01,
+   52.88521915689216
+  ],
+  [
+   150.01,
+   93.05458553029376
+  ],
+  [
+   180.01,
+   120.8045855302942
+  ],
+  [
+   210.011,
+   130.05458553029436
+  ],
+  [
+   240.011,
+   170.44152302636135
+  ],
+  [
+   270.011,
+   194.06652302636093
+  ],
+  [
+   300.012,
+   206.816523026359
+  ],
+  [
+   330.012,
+   223.061405870138
+  ],
+  [
+   360.012,
+   268.6469058701311
+  ],
+  [
+   390.013,
+   281.7719058701291
+  ],
+  [
+   420.013,
+   287.6469058701282
+  ],
+  [
+   450.013,
+   333.13452762814444
+  ],
+  [
+   480.014,
+   350.8845276281417
+  ],
+  [
+   510.014,
+   362.25952762814
+  ],
+  [
+   540.014,
+   389.62384669492013
+  ],
+  [
+   570.015,
+   427.4988466949144
+  ],
+  [
+   600.015,
+   439.8738466949125
+  ],
+  [
+   630.016,
+   458.6992189126004
+  ],
+  [
+   660.016,
+   504.9492189125933
+  ],
+  [
+   690.016,
+   517.5742189125914
+  ],
+  [
+   720.016,
+   533.0573732677667
+  ],
+  [
+   750.017,
+   579.4323732677595
+  ],
+  [
+   780.018,
+   593.3073732677575
+  ],
+  [
+   810.022,
+   598.8073732677566
+  ],
+  [
+   840.022,
+   653.3584220473562
+  ],
+  [
+   870.022,
+   670.7334220473535
+  ],
+  [
+   900.023,
+   675.6084220473527
+  ],
+  [
+   930.024,
+   731.0580626686574
+  ],
+  [
+   960.024,
+   742.4330626686557
+  ],
+  [
+   990.024,
+   750.9330626686544
+  ],
+  [
+   1020.024,
+   789.7563107738266
+  ],
+  [
+   1050.025,
+   800.0
+  ]
+ ]
+}

@@ -16,9 +16,11 @@ dorst=1; [ "${1:-}" = "--no-restart" ] && dorst=0
 tag=$(date +%Y%m%dT%H%M%S)
 export BIN=${BIN:?BIN must be set} RUNS=$out/runs DECKS=$out/decks BASE=$H/fixtures/BEN_N51_dt0.125.nml
 export NOTE="round 23 P0.3: remap/BDF2 ledger regression" WINDOW_S=${WINDOW_S:-3600} MIN_ADVANCE_S=${MIN_ADVANCE_S:-1e-5}
-O=(time_dim=130.0 dt_max_s=0.0625 global_balance=.true. "initial_u_file='$H/fixtures/U_ISO_N51_dp250.txt'" "time_scheme='BDF2'" "bdf2_admissibility='HISTORY'")
-C=RLX_$tag
-$H/run_baseline.sh BURR_ISOTHERMAL_SS1_ROBUST $C ${WALL:-7200} "${O[@]}" "restart_write='ALL'" checkpoint_interval_s=5.0 > "$out/$C.log" 2>&1
+O=(time_dim=130.0 dt_max_s=0.0625 global_balance=.true. "time_scheme='BDF2'" "bdf2_admissibility='HISTORY'")
+# REUSE_CONT=<id of a continuous run already in OUT_DIR/runs>: checks only, no new continuous run
+C=${REUSE_CONT:-RLX_$tag}
+[ -n "${REUSE_CONT:-}" ] || $H/run_baseline.sh BURR_ISOTHERMAL_SS1_ROBUST $C ${WALL:-7200} "${O[@]}" \
+  "initial_u_file='$H/fixtures/U_ISO_N51_dp250.txt'" "restart_write='ALL'" checkpoint_interval_s=5.0 > "$out/$C.log" 2>&1
 S=$RUNS/$C/run_status.txt
 [ -f "$S" ] || { echo "FAIL: continuous run missing (see $out/$C.log)"; exit 2; }
 g(){ awk -F= -v k=$1 '$1==k{print $2}' "$S" | awk '{print $1}'; }
@@ -28,16 +30,16 @@ if python3 -c "import sys; nx,ne,bl,bg=int('${nx:-0}'),int('${ne:-0}'),float('${
   echo "PASS ledger: $nx exit remaps, $ne BDF2 event restarts, max |balance| liquid $bl kg, gas $bg kg ($tr)"
 else echo "FAIL ledger: exits ${nx:-?}, event restarts ${ne:-?}, max |balance| liquid ${bl:-?} kg, gas ${bg:-?} kg ($tr)"; fail=1; fi
 [ $dorst = 1 ] || exit $fail
-t1=$(awk -F, 'NR==2{print $2}' "$RUNS/$C/riser_head_exit.csv")
+t1=$(awk -F, 'NR==2{print $2+0}' "$RUNS/$C/riser_head_exit.csv")
 [ -n "$t1" ] || { echo "FAIL restart: no exit in the continuous run"; exit 1; }
 k=""; tk=""
-while read s tm; do [ -f "$RUNS/$C/restart_step$s.dat" ] && { k=$s; tk=$tm; }; done < <(awk -F, -v t=$t1 'NR>1&&$2+0<t+0{print $1,$2}' "$RUNS/$C/steps.csv")
+while read s tm; do [ -f "$RUNS/$C/restart_step$s.dat" ] && { k=$s; tk=$tm; }; done < <(awk -F, -v t="$t1" 'NR>1&&$2+0<t+0{print $1,$2}' "$RUNS/$C/steps.csv")
 R=RLR_$tag
 $H/run_baseline.sh BURR_ISOTHERMAL_SS1_ROBUST $R ${WALL:-7200} "${O[@]}" "initial_u_file=''" "restart_file='$RUNS/$C/restart_step$k.dat'" > "$out/$R.log" 2>&1
 bad=""
 for f in riser_head_exit.csv bdf2_steps.csv front.csv riser_front.csv conservation.csv; do
   a=$(awk -F, -v k=$k 'NR>1&&$1>k' "$RUNS/$C/$f" | sha256sum); b=$(awk 'NR>1' "$RUNS/$R/$f" 2>/dev/null | sha256sum); [ "$a" = "$b" ] || bad="$bad $f"; done
-a=$(awk -F, -v t=$tk 'NR>1&&$1+0>t+1e-12' "$RUNS/$C/monitor.csv" | sha256sum); b=$(awk 'NR>1' "$RUNS/$R/monitor.csv" 2>/dev/null | sha256sum); [ "$a" = "$b" ] || bad="$bad monitor.csv"
+a=$(awk -F, -v t="$tk" 'NR>1&&$1+0>t+1e-12' "$RUNS/$C/monitor.csv" | sha256sum); b=$(awk 'NR>1' "$RUNS/$R/monitor.csv" 2>/dev/null | sha256sum); [ "$a" = "$b" ] || bad="$bad monitor.csv"
 cmp -s "$RUNS/$C/checkpoint.dat" "$RUNS/$R/checkpoint.dat" || bad="$bad checkpoint.dat"
 if [ -z "$bad" ]; then echo "PASS restart after step $k (t = $tk s) across the exit at $t1 s: outputs and final checkpoint identical bit for bit"
 else echo "FAIL restart after step $k (t = $tk s): differs in$bad"; fail=1; fi

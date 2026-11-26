@@ -1,0 +1,43 @@
+mode LAPACK    
+  U2=  1.0E-36  |LR-I|,|P-I|   1.11E-16  gas col/U2   0.00E+00  |A|gas/U2   0.0000E+00
+  U2=  1.0E-30  |LR-I|,|P-I|   1.11E-16  gas col/U2   0.00E+00  |A|gas/U2   0.0000E+00
+  U2=  1.0E-24  |LR-I|,|P-I|   1.11E-16  gas col/U2   0.00E+00  |A|gas/U2   0.0000E+00
+  U2=  1.0E-18  |LR-I|,|P-I|   1.11E-16  gas col/U2   0.00E+00  |A|gas/U2   0.0000E+00
+  U2=  1.0E-12  |LR-I|,|P-I|   1.11E-16  gas col/U2   2.02E-16  |A|gas/U2   2.1308E+00
+  U2=  1.0E-08  |LR-I|,|P-I|   1.11E-16  gas col/U2   1.65E-16  |A|gas/U2   2.1306E+00
+  U2=  1.0E-05  |LR-I|,|P-I|   1.11E-16  gas col/U2   5.08E-16  |A|gas/U2   2.1306E+00
+  U2=  1.0E-03  |LR-I|,|P-I|   2.22E-16  gas col/U2   2.17E-16  |A|gas/U2   2.1307E+00
+  U2=  1.0E-02  |LR-I|,|P-I|   1.29E-16  gas col/U2   1.73E-16  |A|gas/U2   2.1323E+00
+  |A| gas-row ratio at U2=1e-36 and 1e-8:   0.000000E+00  2.130556E+00 (LAPACK: reported)
+mode STRUCTURED
+  U2=  1.0E-36  |LR-I|,|P-I|   1.11E-16  gas col/U2   1.67E-16  |A|gas/U2   2.1306E+00
+  U2=  1.0E-30  |LR-I|,|P-I|   1.11E-16  gas col/U2   1.75E-16  |A|gas/U2   2.1306E+00
+  U2=  1.0E-24  |LR-I|,|P-I|   1.11E-16  gas col/U2   1.84E-16  |A|gas/U2   2.1306E+00
+  U2=  1.0E-18  |LR-I|,|P-I|   1.11E-16  gas col/U2   2.89E-16  |A|gas/U2   2.1306E+00
+  U2=  1.0E-12  |LR-I|,|P-I|   1.11E-16  gas col/U2   2.02E-16  |A|gas/U2   2.1306E+00
+  U2=  1.0E-08  |LR-I|,|P-I|   1.11E-16  gas col/U2   1.65E-16  |A|gas/U2   2.1306E+00
+  U2=  1.0E-05  |LR-I|,|P-I|   1.11E-16  gas col/U2   1.69E-16  |A|gas/U2   2.1306E+00
+  U2=  1.0E-03  |LR-I|,|P-I|   2.22E-16  gas col/U2   1.08E-16  |A|gas/U2   2.1307E+00
+  U2=  1.0E-02  |LR-I|,|P-I|   1.11E-16  gas col/U2   0.00E+00  |A|gas/U2   2.1323E+00
+  |A| gas-row ratio at U2=1e-36 and 1e-8:   2.130556E+00  2.130556E+00
+limit lambda_acoustic -> A22 (STRUCTURED, U2 = 1e-12 and 1e-3)
+  U2=  1.0E-12 delta=  1.0E-01 accepted  residual   1.28E-15  max|r2|   1.95E-01
+  U2=  1.0E-12 delta=  1.0E-02 accepted  residual   1.01E-14  max|r2|   1.98E-02
+  U2=  1.0E-12 delta=  1.0E-03 accepted  residual   9.63E-14  max|r2|   1.98E-03
+  U2=  1.0E-12 delta=  1.0E-04 refused, status  13
+  U2=  1.0E-12 delta=  1.0E-05 refused, status  13
+  U2=  1.0E-12 delta=  1.0E-06 refused, status  13
+  U2=  1.0E-12 delta=  1.0E-07 refused, status  11
+  U2=  1.0E-12 delta=  1.0E-08 refused, status  11
+  U2=  1.0E-12 delta=  1.0E-09 refused, status  11
+  U2=  1.0E-03 delta=  1.0E-01 accepted  residual   1.19E-15  max|r2|   1.91E-01
+  U2=  1.0E-03 delta=  1.0E-02 refused, status  11
+  U2=  1.0E-03 delta=  1.0E-03 refused, status  11
+  U2=  1.0E-03 delta=  1.0E-04 refused, status  11
+  U2=  1.0E-03 delta=  1.0E-05 refused, status  11
+  U2=  1.0E-03 delta=  1.0E-06 refused, status  11
+  U2=  1.0E-03 delta=  1.0E-07 refused, status  11
+  U2=  1.0E-03 delta=  1.0E-08 refused, status  11
+  U2=  1.0E-03 delta=  1.0E-09 refused, status  11
+    4 accepted,  14 refused
+PASS test_structured_projectors

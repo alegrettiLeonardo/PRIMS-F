@@ -1,3 +1,45 @@
+## Atualização: história do BDF2 nos remapeamentos, Jacobiano do limitador, contornos experimentais do SS1, 26/11/2026 (rodada 23)
+
+Relatório: [PRIMSF_R23_BDF2_ROBUSTNESS_BLOWDOWN_BOUNDARY_VALIDATION.md](PRIMSF_R23_BDF2_ROBUSTNESS_BLOWDOWN_BOUNDARY_VALIDATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Commits `2bc3714` (opções,
+testes, regressão do livro-razão), `33bece6` (valores tabelados antes do diagnóstico inicial) e o commit de
+relatório/evidências que segue. Binário final `prims_f_r23_final` = `r23f` (28cee12a…, recompilado do HEAD:
+idêntico); `r23e` ≡ `2bc3714` (f1b5a918…).
+
+- **Opções novas (opt-in, fora da assinatura do restart):**
+  - `bdf2_remap_history='RESTART'`: remapeamento conservativo = evento, passo seguinte em Euler. Remove o pico de
+    vazio do BDF2 atrás da frente do riser (N101: α_B 0,35 → 0,054; BDF2/MUSCL 0,52 → 0,051) e a falha 9621
+    (BDF2 Δt 0,015625: controle sem a opção para em 25,33 s com 9621; com ela, 130 s). `SHIFT` foi refutado e
+    removido. **Use RESTART sempre que combinar BDF2 com remapeamentos** (frentes, `riser_head_exit='REMAP'`).
+  - `gas_flux_jacobian='EXACT'`: derivada do limite de positividade ativo (o legado `PSI` omite ∂ψ; erro 1,0).
+  - `gas_residual_scale='FLUX_FROZEN'`: escala FLUX congelada no iterado base para o teste de descida.
+  - `newton_linear_scaling='EQUILIBRATED'`: solução (R_s J C_s) y = −R_s r; gás pela escala FLUX congelada.
+  - `inlet_gas_table`, `separator_pressure_table` (tempo s; kg/s ou Pa abs; sem extrapolação: 9701/9702).
+- **Fixture FLUX:** as três correções acima + `eigen_gas_row='STRUCTURED'` (R22) são todas necessárias:
+  59,999 → 60,08 → 66,12 → 107,4 s (colapso de Δt sob ponte líquida: o LAPACK zera a linha gasosa de |A| com
+  U2 ≤ 1e-18) → 130 s desde 100 s; desde t = 0 para em 66,57 s na face da junção (3625, classe da R19).
+  STRUCTURED sozinho não muda nada (59,999 s).
+- **Convergência (Burr, N51):** Euler 76,44 / 77,18 / 77,55 s (ordem 0,97, Richardson 77,94); BDF2 + RESTART
+  77,710 / 77,898 / 77,950 s (ordem 1,85, Richardson 77,97). Malha (Δt 0,0625, Euler): Roe 77,18 / 77,58 / 77,87
+  (ordem ≈ 0,5, não assintótica), MUSCL 78,01 / 78,08 / 78,17; MUSCL N101 Δt 0,03125: 78,47. T∞ ≈ 78,6–79,3 s
+  (EXPLORATORY). N401 não executado.
+- **Contornos experimentais (BBN 2010 Fig. 10 digitalizada, `r23_digitize_bbn_fig10.py`, `r23_bc_tables.py`):**
+  DOE 2² desde 414 s de `BCREF_E_N51`. P_s imposto (0,11 bar p-p) aprofunda o blowdown (riser perde 39–41 % do
+  líquido contra 19 %; P_b mín. 2,59–2,61 contra 2,60 exp.) mas pula um ciclo (sem concordância ciclo a ciclo);
+  vazão de gás imposta alonga o ciclo para 84–88 s (exp. 80–84) e eleva a correlação a 0,70. EXPLORATORY: séries
+  impostas são respostas do experimento. **Próximo passo físico:** capacitâncias do separador e da linha de gás
+  (NOT_IMPLEMENTED), não ajuste de fechamento.
+- **Regressões:** 38/38 Fortran (novos: `test_gas_flux_limiter_jacobian`, `test_structured_projectors`); pytest
+  123 (`PYTHONPATH=scripts` é necessário para `tests/`) + 22 diagnósticos (a integração do preflight precisa de
+  `PRIMS_BIN`/`PRIMS_BASE`); `baselines/check_remap_ledger_bdf2.sh` (FAIL com `a2a3150`, PASS desde `6bc0cc8`,
+  restart através da saída bit a bit; `REUSE_CONT=` reaproveita a corrida contínua); final em `evidence/r23/regression/`.
+- **Operação:** C: com ≈ 15 GiB livres; incidente de 26/11 15:51 (pico externo: pagefile + outra sessão) parou
+  tudo pelo guarda de 5 GiB; depois paralelismo 2 e limiar de lançamento 14 GiB. `tr -d '\0'` no pipe do WSL
+  bufferiza: monitores precisam de `grep --line-buffered` sem `tr`. `plot_temporal_pyvista.py` agora aceita o
+  expoente de 3 dígitos sem E do Fortran; MP4 indisponível (sem ffmpeg).
+- **Não resolvido:** 3625 na junção (FLUX desde t = 0); 3621/`RESERVOIR`; ordem espacial; célula 64/U3 e MUSCL
+  em quádrupla; Chexal em contracorrente inclinada (BLOCKED, Eo 49 × 371); casos independentes e mapas.
+
 ## Atualização: EOS isotérmica de Burr, robustez BDF2/MUSCL, DOE 2³ e física do SS1, 26/11/2026 (rodada 22)
 
 Relatório: [PRIMSF_R22_BURR_ISOTHERMAL_ROBUSTNESS_DOE23_SS1_VALIDATION.md](PRIMSF_R22_BURR_ISOTHERMAL_ROBUSTNESS_DOE23_SS1_VALIDATION.md).
