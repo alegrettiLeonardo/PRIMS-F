@@ -14,7 +14,7 @@ module module_roe_solver
   !!   from a valid Roe flux; complex spectra are not erased.
 
   use mod_kinds,           only: wp, i4
-  use module_lapack_small, only: dgeev_3x3, inv3x3, matvec3
+  use module_lapack_small, only: dgeev_3x3, inv3x3, matvec3, adj3x3, structured_gas_row
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
   private
@@ -98,7 +98,11 @@ contains
     if (any(wi/=0.0_wp)) return
     call sort_eigenpairs_3(wr,wi,R)
     if (present(status)) status=12
-    L=inv3x3(R,info)
+    if (structured_gas_row) then
+      L=adj3x3(R,info)
+    else
+      L=inv3x3(R,info)
+    end if
     if (info/=0) return
     condition=maxval(sum(abs(R),dim=2))*maxval(sum(abs(L),dim=2))
     if (condition>1.0_wp/sqrt(epsilon(1.0_wp))) return

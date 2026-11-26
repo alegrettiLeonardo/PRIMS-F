@@ -1,0 +1,14 @@
+# R21_SS1_BASELINE: option set of the round-21 DOE (identical to R20_SS1_BASELINE; frozen in round 22).
+# Physical profile THESIS_BAROTROPIC: gas_eos='BAROTROPIC', Cg_fixed=343 m/s (set by the fixture decks).
+# DOE variants are extra overrides: B time_scheme='BDF2' bdf2_admissibility='HISTORY';
+# C spatial_reconstruction='MUSCL' muscl_limiter='VANLEER'; D both.
+junction_front='SUBCELL'
+front_momentum_jump='RANKINE_HUGONIOT'
+gas_flux_positivity='LIMITED'
+newton_gas_update='EXPONENTIAL'
+boundary_jacobian_u2='FORWARD'
+junction_seal_ijac_u2='PRESSURE'
+riser_front='HEAD'
+riser_head_outlet='TRACE'
+riser_head_dissolve='NO_LIQUID'
+riser_head_start='FIXED_POINT'

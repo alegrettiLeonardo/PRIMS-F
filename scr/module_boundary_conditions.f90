@@ -2,7 +2,8 @@ module module_boundary_conditions
   !! Boundary conditions act on boundary faces and ghosts only. There is no
   !! inlet cache and no positivity repair of physical conservative states.
   use mod_kinds,only:wp,i4
-  use module_boundary_trace,only:steady_boundary_trace,check_boundary_characteristics,BC_GEOMETRY_REQUIRED
+  use module_boundary_trace,only:steady_boundary_trace,check_boundary_characteristics,BC_GEOMETRY_REQUIRED, &
+    outlet_incoming_count,BC_DATA_REQUIRED
   use module_feed_contracts,only:inlet_mass_fluxes
   use module_config,only:sim_config_t
   use module_closure_law,only:is_chexal
@@ -12,6 +13,8 @@ module module_boundary_conditions
   implicit none
   private
   public::apply_ghost_cells,apply_boundary_conditions,boundary_flux
+  ! round 22: evaluations of the outlet with the reservoir (backflow) state
+  integer(8),save,public::outlet_reservoir_count=0
 contains
   subroutine apply_ghost_cells(U,nd,status)
     real(wp),intent(inout)::U(:,:)
@@ -139,6 +142,60 @@ contains
     ! A signed phase flux is permitted whenever the characteristic data suffice.
     ! With an extra incoming material mode the reservoir data are unspecified;
     ! this is a data error, never a no-return/positivity projection.
+    if(.not.is_inlet.and.trim(cfg%outlet_backflow)=='RESERVOIR'.and.trim(cfg%boundary_method)/='STEADY_TRACE'.and. &
+      alpha>0.and.alpha<1.and.(ul<0.or.ug<0))then
+      block
+        integer::nin,code_n,it
+        real(wp)::jc,ar,sr(3),m0,m1,m2,g0,g1,alr,rlr,rgr,pr,ulr,ugr
+        integer::phr
+        call outlet_incoming_count(state,angle,cfg,nin,code_n,ul_ref=ul,ug_ref=ug)
+        if(code_n/=0)then
+          status=code_n;return
+        endif
+        if(nin==2)then
+          ! the void wave enters: composition of the reservoir, pressure Ps, volumetric flux of the candidate
+          jc=(1.0_wp-alpha)*ul+alpha*ug;ar=cfg%outlet_reservoir_alpha
+          sr=[(1.0_wp-ar)*rhol,ar*rhog,state(3)]
+          m0=sr(3);g0=0;g1=0;m1=m0;status=101
+          do it=1,60
+            sr(3)=m1
+            call compute_primitive_variables(sr(1),sr(2),sr(3),angle,cfg%nCg,cfg%nCl,cfg%nrho_l0,cfg%nP_l0, &
+              cfg%D_H,cfg%AREA,cfg%eps,cfg%G,cfg%mu_l,cfg%mu_g,cfg%sigma,cfg%njl,cfg%omega_u,cfg%omega_rho, &
+              cfg%tol,cfg%tola,cfg%maxit,alr,rlr,rgr,pr,ulr,ugr,phr,status=code_n,closure_id=model)
+            if(code_n/=0)then
+              status=code_n;return
+            endif
+            g1=(1.0_wp-alr)*ulr+alr*ugr-jc
+            if(abs(g1)<=64*epsilon(1.0_wp)*max(abs(jc),abs(ulr),abs(ugr)))exit
+            if(it==1)then
+              m2=m1-g1*((1.0_wp-ar)*rhol+ar*rhog)
+            else
+              if(g1==g0.or.m1==m0)exit
+              m2=m1-g1*(m1-m0)/(g1-g0)
+            endif
+            m0=m1;g0=g1;m1=m2
+          enddo
+          if(abs(g1)>1e-10_wp*max(abs(jc),abs(ulr),abs(ugr)))return
+          call outlet_incoming_count(sr,angle,cfg,nin,code_n,ul_ref=ulr,ug_ref=ugr)
+          if(code_n/=0)then
+            status=code_n;return
+          endif
+          if(nin/=2)then
+            ! the reservoir state would leave again: the direction of the void wave is not determined
+            status=BC_DATA_REQUIRED;return
+          endif
+          state=sr;alpha=alr;ul=ulr;ug=ugr
+          F=[state(1)*ul,state(2)*ug,state(1)*ul**2+state(2)*ug**2+pip*p]
+          if(.not.all(ieee_is_finite(F)))then
+            F=ieee_value(0.0_wp,ieee_quiet_nan);status=102;return
+          endif
+          outlet_reservoir_count=outlet_reservoir_count+1
+          if(present(Ubc))Ubc=state
+          if(present(velocities))velocities=[ul,ug]
+          status=0;return
+        endif
+      end block
+    endif
     if(trim(cfg%boundary_method)=='STEADY_TRACE'.or. &
       (alpha>0.and.alpha<1.and.(ul<0.or.ug<0)))then
       call check_boundary_characteristics(state,angle,cfg,is_inlet,status,ul_ref=ul,ug_ref=ug)

@@ -11,6 +11,7 @@ module module_simulate_pipe_riser
   use module_active_set, only: active_set_direction
   use module_flow_regime, only: burr15_result_t,burr15_stability,BURR15_NOT_EVALUATED,stratified_stability_margin
   use module_jacobian, only: DFduj
+  use module_boundary_conditions, only: outlet_reservoir_count
   use module_roe_solver, only: roe_solver_t,roe_absA_from_A
   use module_time_step, only: time_integrator_t
   use module_solver_utils, only: fluid_dynamics_t
@@ -129,6 +130,8 @@ module module_simulate_pipe_riser
   ! Round 20: riser_head_outlet='TRACE' active; evaluations of the outlet with the liquid trace;
   ! momentum fluxes [leaving the pipe, entering the riser] of the junction face of the last assembly.
   logical,save,public :: outlet_trace_on=.false.
+  ! Round 22 (front_split_start='ROBUST'): reconstructions whose secant needed another start, and halved iterates
+  integer(int64),save,public :: split_robust_starts=0, split_robust_halvings=0
   integer(int64),save,public :: outlet_trace_count=0
   real(wp),save,public :: asm_junction_f3(2)=0
   integer,parameter,public :: CLOSURE_LIQUID=8
@@ -408,11 +411,12 @@ contains
     integer,intent(in)::cid
     real(wp),intent(in),optional::u1_lo,pref
     real(wp)::p,rl,rg,w,dpdu1,v(6),f(3),s(3),a(3,3),ds(3,3),m0,m1,m2,g0,g1,scl,dpl,dnew,rll,ue(3),phi0,pip,ulq,c2
-    integer::it,outer
-    logical::done
+    integer::it,outer,kst
+    logical::done,robust
     US=U;UL=U;phi=0;sfr=0
     pip=this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2);c2=this%cfg%nCl**2
     dpl=0.0_wp;done=.false.;g1=0;scl=1;ulq=0;rll=0
+    robust=trim(this%cfg%front_split_start)=='ROBUST'
     do outer=1,40
       phi0=phi
       ue=U;ue(1)=U(1)-phi0*dpl/c2
@@ -424,11 +428,28 @@ contains
       scl=max(abs(U(3)),abs(phi*alpha_s*(rl-rg)),1e-30_wp)
       m0=U(3)
       US(3)=m0;call this%point_state(US,theta,v,f,s,a,ds,code,.false.,cid)
+      if(code/=0.and.robust)then
+        ! round 22: the momentum of the cell average is not an evaluable state of the two-phase part
+        do kst=1,3
+          m0=merge(0.0_wp,(1.0_wp-alpha_s)*U(3)/real(kst,wp),kst==3)
+          US(3)=m0;call this%point_state(US,theta,v,f,s,a,ds,code,.false.,cid)
+          if(code==0)exit
+        enddo
+        if(code==0)split_robust_starts=split_robust_starts+1
+      endif
       if(code/=0)return
       g0=(1.0_wp-phi)*m0+phi*(rll*v(6)+(1.0_wp-alpha_s)*rl*(v(5)-v(6)))-U(3)
       m1=m0-g0;g1=g0
       do it=1,40
         US(3)=m1;call this%point_state(US,theta,v,f,s,a,ds,code,.false.,cid)
+        if(code/=0.and.robust)then
+          do kst=1,40
+            m1=0.5_wp*(m0+m1)
+            US(3)=m1;call this%point_state(US,theta,v,f,s,a,ds,code,.false.,cid)
+            split_robust_halvings=split_robust_halvings+1
+            if(code==0.or.m1==m0)exit
+          enddo
+        endif
         if(code/=0)return
         g1=(1.0_wp-phi)*m1+phi*(rll*v(6)+(1.0_wp-alpha_s)*rl*(v(5)-v(6)))-U(3)
         if(abs(g1)<=64*epsilon(1.0_wp)*scl.or.m1==m0.or.g1==g0)exit
@@ -3342,6 +3363,11 @@ contains
     integer::unitgb,gb_code
     ! Round 20: dissolved heads; fixed-point start of the head (roots found, selections without a root)
     integer::diag_head_dissolved,diag_head_roots,diag_head_noroot,unithr
+    ! round 22: outlet remap of the riser head
+    integer::unithx,diag_head_exits
+    real(wp)::diag_head_exit_sum(3),diag_head_exit_max(3)
+    logical::head_exit_on,head_nojump,head_dissolve_pending
+    integer::diag_head_nojump
     character(len=512)::jac_audit_path,jac_audit_base
     integer::jac_audit_stat
     logical::jac_audit_done
@@ -3385,6 +3411,14 @@ contains
     restarted=len_trim(this%cfg%restart_file)>0
     outlet_trace_on=trim(this%cfg%riser_head_outlet)=='TRACE';outlet_trace_count=0;gb_cum=0;asm_junction_f3=0
     diag_head_dissolved=0;diag_head_roots=0;diag_head_noroot=0
+    diag_head_exits=0;diag_head_exit_sum=0;diag_head_exit_max=0
+    head_exit_on=trim(this%cfg%riser_head_exit)=='REMAP'
+    head_nojump=trim(this%cfg%riser_head_dissolve)=='NO_JUMP';head_dissolve_pending=.false.;diag_head_nojump=0
+    if(head_exit_on)then
+      open(newunit=unithx,file=trim(this%cfg%out_dir)//'/riser_head_exit.csv',status='replace')
+      write(unithx,'(a)')'step,time_s,dt_s,phi,alpha_B,head_speed_m_s,overshoot_m,dM_liquid_kg,dM_gas_kg,dP_momentum_kg_m_s,'// &
+        'rh_liquid_kg_m2_s,rh_gas_kg_m2_s,rh_momentum_Pa,alpha_cell_before,alpha_cell_after'
+    endif
     call get_environment_variable('PRIMS_JAC_AUDIT_OUT',jac_audit_path,status=jac_audit_stat)
     jac_audit_done=.not.(jac_audit_stat==0.and.len_trim(jac_audit_path)>0)
     jac_audit_base=jac_audit_path;jac_audit_ntimes=0;jac_audit_next=1
@@ -3868,8 +3902,14 @@ contains
       endif
       if(converged.and.head_cell>0)then
         call tracked_split(this,trial,head_cell,3,frus,frul,frphi,frsf,code)
+        head_dissolve_pending=.false.
         if(code/=0.or..not.(frphi>-1.0_wp.and.frphi<2.0_wp))then
-          converged=.false.;accepted=.false.;lastcode=6200;termination_reason='FRONT_RANGE'
+          if(head_nojump.and.code==0.and.frphi<=-1.0_wp.and.abs(frsf)*dt<this%cfg%cell_width(head_cell))then
+            ! round 22: not a crossing (the head moved less than one cell); the jump does not exist
+            head_dissolve_pending=.true.
+          else
+            converged=.false.;accepted=.false.;lastcode=6200;termination_reason='FRONT_RANGE'
+          endif
         endif
       endif
       if(.not.converged)then
@@ -4080,6 +4120,7 @@ contains
     if(this%cfg%momentum_ledger)close(unitmom)
     if(this%cfg%global_balance)close(unitgb)
     if(trim(this%cfg%riser_head_start)=='FIXED_POINT')close(unithr)
+    if(head_exit_on)close(unithx)
     if(bdf2_on)close(unitbdf)
     if(trim(this%cfg%junction_transmission)=='T1')close(unitt1)
     if(trim(this%cfg%newton_globalization)=='ACTIVE_SET')close(unitactive)
@@ -4198,6 +4239,15 @@ contains
         write(unitstat,'(a,i0)') 'muscl_reconstructed_faces_last_assembly=',muscl_faces_last
       endif
       if(trim(this%cfg%riser_head_dissolve)/='OFF')write(unitstat,'(a,i0)') 'riser_head_dissolved=',diag_head_dissolved
+      if(head_nojump)write(unitstat,'(a,i0)') 'riser_head_dissolved_no_jump=',diag_head_nojump
+      if(trim(this%cfg%front_split_start)=='ROBUST')write(unitstat,'(a,i0,1x,i0)') 'front_split_robust_starts_halvings=', &
+        split_robust_starts,split_robust_halvings
+      if(trim(this%cfg%outlet_backflow)=='RESERVOIR')write(unitstat,'(a,i0)') 'outlet_reservoir_evaluations=',outlet_reservoir_count
+      if(head_exit_on)then
+        write(unitstat,'(a,i0)') 'riser_head_exit_remaps=',diag_head_exits
+        write(unitstat,'(a,3es25.16)') 'riser_head_exit_remap_sum_nondim=',diag_head_exit_sum
+        write(unitstat,'(a,3es25.16)') 'riser_head_exit_remap_max_abs_nondim=',diag_head_exit_max
+      endif
       if(trim(this%cfg%riser_head_start)=='FIXED_POINT')then
         write(unitstat,'(a,i0)') 'riser_head_start_roots_found=',diag_head_roots
         write(unitstat,'(a,i0)') 'riser_head_start_without_root=',diag_head_noroot
@@ -4395,7 +4445,10 @@ contains
       integer::ssc(NSC)
       iN=lo+this%cfg%N_pipe-1
       head_event=0;fc=0
-      if(head_cell>0)then
+      if(head_cell>0.and.head_dissolve_pending)then
+        head_dissolve_pending=.false.
+        head_cell=0;head_event=6;diag_head_dissolved=diag_head_dissolved+1;diag_head_nojump=diag_head_nojump+1
+      else if(head_cell>0)then
         h=head_cell
         call tracked_split(this,U,h,3,u2p,ulq,frac,sf,fc)
         if(fc/=0)then
@@ -4403,11 +4456,12 @@ contains
         endif
         if(frac<=0.0_wp)then
           if(h==hi)then
+            if(head_exit_on)call riser_exit_remap(u2p,ulq,frac,sf)
             head_cell=0;head_event=5
           else
             call riser_move(h,h+1,u2p)
             head_cell=h+1;head_offset=0.0_wp;head_event=2;riser_counts(2)=riser_counts(2)+1
-            if(trim(this%cfg%riser_head_dissolve)=='NO_LIQUID')then
+            if(trim(this%cfg%riser_head_dissolve)/='OFF')then
               ! Round 20: frac of the cell just entered, with the same reference (alpha_B, pressure).
               ! After a crossing with -1 < frac < 0 into a LIQUID cell the new liquid fraction is
               ! 1 - |frac| w_h/w_{h+1} > 0. A value <= 0 means that the cell already held gas up to the
@@ -4512,8 +4566,40 @@ contains
           junction_rstar_last=hg_keep(1);junction_config_last=hg_keep(2)
         endif
       endif
-      if(head_event==2.or.head_event==3)call apply_ghost_cells(U,this%cfg%num_dummy_cells)
+      if(head_event==2.or.head_event==3.or.(head_event==5.and.head_exit_on))call apply_ghost_cells(U,this%cfg%num_dummy_cells)
     end subroutine riser_update
+    subroutine riser_exit_remap(ub,ul_,phi_,s_)
+      !! Round 22: the head left through the outlet face during the accepted step (phi_ <= 0 in the last
+      !! cell). The residual of the step used the liquid trace at the outlet for the whole step, as an
+      !! interior face ahead of the head does; the exact time integral of the outlet flux is
+      !!   tau F_L + (dt - tau) F_B = dt F_L - (dt - tau) s (U_L - U_B)      (Rankine-Hugoniot of the head)
+      !! and (dt - tau) s = |phi| dx is the overshoot. The cell average is U = U_B + phi (U_L - U_B), so
+      !! the correction is exactly U := U_B: the same conservative remap as riser_move, with the cell
+      !! beyond the face outside the domain. Nothing is clipped; the amount is logged and appears in the
+      !! bookkeeping column of the global balance as a correction of the outlet flux integral.
+      real(wp),intent(in)::ub(3),ul_(3),phi_,s_
+      real(wp)::d(3),vb(6),fb(3),sb(3),ab(3,3),db(3,3),vl(6),fl(3),rh(3),w_,a0,a1,sc(3),pip_
+      integer::cb,cl
+      w_=this%cfg%cell_width(hi)
+      d=U(hi,:)-ub
+      if(allocated(ulo))then
+        d(1)=d(1)+ulo(hi);ulo(hi)=0.0_wp
+      endif
+      call this%point_state(U(hi,:),thetav(hi),vb,fb,sb,ab,db,cb,.false.,this%cfg%closure_riser);a0=vb(1)
+      U(hi,:)=ub
+      call this%point_state(ub,thetav(hi),vb,fb,sb,ab,db,cb,.false.,this%cfg%closure_riser);a1=vb(1)
+      call this%point_state(ul_,thetav(hi),vl,fl,sb,ab,db,cl,.false.,CLOSURE_LIQUID)
+      rh=ieee_value(0.0_wp,ieee_quiet_nan)
+      if(cb==0.and.cl==0)rh=(fl-s_*ul_)-(fb-s_*ub)
+      pip_=this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)
+      sc=[this%cfg%omega_rho*this%cfg%Lr*this%cfg%AREA,this%cfg%omega_rho*this%cfg%Lr*this%cfg%AREA, &
+        this%cfg%omega_rho*this%cfg%omega_u*this%cfg%Lr*this%cfg%AREA]
+      diag_head_exits=diag_head_exits+1;diag_head_exit_sum=diag_head_exit_sum+d*w_
+      diag_head_exit_max=max(diag_head_exit_max,abs(d*w_))
+      write(unithx,'(i0,14(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t,dt*this%cfg%omega_t,phi_,head_alpha, &
+        s_*this%cfg%omega_u,-phi_*w_*this%cfg%Lr,-d*w_*sc,rh(1:2)*this%cfg%omega_rho*this%cfg%omega_u, &
+        rh(3)*this%cfg%omega_rho*this%cfg%omega_u**2,a0,a1
+    end subroutine riser_exit_remap
     subroutine head_trace(a_,st_,res_)
       !! junction face with the head reference a_: status and g = alpha_R* - a_ (no state is changed)
       real(wp),intent(in)::a_
@@ -4900,6 +4986,8 @@ contains
       sig(13)=this%cfg%gas_eos
       sig(14)=this%cfg%newton_globalization
       sig(15)=this%cfg%newton_jacobian
+      ! round 22: riser_head_exit, eigen_gas_row and riser_head_dissolve do not change the state or its format and
+      ! may be switched at a restart (bitwise continuation only when unchanged)
       isg=[size(U,1),this%cfg%num_dummy_cells,this%cfg%N_pipe,this%cfg%closure_pipe,this%cfg%closure_riser]
       rsg=[this%cfg%omega_t,this%cfg%omega_u,this%cfg%omega_rho,this%cfg%omega_P,this%cfg%tol_res]
     end subroutine

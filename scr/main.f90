@@ -2,6 +2,7 @@ program main
   !! Driver similar to Python main.py, using module_steady_state for U0.
 
   use mod_kinds,               only: wp, i4
+  use module_lapack_small,only:structured_gas_row
   use module_feed_contracts,only:feed_contract_t,FLOW_UNSET,gas_eos_coefficient,resolve_feed
   use module_config,           only: sim_config_t
   use module_solver_utils,     only: fluid_dynamics_t
@@ -69,6 +70,10 @@ program main
   character(len=12) :: gas_flux_positivity, newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start
   character(len=8) :: restart_write, riser_head_outlet
   character(len=12) :: riser_head_dissolve, riser_head_start
+  character(len=8) :: riser_head_exit
+  character(len=12) :: eigen_gas_row, outlet_backflow
+  character(len=8) :: front_split_start
+  real(wp) :: outlet_reservoir_alpha
   character(len=8) :: gas_residual_scale
   character(len=8) :: spatial_reconstruction, muscl_limiter
   logical :: global_balance
@@ -130,7 +135,8 @@ program main
                     roe_path_quadrature, time_scheme, bdf2_dissipation, bdf2_admissibility, closure_geometry_cache, junction_seal_unqualified_riser, &
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
-                    newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale, spatial_reconstruction, muscl_limiter
+                    newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale, spatial_reconstruction, muscl_limiter, &
+                    riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, front_split_start
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -306,6 +312,11 @@ program main
   riser_head_outlet = 'CELL'
   riser_head_dissolve = 'OFF'
   riser_head_start = 'LIST'
+  riser_head_exit = 'NONE'
+  eigen_gas_row = 'LAPACK'
+  outlet_backflow = 'REFUSE'
+  front_split_start = 'CELL'
+  outlet_reservoir_alpha = -1.0_wp
   gas_residual_scale = 'FLOOR'
   spatial_reconstruction = 'NONE'
   muscl_limiter = 'MINMOD'
@@ -542,12 +553,26 @@ program main
     error stop 'Unknown riser_head_outlet: use CELL (default) or TRACE'
   if(trim(riser_head_outlet)=='TRACE'.and.trim(riser_front)/='HEAD') &
     error stop 'riser_head_outlet=TRACE needs riser_front=HEAD'
-  if(trim(riser_head_dissolve)/='OFF'.and.trim(riser_head_dissolve)/='NO_LIQUID') &
-    error stop 'Unknown riser_head_dissolve: use OFF (default) or NO_LIQUID'
+  if(trim(riser_head_dissolve)/='OFF'.and.trim(riser_head_dissolve)/='NO_LIQUID'.and.trim(riser_head_dissolve)/='NO_JUMP') &
+    error stop 'Unknown riser_head_dissolve: use OFF (default), NO_LIQUID or NO_JUMP'
   if(trim(riser_head_start)/='LIST'.and.trim(riser_head_start)/='FIXED_POINT') &
     error stop 'Unknown riser_head_start: use LIST (default) or FIXED_POINT'
   if((trim(riser_head_dissolve)/='OFF'.or.trim(riser_head_start)/='LIST').and.trim(riser_front)/='HEAD') &
     error stop 'riser_head_dissolve / riser_head_start need riser_front=HEAD'
+  if(trim(front_split_start)/='CELL'.and.trim(front_split_start)/='ROBUST') &
+    error stop 'Unknown front_split_start: use CELL (default) or ROBUST'
+  if(trim(outlet_backflow)/='REFUSE'.and.trim(outlet_backflow)/='RESERVOIR') &
+    error stop 'Unknown outlet_backflow: use REFUSE (default) or RESERVOIR'
+  if(trim(outlet_backflow)=='RESERVOIR'.and..not.(outlet_reservoir_alpha>0.0_wp.and.outlet_reservoir_alpha<1.0_wp)) &
+    error stop 'outlet_backflow=RESERVOIR needs the reservoir datum outlet_reservoir_alpha in (0,1)'
+  if(trim(outlet_backflow)/='RESERVOIR'.and.outlet_reservoir_alpha>=0.0_wp) &
+    error stop 'outlet_reservoir_alpha is only used with outlet_backflow=RESERVOIR'
+  if(trim(eigen_gas_row)/='LAPACK'.and.trim(eigen_gas_row)/='STRUCTURED') &
+    error stop 'Unknown eigen_gas_row: use LAPACK (default) or STRUCTURED'
+  if(trim(riser_head_exit)/='NONE'.and.trim(riser_head_exit)/='REMAP') &
+    error stop 'Unknown riser_head_exit: use NONE (default) or REMAP'
+  if(trim(riser_head_exit)=='REMAP'.and.trim(riser_head_outlet)/='TRACE') &
+    error stop 'riser_head_exit=REMAP needs riser_head_outlet=TRACE'
   if(len_trim(restart_file)>0.and.len_trim(initial_u_file)>0) &
     error stop 'restart_file and initial_u_file are mutually exclusive'
   if(trim(riser_front)/='OFF'.and.trim(riser_front)/='HEAD') &
@@ -738,6 +763,12 @@ program main
   cfg%riser_head_outlet = riser_head_outlet
   cfg%riser_head_dissolve = riser_head_dissolve
   cfg%riser_head_start = riser_head_start
+  cfg%riser_head_exit = riser_head_exit
+  cfg%eigen_gas_row = eigen_gas_row
+  cfg%outlet_backflow = outlet_backflow
+  cfg%front_split_start = front_split_start
+  cfg%outlet_reservoir_alpha = outlet_reservoir_alpha
+  structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
   cfg%gas_residual_scale = gas_residual_scale
   cfg%spatial_reconstruction = spatial_reconstruction
   cfg%muscl_limiter = muscl_limiter
@@ -962,6 +993,11 @@ program main
   if(global_balance)write(contract_unit,'(a)')'global_balance=T'
   if(trim(riser_head_dissolve)/='OFF')write(contract_unit,'(2a)')'riser_head_dissolve=',trim(riser_head_dissolve)
   if(trim(riser_head_start)/='LIST')write(contract_unit,'(2a)')'riser_head_start=',trim(riser_head_start)
+  if(trim(riser_head_exit)/='NONE')write(contract_unit,'(2a)')'riser_head_exit=',trim(riser_head_exit)
+  if(trim(eigen_gas_row)/='LAPACK')write(contract_unit,'(2a)')'eigen_gas_row=',trim(eigen_gas_row)
+  if(trim(front_split_start)/='CELL')write(contract_unit,'(2a)')'front_split_start=',trim(front_split_start)
+  if(trim(outlet_backflow)/='REFUSE')write(contract_unit,'(2a,a,es25.16)')'outlet_backflow=',trim(outlet_backflow), &
+    ' outlet_reservoir_alpha=',outlet_reservoir_alpha
   if(trim(gas_residual_scale)/='FLOOR')write(contract_unit,'(2a)')'gas_residual_scale=',trim(gas_residual_scale)
   if(trim(spatial_reconstruction)/='NONE')write(contract_unit,'(4a)')'spatial_reconstruction=',trim(spatial_reconstruction), &
     ' muscl_limiter=',trim(muscl_limiter)

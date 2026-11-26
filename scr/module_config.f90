@@ -183,9 +183,45 @@ module module_config
     ! TRACE (with riser_front='HEAD': the liquid part of the cell while the head is tracked in it).
     character(len=8) :: riser_head_outlet = 'CELL'
     ! Round 20 (opt-in): OFF (default) | NO_LIQUID (dissolve the head when the cell it enters has no liquid part)
+    ! Round 22: NO_JUMP = NO_LIQUID plus: a converged state whose head reconstruction needs phi <= -1 (the
+    ! reference mixture alpha_B cannot hold the gas of the cell even with the whole next cell) although the
+    ! head moved less than one cell in the step (s dt < dx) has no jump (alpha_B | liquid) with that reference:
+    ! the reference fell below the content (decaying gas trickle at the junction), it was not a crossing.
+    ! The head is no longer tracked; no state is changed. Without it the step is refused (6200) at any dt.
     character(len=12) :: riser_head_dissolve = 'OFF'
     ! Round 20 (opt-in): LIST (default: 0.1, then the round-19 candidates) | FIXED_POINT
     character(len=12) :: riser_head_start = 'LIST'
+    ! Round 22 (opt-in, needs riser_head_outlet='TRACE'): NONE (default) | REMAP. During the step in which the
+    ! head leaves through the outlet face the residual uses the liquid trace for the whole step; the head
+    ! overshoots the face by |phi| dx. REMAP is the outlet analogue of the conservative remap of an interior
+    ! face crossing: the cell becomes the mixture part and the difference |phi| dx (U_L - U_B), which by the
+    ! Rankine-Hugoniot conditions is (dt - tau)(F_L - F_B), is booked as a correction of the time-integrated
+    ! outlet flux (riser_head_exit.csv, global balance column of the bookkeeping).
+    character(len=8) :: riser_head_exit = 'NONE'
+    ! Round 22 (opt-in): LAPACK (default) | STRUCTURED. See module_lapack_small: the gas component of the
+    ! acoustic eigenvectors from the gas row of A, and the left eigenvectors by cofactors, so that the gas
+    ! row of |A| and the acoustic curves of the junction keep an error proportional to the gas mass.
+    character(len=12) :: eigen_gas_row = 'LAPACK'
+    ! Round 22 (opt-in, EXPERIMENTAL): REFUSE (default: an outlet state with two incoming characteristics is a
+    ! data error, status BC_DATA_REQUIRED) | RESERVOIR. With RESERVOIR the void wave entering through the outlet
+    ! brings the composition of the external reservoir, outlet_reservoir_alpha in (0,1), which MUST be given
+    ! (physical datum of the separator; there is no default). Face state: p = Ps, alpha = alpha_reservoir, and
+    ! the total volumetric flux j of the outflow candidate (interior alpha and momentum at Ps), so that the two
+    ! phase mass fluxes are continuous where the void wave stops (j_g = 0). The state is used only when its own
+    ! spectrum also has two incoming characteristics; otherwise the data are still insufficient and refused.
+    character(len=12) :: outlet_backflow = 'REFUSE'
+    ! Round 22 (opt-in): CELL (default) | ROBUST. The Rankine-Hugoniot reconstruction of a tracked cell solves
+    ! one scalar equation g(m_S) = 0 for the momentum of the two-phase part by secant iterations started at
+    ! the momentum of the cell average. That starting value is not a state of the two-phase part: for a
+    ! mostly liquid cell it gives the two-phase part (about half the density) twice the velocity, which can
+    ! fall in the gap of a discontinuous closure (Bendiksen at Fr_j = 3.5: no velocity pair satisfies either
+    ! branch), and the reconstruction was reported as non-existent (status 6204) although its root exists.
+    ! ROBUST: when the start is not evaluable the next evaluable one of (1-alpha) m, (1-alpha) m/2, 0 is used
+    ! (the two-phase part with the liquid velocity of the cell, half of it, at rest); an iterate that is not
+    ! evaluable is halved towards the last evaluable one (at most 40 times). The equation, its tolerance
+    ! and the accepted root are unchanged; a failure is still reported when no evaluable path reaches it.
+    character(len=8) :: front_split_start = 'CELL'
+    real(wp) :: outlet_reservoir_alpha = -1.0_wp
     ! Round 20 (opt-in): FLOOR (default: gas residual over max(U2_old,1e-7)) | FLUX (over the gas
     ! content and throughput of the cell in the step, no floor)
     character(len=8) :: gas_residual_scale = 'FLOOR'

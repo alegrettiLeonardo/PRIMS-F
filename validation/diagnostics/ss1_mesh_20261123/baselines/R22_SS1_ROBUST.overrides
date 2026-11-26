@@ -1,0 +1,16 @@
+# R22_SS1_ROBUST: R21_SS1_BASELINE with the four round-22 robustness corrections (all opt-in):
+# outlet remap of the riser head, gas-row structured eigenvectors, dissolution of a head without jump,
+# guarded start of the split secant. riser_head_dissolve replaces the NO_LIQUID of R21 (NO_JUMP includes it).
+junction_front='SUBCELL'
+front_momentum_jump='RANKINE_HUGONIOT'
+gas_flux_positivity='LIMITED'
+newton_gas_update='EXPONENTIAL'
+boundary_jacobian_u2='FORWARD'
+junction_seal_ijac_u2='PRESSURE'
+riser_front='HEAD'
+riser_head_outlet='TRACE'
+riser_head_start='FIXED_POINT'
+riser_head_exit='REMAP'
+eigen_gas_row='STRUCTURED'
+riser_head_dissolve='NO_JUMP'
+front_split_start='ROBUST'
