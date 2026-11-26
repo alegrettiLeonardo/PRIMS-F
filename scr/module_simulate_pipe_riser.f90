@@ -3491,6 +3491,16 @@ contains
     bc_tab_gas_on=len_trim(this%cfg%inlet_gas_table)>0;bc_tab_ps_on=len_trim(this%cfg%separator_pressure_table)>0
     if(bc_tab_gas_on)call read_table(trim(this%cfg%inlet_gas_table),tabg)
     if(bc_tab_ps_on)call read_table(trim(this%cfg%separator_pressure_table),tabp)
+    if(bc_tab_gas_on.or.bc_tab_ps_on)then
+      ! round 23: defined values for the initial boundary diagnostic (the time loop sets those of each step)
+      bc_mug_now=this%cfg%mug;bc_nps_now=this%cfg%nPs
+      if(.not.restarted)then
+        call set_table_bc(0.0_wp,tab_code)
+        if(tab_code/=0)then
+          bc_mug_now=this%cfg%mug;bc_nps_now=this%cfg%nPs
+        endif
+      endif
+    endif
     if(head_exit_on)then
       open(newunit=unithx,file=trim(this%cfg%out_dir)//'/riser_head_exit.csv',status='replace')
       write(unithx,'(a)')'step,time_s,dt_s,phi,alpha_B,head_speed_m_s,overshoot_m,dM_liquid_kg,dM_gas_kg,dP_momentum_kg_m_s,'// &
