@@ -1,0 +1,6 @@
+t(s)=      4.6819 step=59 dt(s)=  1.250E-01 Newton=2 rejects=0
+t(s)=      9.0569 step=94 dt(s)=  1.250E-01 Newton=2 rejects=0
+t(s)=     13.0569 step=126 dt(s)=  1.250E-01 Newton=2 rejects=0
+t(s)=     17.3069 step=160 dt(s)=  1.250E-01 Newton=2 rejects=0
+t(s)=     20.0000 step=182 dt(s)=  6.815E-02 Newton=2 rejects=0
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/R0y_NEWTONG/results_R0y_NEWTONG.dat

@@ -1,0 +1,6 @@
+t(s)=     15.8069 step=148 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     17.0569 step=158 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     18.1819 step=167 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     19.3069 step=176 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     20.0000 step=182 dt(s)=  6.815E-02 Newton=6 rejects=0
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/R0y_PICARD/results_R0y_PICARD.dat

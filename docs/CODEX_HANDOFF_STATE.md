@@ -1,3 +1,57 @@
+## Atualização: EOS isotérmica de Burr, robustez BDF2/MUSCL, DOE 2³ e física do SS1, 26/11/2026 (rodada 22)
+
+Relatório: [PRIMSF_R22_BURR_ISOTHERMAL_ROBUSTNESS_DOE23_SS1_VALIDATION.md](PRIMSF_R22_BURR_ISOTHERMAL_ROBUSTNESS_DOE23_SS1_VALIDATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Commits `a2a3150` (opções de
+robustez, teste, linhas de base, ferramentas), `6bc0cc8` (remapeamento de saída com BDF2) e o commit de
+relatório/evidências que segue. Binário final `prims_f_r22f` (e7022b44…); DOE A–H com `r22d` (caminho idêntico
+bit a bit ao `r21e`); `prims_f_dbg22*`/`prims_f_fcj*` são só de diagnóstico.
+
+- **Decisão do usuário:** a EOS isotérmica de Burr (`gas_eos='ISOTHERMAL'`, K = R T) é a referência para SS1/BBN;
+  a EOS da dissertação (`BAROTROPIC`, 343 m/s) e os padrões ficam intactos. O código usa um único coeficiente
+  `cfg%nCg`; 343² é a velocidade do som **isentrópica** usada como lei linear (nem isotérmica nem isentrópica).
+- **Linhas de base** (`baselines/`): `R21_SS1_BASELINE`, `BURR_ISOTHERMAL_SS1_BASELINE` (+ `.json`),
+  `R22_SS1_ROBUST`, `BURR_ISOTHERMAL_SS1_ROBUST`; lançador `run_baseline.sh NOME ID WALL [overrides]`. Estado
+  inicial isotérmico: `fixtures/U_ISO_N51_dp250.txt` (nunca usar o barotrópico com a EOS de Burr: reverte a
+  saída em 4 ms). `check_restart*.sh` aceitam `IC_FILE=`.
+- **Deck × BBN 2010 (caso 2):** ṁ_g −1,0 %, Q_l +0,8 %, T 293,25 × 292,85 K, ρ_l 997 × 1000, μ_l 0,89 × 1,0 mPa s,
+  D +0,07 %. Com os valores do BBN o período muda só +0,31 s. O estacionário isotérmico reproduz o do BBN.
+- **Opções novas (todas opt-in, fora da assinatura do restart):**
+  - `riser_head_exit='REMAP'`: o 3133 da N101 **não era refluxo**; era o fluxo de saída do passo em que a frente
+    sai (traço líquido o passo inteiro). Remapeamento U := U_B na última célula, lançado no balanço; reinicia a
+    história do BDF2 (sem isso o BDF2 criava 0,5 δ de massa).
+  - `eigen_gas_row='STRUCTURED'`: componente gasosa dos autovetores acústicos pela linha do gás de A (LAPACK
+    devolve ruído quando U2 ~ 1e-39): resolve 9623; arredondamento do fluxo gasoso de Roe ∝ U2 (referência de
+    60 dígitos, `r22_eigen_reference.py`).
+  - `riser_head_dissolve='NO_JUMP'` (inclui NO_LIQUID): φ ≤ −1 com s Δt < Δx ⇒ não há salto; resolve 6200 com Euler.
+  - `front_split_start='ROBUST'`: partida da secante fora da lacuna de Froude de Bendiksen; resolve 6204.
+  - `outlet_backflow='RESERVOIR'` + `outlet_reservoir_alpha` (EXPERIMENTAL): aceita a entrada em refluxo; o ciclo
+    saída → refluxo → saída é **bloqueado pela junção** (3621). α do reservatório > 1/C₀ é recusado (133).
+- **DOE 2³ (N51, Δt 0,0625 s, 800 s), 8/8 qualificados:** T = 71,69 / 72,97 / 72,50 / 73,62 (A–D, dissertação) e
+  77,19 / 78,57 / 78,01 / 79,28 s (E–H, Burr). Efeitos: EOS +5,57, BDF2 +1,26, MUSCL +0,75 s; interações ≤ 0,07 s
+  (abaixo da dispersão entre ciclos, 0,16 s). A–D reproduzidos bit a bit.
+- **Convergência (Burr):** Euler N51 76,44 / 77,19 / 77,56 s (ordem 1,00; Richardson 77,94); BDF2 78,57 → 78,20
+  (por cima; Δt 0,125 sem ciclo estabelecido; Δt 0,015625 para em 25,3 s, 9621). N101: Euler/Roe 77,59,
+  Euler/MUSCL 78,06, BDF2/Roe 80,05, BDF2/MUSCL 80,20. **O BDF2 a Δt 0,0625 s não é convergido no tempo em N101**
+  (a proximidade com os 80,4 s do BBN é fortuita): o vazio atrás da frente rastreada ao chegar ao topo é 0,05 com
+  Euler e 0,33–0,56 com BDF2 em N101 (pico não monótono do BDF2, cresce com a malha a Δt fixo). T∞ (Burr) ≈ 78,8 s (envelope 78,6–79,0, não certificado);
+  dissertação 73,2 ± 0,2 s mantida. Limitadores: ≤ 0,04 s entre minmod/van Leer/MC; van Leer mantido.
+- **Física:** intervalo selado = V_g Δp/(K ṁ_g0) (V_g = 0,0696 m³ constante); a EOS de Burr soma 40 % em 1/K e
+  tira 22 % de Δp ⇒ +4,5 s selado, +1,1 s em penetração + blowdown. ΔP é 95 % hidrostática: vazio médio do riser
+  no mínimo 0,19–0,25 (PRIMS-F e BBN) contra ≈ 0,5 no experimento; origem (fechamento × entrada de gás e
+  separador oscilantes do experimento, Fig. 10 do BBN) **não determinada**. α máx. e Fr máx. do ciclo estão na
+  última célula do riser ~4 s depois do selo, não na frente. Sem refluxo na saída em nenhum caso.
+- **Não resolvido:** `gas_residual_scale='FLUX'` falha em 60 s (derivada do limitador de positividade ausente
+  no Jacobiano; **não** é arredondamento, ao contrário do registrado na R20); selo intermitente com BDF2 e Δt
+  ≤ 0,015625 s; refluxo pela junção; ordem espacial (N201 não executado); coluna U3 da frente (diferença abaixo
+  do erro da referência; causa do patamar NOT_VERIFIED); auditoria quádrupla MUSCL; P3.4; P3.5.
+- **Pitfalls:** C: enche com o VHDX do WSL **e com o pagefile** (cache de páginas do WSL ao ler dezenas de GB):
+  usar `RES/r22/guard_disk.sh`, no máximo 4 corridas, nunca compactar arquivos grandes durante campanha; o
+  livro-razão do monitor só fecha com `REMAP` a partir do `r22f`; estado barotrópico + EOS isotérmica falha na
+  partida; IDs de corridas mortas bloqueiam o preflight (apagar diretório, deck e manifesto); aspas em scripts
+  gerados (`"restart_write='LAST'"`).
+- **Próximos passos:** entrada de gás e pressão do separador variáveis no tempo (teste da amplitude); derivada
+  do limitador; BDF2 em N101 com Δt 0,03125 s e N201 com Burr; junção com escoamento reverso.
+
 ## Atualização: BDF2 e MUSCL no solver, DOE de dissipação numérica, EOS de Burr, 25/11/2026 (rodada 21)
 
 Relatório: [PRIMSF_R21_BDF2_MUSCL_NUMERICAL_DISSIPATION_SS1.md](PRIMSF_R21_BDF2_MUSCL_NUMERICAL_DISSIPATION_SS1.md).

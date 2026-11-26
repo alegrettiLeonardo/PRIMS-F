@@ -11,7 +11,7 @@ out=${1:?output directory}; mkdir -p "$out"
 tag=$(date +%Y%m%dT%H%M%S)
 export BIN=${BIN:?BIN (solver binary) must be set} RUNS=$out/runs DECKS=$out/decks BASE=$H/fixtures/BEN_N51_dt0.125.nml
 export NOTE="regression of the native restart" WINDOW_S=${WINDOW_S:-3600} MIN_ADVANCE_S=${MIN_ADVANCE_S:-1e-5}
-IC="initial_u_file='$H/fixtures/U_BEN_N51_dp250.txt'"
+IC="initial_u_file='${IC_FILE:-$H/fixtures/U_BEN_N51_dp250.txt}'"
 C=RSC_$tag
 $H/run_r18_baseline.sh $C ${WALL:-7200} time_dim=110.0 "$IC" "restart_write='ALL'" checkpoint_interval_s=5.0 > "$out/$C.log" 2>&1
 [ -f "$RUNS/$C/run_status.txt" ] || { echo "FAIL: continuous run missing (see $out/$C.log)"; exit 2; }

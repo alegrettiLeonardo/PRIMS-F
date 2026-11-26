@@ -1,0 +1,79 @@
+{
+ "run": "SS_BEN_N51",
+ "K_gas_m2_s2": 117649.0,
+ "c_gas_m_s": 343.0,
+ "cells": 102,
+ "max_relative_error_vs_independent_40_digit_recovery": {
+  "p": 5.876163370105659e-16,
+  "rhog": 7.164887926032033e-16,
+  "rhol": 1.6221709715166686e-16,
+  "alpha": 2.8319208427643868e-16,
+  "rhog_vs_pK": 2.2000307563677186e-16
+ },
+ "note": "checkpoint.dat and fields.csv are written with 17 and ~16 significant digits; the comparison is limited by the checkpoint/field time being the same accepted state",
+ "profile_last_field": {
+  "p_inlet_cell_bar": 2.9339854311468616,
+  "p_pipe_end_cell_bar": 2.997247450092732,
+  "p_riser_base_cell_bar": 3.0004930261022946,
+  "p_riser_top_cell_bar": 2.1023693772252936,
+  "alpha_pipe_mean": 0.5598089848261667,
+  "alpha_pipe_min_max": [
+   0.5597885830586123,
+   0.5598299043614036
+  ],
+  "alpha_base": 0.05069638573970512,
+  "alpha_top": 0.07073940823281413,
+  "jg_base_m_s": 0.051253302447335225,
+  "jl_base_m_s": 0.5295538460377218,
+  "jg_top_m_s": 0.07491248288445658,
+  "jl_top_m_s": 0.5299727736012775,
+  "mdot_l_kg_s_min_max": [
+   1.1043173996510485,
+   1.1463987235543305
+  ],
+  "mdot_g_kg_s_min_max": [
+   0.0002805382073402338,
+   0.000601631978388675
+  ],
+  "mdot_l_relative_spread": 0.03717325469088622,
+  "mdot_g_relative_spread": 0.8743293640457829,
+  "Mg_pipe_kg": 0.17562589051537988,
+  "Vg_pipe_m3": 0.06966614433066956,
+  "rho_g_pipe_end_kg_m3": 2.5476182968769243,
+  "ug_pipe_end_m_s": 0.1447388772120224,
+  "ul_pipe_end_m_s": 1.204264112317946,
+  "max_relative_change_between_last_two_fields": {
+   "p_Pa": 2.3296616206555038e-15,
+   "alpha": 2.517689579535735e-15,
+   "ul_m_s": 3.3834063415001414e-15,
+   "ug_m_s": 6.057348294162382e-13
+  },
+  "last_two_field_times_s": [
+   90264.86691680357,
+   100000.0
+  ],
+  "mdot_l_relative_spread_interior": 0.03653711923245303,
+  "mdot_g_relative_spread_interior": 0.4597175190197353,
+  "mdot_l_mean_interior_kg_s": 1.1310723626390646,
+  "mdot_g_mean_interior_kg_s": 0.00036566948884681025
+ },
+ "BBN2010_stationary_case2": {
+  "p_base_bar": 3.02,
+  "alpha_pipe": 0.558,
+  "alpha_base": 0.0381,
+  "jg_base_m_s": 0.0373,
+  "jl_base_m_s": 0.526,
+  "alpha_top": 0.0526,
+  "jg_top_m_s": 0.0541,
+  "jl_top_m_s": 0.526
+ },
+ "difference_to_BBN": {
+  "p_base_bar": -0.019506973897705393,
+  "alpha_pipe": 0.0018089848261666486,
+  "alpha_base": 0.012596385739705118,
+  "alpha_top": 0.018139408232814132,
+  "jg_base_m_s": 0.013953302447335225,
+  "jg_top_m_s": 0.020812482884456578,
+  "jl_base_m_s": 0.0035538460377217973
+ }
+}

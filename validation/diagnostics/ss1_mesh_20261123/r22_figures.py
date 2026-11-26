@@ -237,16 +237,20 @@ def main():
     ref = load(os.path.join(an, 'refinement.json'))
     if ref:
         fig, ax = plt.subplots(1, 2, figsize=(9.6, 3.4), sharey=True)
-        nm = {'E': 'Euler/Roe · iso', 'F': 'BDF2/Roe · iso', 'G': 'Euler/MUSCL · iso', 'H': 'BDF2/MUSCL · iso', 'RE': 'Euler/Roe · iso (robusto)', 'RF': 'BDF2/Roe · iso (robusto)'}
-        cc = {'E': '#2a78d6', 'F': '#eb6834', 'G': '#1baf8f', 'H': '#eda200', 'RE': '#2a78d6', 'RF': '#eb6834'}
+        nm = {'RE': 'Euler/Roe', 'RF': 'BDF2/Roe', 'RG': 'Euler/MUSCL', 'RH': 'BDF2/MUSCL'}
+        cc = {'RE': '#2a78d6', 'RF': '#eb6834', 'RG': '#1baf8f', 'RH': '#eda200'}
+        ref['temporal'] = {k: v for k, v in ref.get('temporal', {}).items() if k in nm}
+        ref['spatial'] = {k: v for k, v in ref.get('spatial', {}).items() if k in nm}
         for sch, pts in sorted(ref.get('temporal', {}).items()):
             pts = sorted(pts); ax[0].plot([q[0] for q in pts], [q[1] for q in pts], '-o', color=cc.get(sch, INK), ms=4, lw=1.3, ls='--' if sch.startswith('R') else '-', label=nm.get(sch, sch))
         for sch, pts in sorted(ref.get('spatial', {}).items()):
             pts = sorted(pts)
             if len(pts) > 1:
                 ax[1].plot([q[0] for q in pts], [q[1] for q in pts], '-o', color=cc.get(sch, INK), ms=4, lw=1.3, ls='--' if sch.startswith('R') else '-', label=nm.get(sch, sch))
-        ax[0].set_xscale('log', base=2); ax[0].set_xlabel('Δt máximo (s), N = 51', color=INK); ax[0].set_ylabel('período (s)', color=INK)
-        ax[1].set_xlabel('N (células por trecho), Δt máx. = 0,0625 s', color=INK)
+        ax[0].set_xscale('log', base=2); ax[0].set_xticks([0.03125, 0.0625, 0.125]); ax[0].set_xticklabels(['0,03125', '0,0625', '0,125'])
+        ax[0].set_xlabel('Δt máximo (s), N = 51, EOS de Burr', color=INK); ax[0].set_ylabel('período (s)', color=INK)
+        ax[1].set_xticks([51, 101]); ax[1].set_xlabel('N (células por trecho), Δt máx. = 0,0625 s, EOS de Burr', color=INK)
+        ax[0].axhline(80.4, color=REFC, lw=0.8, ls=':'); ax[1].axhline(80.4, color=REFC, lw=0.8, ls=':'); ax[1].text(52, 80.43, 'modelo BBN 2010: 80,4 s', fontsize=7, color=INK, va='bottom')
         for a in ax:
             style(a)
         ax[0].legend(fontsize=7.5, frameon=False)
@@ -290,10 +294,10 @@ def main():
                     ax[0].barh(i, x, left=left, height=0.6, color=c, edgecolor='white', lw=1.2, label=lab if i == 0 else None); left += x
                 ax[0].text(left + 0.05, i, ('%.2f %%' % left).replace('.', ','), va='center', fontsize=8, color=INK)
                 if cells:
-                    ax[1].hist(np.array(cells) - 2, bins=np.arange(0.5, 103.5, 1), histtype='step', color=COL[k], lw=1.3, label=NAME[k] + (' · baro' if k in 'BD' else ' · iso'))
+                    ax[1].hist(np.array(cells) - 2, bins=np.arange(0.5, 103.5, 1), histtype='step', color=COL[k], lw=1.3, ls='-' if k in 'BD' else '--', label=NAME[k] + (' · baro' if k in 'BD' else ' · iso'))
             ax[0].set_yticks(range(len(rows))); ax[0].set_yticklabels([NAME[k] + (' · baro' if k in 'BD' else ' · iso') for k, _, _ in rows], fontsize=8); ax[0].invert_yaxis()
             ax[0].set_xlabel('passos em Euler implícito (% dos passos aceitos)', color=INK); style(ax[0]); ax[0].legend(fontsize=7.5, frameon=False, loc='lower right')
-            ax[1].axvline(51.5, color=GRID, lw=1.0); ax[1].set_xlabel('célula física da história não positiva (junção entre 51 e 52)', color=INK); ax[1].set_ylabel('recuos', color=INK); style(ax[1]); ax[1].legend(fontsize=7.5, frameon=False)
+            ax[1].axvline(51.5, color=GRID, lw=1.0); ax[1].set_xlim(40, 62); ax[1].set_xlabel('célula física da história não positiva (junção entre 51 e 52)', color=INK); ax[1].set_ylabel('recuos', color=INK); style(ax[1]); ax[1].legend(fontsize=7.5, frameon=False)
             save(fig, outd, 'bdf2_fallback.png')
     # ---- comparison
     cmpj = load(os.path.join(an, 'comparison.json'))

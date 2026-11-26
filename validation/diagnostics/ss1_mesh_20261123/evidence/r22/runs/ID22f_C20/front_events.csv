@@ -1,0 +1,1 @@
+step,time_s,configuration,event,front_cell_from_junction,phi,front_position_m,front_speed_m_s,alpha_S,alpha_offset,split_residual,lax_margin_m_s,remap_liquid,remap_gas,remap_momentum,rh_liquid_kg_m2_s,rh_gas_kg_m2_s,rh_momentum_Pa

@@ -1,0 +1,58 @@
+{
+ "rows": [
+  {
+   "name": "experimento (caso 2)",
+   "period_s": 85.6,
+   "amplitude_bar": 0.51,
+   "x_max_m": null,
+   "color": "#52514e"
+  },
+  {
+   "name": "modelo BBN 2010",
+   "period_s": 80.4,
+   "amplitude_bar": 0.22,
+   "x_max_m": 2.92,
+   "color": "#8a8985"
+  },
+  {
+   "name": "PRIMS-F A \u00b7 barotr\u00f3pica",
+   "period_s": 71.68749999998909,
+   "amplitude_bar": 0.262986503940415,
+   "x_max_m": 3.3153839538300214,
+   "color": "#7a5cc2",
+   "established_cycles": 8
+  },
+  {
+   "name": "PRIMS-F D \u00b7 barotr\u00f3pica",
+   "period_s": 73.62499999998875,
+   "amplitude_bar": 0.27528313092674767,
+   "x_max_m": 3.6177968971482253,
+   "color": "#7a5cc2",
+   "established_cycles": 8
+  },
+  {
+   "name": "PRIMS-F E \u00b7 Burr isot\u00e9rmica",
+   "period_s": 77.18749999998818,
+   "amplitude_bar": 0.20426157680262752,
+   "x_max_m": 2.6808925794856533,
+   "color": "#1baf8f",
+   "established_cycles": 7
+  },
+  {
+   "name": "PRIMS-F H \u00b7 Burr isot\u00e9rmica",
+   "period_s": 79.31249999998795,
+   "amplitude_bar": 0.2137663966188248,
+   "x_max_m": 2.91773444578546,
+   "color": "#1baf8f",
+   "established_cycles": 7
+  },
+  {
+   "name": "PRIMS-F E \u00b7 par\u00e2metros do BBN",
+   "period_s": 77.49999999997067,
+   "amplitude_bar": 0.2074290697499219,
+   "x_max_m": 2.7182370759624304,
+   "color": "#eda200",
+   "established_cycles": 7
+  }
+ ]
+}

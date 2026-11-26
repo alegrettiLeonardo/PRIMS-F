@@ -1,0 +1,6 @@
+t(s)=    125.6387 step=2028 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    127.3887 step=2056 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    128.6387 step=2076 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=    129.8887 step=2096 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=    130.0000 step=2098 dt(s)=  4.876E-02 Newton=5 rejects=0
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/RSI_R/results_RSI_R.dat

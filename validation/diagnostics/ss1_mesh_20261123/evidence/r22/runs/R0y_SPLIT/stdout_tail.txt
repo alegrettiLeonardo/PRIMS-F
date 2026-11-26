@@ -1,0 +1,6 @@
+t(s)=      9.4319 step=97 dt(s)=  1.250E-01 Newton=2 rejects=0
+t(s)=     12.5569 step=122 dt(s)=  1.250E-01 Newton=2 rejects=0
+t(s)=     15.6819 step=147 dt(s)=  1.250E-01 Newton=2 rejects=0
+t(s)=     19.3069 step=176 dt(s)=  1.250E-01 Newton=2 rejects=0
+t(s)=     20.0000 step=182 dt(s)=  6.815E-02 Newton=2 rejects=0
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/R0y_SPLIT/results_R0y_SPLIT.dat

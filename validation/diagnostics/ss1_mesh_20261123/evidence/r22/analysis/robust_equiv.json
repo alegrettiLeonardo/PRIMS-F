@@ -1,0 +1,144 @@
+{
+ "runs": {
+  "A_N51_dt0.0625": {
+   "scheme": "A",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "D8_A_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 11,
+   "established_cycles_at_end": 8,
+   "qualified": true,
+   "basis": "8 established cycles",
+   "dt_mean_s": 0.06234413965087282,
+   "period_s": 71.68749999998909,
+   "p_in_amplitude_bar": 0.26040044517578503,
+   "x_max_m": 3.3155018800694864,
+   "stage_formation_s": 16.499999999997492,
+   "stage_production_s": 36.6874999999944,
+   "stage_penetration_s": 10.24999999999844,
+   "stage_blowdown_s": 8.24999999999875
+  },
+  "RA_N51_dt0.0625": {
+   "scheme": "RA",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "R_A_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 11,
+   "established_cycles_at_end": 8,
+   "qualified": true,
+   "basis": "8 established cycles",
+   "dt_mean_s": 0.062402496099843996,
+   "period_s": 71.6850312499891,
+   "p_in_amplitude_bar": 0.2603841248587192,
+   "x_max_m": 3.315388660817584,
+   "stage_formation_s": 16.4975312499975,
+   "stage_production_s": 36.68749999999441,
+   "stage_penetration_s": 10.249999999998433,
+   "stage_blowdown_s": 8.249999999998746
+  },
+  "E_N51_dt0.0625": {
+   "scheme": "E",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "D8_E_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 10,
+   "established_cycles_at_end": 7,
+   "qualified": true,
+   "basis": "7 established cycles",
+   "dt_mean_s": 0.062412232797628336,
+   "period_s": 77.18749999998822,
+   "p_in_amplitude_bar": 0.20251389409748052,
+   "x_max_m": 2.680849168652362,
+   "stage_formation_s": 16.062499999997538,
+   "stage_production_s": 41.56249999999365,
+   "stage_penetration_s": 10.749999999998376,
+   "stage_blowdown_s": 8.812499999998668
+  },
+  "RE_N51_dt0.0625": {
+   "scheme": "RE",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "run": "R_E_N51",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "complete_cycles": 10,
+   "established_cycles_at_end": 7,
+   "qualified": true,
+   "basis": "7 established cycles",
+   "dt_mean_s": 0.062402496099843996,
+   "period_s": 77.18749999998822,
+   "p_in_amplitude_bar": 0.20251077076505844,
+   "x_max_m": 2.680805814640767,
+   "stage_formation_s": 16.062499999997538,
+   "stage_production_s": 41.56249999999365,
+   "stage_penetration_s": 10.749999999998376,
+   "stage_blowdown_s": 8.812499999998668
+  }
+ },
+ "refinement": {
+  "temporal": {},
+  "spatial": {}
+ },
+ "temporal": {
+  "A": [
+   [
+    0.0625,
+    71.68749999998909
+   ]
+  ],
+  "RA": [
+   [
+    0.0625,
+    71.6850312499891
+   ]
+  ],
+  "E": [
+   [
+    0.0625,
+    77.18749999998822
+   ]
+  ],
+  "RE": [
+   [
+    0.0625,
+    77.18749999998822
+   ]
+  ]
+ },
+ "spatial": {
+  "A": [
+   [
+    51,
+    71.68749999998909
+   ]
+  ],
+  "RA": [
+   [
+    51,
+    71.6850312499891
+   ]
+  ],
+  "E": [
+   [
+    51,
+    77.18749999998822
+   ]
+  ],
+  "RE": [
+   [
+    51,
+    77.18749999998822
+   ]
+  ]
+ }
+}

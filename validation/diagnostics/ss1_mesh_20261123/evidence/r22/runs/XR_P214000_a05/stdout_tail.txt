@@ -1,0 +1,6 @@
+#0  0x790822423e59 in ???
+#1  0x790822424a71 in ???
+#2  0x6017afa2b510 in MAIN__
+#3  0x6017af99158e in main
+Transient did not reach requested final time; status=6000
+Time step exhausted at t(s)=  2.128375E+00 status=6000

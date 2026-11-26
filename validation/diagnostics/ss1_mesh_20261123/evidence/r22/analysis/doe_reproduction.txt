@@ -1,0 +1,4 @@
+A: D8_A_N51 (r22d) == DOE_A_N51 (r21e): 12 output files identical bit for bit (steps.csv without its three CPU/wall-time columns)
+B: D8_B_N51 (r22d) == DOE_B_N51 (r21e): 14 output files identical bit for bit (steps.csv without its three CPU/wall-time columns)
+C: D8_C_N51 (r22d) == DOE_C_N51 (r21e): 12 output files identical bit for bit (steps.csv without its three CPU/wall-time columns)
+D: D8_D_N51 (r22d) == DOE_D_N51 (r21e): 14 output files identical bit for bit (steps.csv without its three CPU/wall-time columns)

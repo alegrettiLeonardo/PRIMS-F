@@ -1,0 +1,6 @@
+t(s)=    257.5843 step=4455 dt(s)=  6.250E-02 Newton=9 rejects=33
+t(s)=    258.4593 step=4469 dt(s)=  6.250E-02 Newton=13 rejects=33
+t(s)=    259.2093 step=4481 dt(s)=  6.250E-02 Newton=12 rejects=33
+t(s)=    259.6780 step=4489 dt(s)=  3.125E-02 Newton=6 rejects=34
+t(s)=    260.0000 step=4498 dt(s)=  5.705E-03 Newton=5 rejects=34
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/S_D_N101/results_S_D_N101.dat

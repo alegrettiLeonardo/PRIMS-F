@@ -1,0 +1,6 @@
+t(s)=    121.5443 step=2168 dt(s)=  5.778E-02 Newton=6 rejects=21
+t(s)=    122.1599 step=2178 dt(s)=  6.250E-02 Newton=6 rejects=21
+t(s)=    122.8474 step=2189 dt(s)=  6.250E-02 Newton=10 rejects=21
+t(s)=    123.2849 step=2196 dt(s)=  6.250E-02 Newton=18 rejects=21
+t(s)=    125.0000 step=2231 dt(s)=  2.612E-03 Newton=3 rejects=21
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/X6204_ROB/results_X6204_ROB.dat

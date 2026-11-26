@@ -1,0 +1,5 @@
+D8_C_N51 cycle 703.29..775.79 stages formation=14.94 production=38.81 penetration=10.25 blowdown=8.50
+  p_base max/min 3.0617/2.7928 bar  amplitude 0.2690  split(bar): gravity=0.2542 friction=0.0002 inertia=0.0133 conv=0.0007 sum_terms=0.2685 dp_cells=0.2580
+  at p_min: alpha_riser_mean 0.2464  at p_max: 0.0002
+  sealed 53.75 s  dM/mdot 53.75 s  p_gas 2.7598->3.0211 bar  Vg 0.06969->0.06965 m3  dM 1.5434e-02 (pV/K 1.5362e-02: dp 1.5475e-02, dV -1.1307e-04)
+  blowdown: alpha_max 0.3322 at s=12.42 m (t-head_out -60.06 s)  Fr_max 1.409 at s=12.42 (alpha 0.127)  riser-mean alpha max 0.2531  jl_out 0.136..0.944  jg_out max 0.321

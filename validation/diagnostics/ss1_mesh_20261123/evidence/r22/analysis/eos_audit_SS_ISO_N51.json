@@ -1,0 +1,79 @@
+{
+ "run": "SS_ISO_N51",
+ "K_gas_m2_s2": 84162.75,
+ "c_gas_m_s": 290.10816948166075,
+ "cells": 102,
+ "max_relative_error_vs_independent_40_digit_recovery": {
+  "p": 1.0215378598318965e-15,
+  "rhog": 8.799684109552996e-16,
+  "rhol": 1.4435225290675621e-16,
+  "alpha": 2.6925572540986944e-16,
+  "rhog_vs_pK": 3.877414651405083e-16
+ },
+ "note": "checkpoint.dat and fields.csv are written with 17 and ~16 significant digits; the comparison is limited by the checkpoint/field time being the same accepted state",
+ "profile_last_field": {
+  "p_inlet_cell_bar": 2.9472251554950817,
+  "p_pipe_end_cell_bar": 3.0119629915213597,
+  "p_riser_base_cell_bar": 3.015290464350102,
+  "p_riser_top_cell_bar": 2.102740438191191,
+  "alpha_pipe_mean": 0.5591052167189005,
+  "alpha_pipe_min_max": [
+   0.5590768462991095,
+   0.5591343975437759
+  ],
+  "alpha_base": 0.03665746135324436,
+  "alpha_top": 0.05185338196087667,
+  "jg_base_m_s": 0.036489004525790014,
+  "jl_base_m_s": 0.5295651411431146,
+  "jg_top_m_s": 0.053590258449226755,
+  "jl_top_m_s": 0.5299727411218086,
+  "mdot_l_kg_s_min_max": [
+   1.1091592104596042,
+   1.1465590424278562
+  ],
+  "mdot_g_kg_s_min_max": [
+   0.0002813352931965111,
+   0.0006674060305076686
+  ],
+  "mdot_l_relative_spread": 0.03298599004177827,
+  "mdot_g_relative_spread": 1.004576398671841,
+  "Mg_pipe_kg": 0.2463508740963976,
+  "Vg_pipe_m3": 0.06957856300942415,
+  "rho_g_pipe_end_kg_m3": 3.5787364261759027,
+  "ug_pipe_end_m_s": 0.11074850006554933,
+  "ul_pipe_end_m_s": 1.2024042245617181,
+  "max_relative_change_between_last_two_fields": {
+   "p_Pa": 0.0,
+   "alpha": 0.0,
+   "ul_m_s": 0.0,
+   "ug_m_s": 0.0
+  },
+  "last_two_field_times_s": [
+   90110.51679062373,
+   100000.0
+  ],
+  "mdot_l_relative_spread_interior": 0.032293651109588026,
+  "mdot_g_relative_spread_interior": 0.523615826858904,
+  "mdot_l_mean_interior_kg_s": 1.1329764061929328,
+  "mdot_g_mean_interior_kg_s": 0.0003824327432839356
+ },
+ "BBN2010_stationary_case2": {
+  "p_base_bar": 3.02,
+  "alpha_pipe": 0.558,
+  "alpha_base": 0.0381,
+  "jg_base_m_s": 0.0373,
+  "jl_base_m_s": 0.526,
+  "alpha_top": 0.0526,
+  "jg_top_m_s": 0.0541,
+  "jl_top_m_s": 0.526
+ },
+ "difference_to_BBN": {
+  "p_base_bar": -0.004709535649897845,
+  "alpha_pipe": 0.0011052167189004036,
+  "alpha_base": -0.0014425386467556423,
+  "alpha_top": -0.000746618039123334,
+  "jg_base_m_s": -0.0008109954742099856,
+  "jg_top_m_s": -0.0005097415507732475,
+  "jl_base_m_s": 0.0035651411431145696
+ }
+}

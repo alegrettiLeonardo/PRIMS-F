@@ -1,0 +1,6 @@
+t(s)=     49.8984 step=447 dt(s)=  1.250E-01 Newton=5 rejects=7
+t(s)=     51.0234 step=456 dt(s)=  1.250E-01 Newton=8 rejects=7
+t(s)=     51.6484 step=461 dt(s)=  1.250E-01 Newton=20 rejects=7
+t(s)=     55.5760 step=496 dt(s)=  4.050E-03 Newton=24 rejects=13
+t(s)=     60.0000 step=550 dt(s)=  2.754E-02 Newton=3 rejects=13
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/X9623_SGR2/results_X9623_SGR2.dat

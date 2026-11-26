@@ -1,0 +1,6 @@
+#0  0x7e6dbd823e59 in ???
+#1  0x7e6dbd824a71 in ???
+#2  0x569d66d427d8 in MAIN__
+#3  0x569d66caa58e in main
+Transient did not reach requested final time; status=9623
+[RESTART] continuing after step 275 at t =   2.8398447965909266E+01 s

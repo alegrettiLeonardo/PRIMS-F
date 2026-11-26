@@ -51,7 +51,12 @@ def main():
              'checkpoint_sha256': sha(os.path.join(rd, 'checkpoint.dat')), 'monitor_sha256': sha(os.path.join(rd, 'monitor.csv'))}
         if lab in r21name:
             o = os.path.join(r21, r21name[lab])
-            cmp = {f: (sha(os.path.join(o, f)) == sha(os.path.join(rd, f))) for f in ('monitor.csv', 'checkpoint.dat', 'front.csv', 'riser_front.csv', 'conservation.csv', 'global_balance.csv', 'steps.csv')}
+            cmp = {f: (sha(os.path.join(o, f)) == sha(os.path.join(rd, f))) for f in ('monitor.csv', 'checkpoint.dat', 'front.csv', 'riser_front.csv', 'conservation.csv', 'global_balance.csv',
+                                                                                   'fields.csv', 'boundary_conditions.csv', 'junction_transmission.csv', 'gas_flux_limiter.csv', 'restart.dat')}
+
+            def steps12(p):   # steps.csv without its three CPU / wall-time columns
+                return hashlib.sha256('\n'.join(','.join(l.split(',')[:12]) for l in open(p).read().split('\n')).encode()).hexdigest()
+            cmp['steps.csv (columns 1-12, without CPU/wall times)'] = steps12(os.path.join(o, 'steps.csv')) == steps12(os.path.join(rd, 'steps.csv'))
             e['reproduces_round21_run'] = {'run': r21name[lab], 'binary': 'prims_f_r21e', 'bitwise_identical': cmp, 'all_identical': all(cmp.values())}
         return e
 

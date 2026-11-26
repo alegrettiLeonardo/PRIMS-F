@@ -1,0 +1,240 @@
+{
+ "name": "BURR_ISOTHERMAL_SS1_BASELINE",
+ "case": "SS1 = case 2 of Table 3, Balino, Burr & Nemoto (2010)",
+ "frozen_utc": "2026-11-26",
+ "toolchain": {
+  "compiler_in_binary": [
+   "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  ],
+  "gfortran_on_path": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "linked_libraries": {
+   "liblapack.so.3": "/usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so.3",
+   "libblas.so.3": "/usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3",
+   "libgfortran.so.5": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0",
+   "libopenblas.so.0": "/usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so"
+  }
+ },
+ "binaries": {
+  "prims_f_r21e": "4aa499368152d8b98d64befa56be911e934c2d86d65497bd5868330fdd4f2c0f",
+  "prims_f_r22d": "4a78dd247847d46e9e473502d60e9e61511f13051c91ead1c9a18272139f268d",
+  "prims_f_r22e": "36a15eb47e05a0b0e0f234efb77145fc237c4c0e043b38c532d3c2d27c272fef",
+  "prims_f_r22f": "e7022b44e14e710800602607ebbf5ade976a167cd7043d075e61bd149ac42f35"
+ },
+ "tolerances_and_parameters_of_the_effective_N51_deck": {
+  "tol_res": "1e-10",
+  "tol": "1.0e-12",
+  "tola": "1.0e-13",
+  "newton_max": "25",
+  "dt_max_s": "0.0625 in the reference runs",
+  "dt_start_s": "0.001",
+  "output_interval_s": "0.1",
+  "checkpoint_interval_s": 20.0
+ },
+ "run_script": "run_baseline.sh NAME RUN_ID WALL_S [extra overrides] (BIN, RUNS, DECKS, BASE in the environment)",
+ "numerics": {
+  "time": "backward Euler (default) or BDF2 with bdf2_admissibility=HISTORY (fallback to backward Euler logged in bdf2_history.csv)",
+  "space": "first-order Roe (default) or MUSCL on regular faces (junction and tracked cells first order)",
+  "fronts": "SUBCELL/ALE pipe front with complete Rankine-Hugoniot; tracked riser gas head (HEAD) with TRACE outlet, NO_LIQUID dissolution, FIXED_POINT start",
+  "storage": "u1_storage='DELTA', junction_seal_ijac_u2='PRESSURE'",
+  "newton": "LAGGED dissipation, ASSEMBLED Jacobian, tol_res=1e-10 (COUPLED/SPLIT only in regressions)",
+  "gas_flux": "gas_flux_positivity='LIMITED', newton_gas_update='EXPONENTIAL', boundary_jacobian_u2='FORWARD'",
+  "restart": "restart_write='LAST' in the reference runs (format 3 with the BDF2 history)"
+ },
+ "boundaries": {
+  "inlet": "prescribed phase mass flows (liquid_resolved = gas_resolved = MASS)",
+  "outlet": "prescribed pressure Ps = 208000 Pa abs"
+ },
+ "geometry_and_fluids": {
+  "D_m": 0.05254,
+  "eps_m": 4.6e-05,
+  "Lp_m": 57.4,
+  "beta_deg": 2.0,
+  "X_m": 6.435,
+  "Z_m": 9.886,
+  "rho_l0_kg_m3": 997.05,
+  "P_l0_Pa": 101325.0,
+  "Cl_m_s": 1498.0,
+  "mu_l_Pa_s": 0.00089,
+  "mu_g_Pa_s": 1.85e-05,
+  "G_m_s2": 9.81,
+  "mdot_l_kg_m2_s": 528.4365,
+  "mdot_g_kg_m2_s": 0.1324434043053912,
+  "closure_pipe": "stratified (1)",
+  "closure_riser": "Bendiksen (2)",
+  "junction": "T1 conservative transmission, LIQUID_BRIDGE seal"
+ },
+ "gas_equation_of_state": {
+  "profile": "BURR_ISOTHERMAL",
+  "gas_eos": "ISOTHERMAL",
+  "Rg_J_kg_K": 287.0,
+  "Tgas_K": 293.25,
+  "dp_drho_m2_s2": 84162.75,
+  "c_isothermal_m_s": 290.10816948166075
+ },
+ "options": [
+  "junction_front='SUBCELL'",
+  "front_momentum_jump='RANKINE_HUGONIOT'",
+  "gas_flux_positivity='LIMITED'",
+  "newton_gas_update='EXPONENTIAL'",
+  "boundary_jacobian_u2='FORWARD'",
+  "junction_seal_ijac_u2='PRESSURE'",
+  "riser_front='HEAD'",
+  "riser_head_outlet='TRACE'",
+  "riser_head_dissolve='NO_LIQUID'",
+  "riser_head_start='FIXED_POINT'",
+  "gas_eos='ISOTHERMAL'"
+ ],
+ "options_file": "BURR_ISOTHERMAL_SS1_BASELINE.overrides",
+ "deck": {
+  "N51": {
+   "deck": "fixtures/BEN_N51_dt0.125.nml",
+   "deck_sha256": "6d68786539f84d75d0a6c7e1afbd12a25abfd3a690c0a42e5cba06515fb05c22",
+   "extra_overrides": "time_dim=800.0 dt_max_s=0.0625 global_balance=.true. restart_write=LAST checkpoint_interval_s=20.0",
+   "initial_state": "fixtures/U_ISO_N51_dp250.txt",
+   "initial_state_sha256": "000dd5f5b38ee6c70d9f945056befc719d3fd6461bad56b8b8af6697927c877d",
+   "initial_state_definition": "discrete steady state of this EOS (backward Euler, dt = 1e4 s, to 1e5 s) + 250 Pa seed, tanh profile of width 2 m at the junction"
+  }
+ },
+ "reference_runs": [
+  {
+   "label": "E",
+   "run": "D8_E_N51",
+   "campaign": "r22",
+   "role": "backward Euler + first-order Roe",
+   "extra_overrides": [],
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "binary_sha256": "4a78dd247847d46e9e473502d60e9e61511f13051c91ead1c9a18272139f268d",
+   "code_sha": "5316047a7c930922234f59b5f0213a57e683efda",
+   "deck_sha256": "ae790ccb4f7186786d4b818acc5ba2d711ad599ca8ca9c5995e1a1c900bbdb9e",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12818,
+   "rejected_steps": 0,
+   "established_cycles_at_end": 7,
+   "cpu_seconds": 1311.987376,
+   "period_s": 77.18749999998822,
+   "p_in_amplitude_bar": 0.20251389409748052,
+   "p_riser_base_amplitude_bar": 0.20425771961293201,
+   "x_max_m": 2.680849168652362,
+   "alpha_max": 0.26009502581951677,
+   "froude_max": 1.2088874877626874,
+   "mass_balance_max_abs_kg": {
+    "liquid": 1.5836576494621113e-10,
+    "gas": 4.243827511629661e-14
+   },
+   "poincare_return_last": 2.8866115028660677e-05,
+   "checkpoint_sha256": "bd20290b0f3b45cf1a4ad2045ef1333fd7462d15db906a9e370391c0e24bcf48",
+   "monitor_sha256": "ef452bbf75da727e77bc3d8c1a93f4a31bf30b68984e74c66c5edc303b5cb4e1"
+  },
+  {
+   "label": "F",
+   "run": "D8_F_N51",
+   "campaign": "r22",
+   "role": "BDF2 (HISTORY) + first-order Roe",
+   "extra_overrides": [
+    "time_scheme='BDF2'",
+    "bdf2_admissibility='HISTORY'"
+   ],
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "binary_sha256": "4a78dd247847d46e9e473502d60e9e61511f13051c91ead1c9a18272139f268d",
+   "code_sha": "5316047a7c930922234f59b5f0213a57e683efda",
+   "deck_sha256": "52012b9aaf960054b9d5bdbc51e1b6b36e3d9b5e9c2a08808ed541e7803c62b1",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12854,
+   "rejected_steps": 16,
+   "established_cycles_at_end": 7,
+   "cpu_seconds": 1274.942759,
+   "period_s": 78.57322397141665,
+   "p_in_amplitude_bar": 0.20690491970322752,
+   "p_riser_base_amplitude_bar": 0.20905802834744117,
+   "x_max_m": 2.7758461774390972,
+   "alpha_max": 0.2693639707479901,
+   "froude_max": 1.2410823114557268,
+   "mass_balance_max_abs_kg": {
+    "liquid": 1.5211298887152225e-10,
+    "gas": 4.8998999302440893e-14
+   },
+   "poincare_return_last": 0.0016093031628774076,
+   "checkpoint_sha256": "56de29f7b06439d88358df56f7113616aa644712ecde697559527b9b790a04f0",
+   "monitor_sha256": "b63cd7ac86de7e3b4cb9ab62763f6cd009b698ed83233f82b4c21a983f4df273"
+  },
+  {
+   "label": "G",
+   "run": "D8_G_N51",
+   "campaign": "r22",
+   "role": "backward Euler + MUSCL (van Leer)",
+   "extra_overrides": [
+    "spatial_reconstruction='MUSCL'",
+    "muscl_limiter='VANLEER'"
+   ],
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "binary_sha256": "4a78dd247847d46e9e473502d60e9e61511f13051c91ead1c9a18272139f268d",
+   "code_sha": "5316047a7c930922234f59b5f0213a57e683efda",
+   "deck_sha256": "71fcf27cfa5936fb464a4e57629612ffba985359a09e2fb802de493bccb354ee",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12869,
+   "rejected_steps": 14,
+   "established_cycles_at_end": 8,
+   "cpu_seconds": 1730.855429,
+   "period_s": 78.00796874998815,
+   "p_in_amplitude_bar": 0.20522020926258183,
+   "p_riser_base_amplitude_bar": 0.208814450985626,
+   "x_max_m": 2.8132259413875955,
+   "alpha_max": 0.2688266240967792,
+   "froude_max": 1.2171732195400085,
+   "mass_balance_max_abs_kg": {
+    "liquid": 1.5018031263025478e-10,
+    "gas": 6.711298183859071e-14
+   },
+   "poincare_return_last": 0.0021460313303514485,
+   "checkpoint_sha256": "0527e51ddbd6daa43acb6446f70d57525caff74eb72a2ae1a962bf0007ebf966",
+   "monitor_sha256": "6987dc7ed1057d825640f1e58e9d93bed6cfef5cca786b0c65e9c5c2fb0c6b3b"
+  },
+  {
+   "label": "H",
+   "run": "D8_H_N51",
+   "campaign": "r22",
+   "role": "BDF2 (HISTORY) + MUSCL (van Leer)",
+   "extra_overrides": [
+    "time_scheme='BDF2'",
+    "bdf2_admissibility='HISTORY'",
+    "spatial_reconstruction='MUSCL'",
+    "muscl_limiter='VANLEER'"
+   ],
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "binary_sha256": "4a78dd247847d46e9e473502d60e9e61511f13051c91ead1c9a18272139f268d",
+   "code_sha": "5316047a7c930922234f59b5f0213a57e683efda",
+   "deck_sha256": "15809b6234067e830ce5a59c02d90d76dfb83177b32aafd343c7b6afe945723e",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12834,
+   "rejected_steps": 7,
+   "established_cycles_at_end": 7,
+   "cpu_seconds": 1771.432855,
+   "period_s": 79.27785714284512,
+   "p_in_amplitude_bar": 0.2105036477742626,
+   "p_riser_base_amplitude_bar": 0.21387301635592135,
+   "x_max_m": 2.9161425365614946,
+   "alpha_max": 0.28400128665291674,
+   "froude_max": 1.2554440973381018,
+   "mass_balance_max_abs_kg": {
+    "liquid": 1.5370460459962487e-10,
+    "gas": 6.142308883738679e-14
+   },
+   "poincare_return_last": 0.0019624994039822083,
+   "checkpoint_sha256": "91866219a9e6170e11d6a2c6d58a857a6de38e261ef2a5ef5c5fa60c4d52bb79",
+   "monitor_sha256": "e7d26c8868735e094a84d68aed990c178d0eb50aad825a693f96ad18ee53a515"
+  }
+ ],
+ "equivalence_with_R21_SS1_BASELINE": "same deck, same prescribed phase mass flows, same liquid EOS and options; only dp/drho of the gas and the initial state (steady state of this EOS) differ"
+}
