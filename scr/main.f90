@@ -78,6 +78,7 @@ program main
   character(len=12) :: newton_linear_scaling
   ! round 24: lumped equipment
   character(len=12) :: separator_model, gas_feed_model
+  character(len=8) :: gas_flux_bound_speed
   real(wp) :: separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, separator_temperature_K
   real(wp) :: feed_pressure_Pa, feed_volume_m3, feed_temperature_K, feed_ref_inlet_Pa, valve_gamma
   integer :: equip_status
@@ -148,7 +149,7 @@ program main
                     inlet_gas_table, separator_pressure_table, newton_linear_scaling, &
                     separator_model, separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, &
                     separator_temperature_K, gas_feed_model, feed_pressure_Pa, feed_volume_m3, feed_temperature_K, &
-                    feed_ref_inlet_Pa, valve_gamma
+                    feed_ref_inlet_Pa, valve_gamma, gas_flux_bound_speed
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -338,6 +339,7 @@ program main
   separator_downstream_Pa = 101325.0_wp; separator_temperature_K = -1.0_wp
   feed_pressure_Pa = 0.0_wp; feed_volume_m3 = 0.0_wp; feed_temperature_K = -1.0_wp; feed_ref_inlet_Pa = -1.0_wp
   valve_gamma = 1.4_wp
+  gas_flux_bound_speed = 'WAVE'
   outlet_reservoir_alpha = -1.0_wp
   gas_residual_scale = 'FLOOR'
   spatial_reconstruction = 'NONE'
@@ -607,6 +609,10 @@ program main
       error stop 'gas_feed_model=VOLUME_VALVE needs feed_volume_m3 > 0'
   endif
   if(.not.(valve_gamma>1.0_wp))error stop 'valve_gamma must be > 1'
+  if(trim(gas_flux_bound_speed)/='WAVE'.and.trim(gas_flux_bound_speed)/='GAS') &
+    error stop 'Unknown gas_flux_bound_speed: use WAVE (default) or GAS'
+  if(trim(gas_flux_bound_speed)=='GAS'.and.gas_flux_positivity(1:7)/='LIMITED') &
+    error stop 'gas_flux_bound_speed=GAS needs gas_flux_positivity=LIMITED or LIMITED_UP'
   if(trim(front_split_start)/='CELL'.and.trim(front_split_start)/='ROBUST') &
     error stop 'Unknown front_split_start: use CELL (default) or ROBUST'
   if(trim(outlet_backflow)/='REFUSE'.and.trim(outlet_backflow)/='RESERVOIR') &
@@ -827,6 +833,7 @@ program main
   cfg%feed_volume_m3 = feed_volume_m3; cfg%feed_temperature_K = feed_temperature_K
   cfg%feed_ref_inlet_Pa = feed_ref_inlet_Pa; cfg%valve_gamma = valve_gamma
   cfg%eq_Rg = Rg; cfg%eq_Tgas = Tgas
+  cfg%gas_flux_bound_speed = gas_flux_bound_speed
   cfg%outlet_reservoir_alpha = outlet_reservoir_alpha
   structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
   cfg%gas_residual_scale = gas_residual_scale
@@ -1069,6 +1076,7 @@ program main
   if(len_trim(inlet_gas_table)>0)write(contract_unit,'(2a)')'inlet_gas_table=',trim(inlet_gas_table)
   if(len_trim(separator_pressure_table)>0)write(contract_unit,'(2a)')'separator_pressure_table=',trim(separator_pressure_table)
   if(trim(newton_linear_scaling)/='NONE')write(contract_unit,'(2a)')'newton_linear_scaling=',trim(newton_linear_scaling)
+  if(trim(gas_flux_bound_speed)/='WAVE')write(contract_unit,'(2a)')'gas_flux_bound_speed=',trim(gas_flux_bound_speed)
   if(trim(separator_model)/='CONSTANT')then
     write(contract_unit,'(2a)')'separator_model=',trim(separator_model)
     write(contract_unit,'(a,5(1x,es24.16))')'separator_V_Vl_tau_pdown_T=',separator_volume_m3,separator_liquid_m3, &

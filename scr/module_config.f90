@@ -241,6 +241,8 @@ module module_config
     ! (restriction from a reservoir at constant feed_pressure_Pa) | VOLUME_VALVE (volume feed_volume_m3 filled at the
     ! constant supply mass flow of the deck, emptied through the restriction). Valve coefficients follow from the
     ! equilibrium of the deck (mean gas mass flow at Ps and at the reference inlet pressure); SI units.
+    ! Round 24 (opt-in): WAVE (default: bound speed max(wave speed, |u_g|)) | GAS (max |u_g| of the two face states)
+    character(len=8) :: gas_flux_bound_speed = 'WAVE'
     character(len=12) :: separator_model = 'CONSTANT'
     real(wp) :: separator_volume_m3 = 0.0_wp, separator_liquid_m3 = 0.0_wp, separator_level_tau_s = 0.0_wp
     real(wp) :: separator_downstream_Pa = 101325.0_wp, separator_temperature_K = -1.0_wp

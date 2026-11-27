@@ -145,6 +145,8 @@ module module_simulate_pipe_riser
   ! 1 probe, 2 limited. gaspos_info = [U2_L, U2_R, Roe gas flux, upwind gas flux, bound, beta] of
   ! the face with the smallest Roe weight psi (nondimensional).
   integer,save,public :: gaspos_mode=0, gaspos_count=0, gaspos_face=0
+  ! round 24 (gas_flux_bound_speed='GAS'): speed of the positivity bound = largest gas velocity of the face states
+  logical,save,public :: bound_gas_speed=.false.
   ! Round 23 (gas_residual_scale='FLUX_FROZEN'): gas scale of the base iterate, norm of the last assembly with it
   real(wp),allocatable,save,public :: gscale_frz(:)
   real(wp),save,public :: norm_frz_last=0
@@ -2605,6 +2607,11 @@ contains
           real(wp)::fpp,beta,bnd,psi
           fpp=max(fl(2),0.0_wp)+min(fs(2),0.0_wp)
           beta=max(sp,abs(vl(6)),abs(vr(6)))
+          ! Round 24 (opt-in gas_flux_bound_speed='GAS'): bound speed = largest GAS velocity of the two states. It
+          ! still contains the upwind flux (|F2(U_L)| <= |u_g,L| U2_L), so positivity is kept, but an active bound
+          ! never transports gas faster than the gas: with the wave speed sp (~ c_l) an evanescent gas tail is
+          ! drained by a factor 1 + sp dt/dx per step (numerical), which the FLUX residual resolves to underflow.
+          if(bound_gas_speed)beta=max(abs(vl(6)),abs(vr(6)))
           psi=1.0_wp;bnd=0.0_wp
           if(fm_(2)>beta*x(2))then
             bnd=beta*x(2);psi=(bnd-fpp)/(fm_(2)-fpp)
@@ -2619,7 +2626,7 @@ contains
           gp_last(1:5)=[psi,fm_(2),fpp,bnd,beta]
           if(psi<1.0_wp)then
             gp_last(6)=merge(1.0_wp,-1.0_wp,fm_(2)>beta*x(2))
-            if(sp>=abs(vl(6)).and.sp>=abs(vr(6)))then
+            if(sp>=abs(vl(6)).and.sp>=abs(vr(6)).and..not.bound_gas_speed)then
               gp_last(7)=0.0_wp
             else if(abs(vl(6))>=abs(vr(6)))then
               gp_last(7)=1.0_wp
@@ -3659,6 +3666,7 @@ contains
     if(trim(this%cfg%gas_flux_positivity)=='PROBE')gaspos_mode=1
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED')gaspos_mode=2
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED_UP')gaspos_mode=3
+    bound_gas_speed=trim(this%cfg%gas_flux_bound_speed)=='GAS'
     gscale_frz_on=trim(this%cfg%gas_residual_scale)=='FLUX_FROZEN'
     if(gaspos_mode>0)then
       open(newunit=unitgaspos,file=trim(this%cfg%out_dir)//'/gas_flux_limiter.csv',status='replace')
