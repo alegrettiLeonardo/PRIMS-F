@@ -234,6 +234,21 @@ module module_config
     character(len=512) :: separator_pressure_table = ''
     ! Round 23 (opt-in): NONE (default) | EQUILIBRATED: diagonal row/column scaling of the Newton linear system
     character(len=12) :: newton_linear_scaling = 'NONE'
+    ! Round 24 (opt-in): lumped equipment at the domain boundaries, coupled implicitly through the boundary fluxes
+    ! (see module_feed_contracts). separator_model: CONSTANT (default, prescribed nPs) | DYNAMIC (rigid vessel,
+    ! isothermal ideal gas, gas valve to separator_downstream_Pa, liquid level control with time constant
+    ! separator_level_tau_s; 0 = ideal level control). gas_feed_model: CONSTANT (default, prescribed mug) | VALVE
+    ! (restriction from a reservoir at constant feed_pressure_Pa) | VOLUME_VALVE (volume feed_volume_m3 filled at the
+    ! constant supply mass flow of the deck, emptied through the restriction). Valve coefficients follow from the
+    ! equilibrium of the deck (mean gas mass flow at Ps and at the reference inlet pressure); SI units.
+    character(len=12) :: separator_model = 'CONSTANT'
+    real(wp) :: separator_volume_m3 = 0.0_wp, separator_liquid_m3 = 0.0_wp, separator_level_tau_s = 0.0_wp
+    real(wp) :: separator_downstream_Pa = 101325.0_wp, separator_temperature_K = -1.0_wp
+    character(len=12) :: gas_feed_model = 'CONSTANT'
+    real(wp) :: feed_pressure_Pa = 0.0_wp, feed_volume_m3 = 0.0_wp, feed_temperature_K = -1.0_wp
+    real(wp) :: feed_ref_inlet_Pa = -1.0_wp, valve_gamma = 1.4_wp
+    ! dimensional data of the deck used by the lumped models (set by main)
+    real(wp) :: eq_Rg = 0.0_wp, eq_Tgas = 0.0_wp, eq_pin_steady = 0.0_wp
     real(wp) :: outlet_reservoir_alpha = -1.0_wp
     ! Round 20 (opt-in): FLOOR (default: gas residual over max(U2_old,1e-7)) | FLUX (over the gas
     ! content and throughput of the cell in the step, no floor)

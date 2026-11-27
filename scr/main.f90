@@ -3,7 +3,8 @@ program main
 
   use mod_kinds,               only: wp, i4
   use module_lapack_small,only:structured_gas_row
-  use module_feed_contracts,only:feed_contract_t,FLOW_UNSET,gas_eos_coefficient,resolve_feed
+  use module_feed_contracts,only:feed_contract_t,FLOW_UNSET,gas_eos_coefficient,resolve_feed,equipment_init,eq_Cs,eq_Cf, &
+    eq_Ts,eq_Tf
   use module_config,           only: sim_config_t
   use module_solver_utils,     only: fluid_dynamics_t
   use module_single_phase,only:configure_pipe_riser_elevation,global_single_phase,initialize_single_phase_hydrostatic
@@ -75,6 +76,11 @@ program main
   character(len=8) :: front_split_start, bdf2_remap_history, gas_flux_jacobian
   character(len=512) :: inlet_gas_table, separator_pressure_table
   character(len=12) :: newton_linear_scaling
+  ! round 24: lumped equipment
+  character(len=12) :: separator_model, gas_feed_model
+  real(wp) :: separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, separator_temperature_K
+  real(wp) :: feed_pressure_Pa, feed_volume_m3, feed_temperature_K, feed_ref_inlet_Pa, valve_gamma
+  integer :: equip_status
   real(wp) :: outlet_reservoir_alpha
   character(len=12) :: gas_residual_scale
   character(len=8) :: spatial_reconstruction, muscl_limiter
@@ -139,7 +145,10 @@ program main
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
                     newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale, spatial_reconstruction, muscl_limiter, &
                     riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
-                    inlet_gas_table, separator_pressure_table, newton_linear_scaling
+                    inlet_gas_table, separator_pressure_table, newton_linear_scaling, &
+                    separator_model, separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, &
+                    separator_temperature_K, gas_feed_model, feed_pressure_Pa, feed_volume_m3, feed_temperature_K, &
+                    feed_ref_inlet_Pa, valve_gamma
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -324,6 +333,11 @@ program main
   inlet_gas_table = ''
   separator_pressure_table = ''
   newton_linear_scaling = 'NONE'
+  separator_model = 'CONSTANT'; gas_feed_model = 'CONSTANT'
+  separator_volume_m3 = 0.0_wp; separator_liquid_m3 = 0.0_wp; separator_level_tau_s = 0.0_wp
+  separator_downstream_Pa = 101325.0_wp; separator_temperature_K = -1.0_wp
+  feed_pressure_Pa = 0.0_wp; feed_volume_m3 = 0.0_wp; feed_temperature_K = -1.0_wp; feed_ref_inlet_Pa = -1.0_wp
+  valve_gamma = 1.4_wp
   outlet_reservoir_alpha = -1.0_wp
   gas_residual_scale = 'FLOOR'
   spatial_reconstruction = 'NONE'
@@ -573,6 +587,26 @@ program main
     error stop 'Unknown gas_flux_jacobian: use PSI (default) or EXACT'
   if(trim(bdf2_remap_history)/='NONE'.and.trim(bdf2_remap_history)/='RESTART') &
     error stop 'Unknown bdf2_remap_history: use NONE (default) or RESTART'
+  ! round 24: lumped equipment (opt-in)
+  if(trim(separator_model)/='CONSTANT'.and.trim(separator_model)/='DYNAMIC') &
+    error stop 'Unknown separator_model: use CONSTANT (default) or DYNAMIC'
+  if(trim(gas_feed_model)/='CONSTANT'.and.trim(gas_feed_model)/='VALVE'.and.trim(gas_feed_model)/='VOLUME_VALVE') &
+    error stop 'Unknown gas_feed_model: use CONSTANT (default), VALVE or VOLUME_VALVE'
+  if(trim(separator_model)=='DYNAMIC')then
+    if(len_trim(separator_pressure_table)>0)error stop 'separator_model=DYNAMIC excludes separator_pressure_table'
+    if(.not.(separator_volume_m3>0.0_wp.and.separator_liquid_m3>=0.0_wp.and.separator_liquid_m3<separator_volume_m3)) &
+      error stop 'separator_model=DYNAMIC needs separator_volume_m3 > separator_liquid_m3 >= 0'
+    if(.not.(separator_level_tau_s>=0.0_wp))error stop 'separator_level_tau_s must be >= 0 (0: ideal level control)'
+    if(.not.(separator_downstream_Pa>0.0_wp.and.separator_downstream_Pa<Ps)) &
+      error stop 'separator_model=DYNAMIC needs 0 < separator_downstream_Pa < Ps (gas leaves the separator)'
+  endif
+  if(trim(gas_feed_model)/='CONSTANT')then
+    if(len_trim(inlet_gas_table)>0)error stop 'gas_feed_model excludes inlet_gas_table'
+    if(.not.(feed_pressure_Pa>Ps))error stop 'gas_feed_model needs feed_pressure_Pa > Ps (upstream of the inlet)'
+    if(trim(gas_feed_model)=='VOLUME_VALVE'.and..not.(feed_volume_m3>0.0_wp)) &
+      error stop 'gas_feed_model=VOLUME_VALVE needs feed_volume_m3 > 0'
+  endif
+  if(.not.(valve_gamma>1.0_wp))error stop 'valve_gamma must be > 1'
   if(trim(front_split_start)/='CELL'.and.trim(front_split_start)/='ROBUST') &
     error stop 'Unknown front_split_start: use CELL (default) or ROBUST'
   if(trim(outlet_backflow)/='REFUSE'.and.trim(outlet_backflow)/='RESERVOIR') &
@@ -786,6 +820,13 @@ program main
   cfg%inlet_gas_table = inlet_gas_table
   cfg%separator_pressure_table = separator_pressure_table
   cfg%newton_linear_scaling = newton_linear_scaling
+  cfg%separator_model = separator_model; cfg%gas_feed_model = gas_feed_model
+  cfg%separator_volume_m3 = separator_volume_m3; cfg%separator_liquid_m3 = separator_liquid_m3
+  cfg%separator_level_tau_s = separator_level_tau_s; cfg%separator_downstream_Pa = separator_downstream_Pa
+  cfg%separator_temperature_K = separator_temperature_K; cfg%feed_pressure_Pa = feed_pressure_Pa
+  cfg%feed_volume_m3 = feed_volume_m3; cfg%feed_temperature_K = feed_temperature_K
+  cfg%feed_ref_inlet_Pa = feed_ref_inlet_Pa; cfg%valve_gamma = valve_gamma
+  cfg%eq_Rg = Rg; cfg%eq_Tgas = Tgas
   cfg%outlet_reservoir_alpha = outlet_reservoir_alpha
   structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
   cfg%gas_residual_scale = gas_residual_scale
@@ -949,6 +990,14 @@ program main
   close(ios)
 
   ! ---------------------------- Simulate ---------------------------------
+  ! round 24: lumped equipment at equilibrium with the deck (valve coefficients from the mean gas mass flow)
+  cfg%eq_pin_steady = initial_pin*omega_P
+  if(feed_ref_inlet_Pa>0.0_wp)cfg%eq_pin_steady = feed_ref_inlet_Pa
+  call equipment_init(cfg,equip_status)
+  if(equip_status/=0)then
+    write(error_unit,'(a,i0)')'Lumped equipment initialization failed, status=',equip_status
+    error stop 4
+  endif
   call sim%init(cfg)
   ! Closure contract: requested (deck) vs effective (dispatched per cell).
   ! Written BEFORE the transient so failed runs carry it; any cell whose
@@ -1020,6 +1069,19 @@ program main
   if(len_trim(inlet_gas_table)>0)write(contract_unit,'(2a)')'inlet_gas_table=',trim(inlet_gas_table)
   if(len_trim(separator_pressure_table)>0)write(contract_unit,'(2a)')'separator_pressure_table=',trim(separator_pressure_table)
   if(trim(newton_linear_scaling)/='NONE')write(contract_unit,'(2a)')'newton_linear_scaling=',trim(newton_linear_scaling)
+  if(trim(separator_model)/='CONSTANT')then
+    write(contract_unit,'(2a)')'separator_model=',trim(separator_model)
+    write(contract_unit,'(a,5(1x,es24.16))')'separator_V_Vl_tau_pdown_T=',separator_volume_m3,separator_liquid_m3, &
+      separator_level_tau_s,separator_downstream_Pa,eq_Ts
+    write(contract_unit,'(a,es24.16)')'separator_gas_valve_CdA_m2=',eq_Cs
+  endif
+  if(trim(gas_feed_model)/='CONSTANT')then
+    write(contract_unit,'(2a)')'gas_feed_model=',trim(gas_feed_model)
+    write(contract_unit,'(a,4(1x,es24.16))')'feed_p_V_T_pinref=',feed_pressure_Pa,feed_volume_m3,eq_Tf,cfg%eq_pin_steady
+    write(contract_unit,'(a,es24.16)')'feed_valve_CdA_m2=',eq_Cf
+  endif
+  if(trim(separator_model)/='CONSTANT'.or.trim(gas_feed_model)/='CONSTANT') &
+    write(contract_unit,'(a,es24.16)')'valve_gamma=',valve_gamma
   if(trim(outlet_backflow)/='REFUSE')write(contract_unit,'(2a,a,es25.16)')'outlet_backflow=',trim(outlet_backflow), &
     ' outlet_reservoir_alpha=',outlet_reservoir_alpha
   if(trim(gas_residual_scale)/='FLOOR')write(contract_unit,'(2a)')'gas_residual_scale=',trim(gas_residual_scale)

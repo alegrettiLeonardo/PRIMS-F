@@ -12,7 +12,11 @@ module module_simulate_pipe_riser
   use module_flow_regime, only: burr15_result_t,burr15_stability,BURR15_NOT_EVALUATED,stratified_stability_margin
   use module_jacobian, only: DFduj
   use module_boundary_conditions, only: outlet_reservoir_count
-  use module_feed_contracts, only: bc_tab_gas_on, bc_tab_ps_on, bc_mug_now, bc_nps_now, separator_np
+  use module_feed_contracts, only: bc_tab_gas_on, bc_tab_ps_on, bc_mug_now, bc_nps_now, separator_np, &
+    sep_dyn_on, feed_dyn_on, feed_kind, sep_p_try, sep_p, sep_Mg, sep_Ml, sep_Mg1, sep_Ml1, feed_M, feed_M1, feed_p, &
+    acc_sep, acc_feed, eq_Cs, eq_Cf, eq_mg_ref, equipment_begin_step, equipment_set_attempt, equipment_snapshot, &
+    equipment_commit, separator_residual, sep_last_iters, sep_solve_total, sep_iter_total, feed_solve_total, &
+    feed_iter_total, EQ_SEP_NOROOT
   use module_roe_solver, only: roe_solver_t,roe_absA_from_A
   use module_time_step, only: time_integrator_t
   use module_solver_utils, only: fluid_dynamics_t
@@ -2968,6 +2972,8 @@ contains
     integer::tk,tkl,tkr
     lo=first_physical_cell(this%cfg);hi=last_physical_cell(this%cfg);n=hi-lo+1
     gaspos_count=0;gaspos_face=0;gaspos_min_psi=1.0_wp;gaspos_info=0.0_wp;gaspos_dflux=0.0_wp
+    ! round 24: lumped equipment use the effective step and the history of THIS residual
+    if(sep_dyn_on.or.feed_dyn_on)call equipment_set_attempt(dt*this%cfg%omega_t,present(bdf_hist))
     R=0;A=0;B=0;C=0;status=0;norm=huge(1.0_wp)
     if(present(failure_index))failure_index=0
     if(present(failure_stage))failure_stage='NONE'
@@ -3213,6 +3219,7 @@ contains
       if(code/=0)then
         call failure(3000+code,i,'BOUNDARY');return
       endif
+      if(sep_dyn_on.or.feed_dyn_on)call equipment_snapshot(q)
       if(q==1)then
         fin=f
       else
@@ -3311,6 +3318,49 @@ contains
     if(.not.ieee_is_finite(norm))call failure(4000,0,'RESIDUAL')
   contains
     subroutine bflux(uc,q_,f_,code_)
+      !! Round 24 (separator_model='DYNAMIC'): the outlet pressure is the root of the gas balance of the separator
+      !! for the outlet face flux of that same pressure (secant iteration on p starting at the accepted pressure;
+      !! deterministic for given uc). The returned flux is the flux of the root; the finite-difference boundary
+      !! Jacobian, which calls this routine, therefore contains d(p_s)/dU. Otherwise: bflux_raw unchanged.
+      real(wp),intent(in)::uc(3)
+      integer,intent(in)::q_
+      real(wp),intent(out)::f_(3)
+      integer,intent(out)::code_
+      real(wp)::pa,pb,pc,ga,gb,sa,sb
+      integer::it_
+      if(.not.(q_==2.and.sep_dyn_on))then
+        call bflux_raw(uc,q_,f_,code_);return
+      endif
+      sep_solve_total=sep_solve_total+1
+      pa=sep_p/this%cfg%omega_P;sep_p_try=pa
+      call bflux_raw(uc,2,f_,code_)
+      if(code_/=0)return
+      call separator_residual(pa,f_,ga,sa,code_)
+      if(code_/=0)return
+      sep_last_iters=1
+      if(abs(ga)<=4*epsilon(1.0_wp)*sa)return
+      pb=pa*(1.0_wp+1e-6_wp)
+      do it_=1,40
+        sep_p_try=pb
+        call bflux_raw(uc,2,f_,code_)
+        if(code_/=0)return
+        call separator_residual(pb,f_,gb,sb,code_)
+        if(code_/=0)return
+        sep_last_iters=it_+1;sep_iter_total=sep_iter_total+1
+        ! converged at round-off of the balance, or the secant step no longer changes p
+        if(abs(gb)<=4*epsilon(1.0_wp)*sb.or.gb==ga)exit
+        pc=pb-gb*(pb-pa)/(gb-ga)
+        if(.not.(pc>0.0_wp))then
+          code_=EQ_SEP_NOROOT;return
+        endif
+        if(abs(pc-pb)<=2*epsilon(1.0_wp)*abs(pb))exit
+        pa=pb;ga=gb;pb=pc
+      enddo
+      if(it_>40)code_=EQ_SEP_NOROOT
+      ! a stalled secant far from the root is a failure, never an accepted flux
+      if(code_==0.and.abs(gb)>64*epsilon(1.0_wp)*sb)code_=EQ_SEP_NOROOT
+    end subroutine
+    subroutine bflux_raw(uc,q_,f_,code_)
       !! boundary flux of the residual. Round 20 (riser_head_outlet='TRACE'): while the gas head is
       !! tracked in the last riser cell the outlet sees the state next to it, the liquid part of the
       !! reconstruction (as every interior face of a tracked cell does), through the single-phase
@@ -3426,6 +3476,12 @@ contains
     logical::restarted
     ! Round 20 (global_balance): independent balance of the accepted step
     integer::unitgb,gb_code
+    ! round 24: lumped equipment, balance of the coupled system (pipe-riser + separator + feed volume) per phase:
+    ! increments of supply / discharge with the recursion of the time scheme (liquid supply, gas supply, liquid
+    ! discharge, gas discharge), their sums, initial inventory, balance and its maximum
+    integer::uniteq
+    logical::equip_on,eq_restored
+    real(wp)::eqb_inc(4),eqb_cum(4),eqb_S0(2),eqb_bal(2),eqb_max(2),eqb_S(2),eqb_x(4)
     ! Round 20: dissolved heads; fixed-point start of the head (roots found, selections without a root)
     integer::diag_head_dissolved,diag_head_roots,diag_head_noroot,unithr
     ! round 22: outlet remap of the riser head
@@ -3538,6 +3594,15 @@ contains
     call cpu_time(wall0);cpu_previous=wall0
     call system_clock(clock_start,clock_rate)
     call mass_inventory(U,mass0);mass_previous=mass0
+    equip_on=sep_dyn_on.or.feed_dyn_on;eq_restored=.false.
+    eqb_inc=0.0_wp;eqb_cum=0.0_wp;eqb_S0=0.0_wp;eqb_bal=0.0_wp;eqb_max=0.0_wp
+    if(equip_on)then
+      open(newunit=uniteq,file=trim(this%cfg%out_dir)//'/equipment.csv',status='replace')
+      write(uniteq,'(a)')'step,time_s,dt_s,p_sep_Pa,Mg_sep_kg,Ml_sep_kg,Vg_sep_m3,mg_riser_to_sep_kg_s,ml_riser_to_sep_kg_s,'// &
+        'mg_sep_valve_kg_s,ml_sep_valve_kg_s,p_feed_Pa,M_feed_kg,mg_feed_to_pipe_kg_s,mg_supply_kg_s,p_inlet_Pa,'// &
+        'system_l_kg,system_g_kg,supply_l_cum_kg,supply_g_cum_kg,discharge_l_cum_kg,discharge_g_cum_kg,'// &
+        'balance_l_kg,balance_g_kg,sep_iterations,exit_remap_l_kg,exit_remap_g_kg'
+    endif
     call cpu_time(cpu_now)
     do k=1,2
       inventory0(k)=sum(U(lo:hi,k)*this%cfg%cell_width(lo:hi))*this%cfg%omega_rho*this%cfg%AREA*this%cfg%Lr
@@ -3714,6 +3779,15 @@ contains
     endif
     if(front_subcell_on)call front_initial()
     if(restarted)call restart_read()
+    if(equip_on.and..not.eq_restored)then
+      ! coupled inventory of the starting state (equipment at the equilibrium of the deck)
+      call mass_inventory(U,mass_current)
+      eqb_S0=mass_current(:,1)+[sep_Ml,sep_Mg+feed_M]
+      ! a BDF2 continuation needs the previous increment of the coupled inventory: the equipment start without
+      ! history, so it is the pipe-riser increment restored from the file (zero at t = 0)
+      eqb_inc=[inc_in(1),inc_in(2),inc_out(1),inc_out(2)]
+      if(restarted)write(*,'(a)')'[RESTART] file without lumped-equipment state: equipment started at equilibrium'
+    endif
     if(muscl_on)call initial_residual_report()
     do while(tcur<T.and.step<maxsteps.and.finstatus==0)
       remaining=T-tcur;dt=min(dt,remaining,this%max_dt)
@@ -3798,6 +3872,7 @@ contains
           finstatus=9700+tab_code;termination_reason='BC_TABLE_RANGE';exit
         endif
       endif
+      if(sep_dyn_on.or.feed_dyn_on)call equipment_begin_step(gam_h)
       do it=1,this%cfg%newton_max
         newton_iterations=newton_iterations+1
         ! A frozen |A| is an inexact Newton matrix. Upgrade to the complete
@@ -4111,6 +4186,34 @@ contains
       endif
       accepted_in=fin(:2);accepted_out=fout(:2);accepted_base=base_mass_flux
       call mass_inventory(U,mass_current)
+      if(equip_on)then
+        ! round 24: accept the equipment state of the residual that accepted the step (+ exit-remap transfer)
+        call equipment_commit(exit_out_corr)
+        ! rates of the step (kg/s): liquid supply, gas supply, liquid discharge, gas discharge
+        eqb_x(1)=accepted_in(1)*massflow_scale
+        eqb_x(2)=accepted_in(2)*massflow_scale
+        if(feed_kind==2)eqb_x(2)=eq_mg_ref
+        if(sep_dyn_on)then
+          eqb_x(3:4)=[acc_sep(8),acc_sep(7)]
+        else
+          eqb_x(3:4)=accepted_out*massflow_scale
+        endif
+        eqb_inc=dte*this%cfg%omega_t*eqb_x+gam_h*eqb_inc
+        ! impulses of the exit remap that leave the system: everything without a dynamic separator; the liquid
+        ! with ideal level control (drained at once); otherwise they stay in the separator inventory
+        if(.not.sep_dyn_on)then
+          eqb_inc(3:4)=eqb_inc(3:4)+exit_out_corr
+        else if(.not.(this%cfg%separator_level_tau_s>0.0_wp))then
+          eqb_inc(3)=eqb_inc(3)+exit_out_corr(1)
+        endif
+        eqb_cum=eqb_cum+eqb_inc
+        eqb_S=mass_current(:,1)+[sep_Ml,sep_Mg+feed_M]
+        eqb_bal=eqb_S-eqb_S0-(eqb_cum(1:2)-eqb_cum(3:4))
+        eqb_max=max(eqb_max,abs(eqb_bal))
+        write(uniteq,'(i0,15(",",es24.16),8(",",es24.16),",",i0,2(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t, &
+          dt*this%cfg%omega_t,sep_p,sep_Mg,sep_Ml,acc_sep(4),acc_sep(5),acc_sep(6),acc_sep(7),acc_sep(8), &
+          feed_p,feed_M,acc_feed(3),eqb_x(2),acc_feed(5),eqb_S,eqb_cum,eqb_bal,sep_last_iters,exit_out_corr
+      endif
       ! Mass increment of the step implied by the scheme: BE  dM = dt Phi;
       ! BDF2  dM^{n+1} = dt_eff Phi^{n+1} + gamma dM^n  (same recursion for every flux).
       inc_in=dte*this%cfg%omega_t*massflow_scale*accepted_in+gam_h*inc_in
@@ -4230,6 +4333,7 @@ contains
     close(unitmon);close(unitfield);close(unittrials);close(unitsteps);close(unitmass)
     if(this%cfg%momentum_ledger)close(unitmom)
     if(this%cfg%global_balance)close(unitgb)
+    if(equip_on)close(uniteq)
     if(trim(this%cfg%riser_head_start)=='FIXED_POINT')close(unithr)
     if(head_exit_on)close(unithx)
     if(bdf2_on)close(unitbdf)
@@ -4278,6 +4382,18 @@ contains
       write(unitstat,'(a,i0)') 'bdf2_dissipation_fallbacks=',bdf2_dissipation_fallbacks
       write(unitstat,'(a,i0)') 'bdf2_positivity_restarts=',bdf2_positivity_restarts
       write(unitstat,'(a,i0)') 'bdf2_failure_restarts=',bdf2_failure_restarts
+    endif
+    if(equip_on)then
+      ! round 24: lumped equipment
+      write(unitstat,'(a,a,1x,a)') 'equipment=',trim(this%cfg%separator_model),trim(this%cfg%gas_feed_model)
+      write(unitstat,'(a,2(es24.16,1x))') 'equipment_valve_CdA_sep_feed_m2=',eq_Cs,eq_Cf
+      write(unitstat,'(a,es24.16)') 'equipment_balance_max_abs_liquid_kg=',eqb_max(1)
+      write(unitstat,'(a,es24.16)') 'equipment_balance_max_abs_gas_kg=',eqb_max(2)
+      write(unitstat,'(a,2(es24.16,1x))') 'equipment_balance_final_kg=',eqb_bal
+      write(unitstat,'(a,2(i0,1x))') 'separator_solves_iterations=',sep_solve_total,sep_iter_total
+      write(unitstat,'(a,2(i0,1x))') 'feed_solves_iterations=',feed_solve_total,feed_iter_total
+      write(unitstat,'(a,4(es24.16,1x))') 'separator_final_p_Mg_Ml=',sep_p,sep_Mg,sep_Ml
+      write(unitstat,'(a,2(es24.16,1x))') 'feed_final_p_M=',feed_p,feed_M
     endif
     ! Round 19: diagnostics of the experimental options, written for every time integrator (they
     ! were inside the BDF2 block in rounds 17/18). Only lines of options that are switched on.
@@ -5288,6 +5404,9 @@ contains
         write(un)bdf_reason,bdf2_steps,bdf2_be_steps,bdf2_event_restarts,bdf2_dissipation_fallbacks, &
           bdf2_positivity_restarts,bdf2_failure_restarts
       endif
+      ! round 24 (lumped equipment only): states n, n-1, accepted pressures, coupled-balance accumulators, coefficients
+      if(equip_on)write(un)'EQUIPv01',sep_Mg,sep_Ml,sep_Mg1,sep_Ml1,sep_p,feed_M,feed_M1,feed_p,eqb_inc,eqb_cum, &
+        eqb_S0,eqb_max,eq_Cs,eq_Cf
       close(un)
       hfile=file_hash(trim(fn),-1)
       open(newunit=un,file=trim(fn),access='stream',form='unformatted',status='old',position='append')
@@ -5441,6 +5560,23 @@ contains
         read(un,iostat=ios)bdf_reason,bdf2_steps,bdf2_be_steps,bdf2_event_restarts,bdf2_dissipation_fallbacks, &
           bdf2_positivity_restarts,bdf2_failure_restarts
         if(ios/=0)error stop 'restart_file: truncated BDF2 counters'
+      endif
+      if(equip_on)then
+        ! round 24: equipment block present when more than the 16-byte tail remains
+        block
+          integer::pos_
+          character(len=8)::tag_
+          real(wp)::cs_,cf_
+          inquire(unit=un,pos=pos_);inquire(file=trim(this%cfg%restart_file),size=sz)
+          if(sz-pos_+1>16)then
+            read(un,iostat=ios)tag_,sep_Mg,sep_Ml,sep_Mg1,sep_Ml1,sep_p,feed_M,feed_M1,feed_p,eqb_inc,eqb_cum, &
+              eqb_S0,eqb_max,cs_,cf_
+            if(ios/=0.or.tag_/='EQUIPv01')error stop 'restart_file: truncated lumped-equipment state'
+            if(cs_/=eq_Cs.or.cf_/=eq_Cf)error stop 'restart_file: lumped-equipment parameters differ from this run'
+            eq_restored=.true.;sep_p_try=sep_p/this%cfg%omega_P
+            acc_sep(1:3)=[sep_p,sep_Mg,sep_Ml];acc_feed(1:2)=[feed_p,feed_M]
+          endif
+        end block
       endif
       read(un,iostat=ios)h0,tail
       if(ios/=0.or.tail/='ENDPRIMS')error stop 'restart_file: truncated (end marker missing)'
