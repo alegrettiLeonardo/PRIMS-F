@@ -249,6 +249,16 @@ module module_config
     character(len=12) :: gas_feed_model = 'CONSTANT'
     real(wp) :: feed_pressure_Pa = 0.0_wp, feed_volume_m3 = 0.0_wp, feed_temperature_K = -1.0_wp
     real(wp) :: feed_ref_inlet_Pa = -1.0_wp, valve_gamma = 1.4_wp
+    ! Round 25 (opt-in, separator_model='CRANFIELD'): top separator S104 (vertical cylinder with semi-ellipsoidal ends,
+    ! Montgomery 2002 p. 53) with PID level control of the liquid valve V126, gas line S104 -> S101 and the three-phase
+    ! separator S101 (gas inventory, PI pressure control of the vent valve to separator_downstream_Pa). Geometry defaults
+    ! = Montgomery 2002; every control/valve/volume parameter has no default (unset = -1 or -huge: refused by main).
+    real(wp) :: cran_s104_diameter_m = 0.5_wp, cran_s104_height_m = 0.5_wp, cran_s104_head_m = 0.0762_wp
+    real(wp) :: cran_level_zero_m = -1.0_wp, cran_level_span_m = 0.5_wp, cran_level_sp = -1.0_wp
+    real(wp) :: cran_lc_kp = -1.0_wp, cran_lc_ti_s = 0.0_wp, cran_lc_td_s = 0.0_wp, cran_lc_tf_s = 0.0_wp
+    real(wp) :: cran_lc_tt_s = 0.0_wp, cran_lv_tau_s = 0.0_wp, cran_lv_open_eq = -1.0_wp, cran_ret_dz_m = -huge(1.0_wp)
+    real(wp) :: cran_gasline_dp_Pa = -1.0_wp, cran_s101_gas_m3 = -1.0_wp, cran_pc_kc_perbar = -1.0_wp
+    real(wp) :: cran_pc_ti_s = 0.0_wp, cran_pc_tt_s = 0.0_wp, cran_pc_tau_s = 0.0_wp, cran_pc_open_eq = -1.0_wp
     ! dimensional data of the deck used by the lumped models (set by main)
     real(wp) :: eq_Rg = 0.0_wp, eq_Tgas = 0.0_wp, eq_pin_steady = 0.0_wp
     real(wp) :: outlet_reservoir_alpha = -1.0_wp

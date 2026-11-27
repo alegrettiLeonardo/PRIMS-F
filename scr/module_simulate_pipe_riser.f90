@@ -16,7 +16,7 @@ module module_simulate_pipe_riser
     sep_dyn_on, feed_dyn_on, feed_kind, sep_p_try, sep_p, sep_Mg, sep_Ml, sep_Mg1, sep_Ml1, feed_M, feed_M1, feed_p, &
     acc_sep, acc_feed, eq_Cs, eq_Cf, eq_mg_ref, equipment_begin_step, equipment_set_attempt, equipment_snapshot, &
     equipment_commit, separator_residual, sep_last_iters, sep_solve_total, sep_iter_total, feed_solve_total, &
-    feed_iter_total, EQ_SEP_NOROOT
+    feed_iter_total, EQ_SEP_NOROOT, cran_on, cran_x, cran_x1, cran_coef, cran_acc
   use module_roe_solver, only: roe_solver_t,roe_absA_from_A
   use module_time_step, only: time_integrator_t
   use module_solver_utils, only: fluid_dynamics_t
@@ -3486,7 +3486,7 @@ contains
     ! round 24: lumped equipment, balance of the coupled system (pipe-riser + separator + feed volume) per phase:
     ! increments of supply / discharge with the recursion of the time scheme (liquid supply, gas supply, liquid
     ! discharge, gas discharge), their sums, initial inventory, balance and its maximum
-    integer::uniteq
+    integer::uniteq,unitcr
     logical::equip_on,eq_restored
     real(wp)::eqb_inc(4),eqb_cum(4),eqb_S0(2),eqb_bal(2),eqb_max(2),eqb_S(2),eqb_x(4)
     ! Round 20: dissolved heads; fixed-point start of the head (roots found, selections without a root)
@@ -3609,6 +3609,13 @@ contains
         'mg_sep_valve_kg_s,ml_sep_valve_kg_s,p_feed_Pa,M_feed_kg,mg_feed_to_pipe_kg_s,mg_supply_kg_s,p_inlet_Pa,'// &
         'system_l_kg,system_g_kg,supply_l_cum_kg,supply_g_cum_kg,discharge_l_cum_kg,discharge_g_cum_kg,'// &
         'balance_l_kg,balance_g_kg,sep_iterations,exit_remap_l_kg,exit_remap_g_kg'
+      if(cran_on)then
+        ! round 25: states of S104/S101 and of the controllers of the accepted residual (before the exit-remap transfer)
+        open(newunit=unitcr,file=trim(this%cfg%out_dir)//'/cranfield.csv',status='replace')
+        write(unitcr,'(a)')'step,time_s,p_S104_Pa,p_S101_Pa,z_S104_m,level_error,Ml_S104_kg,Mg_S104_kg,Mg_S101_kg,'// &
+          'Vg_S104_m3,mg_riser_kg_s,ml_riser_kg_s,ml_V126_kg_s,mg_line_kg_s,mg_vent_kg_s,vL,uL,yL,xI_L,ef_L,vP,uP,yP,'// &
+          'xI_P,dp_V126_Pa,inner_iterations'
+      endif
     endif
     call cpu_time(cpu_now)
     do k=1,2
@@ -4211,7 +4218,7 @@ contains
         ! with ideal level control (drained at once); otherwise they stay in the separator inventory
         if(.not.sep_dyn_on)then
           eqb_inc(3:4)=eqb_inc(3:4)+exit_out_corr
-        else if(.not.(this%cfg%separator_level_tau_s>0.0_wp))then
+        else if(.not.(this%cfg%separator_level_tau_s>0.0_wp.or.cran_on))then
           eqb_inc(3)=eqb_inc(3)+exit_out_corr(1)
         endif
         eqb_cum=eqb_cum+eqb_inc
@@ -4221,6 +4228,7 @@ contains
         write(uniteq,'(i0,15(",",es24.16),8(",",es24.16),",",i0,2(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t, &
           dt*this%cfg%omega_t,sep_p,sep_Mg,sep_Ml,acc_sep(4),acc_sep(5),acc_sep(6),acc_sep(7),acc_sep(8), &
           feed_p,feed_M,acc_feed(3),eqb_x(2),acc_feed(5),eqb_S,eqb_cum,eqb_bal,sep_last_iters,exit_out_corr
+        if(cran_on)write(unitcr,'(i0,25(",",es24.16))')step+1,(tcur+dt)*this%cfg%omega_t,cran_acc(1:23),cran_acc(24)
       endif
       ! Mass increment of the step implied by the scheme: BE  dM = dt Phi;
       ! BDF2  dM^{n+1} = dt_eff Phi^{n+1} + gamma dM^n  (same recursion for every flux).
@@ -4342,6 +4350,7 @@ contains
     if(this%cfg%momentum_ledger)close(unitmom)
     if(this%cfg%global_balance)close(unitgb)
     if(equip_on)close(uniteq)
+    if(equip_on.and.cran_on)close(unitcr)
     if(trim(this%cfg%riser_head_start)=='FIXED_POINT')close(unithr)
     if(head_exit_on)close(unithx)
     if(bdf2_on)close(unitbdf)
@@ -4401,6 +4410,7 @@ contains
       write(unitstat,'(a,2(i0,1x))') 'separator_solves_iterations=',sep_solve_total,sep_iter_total
       write(unitstat,'(a,2(i0,1x))') 'feed_solves_iterations=',feed_solve_total,feed_iter_total
       write(unitstat,'(a,4(es24.16,1x))') 'separator_final_p_Mg_Ml=',sep_p,sep_Mg,sep_Ml
+      if(cran_on)write(unitstat,'(a,9(es24.16,1x))') 'cranfield_final_Mg4_Ml4_Mg1_xI_ef_yL_xP_yP_p1=',cran_x
       write(unitstat,'(a,2(es24.16,1x))') 'feed_final_p_M=',feed_p,feed_M
     endif
     ! Round 19: diagnostics of the experimental options, written for every time integrator (they
@@ -5415,6 +5425,8 @@ contains
       ! round 24 (lumped equipment only): states n, n-1, accepted pressures, coupled-balance accumulators, coefficients
       if(equip_on)write(un)'EQUIPv01',sep_Mg,sep_Ml,sep_Mg1,sep_Ml1,sep_p,feed_M,feed_M1,feed_p,eqb_inc,eqb_cum, &
         eqb_S0,eqb_max,eq_Cs,eq_Cf
+      ! round 25 (separator_model='CRANFIELD' only): S104/S101 and controller states n, n-1 and coefficients
+      if(equip_on.and.cran_on)write(un)'CRANv001',cran_x,cran_x1,cran_coef
       close(un)
       hfile=file_hash(trim(fn),-1)
       open(newunit=un,file=trim(fn),access='stream',form='unformatted',status='old',position='append')
@@ -5583,6 +5595,15 @@ contains
             if(cs_/=eq_Cs.or.cf_/=eq_Cf)error stop 'restart_file: lumped-equipment parameters differ from this run'
             eq_restored=.true.;sep_p_try=sep_p/this%cfg%omega_P
             acc_sep(1:3)=[sep_p,sep_Mg,sep_Ml];acc_feed(1:2)=[feed_p,feed_M]
+            if(cran_on)then
+              block
+                real(wp)::cx_(size(cran_x)),cx1_(size(cran_x)),cc_(size(cran_coef))
+                read(un,iostat=ios)tag_,cx_,cx1_,cc_
+                if(ios/=0.or.tag_/='CRANv001')error stop 'restart_file: S104/S101 state missing (file of another separator model)'
+                if(any(cc_/=cran_coef))error stop 'restart_file: S104/S101 parameters differ from this run'
+                cran_x=cx_;cran_x1=cx1_
+              end block
+            endif
           endif
         end block
       endif

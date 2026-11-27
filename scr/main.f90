@@ -4,7 +4,7 @@ program main
   use mod_kinds,               only: wp, i4
   use module_lapack_small,only:structured_gas_row
   use module_feed_contracts,only:feed_contract_t,FLOW_UNSET,gas_eos_coefficient,resolve_feed,equipment_init,eq_Cs,eq_Cf, &
-    eq_Ts,eq_Tf
+    eq_Ts,eq_Tf,cran_coef
   use module_config,           only: sim_config_t
   use module_solver_utils,     only: fluid_dynamics_t
   use module_single_phase,only:configure_pipe_riser_elevation,global_single_phase,initialize_single_phase_hydrostatic
@@ -81,6 +81,10 @@ program main
   character(len=8) :: gas_flux_bound_speed
   real(wp) :: separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, separator_temperature_K
   real(wp) :: feed_pressure_Pa, feed_volume_m3, feed_temperature_K, feed_ref_inlet_Pa, valve_gamma
+  real(wp) :: cran_s104_diameter_m, cran_s104_height_m, cran_s104_head_m, cran_level_zero_m, cran_level_span_m
+  real(wp) :: cran_level_sp, cran_lc_kp, cran_lc_ti_s, cran_lc_td_s, cran_lc_tf_s, cran_lc_tt_s, cran_lv_tau_s
+  real(wp) :: cran_lv_open_eq, cran_ret_dz_m, cran_gasline_dp_Pa, cran_s101_gas_m3, cran_pc_kc_perbar, cran_pc_ti_s
+  real(wp) :: cran_pc_tt_s, cran_pc_tau_s, cran_pc_open_eq
   integer :: equip_status
   real(wp) :: outlet_reservoir_alpha
   character(len=12) :: gas_residual_scale
@@ -149,7 +153,11 @@ program main
                     inlet_gas_table, separator_pressure_table, newton_linear_scaling, &
                     separator_model, separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, &
                     separator_temperature_K, gas_feed_model, feed_pressure_Pa, feed_volume_m3, feed_temperature_K, &
-                    feed_ref_inlet_Pa, valve_gamma, gas_flux_bound_speed
+                    feed_ref_inlet_Pa, valve_gamma, gas_flux_bound_speed, &
+                    cran_s104_diameter_m, cran_s104_height_m, cran_s104_head_m, cran_level_zero_m, cran_level_span_m, &
+                    cran_level_sp, cran_lc_kp, cran_lc_ti_s, cran_lc_td_s, cran_lc_tf_s, cran_lc_tt_s, cran_lv_tau_s, &
+                    cran_lv_open_eq, cran_ret_dz_m, cran_gasline_dp_Pa, cran_s101_gas_m3, cran_pc_kc_perbar, cran_pc_ti_s, &
+                    cran_pc_tt_s, cran_pc_tau_s, cran_pc_open_eq
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -340,6 +348,12 @@ program main
   feed_pressure_Pa = 0.0_wp; feed_volume_m3 = 0.0_wp; feed_temperature_K = -1.0_wp; feed_ref_inlet_Pa = -1.0_wp
   valve_gamma = 1.4_wp
   gas_flux_bound_speed = 'WAVE'
+  cran_s104_diameter_m = 0.5_wp; cran_s104_height_m = 0.5_wp; cran_s104_head_m = 0.0762_wp
+  cran_level_zero_m = -1.0_wp; cran_level_span_m = 0.5_wp; cran_level_sp = -1.0_wp
+  cran_lc_kp = -1.0_wp; cran_lc_ti_s = 0.0_wp; cran_lc_td_s = 0.0_wp; cran_lc_tf_s = 0.0_wp; cran_lc_tt_s = 0.0_wp
+  cran_lv_tau_s = 0.0_wp; cran_lv_open_eq = -1.0_wp; cran_ret_dz_m = -huge(1.0_wp); cran_gasline_dp_Pa = -1.0_wp
+  cran_s101_gas_m3 = -1.0_wp; cran_pc_kc_perbar = -1.0_wp; cran_pc_ti_s = 0.0_wp; cran_pc_tt_s = 0.0_wp
+  cran_pc_tau_s = 0.0_wp; cran_pc_open_eq = -1.0_wp
   outlet_reservoir_alpha = -1.0_wp
   gas_residual_scale = 'FLOOR'
   spatial_reconstruction = 'NONE'
@@ -590,8 +604,27 @@ program main
   if(trim(bdf2_remap_history)/='NONE'.and.trim(bdf2_remap_history)/='RESTART') &
     error stop 'Unknown bdf2_remap_history: use NONE (default) or RESTART'
   ! round 24: lumped equipment (opt-in)
-  if(trim(separator_model)/='CONSTANT'.and.trim(separator_model)/='DYNAMIC') &
-    error stop 'Unknown separator_model: use CONSTANT (default) or DYNAMIC'
+  if(trim(separator_model)/='CONSTANT'.and.trim(separator_model)/='DYNAMIC'.and.trim(separator_model)/='CRANFIELD') &
+    error stop 'Unknown separator_model: use CONSTANT (default), DYNAMIC or CRANFIELD'
+  if(trim(separator_model)=='CRANFIELD')then
+    ! round 25: S104 + S101 with level and pressure control. Every unknown parameter must be given explicitly.
+    if(len_trim(separator_pressure_table)>0)error stop 'separator_model=CRANFIELD excludes separator_pressure_table'
+    if(.not.(min(cran_s104_diameter_m,cran_s104_height_m,cran_s104_head_m,cran_level_span_m)>0.0_wp)) &
+      error stop 'CRANFIELD: S104 diameter, height, head height and level span must be > 0'
+    if(.not.(cran_level_sp>0.0_wp.and.cran_level_sp<1.0_wp))error stop 'CRANFIELD: cran_level_sp (fraction of span) in (0,1)'
+    if(.not.(cran_lc_kp>0.0_wp))error stop 'CRANFIELD: cran_lc_kp > 0 required (valve fraction per span fraction)'
+    if(.not.(min(cran_lc_ti_s,cran_lc_td_s,cran_lc_tf_s,cran_lc_tt_s,cran_lv_tau_s,cran_pc_ti_s,cran_pc_tt_s, &
+      cran_pc_tau_s)>=0.0_wp))error stop 'CRANFIELD: controller and actuator times must be >= 0'
+    if(cran_lc_td_s>0.0_wp.and..not.(cran_lc_tf_s>0.0_wp))error stop 'CRANFIELD: derivative action needs cran_lc_tf_s > 0'
+    if(.not.(cran_lv_open_eq>0.0_wp.and.cran_lv_open_eq<1.0_wp))error stop 'CRANFIELD: cran_lv_open_eq in (0,1) required'
+    if(.not.(cran_pc_open_eq>0.0_wp.and.cran_pc_open_eq<1.0_wp))error stop 'CRANFIELD: cran_pc_open_eq in (0,1) required'
+    if(.not.(cran_ret_dz_m>-1.0e6_wp))error stop 'CRANFIELD: cran_ret_dz_m (S104 bottom above S101 inlet, m) required'
+    if(.not.(cran_gasline_dp_Pa>0.0_wp))error stop 'CRANFIELD: cran_gasline_dp_Pa > 0 required'
+    if(.not.(cran_s101_gas_m3>0.0_wp))error stop 'CRANFIELD: cran_s101_gas_m3 > 0 required'
+    if(.not.(cran_pc_kc_perbar>0.0_wp))error stop 'CRANFIELD: cran_pc_kc_perbar > 0 required'
+    if(.not.(separator_downstream_Pa>0.0_wp.and.separator_downstream_Pa<Ps-cran_gasline_dp_Pa)) &
+      error stop 'CRANFIELD needs 0 < separator_downstream_Pa < Ps - cran_gasline_dp_Pa'
+  endif
   if(trim(gas_feed_model)/='CONSTANT'.and.trim(gas_feed_model)/='VALVE'.and.trim(gas_feed_model)/='VOLUME_VALVE') &
     error stop 'Unknown gas_feed_model: use CONSTANT (default), VALVE or VOLUME_VALVE'
   if(trim(separator_model)=='DYNAMIC')then
@@ -832,6 +865,14 @@ program main
   cfg%separator_temperature_K = separator_temperature_K; cfg%feed_pressure_Pa = feed_pressure_Pa
   cfg%feed_volume_m3 = feed_volume_m3; cfg%feed_temperature_K = feed_temperature_K
   cfg%feed_ref_inlet_Pa = feed_ref_inlet_Pa; cfg%valve_gamma = valve_gamma
+  cfg%cran_s104_diameter_m = cran_s104_diameter_m; cfg%cran_s104_height_m = cran_s104_height_m
+  cfg%cran_s104_head_m = cran_s104_head_m; cfg%cran_level_zero_m = cran_level_zero_m
+  cfg%cran_level_span_m = cran_level_span_m; cfg%cran_level_sp = cran_level_sp; cfg%cran_lc_kp = cran_lc_kp
+  cfg%cran_lc_ti_s = cran_lc_ti_s; cfg%cran_lc_td_s = cran_lc_td_s; cfg%cran_lc_tf_s = cran_lc_tf_s
+  cfg%cran_lc_tt_s = cran_lc_tt_s; cfg%cran_lv_tau_s = cran_lv_tau_s; cfg%cran_lv_open_eq = cran_lv_open_eq
+  cfg%cran_ret_dz_m = cran_ret_dz_m; cfg%cran_gasline_dp_Pa = cran_gasline_dp_Pa; cfg%cran_s101_gas_m3 = cran_s101_gas_m3
+  cfg%cran_pc_kc_perbar = cran_pc_kc_perbar; cfg%cran_pc_ti_s = cran_pc_ti_s; cfg%cran_pc_tt_s = cran_pc_tt_s
+  cfg%cran_pc_tau_s = cran_pc_tau_s; cfg%cran_pc_open_eq = cran_pc_open_eq
   cfg%eq_Rg = Rg; cfg%eq_Tgas = Tgas
   cfg%gas_flux_bound_speed = gas_flux_bound_speed
   cfg%outlet_reservoir_alpha = outlet_reservoir_alpha
@@ -1082,6 +1123,17 @@ program main
     write(contract_unit,'(a,5(1x,es24.16))')'separator_V_Vl_tau_pdown_T=',separator_volume_m3,separator_liquid_m3, &
       separator_level_tau_s,separator_downstream_Pa,eq_Ts
     write(contract_unit,'(a,es24.16)')'separator_gas_valve_CdA_m2=',eq_Cs
+    if(trim(separator_model)=='CRANFIELD')then
+      write(contract_unit,'(a,6(1x,es24.16))')'cranfield_s104_D_H_head_zero_span_sp=',cran_s104_diameter_m, &
+        cran_s104_height_m,cran_s104_head_m,cran_level_zero_m,cran_level_span_m,cran_level_sp
+      write(contract_unit,'(a,7(1x,es24.16))')'cranfield_lc_kp_ti_td_tf_tt_tau_open=',cran_lc_kp,cran_lc_ti_s,cran_lc_td_s, &
+        cran_lc_tf_s,cran_lc_tt_s,cran_lv_tau_s,cran_lv_open_eq
+      write(contract_unit,'(a,3(1x,es24.16))')'cranfield_retdz_gaslinedp_s101gas=',cran_ret_dz_m,cran_gasline_dp_Pa, &
+        cran_s101_gas_m3
+      write(contract_unit,'(a,5(1x,es24.16))')'cranfield_pc_kc_ti_tt_tau_open=',cran_pc_kc_perbar,cran_pc_ti_s, &
+        cran_pc_tt_s,cran_pc_tau_s,cran_pc_open_eq
+      write(contract_unit,'(a,6(1x,es24.16))')'cranfield_Kv_Cg_Cvent_psp_Vs_zero=',cran_coef
+    endif
   endif
   if(trim(gas_feed_model)/='CONSTANT')then
     write(contract_unit,'(2a)')'gas_feed_model=',trim(gas_feed_model)
