@@ -1,0 +1,40 @@
+t(s)=     49.8784 step=830 dt(s)=  6.250E-02 Newton=4 rejects=5
+t(s)=     51.0659 step=849 dt(s)=  6.250E-02 Newton=5 rejects=5
+t(s)=     55.9409 step=927 dt(s)=  6.250E-02 Newton=4 rejects=5
+
+Program received signal SIGFPE: Floating-point exception - erroneous arithmetic operation.
+
+Backtrace for this error:
+#0  0x7a9b4f023e59 in ???
+#1  0x7a9b4f022e75 in ???
+#2  0x7a9b4ec4532f in ???
+#3  0x5a1b92a04959 in __module_jacobian_MOD_dfduj
+	at scr/module_jacobian.f90:53
+#4  0x5a1b92a3b887 in __module_simulate_pipe_riser_MOD_point_state
+	at scr/module_simulate_pipe_riser.f90:845
+#5  0x5a1b92a34982 in t1_eig
+	at scr/module_simulate_pipe_riser.f90:2381
+#6  0x5a1b92a35daf in t1s_fieldz
+	at scr/module_simulate_pipe_riser.f90:2273
+#7  0x5a1b92a36357 in t1s_curvez
+	at scr/module_simulate_pipe_riser.f90:2335
+#8  0x5a1b92a371d3 in t1s_res
+	at scr/module_simulate_pipe_riser.f90:2027
+#9  0x5a1b92a37855 in t1s_solve2
+	at scr/module_simulate_pipe_riser.f90:1981
+#10  0x5a1b92a3849d in t1s_liquid_left
+	at scr/module_simulate_pipe_riser.f90:1627
+#11  0x5a1b92a3c559 in t1s_face
+	at scr/module_simulate_pipe_riser.f90:1329
+#12  0x5a1b92a3c559 in basic
+	at scr/module_simulate_pipe_riser.f90:2519
+#13  0x5a1b92a426fe in __module_simulate_pipe_riser_MOD_face_pair
+	at scr/module_simulate_pipe_riser.f90:972
+#14  0x5a1b92a6421e in __module_simulate_pipe_riser_MOD_assemble
+	at scr/module_simulate_pipe_riser.f90:3074
+#15  0x5a1b92a54fa6 in __module_simulate_pipe_riser_MOD_simulate
+	at scr/module_simulate_pipe_riser.f90:3980
+#16  0x5a1b92a96e20 in MAIN__
+	at scr/main.f90:1315
+#17  0x5a1b92a97293 in main
+	at scr/main.f90:4

@@ -1,0 +1,40 @@
+   88         5.291E+00   6.638E+01  6.071E-02  2.397E+00  5.300E-01  6.502E-02  9.971E+02  2.037E+00
+   89         5.310E+00   6.663E+01  6.134E-02  2.375E+00  5.300E-01  6.561E-02  9.971E+02  2.019E+00
+   90         5.330E+00   6.687E+01  6.198E-02  2.353E+00  5.300E-01  6.622E-02  9.971E+02  2.000E+00
+   91         5.350E+00   6.712E+01  6.263E-02  2.331E+00  5.300E-01  6.683E-02  9.971E+02  1.982E+00
+   92         5.369E+00   6.736E+01  6.329E-02  2.310E+00  5.300E-01  6.746E-02  9.971E+02  1.963E+00
+   93         5.389E+00   6.761E+01  6.395E-02  2.288E+00  5.300E-01  6.810E-02  9.971E+02  1.945E+00
+   94         5.408E+00   6.786E+01  6.463E-02  2.266E+00  5.300E-01  6.876E-02  9.971E+02  1.926E+00
+   95         5.428E+00   6.810E+01  6.532E-02  2.244E+00  5.300E-01  6.943E-02  9.971E+02  1.908E+00
+   96         5.448E+00   6.835E+01  6.601E-02  2.222E+00  5.300E-01  7.011E-02  9.971E+02  1.889E+00
+   97         5.467E+00   6.859E+01  6.671E-02  2.201E+00  5.300E-01  7.081E-02  9.971E+02  1.870E+00
+   98         5.487E+00   6.884E+01  6.743E-02  2.179E+00  5.300E-01  7.152E-02  9.971E+02  1.852E+00
+   99         5.506E+00   6.909E+01  6.815E-02  2.157E+00  5.300E-01  7.225E-02  9.971E+02  1.833E+00
+  100         5.526E+00   6.933E+01  6.889E-02  2.135E+00  5.300E-01  7.299E-02  9.971E+02  1.815E+00
+  101         5.546E+00   6.958E+01  6.964E-02  2.113E+00  5.300E-01  7.375E-02  9.971E+02  1.796E+00
+  102 OUT     5.565E+00   6.982E+01  7.040E-02  2.091E+00  5.300E-01  7.452E-02  9.971E+02  1.777E+00
+
+Program received signal SIGFPE: Floating-point exception - erroneous arithmetic operation.
+
+Backtrace for this error:
+#0  0x72df3f423e59 in ???
+#1  0x72df3f422e75 in ???
+#2  0x72df3f04532f in ???
+#3  0x60018abc9a08 in __module_closure_law_MOD_dlei_fechamento_or_ndim_simp
+	at scr/module_closure_law.f90:491
+#4  0x60018abd264f in __module_jacobian_MOD_dfduj
+	at scr/module_jacobian.f90:64
+#5  0x60018ac09887 in __module_simulate_pipe_riser_MOD_point_state
+	at scr/module_simulate_pipe_riser.f90:845
+#6  0x60018ac0a0c6 in basic
+	at scr/module_simulate_pipe_riser.f90:2504
+#7  0x60018ac106fe in __module_simulate_pipe_riser_MOD_face_pair
+	at scr/module_simulate_pipe_riser.f90:972
+#8  0x60018ac17611 in __module_simulate_pipe_riser_MOD_prepare_dissipation
+	at scr/module_simulate_pipe_riser.f90:229
+#9  0x60018ac1efe4 in __module_simulate_pipe_riser_MOD_simulate
+	at scr/module_simulate_pipe_riser.f90:3880
+#10  0x60018ac64e20 in MAIN__
+	at scr/main.f90:1315
+#11  0x60018ac65293 in main
+	at scr/main.f90:4

@@ -1,0 +1,25 @@
+== qRS_BE termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  6.7501559897209518E-13 equipment_balance_max_abs_gas_kg=  1.3986468233584404E-13 
+== qRS_B2 termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  2.6254554086335702E-12 equipment_balance_max_abs_gas_kg=  5.3582138725971618E-14 
+== qRS_BE2 termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  6.7501559897209518E-13 equipment_balance_max_abs_gas_kg=  1.3986468233584404E-13 
+== qRS_B22 termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  2.6254554086335702E-12 equipment_balance_max_abs_gas_kg=  5.3582138725971618E-14 
+== qJA_CRAN termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  4.9027448767446913E-13 equipment_balance_max_abs_gas_kg=  1.3852764421673491E-13 
+BITWISE qRS_BE monitor.csv (159 rows)
+BITWISE qRS_BE equipment.csv (321 rows)
+BITWISE qRS_BE cranfield.csv (321 rows)
+BITWISE qRS_BE conservation.csv (321 rows)
+BITWISE qRS_BE fields.csv (3774 rows)
+BITWISE qRS_BE boundary_conditions.csv (321 rows)
+BITWISE qRS_BE junction_transmission.csv (159 rows)
+BITWISE qRS_BE checkpoint.dat
+BITWISE qRS_B2 monitor.csv (159 rows)
+BITWISE qRS_B2 equipment.csv (319 rows)
+BITWISE qRS_B2 cranfield.csv (319 rows)
+BITWISE qRS_B2 conservation.csv (319 rows)
+BITWISE qRS_B2 fields.csv (3774 rows)
+BITWISE qRS_B2 boundary_conditions.csv (319 rows)
+BITWISE qRS_B2 junction_transmission.csv (159 rows)
+BITWISE qRS_B2 checkpoint.dat
+q_CRAN_t1.csv: columns 306 (failed 0), max rel diff 1.24e-06, boundary cells 4.10e-10, max ref err 3.3e-05
+51,1,5,  4.40725049E-01,  4.40725049E-06,  7.10156621E+01,  8.84099351E-05,  1.24493418E-06,  1.71808185E-05
+51,3,5,  1.00207381E+00,  1.00207381E-05,  5.45274871E+01,  3.89738285E-05,  7.14755121E-07,  2.91806869E-06
+52,1,5,  8.84080540E-01,  8.84080540E-06,  5.99141865E+02,  5.15084441E-05,  8.59703638E-08,  8.58896101E-07

@@ -1,0 +1,16 @@
+== 2026-11-27T16:27:51-03:00
+OK R25 SHA256SUMS (32 files)
+OK R24 backup still verifies
+The bundle uses this hash algorithm: sha1
+OK fsck of restored repository
+OK restored refs == backed-up refs (16)
+OK commit ce88f12 restorable
+OK commit 39c461a restorable
+OK commit 9046dd2 restorable
+OK commit ba19070 restorable
+OK commit f3717dd restorable
+worktree HEADs checked: 22
+OK module_simulate_pipe_riser.f90@ce88f12 restored sha e914cb359420fca3
+OK r25-essential: 4997 members identical to the sources
+binaries in backup: 119
+RESULT PASS

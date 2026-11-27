@@ -1,0 +1,40 @@
+   89         5.310E+00   6.663E+01  6.134E-02  2.375E+00  5.300E-01  6.561E-02  9.971E+02  2.019E+00
+   90         5.330E+00   6.687E+01  6.198E-02  2.353E+00  5.300E-01  6.622E-02  9.971E+02  2.000E+00
+   91         5.350E+00   6.712E+01  6.263E-02  2.331E+00  5.300E-01  6.683E-02  9.971E+02  1.982E+00
+   92         5.369E+00   6.736E+01  6.329E-02  2.310E+00  5.300E-01  6.746E-02  9.971E+02  1.963E+00
+   93         5.389E+00   6.761E+01  6.395E-02  2.288E+00  5.300E-01  6.810E-02  9.971E+02  1.945E+00
+   94         5.408E+00   6.786E+01  6.463E-02  2.266E+00  5.300E-01  6.876E-02  9.971E+02  1.926E+00
+   95         5.428E+00   6.810E+01  6.532E-02  2.244E+00  5.300E-01  6.943E-02  9.971E+02  1.908E+00
+   96         5.448E+00   6.835E+01  6.601E-02  2.222E+00  5.300E-01  7.011E-02  9.971E+02  1.889E+00
+   97         5.467E+00   6.859E+01  6.671E-02  2.201E+00  5.300E-01  7.081E-02  9.971E+02  1.870E+00
+   98         5.487E+00   6.884E+01  6.743E-02  2.179E+00  5.300E-01  7.152E-02  9.971E+02  1.852E+00
+   99         5.506E+00   6.909E+01  6.815E-02  2.157E+00  5.300E-01  7.225E-02  9.971E+02  1.833E+00
+  100         5.526E+00   6.933E+01  6.889E-02  2.135E+00  5.300E-01  7.299E-02  9.971E+02  1.815E+00
+  101         5.546E+00   6.958E+01  6.964E-02  2.113E+00  5.300E-01  7.375E-02  9.971E+02  1.796E+00
+  102 OUT     5.565E+00   6.982E+01  7.040E-02  2.091E+00  5.300E-01  7.452E-02  9.971E+02  1.777E+00
+[INIT] conservative initial state read from /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r13/p13/U_BEN_N51_dp250.txt
+t(s)=      0.0010 step=1 dt(s)=  1.000E-03 Newton=2 rejects=0
+t(s)=      4.3262 step=87 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     10.3887 step=184 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     14.4512 step=249 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     17.8262 step=303 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     20.8887 step=352 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     23.0762 step=387 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=     28.0137 step=466 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     34.3262 step=567 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     37.6387 step=620 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     39.9512 step=657 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     41.7637 step=686 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     43.8262 step=719 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     47.6387 step=780 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     50.0137 step=818 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     51.2637 step=838 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     52.3262 step=855 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=     53.2482 step=889 dt(s)=  1.123E-02 Newton=3 rejects=8
+t(s)=     54.4120 step=964 dt(s)=  7.749E-03 Newton=3 rejects=28
+t(s)=     59.7429 step=1076 dt(s)=  6.250E-02 Newton=5 rejects=36
+t(s)=     66.0323 step=1190 dt(s)=  6.750E-03 Newton=3 rejects=44
+t(s)=     67.3084 step=1246 dt(s)=  7.523E-03 Newton=3 rejects=58
+t(s)=     68.3233 step=1318 dt(s)=  8.344E-03 Newton=3 rejects=76
+t(s)=     70.0000 step=1362 dt(s)=  9.377E-03 Newton=3 rejects=79
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r25/runs/U2_GAS/results_U2_GAS.dat

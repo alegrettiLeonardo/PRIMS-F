@@ -1,0 +1,45 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r25/decks/U2_WAVE.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25b_uflow2",
+ "limits": {
+  "max_wall_s": 86000.0,
+  "window_s": 3600.0,
+  "min_advance_s": 1e-05
+ },
+ "wall_s": 210.0069460779996,
+ "wall_clock_incl_suspension_s": 210.00694704055786,
+ "last_monitor_time_s": 60.06586186261062,
+ "returncode": -8,
+ "verdict": "FAIL:NO_STATUS",
+ "solver_status": {},
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.004,
+   12.201236863347422
+  ],
+  [
+   60.004,
+   21.01373686334756
+  ],
+  [
+   90.005,
+   28.82623686334768
+  ],
+  [
+   120.005,
+   36.65813247924042
+  ],
+  [
+   150.005,
+   43.565861862610355
+  ],
+  [
+   180.006,
+   49.878361862610454
+  ],
+  [
+   210.006,
+   60.06586186261062
+  ]
+ ]
+}

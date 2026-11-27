@@ -1,0 +1,6 @@
+r19	159 files	2.22 GB
+r20	74 files	0.58 GB
+r21	160 files	1.43 GB
+r22	319 files	2.90 GB
+r23	159 files	1.52 GB
+r24	304 files	3.50 GB

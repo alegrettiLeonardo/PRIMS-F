@@ -1,0 +1,21 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r25/decks/U_GAS.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25b_uflow",
+ "limits": {
+  "max_wall_s": 86000.0,
+  "window_s": 3600.0,
+  "min_advance_s": 1e-05
+ },
+ "wall_s": 30.001326352001342,
+ "wall_clock_incl_suspension_s": 30.00132656097412,
+ "last_monitor_time_s": 0.0,
+ "returncode": -8,
+ "verdict": "FAIL:NO_STATUS",
+ "solver_status": {},
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.001,
+   0.0
+  ]
+ ]
+}
