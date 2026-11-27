@@ -1,0 +1,17 @@
+== 2026-11-27T06:39:09-03:00
+OK SHA256SUMS (31 files)
+/mnt/c/Users/leonardoab/Documents/rotordin_frontend/artifacts/primsf-r24-20261127/backup/prims-f-all-refs.bundle is okay
+notice: HEAD points to an unborn branch (master)
+OK fsck of restored repository
+OK restored refs == backed-up refs (16)
+OK live refs == backed-up refs
+OK commit ba19070 restorable
+OK commit 33bece6 restorable
+OK commit 2bc3714 restorable
+OK commit f3717dd restorable
+restored module_simulate_pipe_riser.f90 @ba19070 sha256 6d71c01892d9a8d2
+live     module_simulate_pipe_riser.f90 @ba19070 sha256 6d71c01892d9a8d2
+OK r23-essential: 2680 members identical to the sources
+scratchpad archive members: 364
+OK R23 safety copy (rounds <= 22) still verifies
+RESULT PASS

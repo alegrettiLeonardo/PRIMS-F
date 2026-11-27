@@ -1,0 +1,21 @@
+{
+ "P04": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/runs/P04_9621_EXT",
+  "t_end_s": 650.0,
+  "termination": "COMPLETED",
+  "n_cycles": 6,
+  "period_s": 72.40273958332232,
+  "period_std_s": 0.0044716846424461935,
+  "pb_min_bar": 2.792222176699013,
+  "pb_max_bar": 3.0587780334558246,
+  "alpha_B_exit_median": 0.07867737283438968,
+  "alpha_B_exit_range": [
+   0.07837879857936479,
+   0.07872225255503365
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "3.0513547244481742E-10",
+  "bdf2_remap_history_restarts": "394",
+  "wall_s": "2.6878194643090001E+03"
+ }
+}

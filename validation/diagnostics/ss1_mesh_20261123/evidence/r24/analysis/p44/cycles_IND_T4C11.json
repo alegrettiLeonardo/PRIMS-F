@@ -1,0 +1,21 @@
+{
+ "IND_T4C11": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/runs/IND_T4C11",
+  "t_end_s": 1000.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 50.444525240111034,
+  "period_std_s": 12.667580097218126,
+  "pb_min_bar": 3.5540776915517402,
+  "pb_max_bar": 3.6997841834607135,
+  "alpha_B_exit_median": 0.06732451115913295,
+  "alpha_B_exit_range": [
+   0.06682134717003943,
+   0.06780657971322243
+  ],
+  "n_exits": 4,
+  "mass_balance_max_abs_liquid_kg": "1.3471890270011500E-10",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.9340100719699999E+03"
+ }
+}

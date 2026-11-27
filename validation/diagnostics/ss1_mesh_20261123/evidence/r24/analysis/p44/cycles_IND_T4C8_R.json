@@ -1,0 +1,21 @@
+{
+ "IND_T4C8_R": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/runs/IND_T4C8_R",
+  "t_end_s": 1000.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 71.11266679992818,
+  "period_std_s": 3.36475864128259,
+  "pb_min_bar": 3.5592017868376313,
+  "pb_max_bar": 3.6601430768606398,
+  "alpha_B_exit_median": 0.04671725066775117,
+  "alpha_B_exit_range": [
+   0.04654818268569483,
+   0.04698007165043737
+  ],
+  "n_exits": 4,
+  "mass_balance_max_abs_liquid_kg": "1.1391421139705926E-10",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.0168609793740000E+03"
+ }
+}

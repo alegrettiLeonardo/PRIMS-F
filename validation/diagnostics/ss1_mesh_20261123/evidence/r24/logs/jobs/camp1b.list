@@ -1,0 +1,4 @@
+260 LIGHT /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/jobs/T4_F_dt0.015625.sh
+160 LIGHT /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/jobs/H2_F_N101_dt0.03125.sh
+260 HEAVY /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/jobs/S3_H_N201.sh
+520 HEAVY /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/jobs/N4_E_N401.sh

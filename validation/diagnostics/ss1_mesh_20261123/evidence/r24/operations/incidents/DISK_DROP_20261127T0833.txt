@@ -1,0 +1,7 @@
+2026-11-27 08:32-08:35 (WSL clock): C: available 23 086 -> 17 458 MB (-5.6 GB in ~3 min, 61 MB/s; worst observed 93 MB/s).
+weg-linux VHDX unchanged (236 356 MB): PRIMS-F runs did not contribute. Windows pagefile 11 427 -> 12 457 MB (+1.0 GB),
+commit limit 43 527 -> 44 557 MB, commit charge 41-42 GB. Recent files (since 08:20): another session's git pack in
+rotordin_frontend 0.55 GB, Outlook OST (2.08 GB file) modified, npm cache 0.06 GB; ~3 GB not attributed (outside the
+scanned folders). Stable at 17.4 GB afterwards. Guard: PAUSE (launch budget -3.6 GB with the 27.8 GB pagefile peak);
+no preventive stop (predicted 13.8 GB > floor + reserve). 08:47 guard24c: graded policy (pagefile-risk -> at most 2
+runs; worst-rate budget negative -> no launch). Nothing deleted, pagefile untouched.

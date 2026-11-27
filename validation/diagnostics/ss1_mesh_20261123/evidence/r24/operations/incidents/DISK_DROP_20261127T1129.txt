@@ -1,0 +1,4 @@
+2026-11-27 11:28:47 -> 11:29:21 (WSL clock): C: 20 947 -> 13 206 MB (-7.7 GB in ~30 s, 85 MB/s); pagefile 13 696 -> 19 094 MB
+(+5.4 GB), commit 41.9 -> 46.0 GB, limit 45.8 -> 51.2 GB; WSL MemAvailable unchanged (12.4 GB); VHDX unchanged. Fourth
+external surge (26/11 15:51, 27/11 08:33, 09:26, 11:29), all with Windows commit spikes and pagefile extension, none from
+the PRIMS-F runs. Guard: PAUSE2 (at most 2 runs; 4 running kept), predicted 8.1 GB > floor + reserve: no stop.

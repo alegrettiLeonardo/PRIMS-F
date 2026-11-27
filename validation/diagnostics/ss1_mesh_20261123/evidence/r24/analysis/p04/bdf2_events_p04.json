@@ -1,0 +1,140 @@
+{
+ "P04_9621_EXT": {
+  "steps": 33285,
+  "be_steps_frac": 0.028060687997596517,
+  "be_time_frac": 0.02797536057691882,
+  "be_reasons": {
+   "EVENT": 415,
+   "POSITIVITY": 516,
+   "REJECTION": 3
+  },
+  "dt_mean_s": 0.015622652846629987,
+  "cycles": 6,
+  "period_s": 72.40273958332232,
+  "be_EVENT_per_cycle": 69.16666666666667,
+  "be_POSITIVITY_per_cycle": 86.0,
+  "be_REJECTION_per_cycle": 0.5,
+  "events": {
+   "front_formation": {
+    "per_cycle": 1.1666666666666667,
+    "count": 7,
+    "rh_mass_max_kg_m2_s": 9.533588501975388e-14
+   },
+   "front_cross_up": {
+    "per_cycle": 3.6666666666666665,
+    "count": 22,
+    "remap_liquid_max": 0.0017843302585098808,
+    "rh_mass_max_kg_m2_s": 1.6569193478192803e-13
+   },
+   "front_cross_down": {
+    "per_cycle": 3.6666666666666665,
+    "count": 22,
+    "remap_liquid_max": 0.000682780327887822,
+    "rh_mass_max_kg_m2_s": 1.2467000348737045e-13
+   },
+   "front_vanish": {
+    "per_cycle": 1.1666666666666667,
+    "count": 7,
+    "rh_mass_max_kg_m2_s": 0.0
+   },
+   "head_creation": {
+    "per_cycle": 1.1666666666666667,
+    "count": 7
+   },
+   "head_cross_up": {
+    "per_cycle": 58.333333333333336,
+    "count": 350
+   },
+   "head_cross_down": {
+    "per_cycle": 0.0,
+    "count": 0
+   },
+   "head_exit": {
+    "per_cycle": 1.1666666666666667,
+    "count": 7
+   },
+   "head_dissolve": {
+    "per_cycle": 0.0,
+    "count": 0
+   }
+  },
+  "balance": {
+   "all": {
+    "n": 33285,
+    "Ml_residual_max_kg": 1.657614780311517e-13,
+    "Mg_residual_max_kg": 1.0702037028752108e-14,
+    "P_residual_rel_max": 2.7303465938944466e-12,
+    "Ml_bookkeeping_max_kg": 0.0025372897422554293,
+    "Mg_bookkeeping_max_kg": 4.54487738565112e-06
+   },
+   "no_event": {
+    "n": 32870,
+    "Ml_residual_max_kg": 1.657614780311517e-13,
+    "Mg_residual_max_kg": 1.0702037028752108e-14,
+    "P_residual_rel_max": 2.7303465938944466e-12,
+    "Ml_bookkeeping_max_kg": 0.0,
+    "Mg_bookkeeping_max_kg": 0.0
+   },
+   "front_formation": {
+    "n": 7,
+    "Ml_residual_max_kg": 3.373794373662105e-14,
+    "Mg_residual_max_kg": 1.8174964409403317e-16,
+    "P_residual_rel_max": 7.074768846236506e-14,
+    "Ml_bookkeeping_max_kg": 0.0,
+    "Mg_bookkeeping_max_kg": 0.0
+   },
+   "front_cross_up": {
+    "n": 22,
+    "Ml_residual_max_kg": 6.609623352919408e-14,
+    "Mg_residual_max_kg": 1.848861928238021e-16,
+    "P_residual_rel_max": 5.398623225267915e-15,
+    "Ml_bookkeeping_max_kg": 1.2044014026374335e-14,
+    "Mg_bookkeeping_max_kg": 2.3523464895262374e-17
+   },
+   "front_cross_down": {
+    "n": 22,
+    "Ml_residual_max_kg": 7.871094929790332e-14,
+    "Mg_residual_max_kg": 8.710467448561533e-17,
+    "P_residual_rel_max": 7.999359259166036e-15,
+    "Ml_bookkeeping_max_kg": 1.2044014026374335e-14,
+    "Mg_bookkeeping_max_kg": 2.3523464895262374e-17
+   },
+   "front_vanish": {
+    "n": 7,
+    "Ml_residual_max_kg": 1.0125539006419499e-13,
+    "Mg_residual_max_kg": 7.04072579110672e-17,
+    "P_residual_rel_max": 3.494018595656765e-15,
+    "Ml_bookkeeping_max_kg": 0.0,
+    "Mg_bookkeeping_max_kg": 0.0
+   },
+   "head_creation": {
+    "n": 7,
+    "Ml_residual_max_kg": 1.0125539006419499e-13,
+    "Mg_residual_max_kg": 7.04072579110672e-17,
+    "P_residual_rel_max": 3.494018595656765e-15,
+    "Ml_bookkeeping_max_kg": 0.0,
+    "Mg_bookkeeping_max_kg": 0.0
+   },
+   "head_cross_up": {
+    "n": 350,
+    "Ml_residual_max_kg": 1.4691174474234837e-13,
+    "Mg_residual_max_kg": 2.2033841856694964e-16,
+    "P_residual_rel_max": 3.1204854247096757e-13,
+    "Ml_bookkeeping_max_kg": 2.408802805274867e-14,
+    "Mg_bookkeeping_max_kg": 2.3523464895262374e-17
+   },
+   "head_cross_down": null,
+   "head_exit": {
+    "n": 7,
+    "Ml_residual_max_kg": 3.7304356005426745e-14,
+    "Mg_residual_max_kg": 1.6563051964003678e-16,
+    "P_residual_rel_max": 6.122837875818694e-15,
+    "Ml_bookkeeping_max_kg": 0.0025372897422554293,
+    "Mg_bookkeeping_max_kg": 4.54487738565112e-06
+   },
+   "head_dissolve": null,
+   "Ml_residual_cum_end_kg": -1.446127755509519e-13,
+   "Mg_residual_cum_end_kg": 1.0826430789746978e-12
+  }
+ }
+}

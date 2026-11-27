@@ -1,0 +1,7 @@
+2026-11-27T09:26:03-03:00 C_avail 8208 MB rate 100 MB/s predicted 2208 MB killed: 77155 94327 94599 
+Context (guard samples): 09:25:30 C 17 387 MB, pagefile 12 457 MB, commit 42.2 of 44.6 GB, WSL MemAvailable 12.4 GB;
+09:26:03 C 8 208 MB, pagefile 18 914 MB (+6.5 GB), commit 50.3 of 51.0 GB, WSL MemAvailable unchanged (12.4 GB) -> the
+commit surge came from Windows processes, not from the WSL VM; ~2.7 GB of other writes. Preventive stop at the first
+sample (predicted 2.2 GB < floor + reserve): 3 solver processes killed, restart files atomic. Afterwards C: 8.0 GB.
+Nothing deleted, pagefile not touched. The STOP file was renamed to this record and the guard restarted (launches
+paused while the budget is negative).

@@ -1,0 +1,298 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/decks/S_SEP_TAU0.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r24_final",
+ "limits": {
+  "max_wall_s": 86000.0,
+  "window_s": 3600.0,
+  "min_advance_s": 1e-05
+ },
+ "wall_s": 1410.035212278999,
+ "wall_clock_incl_suspension_s": 1410.0352129936218,
+ "last_monitor_time_s": 1414.0,
+ "returncode": 0,
+ "verdict": "COMPLETED",
+ "solver_status": {
+  "status": "0",
+  "reached_time_s": "1.4140000000000000E+03",
+  "requested_time_s": "1.4140000000000000E+03",
+  "accepted_steps": "22644",
+  "rejected_steps": "1",
+  "last_rejection_status": "6000",
+  "termination_reason": "COMPLETED",
+  "cpu_seconds": "1.3890244660000001E+03",
+  "wall_seconds": "1.3980403970509999E+03",
+  "newton_iterations_total": "73211",
+  "jacobian_evaluations_total": "73211",
+  "residual_evaluations_total": "154454",
+  "linear_solves_total": "73211",
+  "backtrack_trials_total": "81243",
+  "junction_face_solves_total": "235339",
+  "junction_face_cpu_s": "1.149524E+03",
+  "junction_face_implicit_jacobians_total": "18125",
+  "junction_seal_map_evaluations_total": "7459979",
+  "prepare_calls_total": "22645",
+  "equipment": "DYNAMIC CONSTANT",
+  "equipment_valve_CdA_sep_feed_m2": "5.8489336884442576E-07   0.0000000000000000E+00",
+  "equipment_balance_max_abs_liquid_kg": "2.7330315788276494E-10",
+  "equipment_balance_max_abs_gas_kg": "8.0380146982861334E-14",
+  "equipment_balance_final_kg": "2.7330315788276494E-10  -3.7025937871248971E-14",
+  "separator_solves_iterations": "431027 1290904",
+  "feed_solves_iterations": "0 0",
+  "separator_final_p_Mg_Ml": "2.0606974226783472E+05   4.8969303995811858E-01   1.9941950755881007E+02",
+  "feed_final_p_M": "0.0000000000000000E+00   0.0000000000000000E+00",
+  "time_scheme": "BE",
+  "backward_euler_steps": "22644",
+  "mass_balance_max_abs_liquid_kg": "5.2773430070374161E-10",
+  "mass_balance_max_abs_gas_kg": "1.3339329640871256E-13",
+  "momentum_residual_max_abs_Pa": "8.7945225834169469E+03",
+  "gas_mass_min_cell_kg_m3": "2.9720952956794195-114",
+  "evanescent_gas_residual_max_relative": "1.4893842007818381E+78",
+  "evanescent_gas_residual_max_abs_step_kg": "4.2446833107485508E-18",
+  "evanescent_gas_residual_abs_sum_kg": "6.5314949138463939E-16",
+  "momentum_converged_residual_max_abs_pipe_riser_Pa": "3.6052455620846652E-07   3.6093427053733019E-07",
+  "momentum_converged_residual_max_abs_total_Pa": "2.4451350761463149E-08",
+  "gas_residual_bins": "cell_steps,max_relative_residual,max_abs_residual_kg",
+  "gas_residual_U2_ge_1e-4_kg_m3": "1511209   2.5887E-10   3.2324E-14",
+  "gas_residual_U2_1e-7_1e-4": "50076   6.8151E-10   9.1434E-19",
+  "gas_residual_U2_1e-10_1e-7": "41870   1.9550E-07   5.1295E-19",
+  "gas_residual_U2_1e-13_1e-10": "37094   1.4867E-03   2.0527E-18",
+  "gas_residual_U2_1e-16_1e-13": "34162   1.4085E+01   2.0119E-18",
+  "gas_residual_U2_1e-20_1e-16": "610882   3.8048E+02   1.6264E-18",
+  "gas_residual_U2_1e-30_1e-20": "2646   2.6521E+15   1.8177E-18",
+  "gas_residual_U2_lt_1e-30": "248   1.4894E+78   3.4458E-19",
+  "gas_flux_positivity": "LIMITED",
+  "gas_flux_limited_steps": "3353",
+  "gas_flux_limited_face_evaluations": "3353",
+  "gas_flux_min_roe_weight": "0.0000000000000000E+00",
+  "gas_flux_limited_mass_kg": "2.3919632716104287E-11",
+  "newton_gas_exponential_updates": "4917981",
+  "boundary_jacobian_forward_evaluations": "30590",
+  "riser_head_created": "18",
+  "riser_head_crossings_up": "881",
+  "riser_head_crossings_down": "0",
+  "riser_head_guess_fallbacks": "0",
+  "riser_head_cell_final": "85",
+  "front_formed": "18",
+  "front_crossings_upstream": "46",
+  "front_crossings_downstream": "46",
+  "front_vanished": "18",
+  "front_cell_final": "0",
+  "front_steps": "17332",
+  "front_lax_violations": "0",
+  "front_max_position_m": "4.1574668930687553E+00",
+  "seal_events": "18",
+  "unseal_events": "18",
+  "seal_to_seal_intervals": "17",
+  "last_seal_time_s": "1.3416189868631589E+03",
+  "last_seal_to_seal_interval_s": "8.2687499999987494E+01",
+  "front_momentum_jump": "RANKINE_HUGONIOT",
+  "front_rh_liquid_max_abs_kg_m2_s": "2.7134059582545333E-13",
+  "front_rh_gas_max_abs_kg_m2_s": "0.0000000000000000E+00",
+  "front_rh_momentum_max_abs_Pa": "4.9472222887180671E-07",
+  "conservative_remaps": "973",
+  "remap_max_abs_nondim": "2.7063776984815768E-02   6.9499955409518853E-05   7.2359202155490854E-02",
+  "remap_net_sum_nondim": "-6.8190643880088713E+00   2.0864267248251595E-02  -1.6460827345840720E+01",
+  "remap_conservation_defect_max_abs_nondim": "3.5388358909926993E-16   6.0430005891546641E-19   7.0776717819853986E-16",
+  "riser_head_outlet_trace_evaluations": "3784",
+  "riser_head_dissolved": "0",
+  "riser_head_dissolved_no_jump": "0",
+  "front_split_robust_starts_halvings": "0 0",
+  "riser_head_exit_remaps": "12",
+  "riser_head_exit_remap_sum_nondim": "-4.8380284458190322E-03   1.1994517058864761E-05  -1.3394363062143606E-02",
+  "riser_head_exit_remap_max_abs_nondim": "5.6474999373050340E-04   1.3980614779883209E-06   1.5671525323496184E-03",
+  "riser_head_start_roots_found": "13",
+  "riser_head_start_without_root": "0",
+  "alpha2gamma_calls": "3507973172",
+  "alpha2gamma_memo_hits": "3425540958"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.0,
+   424.0762368632985
+  ],
+  [
+   60.001,
+   432.32623686329725
+  ],
+  [
+   90.001,
+   457.38873686329345
+  ],
+  [
+   120.002,
+   502.51373686328657
+  ],
+  [
+   150.002,
+   512.2012368632851
+  ],
+  [
+   180.002,
+   520.7637368632837
+  ],
+  [
+   210.003,
+   562.5762368632774
+  ],
+  [
+   240.003,
+   585.7637368632738
+  ],
+  [
+   270.004,
+   595.5762368632724
+  ],
+  [
+   300.004,
+   613.3262368632696
+  ],
+  [
+   330.005,
+   663.388736863262
+  ],
+  [
+   360.007,
+   670.6387368632609
+  ],
+  [
+   390.007,
+   679.7012368632595
+  ],
+  [
+   420.008,
+   697.1387368632569
+  ],
+  [
+   450.008,
+   745.8887368632495
+  ],
+  [
+   480.008,
+   755.8887368632479
+  ],
+  [
+   510.01,
+   762.513736863247
+  ],
+  [
+   540.01,
+   790.0137368632428
+  ],
+  [
+   570.011,
+   830.5762368632367
+  ],
+  [
+   600.011,
+   840.5762368632351
+  ],
+  [
+   630.011,
+   845.9512368632343
+  ],
+  [
+   660.012,
+   885.4512368632282
+  ],
+  [
+   690.015,
+   915.5137368632237
+  ],
+  [
+   720.015,
+   924.7012368632223
+  ],
+  [
+   750.016,
+   931.6387368632212
+  ],
+  [
+   780.016,
+   977.8262368632141
+  ],
+  [
+   810.019,
+   999.076236863211
+  ],
+  [
+   840.019,
+   1007.0137368632097
+  ],
+  [
+   870.02,
+   1017.6189868632082
+  ],
+  [
+   900.023,
+   1064.2439868632011
+  ],
+  [
+   930.023,
+   1081.3064868631984
+  ],
+  [
+   960.024,
+   1090.431486863197
+  ],
+  [
+   990.024,
+   1103.681486863195
+  ],
+  [
+   1020.024,
+   1156.243986863187
+  ],
+  [
+   1050.026,
+   1166.2439868631855
+  ],
+  [
+   1080.031,
+   1173.8689868631843
+  ],
+  [
+   1110.031,
+   1194.7439868631811
+  ],
+  [
+   1140.031,
+   1241.243986863174
+  ],
+  [
+   1170.032,
+   1249.368986863173
+  ],
+  [
+   1200.032,
+   1257.1814868631716
+  ],
+  [
+   1230.032,
+   1279.2439868631684
+  ],
+  [
+   1260.033,
+   1324.4939868631614
+  ],
+  [
+   1290.033,
+   1332.6189868631602
+  ],
+  [
+   1320.033,
+   1340.4939868631589
+  ],
+  [
+   1350.034,
+   1366.556486863155
+  ],
+  [
+   1380.034,
+   1408.6189868631486
+  ],
+  [
+   1410.035,
+   1414.0
+  ]
+ ]
+}

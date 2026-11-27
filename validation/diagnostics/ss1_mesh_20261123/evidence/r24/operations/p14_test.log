@@ -1,0 +1,24 @@
+2026-11-27T07:32:23-03:00 restart files before the drop: 3
+LAUNCH_BUDGET_MB
+PAUSE
+VHDX_SLACK_MB
+fake_avail_mb
+guard.out
+samples.tsv
+worst_rate_mbps
+07:32:03	20000	194590	236356	38633	43527	11427	12471	0	16381	0	-2013	PAUSE
+07:32:09	20000	194591	236356	38633	43527	11427	12471	0	16381	0	-2013	PAUSE
+07:32:14	20000	194592	236356	38633	43527	11427	12471	0	16381	0	-2013	PAUSE
+07:32:20	20000	194592	236356	38686	43527	11427	12468	0	16381	0	-2013	PAUSE
+test run alive after stop: 0
+production runs alive: 4
+t(s)=    414.0762 step=6643 dt(s)=  6.250E-02 Newton=2 rejects=0
+3
+resume P14_GUARD_A from /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/runs/P14_GUARD_A/restart_step6709.dat
+BITWISE monitor.csv (215 rows from t=  4.1832623686329941E+02)
+BITWISE conservation.csv (429 rows from t=6710)
+BITWISE fields.csv (5100 rows from t=  4.1851373686329936E+02)
+BITWISE boundary_conditions.csv (429 rows from t=6710)
+BITWISE junction_transmission.csv (215 rows from t=  4.1832623686329941E+02)
+BITWISE checkpoint.dat
+termination_reason=COMPLETED

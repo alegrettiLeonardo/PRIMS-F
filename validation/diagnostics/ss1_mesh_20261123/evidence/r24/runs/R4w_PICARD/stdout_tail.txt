@@ -1,0 +1,30 @@
+   97         5.467E+00   6.859E+01  9.668E-02  2.197E+00  5.300E-01  7.093E-02  9.971E+02  1.867E+00
+   98         5.487E+00   6.884E+01  9.720E-02  2.176E+00  5.300E-01  7.162E-02  9.971E+02  1.849E+00
+   99         5.506E+00   6.909E+01  9.773E-02  2.154E+00  5.300E-01  7.233E-02  9.971E+02  1.831E+00
+  100         5.526E+00   6.933E+01  9.827E-02  2.133E+00  5.300E-01  7.305E-02  9.971E+02  1.813E+00
+  101         5.546E+00   6.958E+01  9.882E-02  2.112E+00  5.300E-01  7.378E-02  9.971E+02  1.795E+00
+  102 OUT     5.565E+00   6.982E+01  9.937E-02  2.091E+00  5.300E-01  7.453E-02  9.971E+02  1.777E+00
+t(s)=      0.0010 step=1 dt(s)=  1.000E-03 Newton=9 rejects=0
+t(s)=      0.0260 step=10 dt(s)=  5.160E-03 Newton=5 rejects=0
+t(s)=      0.1867 step=20 dt(s)=  3.195E-02 Newton=7 rejects=0
+t(s)=      0.8069 step=28 dt(s)=  1.250E-01 Newton=8 rejects=0
+t(s)=      1.6819 step=35 dt(s)=  1.250E-01 Newton=8 rejects=0
+t(s)=      2.5569 step=42 dt(s)=  1.250E-01 Newton=8 rejects=0
+t(s)=      3.4319 step=49 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=      4.5569 step=58 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=      5.6819 step=67 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=      6.8069 step=76 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=      7.8069 step=84 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=      8.8069 step=92 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=      9.8069 step=100 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     10.8069 step=108 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     11.8069 step=116 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     12.9319 step=125 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     13.9319 step=133 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     14.9319 step=141 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     15.9319 step=149 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     17.1819 step=159 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     18.3069 step=168 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     19.4319 step=177 dt(s)=  1.250E-01 Newton=7 rejects=0
+t(s)=     20.0000 step=182 dt(s)=  6.815E-02 Newton=6 rejects=0
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/runs/R4w_PICARD/results_R4w_PICARD.dat

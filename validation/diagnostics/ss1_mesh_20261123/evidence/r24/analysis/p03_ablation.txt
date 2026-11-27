@@ -1,0 +1,8 @@
+A_T0_noEXACT status=9625 reached_time_s=  6.0233463425112582E+01 last_rejection_status=3625 termination_reason=PREPARE_DISSIPATION  preflight verify PASS A_T0_noEXACT-20261127T102826Z-83889060-28cee12a
+A_T0_noFROZEN status=9625 reached_time_s=  6.6566838425110717E+01 last_rejection_status=3625 termination_reason=PREPARE_DISSIPATION  preflight verify PASS A_T0_noFROZEN-20261127T103427Z-f7db992b-28cee12a
+A_T0_noEQ status=6000 reached_time_s=  6.0075001535462192E+01 last_rejection_status=6000 termination_reason=NEWTON_GLOBALIZATION_FAILURE  preflight verify PASS A_T0_noEQ-20261127T103827Z-ea014e3b-28cee12a
+A_T0_noSTR status=0 reached_time_s=  1.3000000000000000E+02 last_rejection_status=6000 termination_reason=COMPLETED  preflight verify PASS A_T0_noSTR-20261127T104228Z-e80a4efe-28cee12a
+A_T100_noEXACT status=9625 reached_time_s=  1.2583476384684762E+02 last_rejection_status=3625 termination_reason=PREPARE_DISSIPATION  preflight verify PASS A_T100_noEXACT-20261127T112829Z-e8bb07cc-28cee12a
+A_T100_noFROZEN status=0 reached_time_s=  1.3000000000000000E+02 last_rejection_status=0 termination_reason=COMPLETED  preflight verify PASS A_T100_noFROZEN-20261127T121655Z-cefcbd56-28cee12a
+A_T100_noEQ  
+A_T100_noSTR  

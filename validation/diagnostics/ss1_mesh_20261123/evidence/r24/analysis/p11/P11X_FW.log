@@ -1,0 +1,3 @@
+preflight PASS P11X_FW-20261127T120346Z-bf2d75c7-4daf6171 manifest /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/analysis/p11/decks/P11X_FW.manifest.json
+preflight verify PASS P11X_FW-20261127T120346Z-bf2d75c7-4daf6171
+P11X_FW done: termination_reason=PREPARE_DISSIPATION t=reached_time_s=  6.9694804733704515E+01

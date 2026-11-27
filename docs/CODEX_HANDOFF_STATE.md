@@ -1,3 +1,61 @@
+## Atualização: separador e alimentação gasosa concentrados com acoplamento implícito, falha 3625, convergência e casos independentes, 27/11/2026 (rodada 24)
+
+Relatório: [PRIMSF_R24_DYNAMIC_BOUNDARY_COUPLING_CONVERGENCE_VALIDATION.md](PRIMSF_R24_DYNAMIC_BOUNDARY_COUPLING_CONVERGENCE_VALIDATION.md).
+Mesma branch/worktree; sem push/MR/merge; `main` (`f3717dd`) e PR #5 intocados. Commits `9046dd2` (equipamentos
+concentrados, `test_equipment_lumped`, `R23_SS1_BASELINE.json`), `39c461a` (limite de positividade na velocidade do
+gás) e o commit de relatório/evidências que segue. Binário final `prims_f_r24_final` = `r24d` (4daf6171…,
+recompilado do HEAD `39c461a` com árvore limpa: idêntico). Binários de campanha: `r24b` (04f11881…, DOE), `r24c`
+(6c5eb1a9…, correção contábil do balanço BDF2; saídas do solver idênticas às do `r24b`).
+
+- **Opções novas (opt-in, fora da assinatura do restart; padrão byte-idêntico):**
+  - `separator_model='DYNAMIC'` (+ `separator_volume_m3`, `separator_liquid_m3`, `separator_level_tau_s`,
+    `separator_downstream_Pa`, `separator_temperature_K`): vaso rígido, gás ideal isotérmico, válvula de gás (bocal
+    isentrópico, crítico/subcrítico) e controle de nível proporcional (τ_L = 0: controle ideal). p_s é resolvida
+    DENTRO do fluxo de contorno da saída (condensação estática por secante): o fluxo da face e a entrada do vaso são
+    o mesmo número e o Jacobiano de contorno por DF já contém d p_s/dU.
+  - `gas_feed_model='VALVE' | 'VOLUME_VALVE'` (+ `feed_pressure_Pa`, `feed_volume_m3`, `feed_temperature_K`,
+    `feed_ref_inlet_Pa`, `valve_gamma`). Coeficientes das válvulas vêm do equilíbrio do deck (não ajustados).
+  - Esquema temporal dos equipamentos = o do passo (Euler ou BDF2 com o mesmo γ); estado comprometido só após a
+    aceitação; bloco `EQUIPv01` no restart; `equipment.csv` com balanço acoplado por fase (10⁻¹¹–10⁻¹⁵ kg).
+  - `gas_flux_bound_speed='GAS'` (exige `gas_flux_positivity='LIMITED'`): β = max |u_g| no limite G ≤ β U2.
+- **3625/FLUX resolvida:** o limite com a velocidade de onda (≈ c_l) drena a cauda de gás da base do riser por
+  1 + β Δt/Δx ≈ 380 por passo e o resíduo FLUX resolve essa drenagem até o underflow (α = 10⁻²⁸⁹). Com `GAS`:
+  FLUX desde t = 0 até 650 s, 5 ciclos, T = 72,79 s, balanço 6·10⁻¹¹ kg. **Não usar como padrão:** A/B na baseline
+  isotérmica 78,46 contra 77,19 s, 1105 rejeições, 2× o tempo de parede.
+- **DOE físico (D1–D4, parâmetros sintéticos, desde 414 s de `BCREF_E_N51`):** D1 77,19 s / 0,204 bar; separador
+  (0,4/0,2 m³, τ_L 30 s) 50,77 / 0,117; alimentação (válvula a 4 bar) 77,44 / 0,204; ambos 50,91 / 0,118. O sinal
+  do efeito do separador depende do controle de nível: τ_L 0 → 82,54 s / 0,296 bar (amplifica, mas fase de P_s
+  oposta à medida); τ_L 10/30/120 s → 61,9 / 50,8 / 47,2 s; V 0,1 m³ suprime o SS1; válvula a 8 bar ≡ vazão
+  constante. Nenhum conjunto reproduz período, amplitude e fases do experimento (85,6 s, 0,51 bar, P_s cai no
+  blowdown, Q_g +60 % antes do mínimo de P_b). **Próximo passo físico:** descrição do separador/linha de gás de
+  Cranfield (Montgomery 2002, handle 1826/3965, download recusado ao agente) e, se houver, controle de pressão PI
+  com ganhos da fonte.
+- **Convergência (Burr, contornos constantes):** temporal N51 Euler 76,430 / 77,187 / 77,562 / 77,738 (Richardson
+  77,89); BDF2 + RESTART 77,702 / 77,905 / 77,969 / 77,957. Malha Δt 0,0625: Roe 77,187 / 77,581 / 77,865; BDF2/Roe
+  77,905 / 78,258 / 78,488; BDF2/MUSCL N101 78,729 / N201 78,744 (sem pico de vazio). **T∞ ≈ 78,8 ± 0,1 s**
+  (EXPLORATORY, sem GCI). N401 e N101 Δt 0,03125 (`H2_F_N101_dt0.03125`, parou em 137 s) não executados.
+- **Casos independentes (BBN Tabela 4):** PRIMS-F = modelo BBN a 4 % (T4C8 142,2 contra 137 s; T4C11 146,3 contra
+  143 s); mesma lacuna experimental do SS1 (T +30 %, ΔP × 0,3).
+- **Chexal em contracorrente inclinada:** a recuperação pclv não é inversível (3 raízes, c_k até 1,6·10⁻⁶); sem
+  dados de 52 mm (único conjunto inclinado: 19 mm). BLOCKED com demonstração.
+- **Armadilhas:** restart sem bloco de equipamento inicia os equipamentos no equilíbrio (BDF2: recursão do balanço
+  inicializada com o incremento do riser — `r24b` tinha 1,3·10⁻³ kg de deslocamento contábil); `initial_u_file`
+  recusa U2 = 0 exato (estados com células líquidas do SUBCELL não podem ser congelados para varredura);
+  `pkill -f PAT` num guarda cujo argumento contém PAT mata o próprio guarda (só matar executáveis de solver);
+  `rejected_to_u.py` não lê expoente de 3 dígitos (usar `r24_rej_to_u.py`); `r23_cycles.py` conta mínimos
+  secundários duas vezes nos casos da Tabela 4 (usar o período da física R22); `wsl -- bash -c '... $VAR'` continua
+  comendo variáveis: só scripts; `test_junction_seal` excede 180 s com a máquina carregada (`--timeout 1500`).
+- **Regressões:** 39/39 Fortran (novo `test_equipment_lumped`, 1605 verificações, BE ordem 0,993, BDF2 2,012);
+  pytest 123 + 22 (integração do preflight com `prims_f_r24_final`); padrão bit a bit; opções R13–R23 bit a bit;
+  `R18_SS1_BASELINE`; restart Euler/BDF2; livro-razão 4,2·10⁻¹² kg; final em `evidence/r24/regression/`.
+- **Operação:** limite de 4 corridas por lançadores com trava compartilhada (`slot3.sh`), teto publicado pelo guarda
+  (`guard24d.sh`: `MAXRUN` 4/2/0 por orçamento com pico do pagefile e pior taxa). Quatro surtos externos de carga
+  comprometida do Windows (08:33, 09:26, 11:29, 13:37; pagefile até 23,7 GB); duas paradas preventivas
+  bem-sucedidas (`RES/r24/incidents/`). Backup em `artifacts/primsf-r24-20261127/backup` (bundle restaurado e
+  conferido); ≈ 11 GB de CSV brutos sem cópia fora do VHDX. C: com ≈ 7 GB livres no fechamento.
+- **Não resolvido:** 3621/`RESERVOIR`; Jacobianos em quádrupla (célula 64/U3); projetores até 10⁻³⁰ com `GAS`;
+  N401; ordem espacial assintótica; DOE contorno × fechamento; mapas de estabilidade; τ_L 5 s com 0,2 m³.
+
 ## Atualização: história do BDF2 nos remapeamentos, Jacobiano do limitador, contornos experimentais do SS1, 26/11/2026 (rodada 23)
 
 Relatório: [PRIMSF_R23_BDF2_ROBUSTNESS_BLOWDOWN_BOUNDARY_VALIDATION.md](PRIMSF_R23_BDF2_ROBUSTNESS_BLOWDOWN_BOUNDARY_VALIDATION.md).

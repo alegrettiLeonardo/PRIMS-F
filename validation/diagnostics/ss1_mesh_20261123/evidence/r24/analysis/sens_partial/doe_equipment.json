@@ -1,0 +1,130 @@
+{
+ "window_s": [
+  600.0,
+  1070.0
+ ],
+ "runs": {
+  "V01": {
+   "run": "S_SEP_V0.1",
+   "t_end_s": 1120.5370856675768,
+   "termination": "RUNNING",
+   "lag_Ps_min_after_Pb_min_s": [
+    -13.87499999999784
+   ],
+   "lag_Ps_max_after_Pb_min_s": [
+    -29.21084880438002
+   ],
+   "lag_mg_in_max_after_Pb_min_s": [],
+   "P_b_mean": 3.0085698644350876,
+   "P_b_min": 2.989932354861302,
+   "P_b_max": 3.0245052450492342,
+   "P_b_p2p": 0.03457289018793208,
+   "cycles": 0,
+   "period_mean_s": null,
+   "period_std_s": null,
+   "intervals_s": [],
+   "P_s_mean": 2.073437385668467,
+   "P_s_p2p": 0.029963762552668527,
+   "mg_in_mean": 0.00028714440172395876,
+   "mg_in_rel_p2p": 0.0,
+   "Ml_riser_max_kg": 26.816636763574852,
+   "Ml_riser_min_kg": 25.212477374515544,
+   "riser_liquid_lost_frac": 0.05981955914912662,
+   "blowdown_s": null,
+   "balance_max_kg": [
+    null,
+    null
+   ],
+   "sep_p_p2p_bar": 0.029964041469396324,
+   "sep_Vg_min_m3": 0.04918511790497985,
+   "sep_Vg_max_m3": 0.05078093742356531,
+   "feed_flow_rel_p2p": null,
+   "coupled_balance_last_kg": [
+    3.950617610826157e-11,
+    3.7664316110408436e-14
+   ]
+  },
+  "PR35": {
+   "run": "S_FEED_PR3.5",
+   "t_end_s": 1072.3262368631997,
+   "termination": "RUNNING",
+   "lag_Ps_min_after_Pb_min_s": [],
+   "lag_Ps_max_after_Pb_min_s": [],
+   "lag_mg_in_max_after_Pb_min_s": [
+    0.3749999999998863,
+    0.5,
+    0.4999999999998863,
+    0.5,
+    0.4999999999998863,
+    0.5
+   ],
+   "P_b_mean": 3.0164510750390625,
+   "P_b_min": 2.853698461633605,
+   "P_b_max": 3.057249962547895,
+   "P_b_p2p": 0.20355150091428964,
+   "cycles": 5,
+   "period_mean_s": 77.84999999998813,
+   "period_std_s": 0.05000000000003411,
+   "intervals_s": [
+    77.75,
+    77.87,
+    77.87,
+    77.87,
+    77.87
+   ],
+   "P_s_mean": 2.079999999999999,
+   "P_s_p2p": 0.0,
+   "mg_in_mean": 0.00028629471126727244,
+   "mg_in_rel_p2p": 0.1326404862705849,
+   "Ml_riser_max_kg": 27.122681003301288,
+   "Ml_riser_min_kg": 21.863792110694217,
+   "riser_liquid_lost_frac": 0.19389266466567134,
+   "blowdown_s": 9.999999999998455,
+   "balance_max_kg": [
+    null,
+    null
+   ],
+   "sep_p_p2p_bar": 0.0,
+   "sep_Vg_min_m3": 0.0,
+   "sep_Vg_max_m3": 0.0,
+   "feed_flow_rel_p2p": 0.13263983519573289,
+   "coupled_balance_last_kg": [
+    6.978950750635704e-11,
+    -7.077671781985373e-15
+   ]
+  }
+ },
+ "experiment": {
+  "T_FFT_s": 85.6,
+  "T_digitized_mean_s": 82.5,
+  "dP_table_bar": 0.51,
+  "P_b_p2p_digitized_bar": 0.533,
+  "P_b_min_bar": 2.601,
+  "P_s_p2p_bar": 0.112,
+  "mg_in_rel_p2p": 0.597560975609756,
+  "BBN_model_T_s": 80.4,
+  "BBN_model_dP_bar": 0.22
+ },
+ "r23_forced": {
+  "C1": {
+   "P_b_min": 2.8530451578921654,
+   "P_b_p2p": 0.2042641910102443,
+   "mean_interval_s": 77.1666666666549
+  },
+  "C2": {
+   "P_b_min": 2.8210366267518956,
+   "P_b_p2p": 0.23658118899171177,
+   "mean_interval_s": 86.7428518747508
+  },
+  "C3": {
+   "P_b_min": 2.609733440007293,
+   "P_b_p2p": 0.5067252552788521,
+   "mean_interval_s": 74.05718336984226
+  },
+  "C4": {
+   "P_b_min": 2.5899246609317266,
+   "P_b_p2p": 0.5268245912606537,
+   "mean_interval_s": 84.54366599998714
+  }
+ }
+}
