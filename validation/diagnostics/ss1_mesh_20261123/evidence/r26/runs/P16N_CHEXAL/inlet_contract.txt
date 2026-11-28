@@ -1,0 +1,11 @@
+liquid_resolved=MASS
+gas_resolved=MASS
+gas_dp_drho_m2_s2=   8.4162750000000000E+04
+rho_standard_ideal_kg_m3=   1.2040309482308293E+00
+rho_at_Pstandard_EOS_kg_m3=   1.2036203664923022E+00
+initial_inlet_face_pressure_Pa=   2.9145916386156768E+05
+initial_liquid_mass_flux_kg_m2_s=   5.2843650000000002E+02
+initial_gas_mass_flux_kg_m2_s=   1.3244340430539120E-01
+steady_inlet_contract_relative_error=   0.0000000000000000E+00
+initial_inventory=AUTO
+initialization_iterations=1

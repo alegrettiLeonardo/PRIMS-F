@@ -1,0 +1,14 @@
+original /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/runs/P3T_E51_dt015
+resumed  /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/runs/P3T_E51_dt015_R
+t_resume (first monitor time of the resumed run) 580.5382981791477
+monitor.csv: 5308 rows original + 637 rows resumed
+front.csv: 37187 rows original + 4453 rows resumed
+riser_front.csv: 37187 rows original + 4453 rows resumed
+steps.csv: 37187 rows original + 4453 rows resumed
+global_balance.csv: 37187 rows original + 4453 rows resumed
+junction_transmission.csv: 5308 rows original + 637 rows resumed
+momentum_ledger.csv: 37187 rows original + 4453 rows resumed
+conservation.csv: 37188 rows original + 4453 rows resumed
+fields.csv: 115158 rows original + 14076 rows resumed
+gas_flux_limiter.csv: 37187 rows original + 4453 rows resumed
+boundary_conditions.csv: 37188 rows original + 4453 rows resumed

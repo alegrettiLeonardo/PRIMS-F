@@ -1,0 +1,14 @@
+original /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/runs/G26_E_N51
+resumed  /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/runs/G26_E_N51_R
+t_resume (first monitor time of the resumed run) 20.201236863347546
+monitor.csv: 162 rows original + 5147 rows resumed
+front.csv: 340 rows original + 17442 rows resumed
+riser_front.csv: 340 rows original + 17442 rows resumed
+steps.csv: 340 rows original + 17442 rows resumed
+global_balance.csv: 340 rows original + 17442 rows resumed
+junction_transmission.csv: 162 rows original + 5147 rows resumed
+momentum_ledger.csv: 340 rows original + 17442 rows resumed
+conservation.csv: 341 rows original + 17442 rows resumed
+fields.csv: 3978 rows original + 118320 rows resumed
+gas_flux_limiter.csv: 340 rows original + 17442 rows resumed
+boundary_conditions.csv: 341 rows original + 17442 rows resumed

@@ -1,0 +1,10 @@
+[INFO] Reading input file: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/P16_CHEXAL.nml
+[INFO] Input parsed: nodes=51  regime=P16_CHEXAL
+ERROR STOP riser_front=HEAD needs junction_front=SUBCELL, gas_flux_positivity=LIMITED and closure_riser=2
+
+Error termination. Backtrace:
+#0  0x7a7420e23e59 in ???
+#1  0x7a7420e24a71 in ???
+#2  0x648f6d10d464 in MAIN__
+#3  0x648f6d06758e in main
+[MODEL] CHEXAL_1992 air-water; branch selection required for countercurrent ambiguity

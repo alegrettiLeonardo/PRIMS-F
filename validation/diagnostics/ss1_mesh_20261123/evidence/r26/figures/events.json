@@ -1,0 +1,22 @@
+{
+ "series": {},
+ "animations": {
+  "T4C10_SS1": {
+   "gif": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/analysis/anim/ss1_3d_T4C10_SS1_alpha.gif",
+   "mp4": "NOT_WRITTEN: No module named 'imageio_ffmpeg'",
+   "snapshots": 171,
+   "t_first": 1072.888736863727,
+   "t_last": 1157.8887368637743,
+   "pngs": 14
+  },
+  "T3C18_SS2": {
+   "gif": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/analysis/anim/ss1_3d_T3C18_SS2_alpha.gif",
+   "mp4": "NOT_WRITTEN: No module named 'imageio_ffmpeg'",
+   "snapshots": 182,
+   "t_first": 1100.3489868633746,
+   "t_last": 1190.9772368634374,
+   "pngs": 13
+  }
+ },
+ "spacetime": {}
+}

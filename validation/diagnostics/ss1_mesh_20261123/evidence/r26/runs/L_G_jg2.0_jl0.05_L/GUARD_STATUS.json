@@ -1,0 +1,29 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/L_G_jg2.0_jl0.05_L.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r26a",
+ "limits": {
+  "max_wall_s": 86000.0,
+  "window_s": 3600.0,
+  "min_advance_s": 1e-05
+ },
+ "wall_s": 90.01260516999173,
+ "wall_clock_incl_suspension_s": 90.01260590553284,
+ "last_monitor_time_s": 0.0,
+ "returncode": 0,
+ "verdict": "FAIL:NO_STATUS",
+ "solver_status": {},
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.008,
+   0.0
+  ],
+  [
+   60.012,
+   0.0
+  ],
+  [
+   90.012,
+   0.0
+  ]
+ ]
+}

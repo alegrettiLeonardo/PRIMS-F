@@ -1,0 +1,1 @@
+2026-11-28T12:41:32-03:00 P3S_M401 stopped by operator (cost): t=9.25 s wall=1899 s rate=0.00487 s/s; 650 s would need ~37 h; spatial levels N51/N101/N201 retained. Classified INDETERMINATE (cost), not a solver result.

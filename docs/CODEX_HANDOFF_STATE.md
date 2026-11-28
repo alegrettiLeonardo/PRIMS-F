@@ -1,3 +1,56 @@
+## Atualização: qualificação Catenary V1.0 — contracorrente, GAS, convergência espaço–tempo e mapa-piloto, 28/11/2026 (rodada 26)
+
+Relatório: [PRIMSF_R26_CATENARY_CONSTITUTIVE_NUMERICAL_STABILITY_QUALIFICATION.md](PRIMSF_R26_CATENARY_CONSTITUTIVE_NUMERICAL_STABILITY_QUALIFICATION.md).
+Matriz e domínio: [PRIMSF_CATENARY_V1_QUALIFICATION_MATRIX.md](PRIMSF_CATENARY_V1_QUALIFICATION_MATRIX.md) e
+[PRIMSF_CATENARY_V1_DOMAIN_OF_VALIDITY.md](PRIMSF_CATENARY_V1_DOMAIN_OF_VALIDITY.md).
+
+- **Commits e binário.**
+  - Commits: `7c8cba28` (`bendiksen_transition='LINEAR'`, opt-in) e o commit de relatório e evidências.
+  - Binário final `prims_f_r26_final`, SHA-256 `15c9ad62…`, idêntico ao `r26a`.
+  - A branch vai para o GitHub como PR depois da rodada, a pedido do usuário. Sem merge.
+- **Prontidão: `RESEARCH_ONLY`.** O candidato a `CATENARY_V1_RC_RESTRICTED` está definido: estabilidade linear em
+  todo o mapa; SS1/SS2 no nível do modelo com j_l0 ≳ 0,3 e j_g0 ≲ 0,7 m/s. Condições: guarda prévia de domínio,
+  correção da família B e convergência num caso SS2 e a 2,7 bar.
+- **P1 (contracorrente).**
+  - O 1071 é limitação matemática do Chexal: 3 raízes a 40 dígitos, C3 Hölder 0,001, faixa múltipla de 12–14 % de U₃.
+  - Bendiksen: recuperação única para α < α_c fora de Fr_j = 3,5. O `LINEAR` (código original) é hiperbólico e
+    tem 320 verificações, mas o cruzamento sustentado de Fr_j = 3,5 não converge.
+  - Ghiaasiaan BLOCKED.
+  - Bhagwat +4,94 s (+6,5 %) no período; Chexal pára com 1071 em 108,8 s.
+- **P2 (robustez).**
+  - Positividade derivada (Euler para qualquer β; BDF2 com condição de histórico).
+  - Cadeia 1625: drenagem WAVE → U₂ = 4,5·10⁻²⁹³ → estágio RK4 perde o gás → DFduj com α = 0 → 31 → 1625.
+  - **GAS não é proporcional à escala gasosa:** ativo em ≈ 1/3 das faces bifásicas; GAS − WAVE = +1,28 / +0,69 /
+    +0,48 s (N51/N101/N201); 2–3× a CPU. O Jacobiano EXACT corta 64 % do Newton.
+  - 3621: H7 com λ₂ > s (BLOCKED).
+  - MUSCL em quádrupla exato (306 colunas). A coluna U₃ da célula 64 continua NOT_VERIFIED.
+- **P3 (caso 2).**
+  - T_∞ = 78,88 ± 0,07 s; A_∞ = 0,2128 ± 0,0005 bar.
+  - **Travamento de fase:** o período discreto é um múltiplo inteiro de Δt.
+  - BDF2 com p = 1,42 (reinícios RESTART por evento de frente: 400/792/1562 em N51/N101/N201); Euler com p = 1,09
+    converge para o mesmo limite.
+  - Erro espacial do período abaixo do quantum de Δt; N401 INDETERMINATE (≈ 37 h).
+- **P4/P5 (mapa).**
+  - Matriz de 41 casos (BBN 2010 Tabelas 3/4; os casos 13–20 da Tabela 4 foram acrescentados durante a redação).
+  - Critérios congelados: `CRITERIA_R26.json`, `abfcc863…`.
+  - Linear: 40/41 em N51, 41/41 com N101 nos marginais (T3C20, T4C15).
+  - Não linear: 19 válidos (6 SS1, 6 SS2, 7 STABLE), período a ±4 % do BBN, ΔP 19–86 % abaixo do experimento.
+  - 19 paradas em duas famílias:
+    - A: Fr_j = 3,5 do Bendiksen no blowdown (13 casos e todo o SS3);
+    - B: formação do selo com u_l < 0 no riser inteiro, T1 1623 na face 53 (6 casos de vazão baixa).
+  - Auditoria do momento: riser quase estático; o déficit de amplitude é de inventário expulso.
+- **Regressões:** PASS — binário final idêntico ao de campanha; 41/41 Fortran; pytest 123 + 22; padrão, opções R13–R25, baseline R18, restart Euler/BDF2, livro-razão e CRANFIELD bit a bit; LINEAR idêntico a STEP no SS1 de referência.
+- **Armadilhas (também na memória).**
+  - `grep -o '.{0,30000}'` sobre o transcript levou o grep.exe a 15 GB, o pagefile a 25 GB e C: a 0,3 GB. A guarda
+    entrou em EMERGENCY, e as 4 corridas foram retomadas e costuradas (`r26_stitch.py`). O TaskStop não mata os
+    filhos do Git-Bash.
+  - `lin_map2` excedeu o teto por < 1 min (corrigido).
+  - Jobs LIGHT nunca ganham o lock com ≈ 25 MEDIUM na fila: usar `priority26.sh`.
+  - Depois do incidente o orçamento ficou < `HEAVY_MB`: a classe HEAVY nunca foi admitida (P3T_R101_dt03 BLOCKED).
+  - Os decks `BCREF` com `nodes=101` são recusados (estado inicial N51).
+- **Não resolvido:** famílias A e B; SS3; guarda de domínio; cota evanescente sem erro O(Δs); N401; Roe N101 com
+  Δt 0,03125; U₃ da célula 64; dados de contracorrente.
+
 ## Atualização: instalação de Cranfield reconstruída, S104 + S101 com controle de nível e de pressão acoplados, 27/11/2026 (rodada 25)
 
 Relatório: [PRIMSF_R25_CRANFIELD_S104_S101_CONTROL_COUPLING_VALIDATION.md](PRIMSF_R25_CRANFIELD_S104_S101_CONTROL_COUPLING_VALIDATION.md).

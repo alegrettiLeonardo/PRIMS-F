@@ -1,0 +1,9 @@
+P3T_M101_dt03    BDF2  acc 20828 rej 3 BE 895 (ev 792, diss 59, pos 99, fail 3) 1st-order 4.30% steps | omega!=1 0.18% [0.5,1.2] dt<med 0.43% | newton 75242 cpu 2685
+Traceback (most recent call last):
+  File "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/analysis/r26_p3stats.py", line 31, in <module>
+    st = status(d); a = steps(d)
+         ^^^^^^^^^
+  File "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/analysis/r26_p3stats.py", line 14, in status
+    for l in open(os.path.join(d, 'run_status.txt'), errors='replace'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+NotADirectoryError: [Errno 20] Not a directory: '/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/runs/P3T_M101_dt03.guard.log/run_status.txt'

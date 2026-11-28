@@ -1,0 +1,45 @@
+keys ['JFULL', 'JLAG', 'cells', 'lag_vs_full', 'name', 'steadiness']
+T3C01 exp OSC  jl 0.3   jg 1.14  P 2.03  | JLAG n=2 re=+5.375e-02 T=  30.9 Er=0.992 | JFULL n=2 re=+5.439e-02 T=  30.2 Er=0.992 | Texp 50.6 Tbbn 38.1
+T3C02 exp SS1  jl 0.528 jg 0.11  P 2.08  | JLAG n=2 re=+7.482e-02 T=  40.1 Er=1.000 | JFULL n=2 re=+7.417e-02 T=  39.6 Er=1.000 | Texp 85.6 Tbbn 80.4
+T3C03 exp SS1  jl 0.26  jg 0.07  P 2.04  | JLAG n=4 re=+9.178e-02 T=  83.1 Er=1.000 | JFULL n=4 re=+9.184e-02 T=  80.4 Er=1.000 | Texp 228 Tbbn 397
+T3C04 exp SS1  jl 0.13  jg 0.07  P 1.93  | JLAG n=4 re=+1.106e-01 T=   0.0 Er=1.000 | JFULL n=4 re=+9.584e-02 T=2111.2 Er=1.000 | Texp 271 Tbbn 556
+T3C05 exp SS1  jl 0.1   jg 0.13  P 1.69  | JLAG n=4 re=+1.457e-01 T=   0.0 Er=1.000 | JFULL n=4 re=+1.446e-01 T=   0.0 Er=1.000 | Texp 291 Tbbn 335
+T3C06 exp SS3  jl 0.29  jg 0.72  P 2.01  | JLAG n=2 re=+7.073e-02 T=  39.7 Er=0.995 | JFULL n=2 re=+7.170e-02 T=  38.6 Er=0.995 | Texp 62.9 Tbbn 52.7
+T3C07 exp SS3  jl 0.18  jg 0.65  P 2.01  | JLAG n=4 re=+7.343e-02 T=  48.5 Er=0.995 | JFULL n=4 re=+7.491e-02 T=  46.9 Er=0.995 | Texp 80.4 Tbbn 67.4
+T3C08 exp SS3  jl 0.16  jg 0.19  P 2.01  | JLAG n=4 re=+8.808e-02 T=  99.9 Er=0.999 | JFULL n=4 re=+8.935e-02 T=  94.7 Er=0.999 | Texp 151 Tbbn 211
+T3C09 exp SS3  jl 0.1   jg 0.41  P 1.96  | JLAG n=4 re=+8.043e-02 T=  78.4 Er=0.997 | JFULL n=4 re=+8.242e-02 T=  74.5 Er=0.997 | Texp 112 Tbbn 119
+T3C10 exp SS3  jl 0.11  jg 0.41  P 1.95  | JLAG n=4 re=+8.122e-02 T=  76.4 Er=0.997 | JFULL n=4 re=+8.316e-02 T=  72.7 Er=0.997 | Texp 113 Tbbn 119
+T3C11 exp SS3  jl 0.28  jg 0.48  P 2.01  | JLAG n=4 re=+7.904e-02 T=  48.3 Er=0.998 | JFULL n=4 re=+8.023e-02 T=  46.9 Er=0.998 | Texp 76 Tbbn 72.2
+T3C12 exp SS3  jl 0.28  jg 0.28  P 2.01  | JLAG n=4 re=+8.550e-02 T=  58.9 Er=0.999 | JFULL n=4 re=+8.638e-02 T=  57.1 Er=0.999 | Texp 94.6 Tbbn 120
+T3C13 exp OSC  jl 0.547 jg 1.16  P 2.06  | JLAG n=2 re=+3.329e-02 T=  24.8 Er=0.994 | JFULL n=2 re=+3.310e-02 T=  24.4 Er=0.994 | Texp None Tbbn 26.8
+T3C14 exp SF   jl 0.82  jg 1.86  P 2.08  | JLAG n=0 re=-5.156e-02 T=  17.1 Er=0.991 | JFULL n=0 re=-5.326e-02 T=  16.9 Er=0.991 | Texp None Tbbn None
+T3C15 exp OSC  jl 0.546 jg 0.73  P 2.07  | JLAG n=2 re=+5.104e-02 T=  29.1 Er=0.997 | JFULL n=2 re=+5.103e-02 T=  28.6 Er=0.997 | Texp None Tbbn 35.3
+T3C16 exp PF   jl 1.39  jg 0.114 P 1.94  | JLAG n=0 re=-1.753e-01 T=  94.6 Er=0.983 | JFULL n=0 re=-1.767e-01 T=  93.8 Er=0.983 | Texp None Tbbn None
+T3C17 exp OSC  jl 0.84  jg 0.46  P 2.06  | JLAG n=2 re=+1.385e-02 T=  23.3 Er=0.999 | JFULL n=2 re=+1.344e-02 T=  23.0 Er=0.999 | Texp 21.8 Tbbn 23.7
+T3C18 exp OSC  jl 0.54  jg 0.45  P 2.05  | JLAG n=2 re=+6.272e-02 T=  33.2 Er=0.999 | JFULL n=2 re=+6.312e-02 T=  32.6 Er=0.999 | Texp 32.0 Tbbn 45.7
+T3C19 exp OSC  jl 0.536 jg 0.27  P 2.07  | JLAG n=2 re=+6.885e-02 T=  36.4 Er=0.999 | JFULL n=2 re=+6.866e-02 T=  35.8 Er=0.999 | Texp 47.6 Tbbn 59.2
+T3C20 exp OSC  jl 0.83  jg 0.85  P 2.05  | JLAG n=2 re=+8.772e-04 T=  21.2 Er=0.997 | JFULL n=2 re=+3.347e-05 T=  20.9 Er=0.997 | Texp 28.7 Tbbn 25.9
+T3C21 exp OSC  jl 0.76  jg 0.09  P 2.07  | JLAG n=2 re=+4.597e-02 T=  28.7 Er=1.000 | JFULL n=2 re=+4.443e-02 T=  28.5 Er=1.000 | Texp None Tbbn 35.5
+T4C01 exp SS3  jl 0.16  jg 0.46  P 2.62  | JLAG n=2 re=+5.988e-02 T=  54.3 Er=0.998 | JFULL n=2 re=+6.107e-02 T=  52.6 Er=0.998 | Texp 81.4 Tbbn 92.3
+T4C02 exp SS3  jl 0.11  jg 0.21  P 2.62  | JLAG n=4 re=+6.638e-02 T=  79.1 Er=1.000 | JFULL n=4 re=+6.755e-02 T=  76.2 Er=1.000 | Texp 119 Tbbn 200
+T4C03 exp SS2  jl 0.32  jg 0.5   P 2.69  | JLAG n=2 re=+5.406e-02 T=  40.1 Er=0.999 | JFULL n=2 re=+5.474e-02 T=  39.3 Er=0.999 | Texp 66.7 Tbbn 58.2
+T4C04 exp SS2  jl 0.13  jg 0.1   P 2.65  | JLAG n=4 re=+6.957e-02 T=  85.3 Er=1.000 | JFULL n=4 re=+7.024e-02 T=  82.7 Er=1.000 | Texp 170 Tbbn 322
+T4C05 exp SS2  jl 0.14  jg 0.26  P 2.62  | JLAG n=4 re=+6.546e-02 T=  68.4 Er=0.999 | JFULL n=4 re=+6.660e-02 T=  66.1 Er=0.999 | Texp 116 Tbbn 145
+T4C06 exp SS2  jl 0.1   jg 0.12  P 2.64  | JLAG n=4 re=+6.856e-02 T=  93.0 Er=1.000 | JFULL n=4 re=+6.947e-02 T=  89.6 Er=1.000 | Texp 225 Tbbn 334
+T4C07 exp SS2  jl 0.3   jg 0.3   P 2.69  | JLAG n=2 re=+6.070e-02 T=  46.4 Er=1.000 | JFULL n=2 re=+6.120e-02 T=  45.4 Er=1.000 | Texp 76.1 Tbbn 80.7
+T4C08 exp SS1  jl 0.29  jg 0.07  P 2.69  | JLAG n=2 re=+6.799e-02 T=  55.2 Er=1.000 | JFULL n=4 re=+6.783e-02 T=  54.3 Er=1.000 | Texp 109 Tbbn 137
+T4C09 exp SS1  jl 0.1   jg 0.06  P 2.64  | JLAG n=4 re=+7.091e-02 T= 104.0 Er=1.000 | JFULL n=4 re=+7.141e-02 T= 100.7 Er=1.000 | Texp 301 Tbbn 560
+T4C10 exp SS1  jl 0.57  jg 0.104 P 2.76  | JLAG n=2 re=+4.379e-02 T=  32.9 Er=1.000 | JFULL n=2 re=+4.295e-02 T=  32.7 Er=1.000 | Texp 63.0 Tbbn 44.5
+T4C11 exp SS1  jl 0.26  jg 0.1   P 2.73  | JLAG n=2 re=+6.651e-02 T=  57.1 Er=1.000 | JFULL n=4 re=+6.665e-02 T=  56.1 Er=1.000 | Texp 126 Tbbn 143
+T4C12 exp SS1  jl 0.29  jg 0.03  P 2.7   | JLAG n=4 re=+6.954e-02 T=  56.6 Er=1.000 | JFULL n=4 re=+6.884e-02 T=  56.0 Er=1.000 | Texp 136 Tbbn 153
+T4C13 exp SLUG jl 0.84  jg 0.7   P 2.71  | JLAG n=0 re=-2.275e-02 T=  20.9 Er=0.999 | JFULL n=0 re=-2.366e-02 T=  20.6 Er=0.999 | Texp None Tbbn None
+T4C14 exp SLUG jl 1.38  jg 0.14  P 2.66  | JLAG n=0 re=-2.493e-01 T= 120.4 Er=0.993 | JFULL n=0 re=-2.172e-01 T= 117.7 Er=0.990 | Texp None Tbbn None
+T4C15 exp OSC  jl 0.81  jg 0.23  P 2.72  | JLAG n=2 re=+9.957e-04 T=  23.9 Er=1.000 | JFULL n=0 re=-1.078e-04 T=  23.7 Er=1.000 | Texp 29.0 Tbbn 22.7
+T4C16 exp OSC  jl 0.3   jg 0.67  P 2.67  | JLAG n=2 re=+5.051e-02 T=  38.0 Er=0.998 | JFULL n=2 re=+5.116e-02 T=  37.1 Er=0.998 | Texp 70.2 Tbbn 50.3
+T4C17 exp OSC  jl 0.316 jg 1.15  P 2.67  | JLAG n=2 re=+3.440e-02 T=  30.3 Er=0.996 | JFULL n=2 re=+3.481e-02 T=  29.6 Er=0.996 | Texp 28.8 Tbbn 37.4
+T4C18 exp OSC  jl 0.65  jg 0.47  P 2.73  | JLAG n=2 re=+2.178e-02 T=  26.7 Er=0.999 | JFULL n=2 re=+2.167e-02 T=  26.3 Er=0.999 | Texp 28.5 Tbbn 28.7
+T4C19 exp OSC  jl 0.61  jg 0.27  P 2.74  | JLAG n=2 re=+3.405e-02 T=  29.7 Er=1.000 | JFULL n=2 re=+3.353e-02 T=  29.4 Er=1.000 | Texp 38.6 Tbbn 35.3
+T4C20 exp BF   jl 0.835 jg 0.127 P 2.73  | JLAG n=0 re=-1.452e-03 T=  23.8 Er=1.000 | JFULL n=0 re=-2.888e-03 T=  23.6 Er=1.000 | Texp None Tbbn None
+agreement (linear unstable <-> experimentally unstable): {'T3': [21, 21], 'T4': [19, 20]}
+grid points 63 unstable 34
+G_jg0.02_jl0.05 4 +1.43e-01 0.0; G_jg0.02_jl0.1 4 +1.29e-01 0.0; G_jg0.02_jl0.2 4 +9.54e-02 137.5; G_jg0.02_jl0.4 4 +9.00e-02 56.9; G_jg0.02_jl0.7 2 +6.08e-02 32.3; G_jg0.02_jl1.0 0 -8.88e-03 21.8; G_jg0.02_jl1.4 0 -1.23e-01 140.6; G_jg0.02_jl2.0 0 -3.66e-01 40.2; G_jg0.05_jl0.05 4 +1.34e-01 0.0; G_jg0.05_jl0.1 4 +1.16e-01 0.0; G_jg0.05_jl0.2 4 +9.41e-02 119.1; G_jg0.05_jl0.4 4 +8.85e-02 55.0; G_jg0.05_jl0.7 2 +5.87e-02 31.8; G_jg0.05_jl1.0 0 -1.13e-02 21.6; G_jg0.05_jl1.4 0 -1.46e-01 105.9; G_jg0.05_jl2.0 0 -4.36e-01 30.6; G_jg0.1_jl0.05 4 +1.18e-01 0.0; G_jg0.1_jl0.1 4 +9.08e-02 287.4; G_jg0.1_jl0.2 4 +9.24e-02 100.6; G_jg0.1_jl0.4 4 +8.69e-02 52.3; G_jg0.1_jl0.7 2 +5.66e-02 31.1; G_jg0.1_jl1.0 0 -1.38e-02 21.4; G_jg0.1_jl1.4 0 -1.78e-01 83.7; G_jg0.1_jl2.0 0 -4.53e-01 27.4; G_jg0.2_jl0.05 4 +8.49e-02 180.7; G_jg0.2_jl0.1 4 +8.73e-02 123.2; G_jg0.2_jl0.2 4 +8.94e-02 79.6; G_jg0.2_jl0.4 4 +8.39e-02 47.9; G_jg0.2_jl0.7 2 +5.30e-02 29.9; G_jg0.2_jl1.0 0 -1.78e-02 20.8; G_jg0.2_jl1.4 0 -2.27e-01 73.1; G_jg0.2_jl2.0 0 -3.67e-01 30.1; G_jg0.5_jl0.05 4 +7.47e-02 69.7; G_jg0.5_jl0.1 4 +7.75e-02 63.2; G_jg0.5_jl0.2 4 +8.01e-02 52.7; G_jg0.5_jl0.4 2 +7.44e-02 38.5; G_jg0.5_jl0.7 2 +4.15e-02 26.6; G_jg0.5_jl1.0 0 -3.10e-02 19.3; G_jg0.5_jl1.4 0 -1.87e-01 63.9; G_jg0.5_jl2.0 0 -3.71e-01 25.9; G_jg1.0_jl0.05 2 +5.73e-02 40.8; G_jg1.0_jl0.1 2 +6.00e-02 39.0; G_jg1.0_jl0.2 2 +6.23e-02 35.5; G_jg1.0_jl0.4 2 +5.53e-02 29.5; G_jg1.0_jl0.7 2 +2.00e-02 22.6; G_jg1.0_jl1.0 0 -5.41e-02 17.3; G_jg1.0_jl1.4 0 -2.28e-01 51.7; G_jg1.0_jl2.0 0 -3.76e-01 23.4; G_jg2.0_jl0.05 2 +1.27e-02 23.6; G_jg2.0_jl0.1 2 +1.49e-02 23.3; G_jg2.0_jl0.2 2 +1.65e-02 22.5; G_jg2.0_jl0.4 2 +6.96e-03 20.7; G_jg2.0_jl0.7 0 -3.49e-02 17.7; G_jg2.0_jl1.0 0 -1.21e-01 14.6; G_jg2.0_jl1.4 0 -2.96e-01 42.8; G_jg2.0_jl2.0 0 -3.90e-01 21.9; G_jg3.0_jl0.05 0 -4.39e-02 17.1; G_jg3.0_jl0.1 0 -4.28e-02 17.2; G_jg3.0_jl0.2 0 -4.31e-02 17.1; G_jg3.0_jl0.4 0 -5.66e-02 16.5; G_jg3.0_jl0.7 0 -1.05e-01 15.0; G_jg3.0_jl1.0 0 -1.93e-01 12.7; G_jg3.0_jl2.0 0 -4.15e-01 21.2; 

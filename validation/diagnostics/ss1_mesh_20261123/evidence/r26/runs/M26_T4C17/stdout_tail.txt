@@ -1,0 +1,40 @@
+t(s)=     71.3262 step=1159 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     77.1387 step=1252 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     82.2637 step=1334 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     87.4512 step=1417 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     93.0137 step=1506 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     99.4512 step=1609 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=    105.7012 step=1709 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=    110.7637 step=1790 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=    115.9512 step=1873 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=    121.2012 step=1957 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=    125.8887 step=2032 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    129.5137 step=2090 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    131.7637 step=2126 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    133.9512 step=2161 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    136.0762 step=2195 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    138.3262 step=2231 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    142.2637 step=2294 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    146.1387 step=2356 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    150.5762 step=2427 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    154.0137 step=2482 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    156.0762 step=2515 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    157.9512 step=2545 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    159.5137 step=2570 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    164.3262 step=2647 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    170.8887 step=2752 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    172.6387 step=2780 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    175.6387 step=2828 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    178.6387 step=2876 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=    179.4106 step=2892 dt(s)=  1.055E-04 Newton=1 rejects=10
+t(s)=    179.4106 step=2894 dt(s)=  1.854E-08 Newton=1 rejects=23
+Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL
+ERROR STOP 3
+
+Error termination. Backtrace:
+#0  0x7606f9423e59 in ???
+#1  0x7606f9424a71 in ???
+#2  0x62fb17bb2397 in MAIN__
+#3  0x62fb17b0b58e in main
+Transient did not reach requested final time; status=6000
+Time step exhausted at t(s)=  1.794106E+02 status=6000
