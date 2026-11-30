@@ -91,7 +91,7 @@ module module_closure_law
   real(wp), public :: gas_limit_b = 0.3_wp
   real(wp), public :: shi_a = 1.2_wp, shi_b = 0.3_wp, shi_fv = 1.0_wp, shi_a1 = 0.2_wp, shi_a2 = 0.4_wp
   real(wp), public :: shi_m0 = 1.0_wp, shi_n1 = 0.5_wp, shi_n2 = 2.0_wp, shi_ku = -1.0_wp
-  public :: drift_g_si, drift_extension_active, shi_kutateladze
+  public :: drift_g_si, drift_extension_active, shi_kutateladze, closure_record
   public :: chexal_derivatives_si   ! round 11: exposed for the branch qualification driver
 contains
   pure logical function is_chexal(model)
@@ -111,6 +111,15 @@ contains
     !! .false. = printed BBN 2010 form with the legacy transition: the pre-round-27.1 code path, bit for bit.
     bendiksen_variant_active=bendiksen_form_id/=0.or.bendiksen_blend_id/=0.or.bendiksen_downflow_id/=0.or. &
       drift_relation_id/=0.or.drift_gas_limit_id/=0
+  end function
+  function closure_record() result(s)
+    !! Round 27.2: every key of the riser drift relation (R27.1 variants and R27.2 extensions), written in the restart
+    !! file of a run with an active variant (format 4) and compared at a restart.
+    character(len=512)::s
+    write(s,'(a,7(1x,i0),17(1x,es23.16))')'R272',bendiksen_form_id,bendiksen_blend_id,bendiksen_interval_id, &
+      bendiksen_downflow_id,merge(1,0,bendiksen_linear_transition),drift_relation_id,drift_gas_limit_id, &
+      bendiksen_c0h,bendiksen_c0v,bendiksen_v0h,bendiksen_v0v,bendiksen_c0_down,bendiksen_fr_a,bendiksen_fr_b, &
+      gas_limit_b,shi_a,shi_b,shi_fv,shi_a1,shi_a2,shi_m0,shi_n1,shi_n2,shi_ku
   end function
   pure logical function drift_extension_active()
     !! Round 27.2: .true. when u_g depends on alpha and the densities (gas limit or Shi 2005).

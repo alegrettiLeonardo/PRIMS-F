@@ -7,7 +7,7 @@ module module_simulate_pipe_riser
   use module_config, only: sim_config_t,first_physical_cell,last_physical_cell
   use module_find, only: compute_primitive_variables,pressure_fun_uj
   use module_closure_law, only: CdUd_bhagwat, bendiksen_variant_active, bendiksen_family_si, bendiksen_interval, &
-    bendiksen_blend_id, drift_g_si, drift_extension_active, drift_relation_id
+    bendiksen_blend_id, drift_g_si, drift_extension_active, drift_relation_id, closure_record
   use module_single_phase,only:global_single_phase,single_phase_assemble,single_phase_face,single_phase_boundary,PHASE_TRANSITION_REQUIRED,PHASE_INVALID
   use module_active_set, only: active_set_direction
   use module_flow_regime, only: burr15_result_t,burr15_stability,BURR15_NOT_EVALUATED,stratified_stability_margin
@@ -3452,6 +3452,8 @@ contains
     integer::unithist
     integer::ext_code,unitbdf
     character(len=12)::bdf_reason
+    ! round 27.2: .true. after a restart with restart_closure_change='REPLAY' and a different riser closure
+    logical::closure_replay
     real(wp)::nt_full,fi_f(3),fo_f(3)
     integer::code_full,it_picard
     real(wp),allocatable::az(:,:,:),bz(:,:,:),cz(:,:,:),original_direction(:,:)
@@ -3815,6 +3817,7 @@ contains
       allocate(a2(3,3,n),c2(3,3,n));a2=0.0_wp;c2=0.0_wp;muscl_faces_total=0
     endif
     if(front_subcell_on)call front_initial()
+    closure_replay=.false.
     if(restarted)call restart_read()
     if(equip_on.and..not.eq_restored)then
       ! coupled inventory of the starting state (equipment at the equilibrium of the deck)
@@ -4529,6 +4532,7 @@ contains
       if(trim(this%cfg%front_split_start)=='ROBUST')write(unitstat,'(a,i0,1x,i0)') 'front_split_robust_starts_halvings=', &
         split_robust_starts,split_robust_halvings
       if(trim(this%cfg%outlet_backflow)=='RESERVOIR')write(unitstat,'(a,i0)') 'outlet_reservoir_evaluations=',outlet_reservoir_count
+      if(closure_replay)write(unitstat,'(a)') 'restart_closure_change=REPLAY (replay with constitutive change)'
       if(trim(this%cfg%outlet_backflow)=='GAS_RESERVOIR'.or.trim(this%cfg%outlet_backflow)=='LIQUID_RESERVOIR') &
         write(unitstat,'(a,2(1x,i0))') 'outlet_kinematic_changed_mixture_pure=',outlet_kinematic_mixture_count, &
         outlet_kinematic_pure_count
@@ -5427,7 +5431,13 @@ contains
       call restart_signature(sig,isg,rsg)
       fn=trim(this%cfg%out_dir)//'/restart.next'
       open(newunit=un,file=trim(fn),access='stream',form='unformatted',status='replace')
-      write(un)'PRIMSFRS',3,isg,rsg,sig
+      if(bendiksen_variant_active())then
+        ! round 27.2: format 4 = format 3 + the record of the riser drift relation (written only with a variant)
+        write(un)'PRIMSFRS',4,isg,rsg,sig
+        write(un)closure_record()
+      else
+        write(un)'PRIMSFRS',3,isg,rsg,sig
+      endif
       write(un)this%cfg%cell_width,thetav
       write(un) &
 
@@ -5518,6 +5528,7 @@ contains
       integer::un,ios,q,sz,shp(3),ver
       character(len=8)::magic,tail
       character(len=32)::sig(15),sig0(15)
+      character(len=512)::cs0,csrun
       integer::isg(5),isg0(5)
       real(wp)::rsg(5),rsg0(5)
       real(wp),allocatable::cw(:),th(:)
@@ -5528,9 +5539,25 @@ contains
       if(ios/=0)error stop 'restart_file cannot be opened'
       read(un,iostat=ios)magic,ver
       if(ios/=0.or.magic/='PRIMSFRS')error stop 'restart_file: not a PRIMS-F restart file'
-      if(ver<1.or.ver>3)error stop 'restart_file: unsupported format version'
+      if(ver<1.or.ver>4)error stop 'restart_file: unsupported format version'
       read(un,iostat=ios)isg0,rsg0,sig0
       if(ios/=0)error stop 'restart_file: truncated header'
+      ! round 27.2: riser drift relation of the file (format 4) against this run. A format <= 3 file carries no record:
+      ! it is accepted by the legacy Bendiksen family (as before) and refused by a variant unless the replay is declared.
+      cs0='';csrun=''
+      if(ver>=4)read(un,iostat=ios)cs0
+      if(ios/=0)error stop 'restart_file: truncated closure record'
+      if(bendiksen_variant_active())csrun=closure_record()
+      if(cs0/=csrun)then
+        if(trim(this%cfg%restart_closure_change)/='REPLAY')then
+          write(*,'(4a)')'restart_file closure: file=[',trim(cs0),'] run=',trim(csrun)
+          error stop 'restart_file: the state was generated with another riser closure (or without a closure record); '// &
+            'set restart_closure_change=REPLAY for a replay with constitutive change'
+        endif
+        closure_replay=.true.
+        write(*,'(5a)')'[RESTART] REPLAY with constitutive change: file closure [',trim(cs0),'] run closure [', &
+          trim(csrun),'] (warm starts and BDF2 history discarded; not a continuous physical trajectory)'
+      endif
       if(any(isg0/=isg))then
         write(*,'(a,5(1x,i0),a,5(1x,i0))')'restart_file mesh/closures',isg0,' run',isg
         error stop 'restart_file: number of cells, ghost cells, pipe cells or closures differ from this run'
@@ -5576,6 +5603,7 @@ contains
       if(ios/=0)error stop 'restart_file: truncated record (counters)'
       read(un,iostat=ios)have_hist,have_cfg,retry_be
       if(ios/=0)error stop 'restart_file: truncated record (flags)'
+      if(closure_replay)have_hist=.false.
       read(un,iostat=ios)U
       if(ios/=0)error stop 'restart_file: truncated state'
       read(un,iostat=ios)f1
@@ -5594,6 +5622,11 @@ contains
         allocate(this%ul_prev(sz),this%ug_prev(sz),this%idx_prev(sz))
         read(un,iostat=ios)this%ul_prev,this%ug_prev,this%idx_prev
         if(ios/=0)error stop 'restart_file: truncated warm-start arrays'
+        if(closure_replay)then
+          ! the recovered velocities of the file belong to the other closure: recover them with this one
+          this%ul_prev=0.0_wp;this%ug_prev=0.0_wp;this%idx_prev=0
+          call this%update_prev_arrays(U,thetav)
+        endif
       endif
       if(f2)then
         read(un,iostat=ios)shp

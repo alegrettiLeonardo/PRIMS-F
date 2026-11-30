@@ -94,6 +94,7 @@ program main
   character(len=8) :: riser_head_exit
   character(len=12) :: eigen_gas_row
   character(len=16) :: outlet_backflow
+  character(len=8) :: restart_closure_change
   real(wp) :: outlet_liquid_head_m
   character(len=8) :: front_split_start, bdf2_remap_history, gas_flux_jacobian
   character(len=512) :: inlet_gas_table, separator_pressure_table
@@ -171,7 +172,7 @@ program main
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
                     newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale, spatial_reconstruction, muscl_limiter, &
-                    riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, outlet_liquid_head_m, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
+                    riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, outlet_liquid_head_m, restart_closure_change, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
                     inlet_gas_table, separator_pressure_table, newton_linear_scaling, &
                     separator_model, separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, &
                     separator_temperature_K, gas_feed_model, feed_pressure_Pa, feed_volume_m3, feed_temperature_K, &
@@ -394,6 +395,7 @@ program main
   cran_pc_tau_s = 0.0_wp; cran_pc_open_eq = -1.0_wp
   outlet_reservoir_alpha = -1.0_wp
   outlet_liquid_head_m = 0.0_wp
+  restart_closure_change = 'REFUSE'
   gas_residual_scale = 'FLOOR'
   spatial_reconstruction = 'NONE'
   muscl_limiter = 'MINMOD'
@@ -999,6 +1001,11 @@ program main
   cfg%gas_flux_bound_speed = gas_flux_bound_speed
   cfg%outlet_reservoir_alpha = outlet_reservoir_alpha
   cfg%outlet_liquid_head_m = outlet_liquid_head_m
+  if(trim(restart_closure_change)/='REFUSE'.and.trim(restart_closure_change)/='REPLAY') &
+    error stop 'Unknown restart_closure_change: use REFUSE (default) or REPLAY'
+  if(trim(restart_closure_change)=='REPLAY'.and.len_trim(restart_file)==0) &
+    error stop 'restart_closure_change=REPLAY needs restart_file'
+  cfg%restart_closure_change = restart_closure_change
   structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
   cfg%gas_residual_scale = gas_residual_scale
   cfg%spatial_reconstruction = spatial_reconstruction
@@ -1224,6 +1231,7 @@ program main
     if(trim(bendiksen_interval)=='FIXED')write(contract_unit,'(a,2(1x,es12.5))')'bendiksen_fr_lo_hi=',bendiksen_fr_lo,bendiksen_fr_hi
   endif
   if(trim(bendiksen_downflow)/='ABS')write(contract_unit,'(2a)')'bendiksen_downflow=',trim(bendiksen_downflow)
+  if(trim(restart_closure_change)/='REFUSE')write(contract_unit,'(2a)')'restart_closure_change=',trim(restart_closure_change)
   if(trim(drift_gas_limit)/='NONE')write(contract_unit,'(3a,es12.5)')'drift_gas_limit=',trim(drift_gas_limit), &
     ' drift_gas_limit_b=',drift_gas_limit_b
   if(trim(drift_relation)/='BENDIKSEN')write(contract_unit,'(3a,9(1x,es12.5))')'drift_relation=',trim(drift_relation), &

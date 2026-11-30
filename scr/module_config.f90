@@ -234,6 +234,8 @@ module module_config
     ! and LIQUID_RESERVOIR (submerged connection, ideal liquid reservoir; pressure = separator pressure + the liquid
     ! head outlet_liquid_head_m above the connection): kinematic Godunov coupling, module_boundary_conditions
     real(wp) :: outlet_liquid_head_m = 0.0_wp
+    ! round 27.2: 'REFUSE' (default) | 'REPLAY': restart from a state generated with another riser drift relation
+    character(len=8) :: restart_closure_change = 'REFUSE'
     ! Round 22 (opt-in): CELL (default) | ROBUST. The Rankine-Hugoniot reconstruction of a tracked cell solves
     ! one scalar equation g(m_S) = 0 for the momentum of the two-phase part by secant iterations started at
     ! the momentum of the cell average. That starting value is not a state of the two-phase part: for a
