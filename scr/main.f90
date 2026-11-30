@@ -95,6 +95,8 @@ program main
   character(len=12) :: eigen_gas_row
   character(len=16) :: outlet_backflow
   character(len=8) :: restart_closure_change
+  character(len=12) :: newton_liquid_update
+  character(len=8) :: liquid_flux_positivity
   real(wp) :: outlet_liquid_head_m
   character(len=8) :: front_split_start, bdf2_remap_history, gas_flux_jacobian
   character(len=512) :: inlet_gas_table, separator_pressure_table
@@ -172,7 +174,7 @@ program main
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
                     newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale, spatial_reconstruction, muscl_limiter, &
-                    riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, outlet_liquid_head_m, restart_closure_change, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
+                    riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, outlet_liquid_head_m, restart_closure_change, newton_liquid_update, liquid_flux_positivity, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
                     inlet_gas_table, separator_pressure_table, newton_linear_scaling, &
                     separator_model, separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, &
                     separator_temperature_K, gas_feed_model, feed_pressure_Pa, feed_volume_m3, feed_temperature_K, &
@@ -396,6 +398,8 @@ program main
   outlet_reservoir_alpha = -1.0_wp
   outlet_liquid_head_m = 0.0_wp
   restart_closure_change = 'REFUSE'
+  newton_liquid_update = 'LINEAR'
+  liquid_flux_positivity = 'OFF'
   gas_residual_scale = 'FLOOR'
   spatial_reconstruction = 'NONE'
   muscl_limiter = 'MINMOD'
@@ -1006,6 +1010,12 @@ program main
   if(trim(restart_closure_change)=='REPLAY'.and.len_trim(restart_file)==0) &
     error stop 'restart_closure_change=REPLAY needs restart_file'
   cfg%restart_closure_change = restart_closure_change
+  if(trim(newton_liquid_update)/='LINEAR'.and.trim(newton_liquid_update)/='EXPONENTIAL') &
+    error stop 'Unknown newton_liquid_update: use LINEAR (default) or EXPONENTIAL (round 27.2)'
+  cfg%newton_liquid_update = newton_liquid_update
+  if(trim(liquid_flux_positivity)/='OFF'.and.trim(liquid_flux_positivity)/='LIMITED') &
+    error stop 'Unknown liquid_flux_positivity: use OFF (default) or LIMITED (round 27.2)'
+  cfg%liquid_flux_positivity = liquid_flux_positivity
   structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
   cfg%gas_residual_scale = gas_residual_scale
   cfg%spatial_reconstruction = spatial_reconstruction
@@ -1231,6 +1241,8 @@ program main
     if(trim(bendiksen_interval)=='FIXED')write(contract_unit,'(a,2(1x,es12.5))')'bendiksen_fr_lo_hi=',bendiksen_fr_lo,bendiksen_fr_hi
   endif
   if(trim(bendiksen_downflow)/='ABS')write(contract_unit,'(2a)')'bendiksen_downflow=',trim(bendiksen_downflow)
+  if(trim(liquid_flux_positivity)/='OFF')write(contract_unit,'(2a)')'liquid_flux_positivity=',trim(liquid_flux_positivity)
+  if(trim(newton_liquid_update)/='LINEAR')write(contract_unit,'(2a)')'newton_liquid_update=',trim(newton_liquid_update)
   if(trim(restart_closure_change)/='REFUSE')write(contract_unit,'(2a)')'restart_closure_change=',trim(restart_closure_change)
   if(trim(drift_gas_limit)/='NONE')write(contract_unit,'(3a,es12.5)')'drift_gas_limit=',trim(drift_gas_limit), &
     ' drift_gas_limit_b=',drift_gas_limit_b

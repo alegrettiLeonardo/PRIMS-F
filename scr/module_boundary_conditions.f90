@@ -6,7 +6,7 @@ module module_boundary_conditions
     outlet_incoming_count,BC_DATA_REQUIRED
   use module_feed_contracts,only:inlet_mass_fluxes,separator_np
   use module_config,only:sim_config_t
-  use module_closure_law,only:is_chexal
+  use module_closure_law,only:is_chexal,drift_extension_active
   use module_find,only:compute_primitive_variables,pressure_fun_uj
   use module_steady_state,only:solve_alpha_from_superficials,PHASE_AUTO,PHASE_LIQUID_ONLY,PHASE_GAS_ONLY
   use,intrinsic::ieee_arithmetic,only:ieee_is_finite,ieee_value,ieee_quiet_nan
@@ -213,6 +213,10 @@ contains
       model=cfg%closure_riser
       rhog=p/cfg%nCg**2
       alpha=effective(2)/rhog
+      ! round 27.2: nearly pure-gas outlet cell with a gas limit of the drift relation: alpha from the volume
+      ! constraint where u2/rhog rounds above 1 (only where the legacy test would refuse; legacy path unchanged)
+      if(alpha>1.0_wp.and.effective(1)>0.0_wp.and.drift_extension_active()) &
+        alpha=1.0_wp-effective(1)/(cfg%nrho_l0+(p-cfg%nP_l0)/cfg%nCl**2)
       if(alpha<0.0_wp.or.alpha>1.0_wp)return
       if(is_chexal(model))then
         ! Physical interior velocities carry continuation information to Pout.

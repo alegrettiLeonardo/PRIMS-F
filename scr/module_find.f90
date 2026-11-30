@@ -3,7 +3,8 @@ module module_find
   !! failures. The regime index (0=stratified, 1=drift flux) is NOT a status.
   !! EOS: rho_g=P/Cg**2, rho_l=rho_l0+(P-P_l0)/Cl**2.
   use mod_kinds, only: wp, i4
-  use module_closure_law, only: lei_fechamento_or_ndim_simp, CdUd_bendiksen,CdUd_bhagwat,is_chexal,chexal_branch_id
+  use module_closure_law, only: lei_fechamento_or_ndim_simp, CdUd_bendiksen,CdUd_bhagwat,is_chexal,chexal_branch_id, &
+    drift_extension_active
   use module_chexal_1992, only: chexal_recover_velocities
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
@@ -153,6 +154,17 @@ contains
       return
     end if
     alpha=u2/rhog
+    ! Round 27.2: with a gas limit of the drift relation a cell may hold almost only gas (u1 -> 0); u2/rhog then rounds
+    ! to >= 1 while the volume constraint gives alpha = 1 - u1/rhol to full relative accuracy. Applied only where the
+    ! test below would refuse the state and only with a gas limit active (legacy path unchanged bit for bit).
+    if (alpha>=1.0_wp .and. u1>0.0_wp .and. drift_extension_active()) alpha=1.0_wp-u1/rhol
+    if (alpha>=1.0_wp .and. u1>0.0_wp .and. drift_extension_active()) then
+      ! the liquid volume u1/rhol is below the resolution of alpha near 1: the state is the single-phase gas limit of
+      ! the gas-limit closure (u_g = j, j_l = 0), the same reduced form as u1 = 0 above
+      alpha=1.0_wp; ul=0.0_wp; ug=u3/u2
+      if (present(status)) status=PRIMITIVE_OK
+      return
+    end if
     vol=u1/rhol+alpha
     if (alpha<=0.0_wp .or. alpha>=1.0_wp) return
     if (abs(vol-1.0_wp)>1024.0_wp*epsilon(1.0_wp)) return

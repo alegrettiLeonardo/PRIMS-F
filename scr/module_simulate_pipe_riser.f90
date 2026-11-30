@@ -146,6 +146,9 @@ module module_simulate_pipe_riser
   ! 1 probe, 2 limited. gaspos_info = [U2_L, U2_R, Roe gas flux, upwind gas flux, bound, beta] of
   ! the face with the smallest Roe weight psi (nondimensional).
   integer,save,public :: gaspos_mode=0, gaspos_count=0, gaspos_face=0
+  ! Round 27.2 (liquid_flux_positivity='LIMITED'): donor-cell bound of the liquid flux (evanescent liquid)
+  logical,save,public :: liqpos_on=.false.
+  integer(8),save,public :: liqpos_faces=0
   ! round 24 (gas_flux_bound_speed='GAS'): speed of the positivity bound = largest gas velocity of the face states
   logical,save,public :: bound_gas_speed=.false.
   ! Round 23 (gas_residual_scale='FLUX_FROZEN'): gas scale of the base iterate, norm of the last assembly with it
@@ -2644,6 +2647,28 @@ contains
           if(gaspos_mode>=2.and.psi<1.0_wp)fm_(2)=fpp+psi*(fm_(2)-fpp)
         end block
       endif
+      if(liqpos_on.and..not.match.and..not.(id_left==CLOSURE_LIQUID.and.id_right==CLOSURE_LIQUID))then
+        ! Round 27.2 (opt-in liquid_flux_positivity='LIMITED'): the round-18 donor-cell bound applied to the LIQUID flux.
+        ! With a gas limit of the drift relation a riser cell may empty of liquid; the Roe liquid flux need not vanish
+        ! with the liquid mass of its donor cell. With F1 = c_L U1_L - c_R U1_R, 0 <= c <= beta, backward Euler keeps
+        ! U1 >= 0 for any step; the upwind flux max(F1(U_L),0) + min(F1(U_R),0) is inside the bound, the Roe flux is
+        ! kept whenever it is inside too, otherwise the largest admissible Roe weight. Conservative: one flux per face.
+        block
+          real(wp)::fpl,betal,bndl,psil
+          fpl=max(fl(1),0.0_wp)+min(fs(1),0.0_wp)
+          betal=max(sp,abs(vl(5)),abs(vr(5)))
+          psil=1.0_wp
+          if(fm_(1)>betal*x(1))then
+            bndl=betal*x(1);psil=(bndl-fpl)/(fm_(1)-fpl)
+          else if(fm_(1)<-betal*mapped(1))then
+            bndl=-betal*mapped(1);psil=(bndl-fpl)/(fm_(1)-fpl)
+          endif
+          if(psil<1.0_wp)then
+            fm_(1)=fpl+psil*(fm_(1)-fpl)
+            liqpos_faces=liqpos_faces+1
+          endif
+        end block
+      endif
       fp_=fm_
       if(match)then
         pip=this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)
@@ -3260,6 +3285,22 @@ contains
             boundary_forward_total=boundary_forward_total+1
             cycle
           endif
+          if(k==1.and.U(i,1)<1e-12_wp.and.drift_extension_active())then
+            ! round 27.2: evanescent LIQUID at a boundary cell, reachable only with a gas limit of the drift relation
+            ! (the analogue of the round-18 rule for evanescent gas): the centred step (<= 0.2 U1) is below round-off;
+            ! the derivative is taken on the admissible side, towards more liquid
+            up=U(i,:);up(1)=U(i,1)+h
+            call bflux(up,q,plus,cp)
+            up(1)=U(i,1)+2*h
+            call bflux(up,q,fp,c2bc)
+            if(cp/=0.or.c2bc/=0)then
+              call failure(3090,i,'BOUNDARY_JAC');return
+            endif
+            jb(:,k)=(-3*f+4*plus-fp)/(2*h)
+            if(present(boundary_one_sided_count))boundary_one_sided_count=boundary_one_sided_count+1
+            boundary_forward_total=boundary_forward_total+1
+            cycle
+          endif
           if(k<=2)h=min(h,0.2_wp*U(i,k))
           ! Differentiate the physical boundary operator on its admissible
           ! side. A reversed material mode requires new reservoir data; never
@@ -3473,7 +3514,8 @@ contains
     real(wp)::diag_gas_relres,diag_gas_absres_max,diag_gas_absres_sum,diag_gas_min
     real(wp)::diag_mompre_max(2),diag_mompre_summax,diag_bin_rel(8),diag_bin_abs(8),diag_remap_defect(3)
     integer::diag_bin_n(8)
-    logical::gas_exp,riser_on
+    logical::gas_exp,riser_on,liq_exp
+    integer::diag_liq_exp_updates
     integer::unitriser,head_event,riser_counts(4)
     real(wp)::hg_fm(3),hg_fp(3),hg_cand(6),hg_keep(2)
     integer::hg_k
@@ -3672,6 +3714,8 @@ contains
     diag_gas_relres=0;diag_gas_absres_max=0;diag_gas_absres_sum=0;diag_gas_min=huge(1.0_wp)
     diag_mompre_max=0;diag_mompre_summax=0;diag_bin_rel=0;diag_bin_abs=0;diag_remap_defect=0;diag_bin_n=0
     gas_exp=trim(this%cfg%newton_gas_update)=='EXPONENTIAL'
+    ! round 27.2 (opt-in): multiplicative update of a decreasing LIQUID mass (evanescent liquid, gas limit)
+    liq_exp=trim(this%cfg%newton_liquid_update)=='EXPONENTIAL';diag_liq_exp_updates=0
     riser_on=trim(this%cfg%riser_front)=='HEAD'.and.front_subcell_on
     head_cell=0;head_alpha=0;head_pref=0;junction_rstar_last=0
     head_event=0;riser_counts=0;head_offset=0;riser_diag=0
@@ -3683,6 +3727,7 @@ contains
     endif
     if(trim(this%cfg%gas_flux_positivity)=='PROBE')gaspos_mode=1
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED')gaspos_mode=2
+    liqpos_on=trim(this%cfg%liquid_flux_positivity)=='LIMITED';liqpos_faces=0
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED_UP')gaspos_mode=3
     bound_gas_speed=trim(this%cfg%gas_flux_bound_speed)=='GAS'
     gscale_frz_on=trim(this%cfg%gas_residual_scale)=='FLUX_FROZEN'
@@ -3982,6 +4027,7 @@ contains
             if(k==2.and.front_cell>0.and.i>=front_cell.and.i<=lo+this%cfg%N_pipe-1)cycle
             if(k==2.and.i==head_cell)cycle
             if(k==2.and.gas_exp)cycle
+            if(k==1.and.liq_exp)cycle
             if(dx(k,i-lo+1)<0)lambda=min(lambda,-0.90_wp*trial(i,k)/dx(k,i-lo+1))
           enddo
         enddo
@@ -4001,6 +4047,7 @@ contains
             endif
           enddo
           if(allocated(ulo))call delta_update(lambda)
+          if(liq_exp)call liquid_exp_update(lambda)
           residual_evaluations=residual_evaluations+1;backtrack_trials=backtrack_trials+1
           call this%assemble(work,old,dte,rt,az,bz,cz,nt,fi2,fo2,code,.false.,trial_base_mass_flux, &
             last_trial_index,last_trial_stage,u1_lo=ulo_work,u1_lo_old=ulo_old,bdf_hist=hist)
@@ -4489,6 +4536,8 @@ contains
       write(unitstat,'(a,es24.16)') 'gas_flux_limited_mass_kg=',diag_gaspos_mass
     endif
     if(gas_exp)write(unitstat,'(a,i0)') 'newton_gas_exponential_updates=',diag_exp_updates
+    if(liq_exp)write(unitstat,'(a,i0)') 'newton_liquid_exponential_updates=',diag_liq_exp_updates
+    if(liqpos_on)write(unitstat,'(a,i0)') 'liquid_flux_limited_face_evaluations=',liqpos_faces
     if(trim(this%cfg%boundary_jacobian_u2)/='CENTERED')write(unitstat,'(a,i0)') 'boundary_jacobian_forward_evaluations=',boundary_forward_total
     if(riser_on)then
       write(unitstat,'(a,i0)') 'riser_head_created=',riser_counts(1)
@@ -5839,6 +5888,26 @@ contains
         work(ic,1)=h_
       enddo
     end subroutine delta_update
+    subroutine liquid_exp_update(lam)
+      !! Round 27.2 (newton_liquid_update='EXPONENTIAL'): the liquid analogue of the round-18 rule for gas. With a gas
+      !! limit of the drift relation a riser cell may empty of liquid (its liquid mass decays towards zero); the
+      !! fraction-to-boundary rule would cut every step that lowers it to lambda ~ U1/|dU1|. A decreasing liquid mass
+      !! (both words when u1_storage='DELTA') is updated multiplicatively: positive for any step, same first-order
+      !! change, reduction per iteration at most exp(-30). The cells of the tracked fronts keep the linear update.
+      real(wp),intent(in)::lam
+      real(wp)::u1t
+      integer::ic
+      do ic=lo,hi
+        if(dx(1,ic-lo+1)>=0.0_wp.or.ic==head_cell)cycle
+        if(front_cell>0.and.ic>=front_cell.and.ic<=lo+this%cfg%N_pipe-1)cycle
+        u1t=trial(ic,1)
+        if(allocated(ulo))u1t=u1t+ulo_trial(ic)
+        if(u1t<=0.0_wp)cycle
+        work(ic,1)=u1t*exp(max(lam*dx(1,ic-lo+1)/u1t,-30.0_wp))
+        if(allocated(ulo))ulo_work(ic)=0.0_wp
+        diag_liq_exp_updates=diag_liq_exp_updates+1
+      enddo
+    end subroutine liquid_exp_update
     subroutine write_rejected_state()
       integer::ju,ii
       open(newunit=ju,file=trim(this%cfg%out_dir)//'/last_rejected_state.dat',status='replace')

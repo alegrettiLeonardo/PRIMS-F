@@ -236,6 +236,10 @@ module module_config
     real(wp) :: outlet_liquid_head_m = 0.0_wp
     ! round 27.2: 'REFUSE' (default) | 'REPLAY': restart from a state generated with another riser drift relation
     character(len=8) :: restart_closure_change = 'REFUSE'
+    ! round 27.2: 'LINEAR' (default) | 'EXPONENTIAL': Newton update of a decreasing liquid mass (evanescent liquid)
+    character(len=12) :: newton_liquid_update = 'LINEAR'
+    ! round 27.2: 'OFF' (default) | 'LIMITED': donor-cell bound of the liquid flux at interior faces (evanescent liquid)
+    character(len=8) :: liquid_flux_positivity = 'OFF'
     ! Round 22 (opt-in): CELL (default) | ROBUST. The Rankine-Hugoniot reconstruction of a tracked cell solves
     ! one scalar equation g(m_S) = 0 for the momentum of the two-phase part by secant iterations started at
     ! the momentum of the cell average. That starting value is not a state of the two-phase part: for a
