@@ -7,12 +7,12 @@ module module_simulate_pipe_riser
   use module_config, only: sim_config_t,first_physical_cell,last_physical_cell
   use module_find, only: compute_primitive_variables,pressure_fun_uj
   use module_closure_law, only: CdUd_bhagwat, bendiksen_variant_active, bendiksen_family_si, bendiksen_interval, &
-    bendiksen_blend_id
+    bendiksen_blend_id, drift_g_si, drift_extension_active, drift_relation_id
   use module_single_phase,only:global_single_phase,single_phase_assemble,single_phase_face,single_phase_boundary,PHASE_TRANSITION_REQUIRED,PHASE_INVALID
   use module_active_set, only: active_set_direction
   use module_flow_regime, only: burr15_result_t,burr15_stability,BURR15_NOT_EVALUATED,stratified_stability_margin
   use module_jacobian, only: DFduj
-  use module_boundary_conditions, only: outlet_reservoir_count
+  use module_boundary_conditions, only: outlet_reservoir_count, outlet_kinematic_mixture_count, outlet_kinematic_pure_count
   use module_feed_contracts, only: bc_tab_gas_on, bc_tab_ps_on, bc_mug_now, bc_nps_now, separator_np, &
     sep_dyn_on, feed_dyn_on, feed_kind, sep_p_try, sep_p, sep_Mg, sep_Ml, sep_Mg1, sep_Ml1, feed_M, feed_M1, feed_p, &
     acc_sep, acc_feed, eq_Cs, eq_Cf, eq_mg_ref, equipment_begin_step, equipment_set_attempt, equipment_snapshot, &
@@ -4529,6 +4529,9 @@ contains
       if(trim(this%cfg%front_split_start)=='ROBUST')write(unitstat,'(a,i0,1x,i0)') 'front_split_robust_starts_halvings=', &
         split_robust_starts,split_robust_halvings
       if(trim(this%cfg%outlet_backflow)=='RESERVOIR')write(unitstat,'(a,i0)') 'outlet_reservoir_evaluations=',outlet_reservoir_count
+      if(trim(this%cfg%outlet_backflow)=='GAS_RESERVOIR'.or.trim(this%cfg%outlet_backflow)=='LIQUID_RESERVOIR') &
+        write(unitstat,'(a,2(1x,i0))') 'outlet_kinematic_changed_mixture_pure=',outlet_kinematic_mixture_count, &
+        outlet_kinematic_pure_count
       if(head_exit_on)then
         write(unitstat,'(a,i0)') 'riser_head_exit_remaps=',diag_head_exits
         write(unitstat,'(a,3es25.16)') 'riser_head_exit_remap_sum_nondim=',diag_head_exit_sum
@@ -5905,7 +5908,8 @@ contains
       !! Round 27 (P4.5, opt-in domain_monitor): domain events of the ACCEPTED state, see module_config. Start and
       !! end of each event are written with the worst cell; nothing is corrected.
       real(wp)::v(6),f(3),s(3),aj(3,3),sj(3,3),wv(5),lim(5),jj,fr,c0,vref,ac,jt,jstar,thb,val,vcd,vud,vdg,vfa,vfb
-      integer::ii,cc,cid,k,wc(5),ib_
+      real(wp)::gq(4),rlb,rgb
+      integer::ii,cc,cid,k,wc(5),ib_,code2
       logical::now(5),vkink
       character(len=24),parameter::nm(5)=[character(len=24)::'FR_TRANSITION','OUTLET_REVERSAL','ALPHA_CRITICAL', &
         'JUNCTION_REFLUX_MARGIN','RISER_COUNTERCURRENT']
@@ -5914,13 +5918,22 @@ contains
       now=.false.;wv=0;lim=0;wc=0
       vref=sqrt(this%cfg%G*this%cfg%D_H)
       ib_=lo+this%cfg%N_pipe-1
+      rlb=-1.0_wp;rgb=-1.0_wp
       do ii=ib_+1,hi
         cid=cell_closure(this,thetav(ii),ii)
         call this%point_state(U(ii,:),thetav(ii),v,f,s,aj,sj,cc,.false.,cid)
         if(cc/=0)cycle
+        if(ii==ib_+1)then
+          rlb=v(2)*this%cfg%omega_rho;rgb=v(3)*this%cfg%omega_rho
+        endif
         if(cid==2.and.v(1)>0.0_wp)then
           jj=(v(1)*v(6)+(1-v(1))*v(5))*this%cfg%omega_u;fr=abs(jj)/vref
-          if(bendiksen_variant_active())then
+          if(drift_relation_id==1)then
+            ! round 27.2 (SHI2005): no Froude switch; slope of g(j, alpha, rho) of the active relation
+            call drift_g_si(jj,v(1),v(2)*this%cfg%omega_rho,v(3)*this%cfg%omega_rho,thetav(ii),this%cfg%D_H, &
+              this%cfg%G,this%cfg%sigma,gq(1),c0,gq(2),gq(3),gq(4),vkink,code2)
+            if(code2/=0)c0=0.0_wp
+          else if(bendiksen_variant_active())then
             ! round 27.1: events of the active variant. FR_TRANSITION = inside the transition interval of a blend
             ! (or within 0.05 of the abrupt switch); ALPHA_CRITICAL from the slope dg/dj of the same closure
             ! (dU3/dj = rho_l - alpha (rho_l - rho_g) dg/dj; no critical void where dg/dj <= 0)
@@ -5938,6 +5951,12 @@ contains
               endif
             endif
             c0=vdg
+            if(drift_extension_active())then
+              ! round 27.2 (gas limit): slope dg/dj of g(j, alpha, rho) at the cell state (-> 1 as alpha -> 1)
+              call drift_g_si(jj,v(1),v(2)*this%cfg%omega_rho,v(3)*this%cfg%omega_rho,thetav(ii),this%cfg%D_H, &
+                this%cfg%G,this%cfg%sigma,gq(1),c0,gq(2),gq(3),gq(4),vkink,code2)
+              if(code2/=0)c0=0.0_wp
+            endif
           else
           if(abs(fr-3.5_wp)<0.05_wp)then
             if(.not.now(1).or.abs(fr-3.5_wp)<abs(wv(1)-3.5_wp))then
@@ -5966,7 +5985,12 @@ contains
         ! liquid-left seal admissibility (R27 JUNCTION_WAVE_CURVES): lambda2 = C0 j + Vgj > 0 at the riser trace
         thb=thetav(ib_+1)
         jstar=-vref*(0.35_wp*sin(thb)+0.54_wp*cos(thb))/(1.05_wp+0.15_wp*sin(thb))
-        if(bendiksen_variant_active())then
+        if(drift_relation_id==1.and.rlb>0.0_wp.and.rgb>0.0_wp)then
+          ! round 27.2 (SHI2005): stagnation of the gas at alpha -> 0 (g linear in j there: beta = alpha)
+          call drift_g_si(-1e-6_wp*vref,1e-6_wp,rlb,rgb,thb,this%cfg%D_H,this%cfg%G,this%cfg%sigma,gq(1),gq(2), &
+            gq(3),gq(4),vdg,vkink,code2,vcd,vud)
+          if(code2==0)jstar=-vud/vcd
+        else if(bendiksen_variant_active())then
           ! bubble stagnation g(j*) = 0 on the low (down-flow) branch of the active variant
           call bendiksen_family_si(-1e-6_wp*vref,thb,this%cfg%D_H,this%cfg%G,vcd,vud,vdg,vkink)
           jstar=-vud/vcd

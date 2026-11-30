@@ -229,7 +229,11 @@ module module_config
     ! the total volumetric flux j of the outflow candidate (interior alpha and momentum at Ps), so that the two
     ! phase mass fluxes are continuous where the void wave stops (j_g = 0). The state is used only when its own
     ! spectrum also has two incoming characteristics; otherwise the data are still insufficient and refused.
-    character(len=12) :: outlet_backflow = 'REFUSE'
+    character(len=16) :: outlet_backflow = 'REFUSE'
+    ! round 27.2: GAS_RESERVOIR (connection exposed to the separator gas, needs a gas limit of the riser drift relation)
+    ! and LIQUID_RESERVOIR (submerged connection, ideal liquid reservoir; pressure = separator pressure + the liquid
+    ! head outlet_liquid_head_m above the connection): kinematic Godunov coupling, module_boundary_conditions
+    real(wp) :: outlet_liquid_head_m = 0.0_wp
     ! Round 22 (opt-in): CELL (default) | ROBUST. The Rankine-Hugoniot reconstruction of a tracked cell solves
     ! one scalar equation g(m_S) = 0 for the momentum of the two-phase part by secant iterations started at
     ! the momentum of the cell average. That starting value is not a state of the two-phase part: for a

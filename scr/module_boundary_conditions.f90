@@ -12,10 +12,126 @@ module module_boundary_conditions
   use,intrinsic::ieee_arithmetic,only:ieee_is_finite,ieee_value,ieee_quiet_nan
   implicit none
   private
-  public::apply_ghost_cells,apply_boundary_conditions,boundary_flux
+  public::apply_ghost_cells,apply_boundary_conditions,boundary_flux,kinematic_reservoir
   ! round 22: evaluations of the outlet with the reservoir (backflow) state
   integer(8),save,public::outlet_reservoir_count=0
+  ! round 27.2: outlet evaluations where the kinematic coupling replaced the candidate (mixture / pure external phase)
+  integer(8),save,public::outlet_kinematic_mixture_count=0,outlet_kinematic_pure_count=0
 contains
+  subroutine kinematic_reservoir(ac,rhol,rhog,ul,ug,p,pip,theta,cfg,gas_side,state,F,status)
+    !! Round 27.2 (opt-in outlet_backflow = GAS_RESERVOIR | LIQUID_RESERVOIR). The outlet candidate (interior void ac at
+    !! the imposed pressure p, velocities ul, ug recovered with the closure, volumetric flux j) meets the EXTERNAL state
+    !! of the connection: pure gas (gas_side: connection exposed to the separator gas, alpha_R = 1) or pure liquid
+    !! (submerged connection, alpha_R = 0). With j and p held (incompressible kinematic approximation of the void wave,
+    !! consistent with the alpha-held approximation of the acoustic wave that produced the candidate) the gas volumetric
+    !! flux f(a) = a u_g(a, j) obeys a scalar conservation law and the boundary flux is its Godunov flux
+    !! (Bardos-LeRoux-Nedelec boundary condition):
+    !!   alpha_R = 1:  f* = min of f over [ac, 1];      alpha_R = 0:  f* = max of f over [0, ac]
+    !! The liquid volumetric flux is j - f*. With a gas limit of the closure f(1) = j, hence j - f* >= 0: no liquid enters
+    !! from a gas reservoir; f(0) = 0, hence f* >= 0: no gas enters from a liquid reservoir. Both are CONSEQUENCES of
+    !! the external state, not limits on the fluxes. When the extremum is at ac the candidate is returned unchanged
+    !! (same state, same flux). The change of the number of incoming characteristics (sign of lambda2 = f') is contained
+    !! in the extremum (a sonic interior extremum is a point with lambda2 = 0).
+    use module_closure_law,only:drift_g_si
+    real(wp),intent(in)::ac,rhol,rhog,p,pip,theta
+    real(wp),intent(inout)::ul,ug
+    type(sim_config_t),intent(in)::cfg
+    logical,intent(in)::gas_side
+    real(wp),intent(inout)::state(3),F(3)
+    integer,intent(out)::status
+    integer,parameter::NS=48
+    real(wp)::jc,lo_,hi_,x(0:NS),fx(0:NS),a,b,c1,c2,f1,f2,as,fs,gr,tl
+    integer::k,kb,it
+    status=0
+    jc=(1.0_wp-ac)*ul+ac*ug
+    if(gas_side)then
+      lo_=ac;hi_=1.0_wp
+    else
+      lo_=0.0_wp;hi_=ac
+    endif
+    if(hi_<=lo_)return
+    do k=0,NS
+      x(k)=lo_+(hi_-lo_)*k/real(NS,wp)
+      if(gas_side.and.k==0)x(k)=ac
+      if(.not.gas_side.and.k==NS)x(k)=ac
+      fx(k)=fgas(x(k))
+      if(status/=0)return
+    enddo
+    if(gas_side)then
+      fx=-fx                       ! maximize -f
+    endif
+    kb=maxloc(fx,1)-1
+    ! golden-section refinement on the sampling intervals next to the best sample (also when that sample is an end
+    ! of the interval: an extremum may lie between the end and its neighbour); f is smooth between the samples
+    a=x(max(kb-1,0));b=x(min(kb+1,NS));gr=(sqrt(5.0_wp)-1.0_wp)/2.0_wp
+    c1=b-gr*(b-a);c2=a+gr*(b-a);f1=sgn(fgas(c1));f2=sgn(fgas(c2))
+    do it=1,200
+      if(b-a<=8.0_wp*epsilon(1.0_wp)*max(1.0_wp,abs(b)))exit
+      if(f1>=f2)then
+        b=c2;c2=c1;f2=f1;c1=b-gr*(b-a);f1=sgn(fgas(c1))
+      else
+        a=c1;c1=c2;f1=f2;c2=a+gr*(b-a);f2=sgn(fgas(c2))
+      endif
+      if(status/=0)return
+    enddo
+    as=0.5_wp*(a+b);fs=sgn(fgas(as))
+    if(status/=0)return
+    ! the best of the refined point and the sample; the candidate end wins ties up to rounding (64 ulp of the flux
+    ! scale): unchanged state and flux
+    if(fx(kb)>=fs)then
+      as=x(kb);fs=fx(kb)
+    endif
+    tl=64.0_wp*epsilon(1.0_wp)*max(1.0_wp,abs(jc),abs(fx(0)),abs(fx(NS)))
+    if(gas_side.and.fx(0)>=fs-tl)return
+    if(.not.gas_side.and.fx(NS)>=fs-tl)return
+    if(as>=1.0_wp)then
+      ! pure external gas: liquid absent, u_g = j
+      ul=0.0_wp;ug=jc
+      state=[0.0_wp,rhog,rhog*jc]
+      F=[0.0_wp,rhog*jc,rhog*jc*jc+pip*p]
+      outlet_kinematic_pure_count=outlet_kinematic_pure_count+1
+    else if(as<=0.0_wp)then
+      ! pure external liquid: gas absent, u_l = j
+      ul=jc;ug=jc
+      state=[rhol,0.0_wp,rhol*jc]
+      F=[rhol*jc,0.0_wp,rhol*jc*jc+pip*p]
+      outlet_kinematic_pure_count=outlet_kinematic_pure_count+1
+    else
+      fs=fgas(as)
+      if(status/=0)return
+      ug=fs/as;ul=(jc-fs)/(1.0_wp-as)
+      state=[(1.0_wp-as)*rhol,as*rhog,(1.0_wp-as)*rhol*ul+as*rhog*ug]
+      F=[state(1)*ul,state(2)*ug,state(1)*ul*ul+state(2)*ug*ug+pip*p]
+      outlet_kinematic_mixture_count=outlet_kinematic_mixture_count+1
+    endif
+    if(.not.all(ieee_is_finite(F)).or..not.all(ieee_is_finite(state)))then
+      F=ieee_value(0.0_wp,ieee_quiet_nan);status=102
+    endif
+  contains
+    real(wp) function sgn(v)
+      real(wp),intent(in)::v
+      sgn=v
+      if(gas_side)sgn=-v
+    end function
+    real(wp) function fgas(av)
+      !! gas volumetric flux a u_g(a, j) (nondimensional) at fixed j and p; f(0) = 0, f(1) = j (gas limit)
+      real(wp),intent(in)::av
+      real(wp)::gv,d1,d2,d3,d4
+      logical::kk
+      integer::st_
+      if(av<=0.0_wp)then
+        fgas=0.0_wp;return
+      else if(av>=1.0_wp)then
+        fgas=jc;return
+      endif
+      call drift_g_si(jc*cfg%omega_u,av,rhol*cfg%omega_rho,rhog*cfg%omega_rho,theta,cfg%D_H,cfg%G,cfg%sigma, &
+        gv,d1,d2,d3,d4,kk,st_)
+      if(st_/=0)then
+        status=st_;fgas=0.0_wp;return
+      endif
+      fgas=av*gv/cfg%omega_u
+    end function
+  end subroutine
   subroutine apply_ghost_cells(U,nd,status)
     real(wp),intent(inout)::U(:,:)
     integer(i4),intent(in)::nd
@@ -113,6 +229,9 @@ contains
       ! Impose pressure at the face; retain interior void fraction and total
       ! momentum, then recover velocities under the selected closure at Pout.
       p=separator_np(cfg)
+      ! round 27.2 (LIQUID_RESERVOIR): pressure at a submerged connection = separator pressure + liquid head above it
+      if(trim(cfg%outlet_backflow)=='LIQUID_RESERVOIR') &
+        p=p+cfg%outlet_liquid_head_m*cfg%nrho_l0*cfg%omega_rho*cfg%G/cfg%omega_P
       if(.not.ieee_is_finite(p))return
       if(p<=0.0_wp)return
       rhol=cfg%nrho_l0+(p-cfg%nP_l0)/cfg%nCl**2
@@ -139,6 +258,16 @@ contains
     ! are insufficient. A nonzero status forbids inserting its flux in a residual.
     if(present(Ubc))Ubc=state
     if(present(velocities))velocities=[ul,ug]
+    if(.not.is_inlet.and.(trim(cfg%outlet_backflow)=='GAS_RESERVOIR'.or.trim(cfg%outlet_backflow)=='LIQUID_RESERVOIR') &
+      .and.trim(cfg%boundary_method)/='STEADY_TRACE')then
+      ! round 27.2: kinematic Godunov coupling with the external phase of the connection (see kinematic_reservoir)
+      call kinematic_reservoir(alpha,rhol,rhog,ul,ug,p,pip,angle,cfg,trim(cfg%outlet_backflow)=='GAS_RESERVOIR', &
+        state,F,status)
+      if(status/=0)return
+      if(present(Ubc))Ubc=state
+      if(present(velocities))velocities=[ul,ug]
+      return
+    endif
     ! A signed phase flux is permitted whenever the characteristic data suffice.
     ! With an extra incoming material mode the reservoir data are unspecified;
     ! this is a data error, never a no-return/positivity projection.
