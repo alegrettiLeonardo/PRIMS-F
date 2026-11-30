@@ -1,7 +1,7 @@
 {
  "name": "CATENARY_V1",
- "version": "0.1-R26",
- "status": "R26 declared domain (post hoc observed region); superseded at the end of R27 by the version written in audits/r27_catenary_qualification/DOMAIN_OF_APPLICABILITY.md",
+ "version": "1.0-R27",
+ "status": "R27 declared domain (audits/r27_catenary_qualification/DOMAIN_OF_APPLICABILITY.md): physical box unchanged from R26 (the R27 map was interrupted by resource limits); R27 options admitted because they leave in-box results bit for bit identical; use with domain_monitor='STOP'",
  "sources": {
   "rig": "Balino, Burr & Nemoto (2010), Int. J. Multiphase Flow 36, 643-660, DOI 10.1016/j.ijmultiphaseflow.2010.04.003, Section 5 and Tables 3-4",
   "r26": "docs/PRIMSF_R26_CATENARY_CONSTITUTIVE_NUMERICAL_STABILITY_QUALIFICATION.md, sections 6.4 and 8; audits/r27_catenary_qualification/R26_CATENARY_BASELINE.json"
@@ -32,7 +32,9 @@
   "gas_flux_positivity":  {"one_of": ["LIMITED"], "default": "OFF", "why": "qualified positivity limiter", "ref": "R18-R26"},
   "gas_flux_bound_speed": {"one_of": ["WAVE"], "default": "WAVE", "why": "GAS bound has an O(ds) period error (R26 4.1)", "ref": "R26 4.1"},
   "dissipation_mode":     {"one_of": ["LAGGED"], "default": "LAGGED", "why": "qualified dissipation", "ref": "R12-R26"},
-  "bendiksen_transition": {"one_of": ["STEP"], "default": "STEP", "why": "LINEAR crossing of Fr_j = 3.5 not qualified (R26 3.5)", "ref": "R26 3.5"},
+  "bendiksen_transition": {"one_of": ["STEP", "LINEAR"], "default": "STEP", "why": "identical inside the box (Fr_j < 3.495); the CROSSING of Fr_j = 3.5 is excluded at run time by domain_monitor event 1", "ref": "R26 3.5; R27 DOMAIN_OF_APPLICABILITY"},
+  "junction_seal_flux_scale": {"one_of": ["FLUX", "ACOUSTIC"], "default": "FLUX", "why": "R27 correction of the liquid-left seal stopping test; in-box results bit for bit identical", "ref": "R27 FAMILY_B_SEAL_REFLUX"},
+  "recovery_root_test": {"one_of": ["RESIDUAL", "BRACKET"], "default": "RESIDUAL", "why": "R27 correction of the recovery stopping test; normal recoveries follow the legacy path bit for bit", "ref": "R27 FAMILY_A_BENDIKSEN"},
   "outlet_backflow":      {"one_of": ["REFUSE"], "default": "REFUSE", "why": "outlet backflow of separator gas not representable by the qualified closure", "ref": "R27 FAMILY_B 4"}
  },
  "regions": [

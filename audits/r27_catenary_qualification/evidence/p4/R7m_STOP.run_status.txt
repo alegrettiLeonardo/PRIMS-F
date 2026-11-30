@@ -1,0 +1,6 @@
+status=9951
+reached_time_s=  3.4763736863347354E+01
+termination_reason=OUTSIDE_QUALIFIED_DOMAIN
+domain_monitor=STOP
+domain_event_active_steps= 1 0 0 0 0
+domain_event_starts= 1 0 0 0 0

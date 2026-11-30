@@ -1,0 +1,59 @@
+HEAD a5953ec; dirty scr/Makefile: 0 files
+prims_f_r27_final a7000fcec4e01b2d6f20c99abe53e51581e89d54ed5ab8cd19c232deb5952817
+prims_f_r27e (campaign) 8a6a92227b657a668e47d2bd1689b05cb57047b184bddce2182e0dca6db92832  differs only by the bdf_reason initialisation (BDF2 restart_step0.dat)
+unit tests PASS 43 of 43 (debug build, -fcheck=all, HEAD sources)
+DEFAULT IDENTICAL monitor.csv
+DEFAULT IDENTICAL conservation.csv
+DEFAULT IDENTICAL fields.csv
+DEFAULT IDENTICAL boundary_conditions.csv
+DEFAULT IDENTICAL junction_transmission.csv
+DEFAULT IDENTICAL momentum_ledger.csv
+DEFAULT IDENTICAL checkpoint.dat
+DEFAULT IDENTICAL rejected_proposals.csv
+DEFAULT IDENTICAL run_status.txt (except timings)
+ASM: final == round-13 option run (monitor, checkpoint, junction bitwise)
+CS: final == round-13 option run (monitor, checkpoint, junction bitwise)
+PW: final == round-13 option run (monitor, checkpoint, junction bitwise)
+DELTA: final == round-13 option run (monitor, checkpoint, junction bitwise)
+IJU2: final == round-13 option run (monitor, checkpoint, junction bitwise)
+MEMO: final == round-13 option run (monitor, checkpoint, junction bitwise)
+NEWTONG: final == round-13 option run (monitor, checkpoint, junction bitwise)
+SPLIT: final == round-13 option run (monitor, checkpoint, junction bitwise)
+BDF2: final == round-13 option run (monitor, checkpoint, junction bitwise)
+PICARD: final == round 13 (monitor bitwise)
+COUPLED+SPLIT: final == round 13 (monitor bitwise)
+BENDIKSEN fixed: final == R0q_BEN_T30_MEMO (bitwise)
+DYNAMIC_BURR: final == FX16_BEN_DYN3 (bitwise)
+SUBCELL r17: final == S17H_BEN_SUB_N51 (bitwise)
+LIMITED r18: run stopped by the guard at 122.1 s of 500 (incomplete; see the windowed comparison below)
+PASS R18_SS1_BASELINE N51 130 s: 9 solver outputs identical bit for bit
+PASS restart after step 509 (t = 6.0475352759837463E+01 s): 9 outputs and the final checkpoint identical bit for bit
+PASS restart after step 841 (t = 1.0086635275983801E+02 s): 9 outputs and the final checkpoint identical bit for bit
+PASS refusal (truncated): ERROR STOP restart_file: truncated state
+PASS refusal (option): ERROR STOP restart_file: option set differs from this run
+PASS restart after step 985 (t = 6.0115285063348175E+01 s): 11 outputs and the final checkpoint identical bit for bit (790 BDF2 steps after the restart)
+PASS restart after step 1626 (t = 1.0017778506334788E+02 s): 11 outputs and the final checkpoint identical bit for bit (157 BDF2 steps after the restart)
+PASS refusal (truncated): ERROR STOP restart_file: truncated state
+PASS refusal (berd): ERROR STOP restart_file: option set differs from this run
+PASS backward-Euler file read by a BDF2 run: first step BE,EVENT, then 91 BDF2 steps
+PASS ledger: 2 exit remaps, 6 BDF2 event restarts, max |balance| liquid 4.2348347051301971E-12 kg, gas 4.8942187108602653E-14 kg (COMPLETED)
+PASS restart after step 659 (t = 4.0076236863347859E+01 s) across the exit at 44.6387 s: outputs and final checkpoint identical bit for bit
+R22 ROBUST XF_BDF2_130 (BDF2, two exits): final == r22f (monitor, checkpoint bitwise)
+DOE point A, first 19.9 s: final == round-21 run (r21e), monitor/front/riser_front rows bitwise
+DOE point C, first 19.9 s: final == round-21 run (r21e), monitor/front/riser_front rows bitwise
+P11V_FEE_SGR (t <= 29.9 s): R27 final == original run (monitor.csv fields.csv conservation.csv, rows bitwise)
+DOE_C4_GAS_PS (t <= 443.9 s): R27 final == original run (monitor.csv fields.csv conservation.csv, rows bitwise)
+T2_F_dt0.0625 (t <= 59.9 s): R27 final == original run (monitor.csv fields.csv conservation.csv, rows bitwise)
+D2_SEP (t <= 443.9 s): R27 final == original run (monitor.csv conservation.csv, rows bitwise)
+D4_BOTH (t <= 443.9 s): R27 final == original run (monitor.csv conservation.csv, rows bitwise)
+P11W_FLUX_GAS (t <= 29.9 s): R27 final == original run (monitor.csv conservation.csv, rows bitwise)
+E6_LCPC (t <= 443.9 s): R27 final == original run (monitor.csv conservation.csv cranfield.csv, rows bitwise)
+R26 LINEAR on the SS1 reference (60 s): identical to STEP (monitor, fields, conservation, junction, ledger, restart)
+BCREF_E_N51 (t <= 59.9 s): R27 final == original run (monitor.csv conservation.csv, rows bitwise)
+R27 BRACKET (+LINEAR) on the SS1 reference (60 s): identical to STEP default
+R27 domain_monitor WARN on the SS1 reference (60 s): solution identical to OFF; events: 0
+R27 domain_monitor STOP (T3C05 fixture): status=9951 reached_time_s= 3.4763736863347354E+01 termination_reason=OUTSIDE_QUALIFIED_DOMAIN ; first event: 574,  3.4763736863347354E+01,1,FR_TRANSITION,START,86,Fr_j,  3.4972981237749572E+00,  3.5000000000000000E+00
+R27 D6 BDF2+ACOUSTIC prims_f_r27_final: status=9623 reached_time_s= 2.8398447965909266E+01 termination_reason=PREPARE_DISSIPATION 
+LIMITED r18 (window t <= 121.9 s): final == P18D_LIM (monitor, front, gas_flux_limiter rows and the first 978 junction rows bitwise; 2 buffered rows lost at the kill)
+R27 D6 BDF2 (BEN_N51 dt 0.125): release and debug stop at 28.40 / 28.27 s with 9623 in configuration H7 (liquid bridge), with FLUX and ACOUSTIC alike = pre-existing R21 limitation of BDF2 at dt 0.125; no runtime check or FPE trap in the debug build
+pytest: 150 passed in 2.18s tests rc=0 22 passed in 2.84s diag rc=0 

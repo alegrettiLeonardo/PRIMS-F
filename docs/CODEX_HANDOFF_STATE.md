@@ -1,3 +1,26 @@
+## Atualização: R27 — famílias A/B, restart determinístico, guardas de domínio, Catenary V1 RC, 30/11/2026 (rodada 27)
+
+Auditoria: [audits/r27_catenary_qualification/EXECUTIVE_SUMMARY.md](../audits/r27_catenary_qualification/EXECUTIVE_SUMMARY.md)
+(e `STATUS.md`, matriz `R27_CASE_MATRIX.csv`, baseline congelado `R26_CATENARY_BASELINE.json`).
+
+- **Branch** `feature/r27-catenary-qualification-20261130` a partir de main `df7f201` (PR #6 mesclado pelo usuário).
+  Commits `cad62ce` (restart), `4e2db53` (famílias B/A), `a5953ec` (guardas) e o de documentação. Sem push, sem merge.
+- **Família B — PROVEN**: o Newton interno da face (selo com líquido à esquerda) testava r₁ relativo a |F₁|; na inversão
+  do líquido F₁ → 0 e a precisão exigida caía abaixo do arredondamento (c_l·ulp(ρ)). Raiz existente e bem condicionada.
+  Opção `junction_seal_flux_scale='ACOUSTIC'`; limite de admissibilidade λ₂ = 0 em j_traço = −0,376 m/s demonstrado.
+- **Família A**: com `LINEAR`, falha do critério de parada da recuperação nas quinas da faixa (18/18 despejos) →
+  `recovery_root_test='BRACKET'` (nunca aceita salto como raiz). Limites de modelo: **sem hiperbolicidade para
+  α > α_c = 1/C₀** (8011 = autovalores complexos de Roe) e **refluxo no topo** sem dado do separador (3132).
+- **Restart**: 3 defeitos do passo 0 corrigidos; contrato `check_restart_determinism.sh` D1–D5 bit a bit (BE e BDF2).
+- **Guardas**: `scripts/domain_guard.py` + `validation/domain/CATENARY_V1_DOMAIN.json` (v1.0-R27); `domain_monitor`
+  OFF/WARN/STOP (eventos Fr_j, refluxo no topo, α_c, margem da junção, contracorrente).
+- **Mapa R27 incompleto** (3 paradas preventivas por expansão do pagefile do Windows; usuário optou por finalizar):
+  4 completos (T3C21, T4C15 idênticos à R26; T3C03 SS1 353,5 s e T3C12 SS1 111,0 s, novos mas fora do domínio), 5
+  interrompidos com restart (T3C01, T3C02 — idêntico à R26 em 912 s —, T3C13, T3C18, T4C08), 32 não executados.
+- **Regressão de código PASS** (padrão e opções R13–R26 bit a bit, 43/43 Fortran, 150 + 22 pytest).
+- **Vereditos**: R26_BASELINE FROZEN; R27_NUMERICAL_QUALIFICATION PARTIAL; FAMILY_A/B PARTIAL; SS2/SS3 NOT_QUALIFIED;
+  REGRESSION_GATE INCOMPLETE; **CATENARY_V1_RC NO_GO**.
+
 ## Atualização: qualificação Catenary V1.0 — contracorrente, GAS, convergência espaço–tempo e mapa-piloto, 28/11/2026 (rodada 26)
 
 Relatório: [PRIMSF_R26_CATENARY_CONSTITUTIVE_NUMERICAL_STABILITY_QUALIFICATION.md](PRIMSF_R26_CATENARY_CONSTITUTIVE_NUMERICAL_STABILITY_QUALIFICATION.md).

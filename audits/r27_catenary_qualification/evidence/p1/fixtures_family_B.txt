@@ -1,0 +1,48 @@
+== FB1_T3C03_FLUX
+status=9624
+reached_time_s=  8.3342486863347190E+01
+termination_reason=PREPARE_DISSIPATION
+== FB1_T3C03_ACOUSTIC
+status=0
+reached_time_s=  1.0334300000000002E+02
+termination_reason=COMPLETED
+== FB1_T3C04_FLUX
+status=9623
+reached_time_s=  5.6232486863347283E+01
+termination_reason=PREPARE_DISSIPATION
+== FB1_T3C04_ACOUSTIC
+status=0
+reached_time_s=  7.6232500000000002E+01
+termination_reason=COMPLETED
+== FB1_T4C02_FLUX
+status=9623
+reached_time_s=  9.4058236863345314E+01
+termination_reason=PREPARE_DISSIPATION
+== FB1_T4C02_ACOUSTIC
+status=0
+reached_time_s=  1.1405800000000001E+02
+termination_reason=COMPLETED
+== FB1_T4C04_FLUX
+status=3623
+reached_time_s=  9.7150307798887965E+01
+termination_reason=ASSEMBLY
+== FB1_T4C04_ACOUSTIC
+status=0
+reached_time_s=  1.1715000000000001E+02
+termination_reason=COMPLETED
+== FB1_T4C09_FLUX
+status=9623
+reached_time_s=  1.0447667447665665E+02
+termination_reason=PREPARE_DISSIPATION
+== FB1_T4C09_ACOUSTIC
+status=0
+reached_time_s=  1.2447700000000000E+02
+termination_reason=COMPLETED
+== FB1_T4C06_FLUX
+status=6000
+reached_time_s=  9.5726286605333001E+01
+termination_reason=NEWTON_GLOBALIZATION_FAILURE
+== FB1_T4C06_ACOUSTIC
+status=6000
+reached_time_s=  9.5726286605333001E+01
+termination_reason=NEWTON_GLOBALIZATION_FAILURE
