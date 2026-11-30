@@ -19,7 +19,7 @@ program test_kinematic_reservoir
   real(wp)::Fprev(3),jstar,dmax,thetas(3)=[2.334_wp,45.0_wp,76.3_wp]
   integer::n,fails,c,i,k,q,s,m,nchg,nsame
   logical::kk,gas
-  n=0;fails=0
+  n=0;fails=0;ac=0.0_wp;j=0.0_wp;th=0.0_wp
   cfg%omega_u=WU;cfg%omega_rho=WRHO;cfg%D_H=0.05254_wp;cfg%G=9.81_wp;cfg%sigma=7.28e-2_wp
   p=2.0_wp;rl=1.0_wp+(p-1.0_wp)/148.597661889987307_wp**2;rg=p/28.7_wp**2
   pip=WP_/(WRHO*WU*WU)

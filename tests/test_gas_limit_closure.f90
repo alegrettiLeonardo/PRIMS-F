@@ -29,7 +29,7 @@ program test_gas_limit_closure
   integer(i4)::idx,st4
   logical::kink,kink2,dump,smooth
   character(len=512)::arg,file
-  n=0;fails=0;area=PI*D*D/4;vref=sqrt(G*D);dump=.false.;nskip=0
+  n=0;fails=0;area=PI*D*D/4;vref=sqrt(G*D);dump=.false.;nskip=0;a=0.0_wp;j=0.0_wp;th=0.0_wp
   if(command_argument_count()>=2)then
     call get_command_argument(1,arg);call get_command_argument(2,file)
     dump=trim(arg)=='dump'
@@ -58,7 +58,8 @@ program test_gas_limit_closure
       do q=1,9
         j=js(q)
         ! liquid limit: alpha -> 0
-        call drift_g_si(j,1e-9_wp,rl,rg,th,D,G,SIG,g0,gj,ga,grl,grg,kink,st,cdo,udo)
+        a=1e-9_wp
+        call drift_g_si(j,a,rl,rg,th,D,G,SIG,g0,gj,ga,grl,grg,kink,st,cdo,udo)
         if(c<NC)then
           call bendiksen_family_si(j,th,D,G,cd,ud,dg,kink2)
           call cls(g0,cd*j+ud,1e-8_wp*max(1.0_wp,abs(g0)),'liquid limit = Bendiksen family: '//tag())
