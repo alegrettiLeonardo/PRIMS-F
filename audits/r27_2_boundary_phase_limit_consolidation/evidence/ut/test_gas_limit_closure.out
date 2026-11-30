@@ -1,0 +1,13 @@
+  Dhat of the riser =   19.235  Ku =  2.7618
+  BBN_LINEAR+SHI_PROFILE    grid states 289600  dU3/dj <= 0: 0  min (dU3/dj)/rho_l   3.082E-03
+  BBN_LINEAR+SHI_PROFILE    recoveries 2928  failures 0  other root (j differs) 378
+  BBN_STEP+SHI_PROFILE      grid states 289600  dU3/dj <= 0: 0  min (dU3/dj)/rho_l   3.082E-03
+  BBN_STEP+SHI_PROFILE      recoveries 2928  failures 0  other root (j differs) 378
+  B1984_VBHERM_DOWN+SHI_PR  grid states 289600  dU3/dj <= 0: 0  min (dU3/dj)/rho_l   3.082E-03
+  B1984_VBHERM_DOWN+SHI_PR  recoveries 2928  failures 0  other root (j differs) 0
+  B1984_SMOOTH_DOWN+SHI_PR  grid states 289600  dU3/dj <= 0: 0  min (dU3/dj)/rho_l   3.082E-03
+  B1984_SMOOTH_DOWN+SHI_PR  recoveries 2928  failures 0  other root (j differs) 0
+  SHI2005                   grid states 289600  dU3/dj <= 0: 0  min (dU3/dj)/rho_l   3.082E-03
+  SHI2005                   recoveries 2928  failures 0  other root (j differs) 0
+  derivative states skipped near kinks: 0
+PASS 53069 checks test_gas_limit_closure

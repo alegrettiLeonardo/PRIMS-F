@@ -1,0 +1,7 @@
+  B1984_VBHERM_DOWN+SHI_PROF GAS     candidates kept 19716  replaced 16947
+  B1984_VBHERM_DOWN+SHI_PROF LIQUID  candidates kept 24440  replaced 12223
+  B1984_VBHERM_DOWN+SHI_PROF  j* at 76.3 deg =  -0.33083 m/s
+  SHI2005 GAS     candidates kept 15483  replaced 21180
+  SHI2005 LIQUID  candidates kept 23272  replaced 13391
+  SHI2005  j* at 76.3 deg =  -0.31432 m/s
+PASS 870339 checks test_kinematic_reservoir

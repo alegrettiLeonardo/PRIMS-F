@@ -1,0 +1,14 @@
+case,exp_regime,R26,R27,R271_R27set,R271_V6,R272_C000_R27set,R272_C000V_V6,R272_C100S_gaslimit_legacyBC,R272_C110SL_gaslimit_liquidres,R272_C110S_gaslimit_gasres,R272_C110H_SHI2005_gasres,R272_from_t0
+T3C02,SS1,SS1,RESOURCE_LIMIT,,,,,,,,,"Z_T3C02_SL         SS1                t_end   900.0 T   79.50 A 0.208 Ls  28.88 x  2.72 est 7 | blocked every cycle, L_s 28.88 m vs s_t 12.5463 m | Z_T3C02_SG         SS1                t_end   900.0 T   79.47 A 0.208 Ls  28.86 x  2.72 est 7 | blocked every cycle, L_s 28.86 m vs s_t 12.5463 m"
+T3C03,SS1,NUMERICAL_FAILURE,SS1,OK@+20.0s,OK@+20.0s,OK@+20.0s,OK@+20.0s,OK@+20.0s,OK@+20.0s,3090@+1.1s,6000@+0.5s,Z_T3C03_SL         INDETERMINATE      t_end  1500.0 T  365.02 A 0.577 Ls  81.60 x  9.57 est 1 | only 2 consecutive similar cycles; extend to t_cap 4500 s
+T3C04,SS1,NUMERICAL_FAILURE,NOT_RUN,OK@+20.0s,OK@+20.0s,OK@+20.0s,OK@+20.0s,OK@+20.0s,OK@+20.0s,3090@+0.6s,6000@+0.4s,
+T3C05,SS1,NUMERICAL_FAILURE,NOT_RUN,6000@+4.0s,OK@+30.0s,6000@+4.0s,OK@+30.0s,6000@+5.0s,OK@+30.0s,6000@+4.6s,6000@+2.6s,
+T4C09,SS1,NUMERICAL_FAILURE,NOT_RUN,OK@+20.0s,OK@+20.0s,OK@+20.0s,OK@+20.0s,OK@+20.0s,OK@+20.0s,3090@+2.4s,6000@+0.8s,
+T4C03,SS2,SS2,NOT_RUN,,,,,,,,,
+T4C05,SS2,NUMERICAL_FAILURE,NOT_RUN,8011@+14.6s,OK@+30.0s,8011@+14.6s,OK@+30.0s,6000@+0.0s,OK@+30.0s,6000@+0.6s,6000@+0.4s,
+T4C06,SS2,NUMERICAL_FAILURE,NOT_RUN,6000@+0.0s,OK@+20.0s,6000@+0.0s,OK@+20.0s,3132@+0.0s,OK@+20.0s,3090@+0.6s,9621@+0.0s,Z_T4C06_SL         INDETERMINATE      t_end   600.0 T     nan A nan Ls    nan x  8.57 est 0 | only 0 consecutive similar cycles; extend to t_cap 3600 s
+T3C06,SS3,NUMERICAL_FAILURE,NOT_RUN,OK@+30.0s,OK@+30.0s,OK@+30.0s,OK@+30.0s,OK@+30.0s,OK@+30.0s,3090@+3.1s,6000@+1.4s,
+T3C08,SS3,NUMERICAL_FAILURE,NOT_RUN,6000@+2.2s,OK@+30.0s,6000@+2.2s,OK@+30.0s,6000@+2.6s,OK@+30.0s,3090@+2.4s,6000@+1.2s,
+T3C11,SS3,NUMERICAL_FAILURE,NOT_RUN,OK@+30.0s,OK@+30.0s,OK@+30.0s,OK@+30.0s,OK@+30.0s,OK@+30.0s,3090@+3.4s,6000@+1.7s,"Z_T3C11_SL         SS2                t_end   600.0 T   77.35 A 0.754 Ls   8.63 x  6.93 est 4 | blocked every cycle, L_s 8.63 m vs s_t 12.5463 m"
+T3C12,SS3,NUMERICAL_FAILURE,SS1,OK@+30.0s,OK@+30.0s,OK@+30.0s,OK@+30.0s,OK@+30.0s,OK@+30.0s,6000@+0.5s,6000@+0.3s,"Z_T3C12_SL         SS1                t_end   900.0 T  118.09 A 0.707 Ls  19.98 x  8.83 est 4 | blocked every cycle, L_s 19.98 m vs s_t 12.5463 m"
+T4C01,SS3,NUMERICAL_FAILURE,NOT_RUN,8011@+19.1s,OK@+30.0s,8011@+19.1s,OK@+30.0s,OK@+30.0s,OK@+30.0s,3090@+3.5s,6000@+2.2s,

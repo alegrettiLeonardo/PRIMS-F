@@ -1,0 +1,6 @@
+run,case,exp_regime,R26_class,liquid_entering_top_kg,entering_over_outflow,fraction_of_time_entering,classification,note
+M26_T4C16,T4C16,OSC,SS2,148.27,0.159,0.363,TOP_BOUNDARY_NOT_QUALIFIED,R26 baseline unchanged; completed with liquid entering through the outlet without a separator datum
+M26_T4C03,T4C03,SS2,SS2,96.71,0.103,0.292,TOP_BOUNDARY_NOT_QUALIFIED,R26 baseline unchanged; completed with liquid entering through the outlet without a separator datum
+M26_T4C07_R,T4C07,SS2,SS1,53.44,0.074,0.229,TOP_BOUNDARY_NOT_QUALIFIED,R26 baseline unchanged; completed with liquid entering through the outlet without a separator datum
+M26_T3C15,T3C15,OSC,SS2,25.40,0.018,0.232,TOP_BOUNDARY_NOT_QUALIFIED,R26 baseline unchanged; completed with liquid entering through the outlet without a separator datum
+M26_T3C18,T3C18,OSC,SS2,5.93,0.004,0.144,TOP_BOUNDARY_NOT_QUALIFIED,R26 baseline unchanged; completed with liquid entering through the outlet without a separator datum

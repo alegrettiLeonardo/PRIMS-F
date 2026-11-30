@@ -1,0 +1,7 @@
+Z_T3C02_SL         SS1                t_end   900.0 T   79.50 A 0.208 Ls  28.88 x  2.72 est 7 | blocked every cycle, L_s 28.88 m vs s_t 12.5463 m
+Z_T3C02_SG         SS1                t_end   900.0 T   79.47 A 0.208 Ls  28.86 x  2.72 est 7 | blocked every cycle, L_s 28.86 m vs s_t 12.5463 m
+Z_T3C03_SL         INDETERMINATE      t_end  1500.0 T  365.02 A 0.577 Ls  81.60 x  9.57 est 1 | only 2 consecutive similar cycles; extend to t_cap 4500 s
+Z_T3C11_SL         SS2                t_end   600.0 T   77.35 A 0.754 Ls   8.63 x  6.93 est 4 | blocked every cycle, L_s 8.63 m vs s_t 12.5463 m
+Z_T3C12_SL         SS1                t_end   900.0 T  118.09 A 0.707 Ls  19.98 x  8.83 est 4 | blocked every cycle, L_s 19.98 m vs s_t 12.5463 m
+Z_T4C06_SL         INDETERMINATE      t_end   600.0 T     nan A nan Ls    nan x  8.57 est 0 | only 0 consecutive similar cycles; extend to t_cap 3600 s
+M26_T3C02          SS1                t_end  1200.0 T   77.80 A 0.206 Ls  28.47 x  2.71 est 10 | blocked every cycle, L_s 28.47 m vs s_t 12.5463 m
