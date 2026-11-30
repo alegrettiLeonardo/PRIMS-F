@@ -1,0 +1,20 @@
+2026-11-27T08:31:27-03:00 restart files before the drop: 3
+LAUNCH_BUDGET_MB
+PAUSE
+STOP_PREVENTIVE
+VHDX_SLACK_MB
+fake_avail_mb
+guard.out
+samples.tsv
+worst_rate_mbps
+2026-11-27T08:31:29-03:00 C_avail 5400 MB rate 125 MB/s predicted -2100 MB killed: 50885 
+08:31:12	20000	195354	236356	41128	43527	11427	12415	0	16381	0	-2013	PAUSE
+08:31:18	20000	195355	236356	41104	43527	11427	12415	0	16381	0	-2013	PAUSE
+08:31:23	20000	195373	236356	41104	43527	11427	12291	0	16381	0	-2013	PAUSE
+08:31:29	5400	195374	236356	41366	43527	11427	12291	125	16381	0	-16613	PREVENTIVE
+test run alive after stop: 1
+production runs alive: 4
+t(s)=    414.0762 step=6643 dt(s)=  6.250E-02 Newton=2 rejects=0
+3
+guard stop: not launched
+DIFF checkpoint.dat

@@ -1,0 +1,41 @@
+release rc=0
+check_all rc=0
+545a4e736b1dbb548f19f2bf063323574c5e09e3894d0bb52a1113e198d9f7b1  bin/prims_f
+23c0dbab24c98235554a455477275003a2e89ac117b50a7f2fe450d0e8bec2e1  bin/prims_f_check_all
+make test rc=0
+PASS: 31/31 tests; summary: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/tmp/unit_tests/summary.json
+python rc=0
+Ran 123 tests in 0.318s
+
+OK
+deck tests rc=0
+OK
+preflight tests rc=0
+Ran 16 tests in 0.839s  OK 
+CLI total=8 failed=0
+DEFAULT IDENTICAL monitor.csv
+DEFAULT IDENTICAL conservation.csv
+DEFAULT IDENTICAL fields.csv
+DEFAULT IDENTICAL boundary_conditions.csv
+DEFAULT IDENTICAL junction_transmission.csv
+DEFAULT IDENTICAL momentum_ledger.csv
+DEFAULT IDENTICAL checkpoint.dat
+DEFAULT IDENTICAL rejected_proposals.csv
+DEFAULT IDENTICAL steps 1-12
+DEFAULT IDENTICAL closure_contract (except input_file)
+ASM: r13 final == round-12 option run (monitor bitwise)
+CS: r13 final == round-12 option run (monitor bitwise)
+PW: r13 final == round-12 option run (monitor bitwise)
+DELTA: r13 final == round-12 option run (monitor bitwise)
+IJU2: r13 final == round-12 option run (monitor bitwise)
+PICARD: r13 final == round-12 option run (monitor bitwise)
+MEMO IDENTICAL to default: monitor.csv
+MEMO IDENTICAL to default: conservation.csv
+MEMO IDENTICAL to default: fields.csv
+MEMO IDENTICAL to default: junction_transmission.csv
+MEMO IDENTICAL to default: momentum_ledger.csv
+MEMO IDENTICAL to default: checkpoint.dat
+closure_geometry_cache=NEWTON vs default: rows 161/161, common 161, identical=False, max |dp| 3.260e-09 Pa
+roe_path_quadrature=SPLIT vs default: rows 161/161, common 161, identical=False, max |dp| 7.189e-04 Pa
+time_scheme=BDF2 vs default (different scheme): rows 161/161, common 161, identical=False, max |dp| 2.127e+01 Pa
+COUPLED+SPLIT vs default (different scheme): rows 161/161, common 161, identical=False, max |dp| 7.506e-01 Pa

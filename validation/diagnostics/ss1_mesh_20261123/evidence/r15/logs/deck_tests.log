@@ -1,0 +1,233 @@
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_make_deck.py:71: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpiusnclp5/dup.nml' mode='w' encoding='UTF-8'>
+  open(base, 'w').write("&PARAMS\n  nodes=51, time_dim=10.0,\n  time_dim=20.0\n/\n")
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_make_deck.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpiusnclp5/o.nml' mode='r' encoding='UTF-8'>
+  t = open(out).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_make_deck.py:83: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpzp1fabny/c.nml' mode='r' encoding='UTF-8'>
+  t = open(out).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_make_deck.py:91: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpki2f86ei/m.json' mode='r' encoding='UTF-8'>
+  j = json.load(open(man))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_make_deck.py:59: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmvkh2wn4/b.nml' mode='r' encoding='UTF-8'>
+  t = open(b).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_make_deck.py:120: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpe7wp7b5y/run/closure_contract.txt' mode='w' encoding='UTF-8'>
+  open(os.path.join(o, 'closure_contract.txt'), 'w').write('contract_version=1\n')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_make_deck.py:125: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpe7wp7b5y/run/closure_contract.txt' mode='r' encoding='UTF-8'>
+  self.assertEqual(open(os.path.join(o, 'closure_contract.txt')).read(), 'contract_version=1\n')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_make_deck.py:28: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpvcpt00vl/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(path):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpjemk5yji/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpjemk5yji/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpjemk5yji/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp3aa42p_7/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpjemk5yji/decks/A.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpi60vr0e7/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl89cxe0h/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl89cxe0h/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:105: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl89cxe0h/dup.nml' mode='w' encoding='UTF-8'>
+  open(dup, 'w').write(BASE.replace('time_dim=10.0', 'time_dim=10.0, dt_max_s=0.5'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl89cxe0h/dup.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpywrnijrs/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpywrnijrs/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnwn2sdye/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnwn2sdye/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnwn2sdye/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpfk83_fry/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpkg_gwsad/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpkg_gwsad/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpkg_gwsad/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpwuf778_i/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpea0zltbf/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpea0zltbf/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpxr3d5bph/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpxr3d5bph/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpxr3d5bph/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpfves1x61/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpbreyihl2/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpbreyihl2/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2kdlc1de/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2kdlc1de/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2kdlc1de/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpl20nbypj/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:81: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp2kdlc1de/decks/A.manifest.json' mode='r' encoding='UTF-8'>
+  js = json.load(open(path))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp7x6qbb90/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp7x6qbb90/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp7x6qbb90/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnou6rah3/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.s/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9d6m0loz/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9d6m0loz/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:144: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9d6m0loz/U.txt' mode='w' encoding='UTF-8'>
+  open(u, 'w').write('1 2 3\n4 5 6\n')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:145: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9d6m0loz/U.json' mode='w' encoding='UTF-8'>
+  json.dump({'DeltaP_Pa': 250.0, 'steady_run': 'SS'}, open(os.path.join(self.tmp.name, 'U.json'), 'w'))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9d6m0loz/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp0ryn6d17/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:164: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9d6m0loz/U.txt' mode='r' encoding='UTF-8'>
+  rec = {'path': p, 'sha256': sha256(p), 'lines': sum(1 for l in open(p, errors='replace') if l.strip())}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:168: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp9d6m0loz/U.json' mode='r' encoding='UTF-8'>
+  js = json.load(open(side))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp55ygoc67/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp55ygoc67/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp55ygoc67/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp27hkev87/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpfpkbtzuq/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpfpkbtzuq/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpfpkbtzuq/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5xtzh8kl/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnpyqm1j8/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnpyqm1j8/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:154: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnpyqm1j8/U.txt' mode='w' encoding='UTF-8'>
+  open(u, 'w').write('1 2 3\n')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnpyqm1j8/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpgmnchv5u/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:164: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnpyqm1j8/U.txt' mode='r' encoding='UTF-8'>
+  rec = {'path': p, 'sha256': sha256(p), 'lines': sum(1 for l in open(p, errors='replace') if l.strip())}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:259: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnpyqm1j8/decks/A.manifest.json' mode='r' encoding='UTF-8'>
+  man = json.load(open(manifest))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:157: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnpyqm1j8/U.txt' mode='a' encoding='UTF-8'>
+  open(u, 'a').write('7 8 9\n')                       # restart state changed after the preflight
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:161: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnpyqm1j8/U.txt' mode='w' encoding='UTF-8'>
+  open(u, 'w').write('1 2 3\n')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:163: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpnpyqm1j8/decks/A.nml' mode='a' encoding='UTF-8'>
+  open(man['deck']['path'], 'a').write('! edited\n')   # deck edited after the preflight
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+./home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:55: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp70kz749c/fake_solver' mode='w' encoding='UTF-8'>
+  open(self.bin, 'w').write(FAKE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/test_preflight.py:58: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp70kz749c/base.nml' mode='w' encoding='UTF-8'>
+  open(self.base, 'w').write(BASE)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:197: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp70kz749c/base.nml' mode='r' encoding='UTF-8'>
+  base_text = open(base).read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:111: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp52p1pip1/eff.nml' mode='r' encoding='UTF-8'>
+  for line in open(out, errors='replace'):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/ss1_mesh_20261123/preflight.py:259: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp70kz749c/decks/A.manifest.json' mode='r' encoding='UTF-8'>
+  man = json.load(open(manifest))
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.
+----------------------------------------------------------------------
+Ran 22 tests in 1.937s
+
+OK (skipped=1)

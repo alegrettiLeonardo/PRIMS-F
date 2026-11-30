@@ -1,0 +1,16 @@
+SS_BEN_N51 K=117649.00 c=343.000 EOS errors p=5.88e-16 rhog=7.16e-16 rhol=1.62e-16 alpha=2.83e-16 rhog_vs_pK=2.20e-16
+  p_base 3.0005 bar (BBN 3.02)  alpha_pipe 0.5598 (0.558)  alpha_base 0.0507 (0.0381)  alpha_top 0.0707 (0.0526)  jg_base 0.0513 (0.0373)  jg_top 0.0749 (0.0541)  jl_base 0.5296 (0.526)
+  cell-centre mass flows, interior cells: liquid 1.131072 kg/s (spread 3.65e-02)  gas 3.656695e-04 kg/s (spread 4.60e-01)   Mg_pipe 0.17563 kg  Vg_pipe 0.06967 m3
+  change between the last two fields (90264.9, 100000 s): p_Pa=2.3e-15 alpha=2.5e-15 ul_m_s=3.4e-15 ug_m_s=6.1e-13
+SS_ISO_N51 K=84162.75 c=290.108 EOS errors p=1.02e-15 rhog=8.80e-16 rhol=1.44e-16 alpha=2.69e-16 rhog_vs_pK=3.88e-16
+  p_base 3.0153 bar (BBN 3.02)  alpha_pipe 0.5591 (0.558)  alpha_base 0.0367 (0.0381)  alpha_top 0.0519 (0.0526)  jg_base 0.0365 (0.0373)  jg_top 0.0536 (0.0541)  jl_base 0.5296 (0.526)
+  cell-centre mass flows, interior cells: liquid 1.132976 kg/s (spread 3.23e-02)  gas 3.824327e-04 kg/s (spread 5.24e-01)   Mg_pipe 0.24635 kg  Vg_pipe 0.06958 m3
+  change between the last two fields (90110.5, 100000 s): p_Pa=0.0e+00 alpha=0.0e+00 ul_m_s=0.0e+00 ug_m_s=0.0e+00
+SS_BBNP_N51 K=84047.95 c=289.910 EOS errors p=1.73e-15 rhog=1.67e-15 rhol=1.62e-16 alpha=2.69e-16 rhog_vs_pK=1.77e-16
+  p_base 3.0176 bar (BBN 3.02)  alpha_pipe 0.5586 (0.558)  alpha_base 0.0371 (0.0381)  alpha_top 0.0526 (0.0526)  jg_base 0.0368 (0.0373)  jg_top 0.0541 (0.0541)  jl_base 0.5261 (0.526)
+  cell-centre mass flows, interior cells: liquid 1.127186 kg/s (spread 3.27e-02)  gas 3.855904e-04 kg/s (spread 5.21e-01)   Mg_pipe 0.24629 kg  Vg_pipe 0.06941 m3
+  change between the last two fields (90184, 100000 s): p_Pa=4.1e-15 alpha=9.4e-15 ul_m_s=1.8e-15 ug_m_s=8.0e-13
+D8_E_N51 K=84162.75 c=290.108 EOS errors p=2.32e-13 rhog=2.32e-13 rhol=1.50e-16 alpha=3.54e-16 rhog_vs_pK=2.78e-16
+  p_base 3.0561 bar (BBN 3.02)  alpha_pipe 0.5563 (0.558)  alpha_base 0.0000 (0.0381)  alpha_top 0.0000 (0.0526)  jg_base 0.0000 (0.0373)  jg_top 0.0000 (0.0541)  jl_base 0.5655 (0.526)
+  cell-centre mass flows, interior cells: liquid 1.183617 kg/s (spread 6.41e-02)  gas 2.390152e-04 kg/s (spread 2.01e+00)   Mg_pipe 0.24842 kg  Vg_pipe 0.06923 m3
+  change between the last two fields (799.576, 800 s): p_Pa=1.3e-05 alpha=8.8e-01 ul_m_s=2.1e-02 ug_m_s=2.8e-02

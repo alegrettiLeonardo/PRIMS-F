@@ -1,0 +1,8 @@
+N51_base           COMPLETED t=500.0 dtm=0.1200 cycles=6 est=3 not-qualified T=70.997 dPin=0.257 xmax=3.242 form=16.686 prod=35.853 pen=11.028 blow=7.429 amax=0.322 Frmax=1.40 rej=69 lim=568 fb=0
+    T_k: 63.835 70.869 70.875 71.044* 70.978* 70.969* | d_k: 1.3e-01 1.1e-03 5.7e-03 3.9e-03 3.2e-04 2.2e-03
+N51_noPRS          COMPLETED t=500.0 dtm=0.1197 cycles=6 est=4 not-qualified T=70.910 dPin=0.257 xmax=3.236 form=16.640 prod=35.795 pen=11.006 blow=7.469 amax=0.322 Frmax=1.40 rej=62 lim=519 fb=0
+    T_k: 63.849 70.976 70.909* 70.956* 70.856* 70.921* | d_k: 1.4e-01 1.3e-03 1.9e-03 2.2e-03 1.6e-03 1.6e-03
+N101_base          COMPLETED t=500.0 dtm=0.0923 cycles=7 est=4 not-qualified T=71.403 dPin=0.259 xmax=3.332 form=15.816 prod=37.022 pen=10.451 blow=8.114 amax=0.326 Frmax=1.40 rej=505 lim=785 fb=0
+    T_k: 26.674 65.762 71.402 71.346* 71.441* 71.489* 71.334* | d_k: 7.3e-01 1.1e-01 9.5e-04 2.1e-03 7.2e-04 3.3e-03 3.6e-03
+N101_noPRS         COMPLETED t=500.0 dtm=0.0896 cycles=7 est=4 not-qualified T=71.430 dPin=0.259 xmax=3.338 form=15.763 prod=37.101 pen=10.447 blow=8.119 amax=0.327 Frmax=1.41 rej=563 lim=778 fb=0
+    T_k: 26.670 65.753 71.350 71.358* 71.545* 71.455* 71.360* | d_k: 7.3e-01 1.1e-01 4.8e-04 4.4e-03 1.7e-03 2.0e-03 2.4e-04

@@ -1,0 +1,14 @@
+== 2026-11-28T08:20:46-03:00
+OK R26 SHA256SUMS (31 files)
+OK R25 backup still verifies
+OK R24 backup still verifies
+OK fsck of restored repository
+OK every current ref object restorable (16 refs)
+worktree HEADs checked: 22
+OK commit b2bbd69 restorable
+OK commit 52c2936 restorable
+OK commit ce88f12 restorable
+OK commit f3717dd restorable
+OK module_simulate_pipe_riser.f90@b2bbd69 restored sha 2268265ac355db0c
+OK r26-essential: 2759 members identical to the sources
+RESULT PASS

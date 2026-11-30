@@ -1,0 +1,14 @@
+{
+ "state": "ev_state.u (after step 831 + 0.3 s of GBC_N51 with MUSCL VL), first order, quad hrel 1e-12, U2 cap 1e-6; double hrel 1e-5, U2 cap 0.25",
+ "evanescent_columns": 37,
+ "evanescent_max_rel_quad": 5.30033377e-13,
+ "evanescent_max_rel_double": 1.42406557,
+ "assembled_double_vs_quad_max_rel_all": 0.0,
+ "riser_full_columns": 74,
+ "riser_full_max_rel_quad": 2.74592259e-22,
+ "pipe_columns": 195,
+ "pipe_max_rel_quad": 0.0203400238,
+ "pipe_median_rel_quad": 2.14449454e-06,
+ "pipe_max_rel_double": 1.93240604e-06,
+ "not_unknowns": 0
+}

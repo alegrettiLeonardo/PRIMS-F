@@ -1,0 +1,39 @@
+release rc=0
+check_all rc=0
+027df64cf055e5d9b759281d3deeb246940f192c604053721226c7753bbdea9e  bin/prims_f
+6a71feda5c36401b2d9013394183c2ff51a73eb666439d85c92a1fd97c1ed3ac  bin/prims_f_check_all
+make test rc=0
+PASS: 33/33 tests; summary: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/tmp/unit_tests/summary.json
+python rc=0
+Ran 123 tests in 0.340s
+
+OK
+deck tests rc=0
+OK
+preflight tests rc=0
+Ran 16 tests in 0.665s  OK 
+CLI total=8 failed=0
+DEFAULT IDENTICAL monitor.csv
+DEFAULT IDENTICAL conservation.csv
+DEFAULT IDENTICAL fields.csv
+DEFAULT IDENTICAL boundary_conditions.csv
+DEFAULT IDENTICAL junction_transmission.csv
+DEFAULT IDENTICAL momentum_ledger.csv
+DEFAULT IDENTICAL checkpoint.dat
+DEFAULT IDENTICAL rejected_proposals.csv
+DEFAULT IDENTICAL run_status.txt (except timings)
+DEFAULT IDENTICAL steps 1-12
+DEFAULT IDENTICAL closure_contract (except input_file)
+ASM: r17 final == round-13 option run (monitor, checkpoint, junction bitwise)
+CS: r17 final == round-13 option run (monitor, checkpoint, junction bitwise)
+PW: r17 final == round-13 option run (monitor, checkpoint, junction bitwise)
+DELTA: r17 final == round-13 option run (monitor, checkpoint, junction bitwise)
+IJU2: r17 final == round-13 option run (monitor, checkpoint, junction bitwise)
+MEMO: r17 final == round-13 option run (monitor, checkpoint, junction bitwise)
+NEWTONG: r17 final == round-13 option run (monitor, checkpoint, junction bitwise)
+SPLIT: r17 final == round-13 option run (monitor, checkpoint, junction bitwise)
+BDF2: r17 final == round-13 option run (monitor, checkpoint, junction bitwise)
+PICARD: r17 final == round-13 option run (monitor bitwise)
+COUPLED+SPLIT: r17 final == round-13 option run (monitor bitwise)
+BENDIKSEN fixed: r17 final == round-14 run R0q_BEN_T30_MEMO (bitwise)
+DYNAMIC_BURR fixture: r17 final == round-16 run FX16_BEN_DYN3 (monitor, checkpoint, junction, regime bitwise)

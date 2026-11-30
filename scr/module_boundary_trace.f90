@@ -12,7 +12,7 @@ module module_boundary_trace
   private
   integer,parameter,public::BC_GEOMETRY_REQUIRED=130,BC_TRACE_FAILED=131,BC_DATA_REQUIRED=132
   integer,parameter,public::BC_SPECTRUM_INVALID=133,BC_PHASE_REQUIRED=134
-  public::steady_boundary_trace,check_boundary_characteristics,steady_junction_trace
+  public::steady_boundary_trace,check_boundary_characteristics,steady_junction_trace,outlet_incoming_count
   integer,parameter::JUNCTION_TRACE_STEPS=4
 contains
   subroutine steady_boundary_trace(u,theta,cfg,inlet,uf,angle,status)
@@ -127,6 +127,31 @@ contains
     n=count(wr<0);if(inlet)n=count(wr>0)
     status=BC_DATA_REQUIRED
     if((inlet.and.n==2).or.(.not.inlet.and.n==1))status=0
+  end subroutine
+
+  subroutine outlet_incoming_count(u,theta,cfg,n,status,ul_ref,ug_ref)
+    !! Round 22: number of characteristics entering the domain through the OUTLET (negative speeds) at the
+    !! two-phase state u. status /= 0: evaluation failure, complex or zero eigenvalue (BC_SPECTRUM_INVALID).
+    real(wp),intent(in)::u(3),theta
+    type(sim_config_t),intent(in)::cfg
+    integer,intent(out)::n,status
+    real(wp),intent(in),optional::ul_ref,ug_ref
+    real(wp)::alpha,rl,rg,p,ul,ug,a(3,3),wr(3),wi(3),r(3,3)
+    integer::phase,code
+    n=-1
+    call compute_primitive_variables(u(1),u(2),u(3),theta,cfg%nCg,cfg%nCl,cfg%nrho_l0,cfg%nP_l0, &
+      cfg%D_H,cfg%AREA,cfg%eps,cfg%G,cfg%mu_l,cfg%mu_g,cfg%sigma,cfg%njl,cfg%omega_u,cfg%omega_rho, &
+      cfg%tol,cfg%tola,cfg%maxit,alpha,rl,rg,p,ul,ug,phase,status=code,closure_id=cfg%closure_riser,ul_prev=ul_ref,ug_prev=ug_ref)
+    status=code;if(code/=0)return
+    if(alpha==0.or.alpha==1)then
+      status=BC_PHASE_REQUIRED;return
+    endif
+    a=DFduj(alpha,rl,rg,ul,ug,cfg%nCl,cfg%nCg,theta,cfg%D_H,cfg%AREA,cfg%eps,cfg%G,cfg%mu_l, &
+      cfg%mu_g,cfg%sigma,cfg%omega_u,cfg%omega_rho,cfg%omega_P,cfg%tol,status=code,closure_id=cfg%closure_riser)
+    status=BC_SPECTRUM_INVALID;if(code/=0)return
+    call dgeev_3x3(a,wr,wi,r,code)
+    if(code/=0.or.any(wi/=0).or.any(wr==0))return
+    n=count(wr<0);status=0
   end subroutine
 
   subroutine steady_junction_trace(u,theta,cfg,left,uf,angle,status)

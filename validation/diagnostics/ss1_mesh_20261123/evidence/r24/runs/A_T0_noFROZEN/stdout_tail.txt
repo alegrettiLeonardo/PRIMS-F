@@ -1,0 +1,30 @@
+t(s)=      3.7637 step=78 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=      9.2637 step=166 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     13.5137 step=234 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     16.7637 step=286 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     20.0137 step=338 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     22.3262 step=375 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     24.2637 step=406 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=     25.8262 step=431 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=     29.7012 step=493 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     32.8887 step=544 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=     35.6387 step=588 dt(s)=  6.250E-02 Newton=6 rejects=0
+t(s)=     36.6581 step=618 dt(s)=  3.611E-02 Newton=3 rejects=5
+t(s)=     39.1909 step=659 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=     41.3159 step=693 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=     43.8784 step=734 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=     47.6284 step=794 dt(s)=  6.250E-02 Newton=3 rejects=5
+t(s)=     49.2534 step=820 dt(s)=  6.250E-02 Newton=4 rejects=5
+t(s)=     50.6284 step=842 dt(s)=  6.250E-02 Newton=5 rejects=5
+t(s)=     51.5659 step=857 dt(s)=  6.250E-02 Newton=8 rejects=5
+t(s)=     61.0034 step=1008 dt(s)=  6.250E-02 Newton=10 rejects=5
+t(s)=     66.4409 step=1095 dt(s)=  6.250E-02 Newton=10 rejects=5
+Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL
+ERROR STOP 3
+
+Error termination. Backtrace:
+#0  0x723ce3823e59 in ???
+#1  0x723ce3824a71 in ???
+#2  0x64e81e04bdaa in MAIN__
+#3  0x64e81dfad58e in main
+Transient did not reach requested final time; status=9625

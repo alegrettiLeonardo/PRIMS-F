@@ -1,0 +1,15 @@
+# BURR_ISOTHERMAL_SS1_BASELINE (round 22): R21_SS1_BASELINE option set with the gas equation of state of
+# Burr's model, rho_g = p/(R T) (R = Rg = 287 J/(kg K), T = Tgas of the deck). Same decks, same prescribed
+# phase mass flows (liquid_resolved = gas_resolved = MASS), same liquid EOS. The initial state must be the
+# discrete steady state of THIS equation of state (fixtures/U_ISO_N51_dp250.txt), never the barotropic one.
+junction_front='SUBCELL'
+front_momentum_jump='RANKINE_HUGONIOT'
+gas_flux_positivity='LIMITED'
+newton_gas_update='EXPONENTIAL'
+boundary_jacobian_u2='FORWARD'
+junction_seal_ijac_u2='PRESSURE'
+riser_front='HEAD'
+riser_head_outlet='TRACE'
+riser_head_dissolve='NO_LIQUID'
+riser_head_start='FIXED_POINT'
+gas_eos='ISOTHERMAL'

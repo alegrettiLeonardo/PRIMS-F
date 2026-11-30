@@ -1,0 +1,6 @@
+Error termination. Backtrace:
+#0  0x716af3023e59 in ???
+#1  0x716af3024a71 in ???
+#2  0x5c96fe8924c2 in MAIN__
+#3  0x5c96fe7f858e in main
+Transient did not reach requested final time; status=9621

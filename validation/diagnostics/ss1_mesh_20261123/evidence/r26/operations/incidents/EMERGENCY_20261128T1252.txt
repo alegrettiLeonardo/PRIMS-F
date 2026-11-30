@@ -1,0 +1,13 @@
+EMERGENCY 2026-11-28T12:52:09-03:00 -- C_avail 4124 MB < FLOOR 5120 MB; guard killed the 4 solvers and exited (as designed).
+guard STOP file: 2026-11-28T12:52:09-03:00 C_avail 4124 MB killed: 674499 717333 731357 734227 
+Cause (identified on the Windows side, not the campaign): an operator command (Git-Bash grep -o with a bounded
+repetition .{0,30000} over the 212 MB session transcript) built a huge regex automaton: grep.exe PID 4712 reached
+15.0 GB private memory (7.4 GB working set); Windows extended pagefile.sys 14.3 -> 25.0 GB; C: free fell to 0.3 GB
+at 12:55. The Windows task stop did not terminate the Git-Bash pipeline children; grep/head/sed were killed by PID at
+12:57 (Stop-Process). Pagefile released 25.0 -> 19.6 GB (12:57) and stayed there (alloc 20112 MB, used 3532 MB);
+C: free 5.68 GB at 12:59 (11.7 GB before the incident). The remaining ~5.3 GB pagefile extension is released by
+Windows when no longer in use or at a reboot (user decision; no administrative action taken).
+WSL/ext4 safety: VHDX 236356 MB unchanged throughout, ext4 used 204.4 GB (no VHDX growth needed, no I/O error).
+Killed runs (checkpoint/restart files 12:48-12:51, end marker checked by resume26): G26_E_N51, P3T_E51_dt015,
+M26_T4C07, M26_T3C19 -> resumed as *_R (time series stitched for the analysis, r26_stitch.py). No result lost.
+Lesson: never run grep -o with large bounded repetitions on big files; long Git-Bash pipelines must be killed by PID.

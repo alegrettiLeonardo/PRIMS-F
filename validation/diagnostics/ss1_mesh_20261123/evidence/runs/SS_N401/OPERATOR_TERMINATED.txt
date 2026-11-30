@@ -1,0 +1,1 @@
+OPERATOR_TERMINATED 2026-11-23T07:18:29-03:00: cost. From an N201-interpolated guess the backward-Euler steady iteration advanced only to 147 s with dt ~1.7 s and 19 Newton iterations per step (N201 reached stationarity with dt ~40 s). Projected several hours before the P250_N401 transient could start; N401 left NOT_VERIFIED in this round.

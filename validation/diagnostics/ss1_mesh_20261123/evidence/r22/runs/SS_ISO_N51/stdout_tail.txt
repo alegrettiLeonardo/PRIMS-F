@@ -1,0 +1,6 @@
+t(s)=  95544.6724 step=3020 dt(s)=  4.189E+01 Newton=1 rejects=802
+t(s)=  96616.4787 step=3051 dt(s)=  2.331E+01 Newton=1 rejects=811
+t(s)=  97871.3231 step=3086 dt(s)=  2.689E+01 Newton=1 rejects=820
+t(s)=  99163.6789 step=3123 dt(s)=  4.467E+01 Newton=1 rejects=829
+t(s)= 100000.0000 step=3147 dt(s)=  2.266E+01 Newton=1 rejects=835
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/SS_ISO_N51/results_SS_ISO_N51.dat

@@ -1,0 +1,97 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r13/decks/T3_BDF2EXT_N51_dt0.25.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r13h",
+ "limits": {
+  "max_wall_s": 14400.0,
+  "window_s": 600.0,
+  "min_advance_s": 0.01
+ },
+ "wall_s": 390.02235235105036,
+ "wall_clock_incl_suspension_s": 390.0223534107208,
+ "last_monitor_time_s": 64.84621737498622,
+ "returncode": 3,
+ "verdict": "FAIL:NEWTON_GLOBALIZATION_FAILURE",
+ "solver_status": {
+  "status": "6000",
+  "reached_time_s": "6.4846217374986225E+01",
+  "requested_time_s": "1.3000000000000000E+02",
+  "accepted_steps": "292",
+  "rejected_steps": "26",
+  "last_rejection_status": "6000",
+  "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+  "cpu_seconds": "2.3917410799999999E+02",
+  "wall_seconds": "3.8331648798900000E+02",
+  "newton_iterations_total": "1077",
+  "jacobian_evaluations_total": "1077",
+  "residual_evaluations_total": "4360",
+  "linear_solves_total": "1077",
+  "backtrack_trials_total": "3283",
+  "junction_face_solves_total": "3515",
+  "junction_face_cpu_s": "2.321411E+02",
+  "junction_face_implicit_jacobians_total": "1077",
+  "junction_seal_map_evaluations_total": "306831",
+  "prepare_calls_total": "318",
+  "bdf2_steps": "281",
+  "bdf2_backward_euler_steps": "11",
+  "bdf2_event_restarts": "3",
+  "bdf2_dissipation_fallbacks": "8",
+  "bdf2_positivity_restarts": "0",
+  "bdf2_failure_restarts": "8",
+  "alpha2gamma_calls": "243722663",
+  "alpha2gamma_memo_hits": "237520877"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.009,
+   0.9840679741657068
+  ],
+  [
+   60.009,
+   5.419257882798617
+  ],
+  [
+   90.012,
+   15.169257882798602
+  ],
+  [
+   120.016,
+   24.169257882798554
+  ],
+  [
+   150.017,
+   33.669257882798505
+  ],
+  [
+   180.017,
+   36.16925788279849
+  ],
+  [
+   210.02,
+   46.91925788279843
+  ],
+  [
+   240.021,
+   54.91925788279855
+  ],
+  [
+   270.021,
+   59.16925788279862
+  ],
+  [
+   300.021,
+   62.669257882798675
+  ],
+  [
+   330.021,
+   62.669257882798675
+  ],
+  [
+   360.022,
+   64.84416413279871
+  ],
+  [
+   390.022,
+   64.84621737498622
+  ]
+ ]
+}

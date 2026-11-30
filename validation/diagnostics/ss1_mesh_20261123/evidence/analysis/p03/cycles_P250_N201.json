@@ -1,0 +1,12 @@
+{
+ "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/P250_N201",
+ "t_end_s": 31.26805183553311,
+ "events": [
+  [
+   "SEAL",
+   28.181852759837273
+  ]
+ ],
+ "n_complete_cycles": 0,
+ "cycles": []
+}

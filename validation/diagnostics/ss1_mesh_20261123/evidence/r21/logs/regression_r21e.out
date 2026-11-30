@@ -1,0 +1,2 @@
+status=0 termination_reason=COMPLETED 
+PASS R18_SS1_BASELINE N51 130 s: 9 solver outputs identical bit for bit

@@ -1,0 +1,22 @@
+== bRS_BE termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  5.0519588512543123E-12 equipment_balance_max_abs_gas_kg=  4.7973777728138600E-15 separator_solves_iterations=12156 35947 
+== bRS_F termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  1.2654042666042642E-03 equipment_balance_max_abs_gas_kg=  4.7157710559731641E-06 separator_solves_iterations=11741 34682 
+== bRS_BE2 termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  5.0519588512543123E-12 equipment_balance_max_abs_gas_kg=  4.7973777728138600E-15 separator_solves_iterations=8257 24568 
+== bRS_F2 termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  1.2654042666042642E-03 equipment_balance_max_abs_gas_kg=  4.7157710559731641E-06 separator_solves_iterations=8105 23785 
+== bJA_SEP termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  4.4657610942522297E-12 equipment_balance_max_abs_gas_kg=  3.0279598273175168E-15 separator_solves_iterations=10711 31536 
+== bJA_BOTH termination_reason=COMPLETED equipment_balance_max_abs_liquid_kg=  4.4089176753914217E-12 equipment_balance_max_abs_gas_kg=  4.2891037943526555E-15 separator_solves_iterations=10656 31447 
+BITWISE bRS_BE monitor.csv (127 rows)
+BITWISE bRS_BE equipment.csv (253 rows)
+BITWISE bRS_BE conservation.csv (253 rows)
+BITWISE bRS_BE fields.csv (3060 rows)
+BITWISE bRS_BE boundary_conditions.csv (253 rows)
+BITWISE bRS_BE junction_transmission.csv (127 rows)
+BITWISE bRS_BE checkpoint.dat
+BITWISE bRS_F monitor.csv (143 rows)
+BITWISE bRS_F equipment.csv (286 rows)
+BITWISE bRS_F conservation.csv (286 rows)
+BITWISE bRS_F fields.csv (3570 rows)
+BITWISE bRS_F boundary_conditions.csv (286 rows)
+BITWISE bRS_F junction_transmission.csv (143 rows)
+BITWISE bRS_F checkpoint.dat
+b_BOTH_t1.csv: columns 306, max rel diff 8.27e-07, boundary cells 3.25e-10, max ref err 4.1e-05
+b_SEP_t1.csv: columns 306, max rel diff 8.29e-07, boundary cells 3.91e-09, max ref err 4.7e-04

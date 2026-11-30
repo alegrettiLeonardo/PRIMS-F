@@ -1,0 +1,1 @@
+OPERATOR_TERMINATED 2026-11-23T07:11:23-03:00: restarted from an N201-interpolated starting guess (prolong_u.py); this run started from the sampled ODE and advanced with dt ~1.3 s / 19 Newton (cost). Not used.

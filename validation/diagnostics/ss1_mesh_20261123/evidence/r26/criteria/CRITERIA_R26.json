@@ -1,0 +1,31 @@
+{
+ "frozen_utc": "2026-11-28T11:33:58.768324Z",
+ "criteria": {
+  "s_t_m": 12.5463,
+  "block_eps": 0.0001,
+  "block_min_frac": 0.01,
+  "block_min_s": 1.0,
+  "stable_pp_bar": 0.005,
+  "window_start_frac": 0.25,
+  "window_start_min_s": 150.0,
+  "min_prominence_frac": 0.3,
+  "min_sep_frac_Tfft": 0.4,
+  "est_dT": 0.01,
+  "est_dA": 0.02,
+  "n_established": 5,
+  "t_cap_s": 3600.0,
+  "t_cap_periods": 12,
+  "constitutive_tokens": [
+   "CLOSURE",
+   "CHEXAL",
+   "1071",
+   "CCFL",
+   "NO_ROOT",
+   "NOROOT",
+   "DOMAIN"
+  ]
+ },
+ "criteria_sha256": "abfcc8632fc7db5d6cd6bad92b8d987fbb537187e2133ee092be39093d417033",
+ "classifier_source_sha256": "d4bd683593c44af11bf1896877a4c25d7bd7647d7994ad79dbd96504dfcfb1cb",
+ "note": "frozen before any R26 map/case result was inspected"
+}

@@ -1,0 +1,1 @@
+INVALID: launched before its initial_u_file existed (truncated fields snapshot of SS_N101 made make_perturbed_ic.py fail); the solver stopped at input. Superseded by P250_N101. Not evidence.

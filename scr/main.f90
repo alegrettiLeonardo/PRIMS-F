@@ -2,7 +2,9 @@ program main
   !! Driver similar to Python main.py, using module_steady_state for U0.
 
   use mod_kinds,               only: wp, i4
-  use module_feed_contracts,only:feed_contract_t,FLOW_UNSET,gas_eos_coefficient,resolve_feed
+  use module_lapack_small,only:structured_gas_row
+  use module_feed_contracts,only:feed_contract_t,FLOW_UNSET,gas_eos_coefficient,resolve_feed,equipment_init,eq_Cs,eq_Cf, &
+    eq_Ts,eq_Tf,cran_coef
   use module_config,           only: sim_config_t
   use module_solver_utils,     only: fluid_dynamics_t
   use module_single_phase,only:configure_pipe_riser_elevation,global_single_phase,initialize_single_phase_hydrostatic
@@ -10,7 +12,11 @@ program main
   use module_steady_state,     only: EstadoEstacionario_ndim_simp,PHASE_AUTO,PHASE_LIQUID_ONLY,PHASE_GAS_ONLY
   use module_boundary_conditions, only: apply_ghost_cells
   use module_find,             only: compute_primitive_variables, set_stability_params
-  use module_simulate_pipe_riser, only: pipeline_riser_simulator_t
+  use module_simulate_pipe_riser, only: pipeline_riser_simulator_t, piecewise_log_unit, piecewise_log_all, &
+    piecewise_log_on, full_residual_log_on, full_residual_log_unit, picard_trace_on, picard_trace_unit, &
+    seal_lax_log_on, seal_lax_log_unit
+  use module_closure_law, only: chexal_derivative_complex_step, bendiksen_linear_transition
+  use mod_void_helpers, only: alpha2gamma_mode
   use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
 
@@ -53,7 +59,48 @@ program main
   character(len=16) :: junction_transmission, junction_seal
   real(wp) :: junction_seal_face_tol
   integer :: junction_seal_curve_steps, junction_t1_curve_steps
-  character(len=16) :: junction_seal_jacobian
+  character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
+  character(len=16) :: newton_jacobian
+  character(len=16) :: bendiksen_transition   ! round 26: 'STEP' (printed BBN 2010) | 'LINEAR' (original code, opt-in)
+  integer :: junction_t1_acoustic_substeps
+  character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation, bdf2_admissibility
+  character(len=8) :: time_scheme, closure_geometry_cache
+  character(len=16) :: closure_selection, burr_criterion, junction_front
+  integer :: front_init_cell
+  real(wp) :: front_init_offset
+  character(len=20) :: front_momentum_jump
+  character(len=12) :: gas_flux_positivity, newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start
+  character(len=8) :: restart_write, riser_head_outlet
+  character(len=12) :: riser_head_dissolve, riser_head_start
+  character(len=8) :: riser_head_exit
+  character(len=12) :: eigen_gas_row, outlet_backflow
+  character(len=8) :: front_split_start, bdf2_remap_history, gas_flux_jacobian
+  character(len=512) :: inlet_gas_table, separator_pressure_table
+  character(len=12) :: newton_linear_scaling
+  ! round 24: lumped equipment
+  character(len=12) :: separator_model, gas_feed_model
+  character(len=8) :: gas_flux_bound_speed
+  real(wp) :: separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, separator_temperature_K
+  real(wp) :: feed_pressure_Pa, feed_volume_m3, feed_temperature_K, feed_ref_inlet_Pa, valve_gamma
+  real(wp) :: cran_s104_diameter_m, cran_s104_height_m, cran_s104_head_m, cran_level_zero_m, cran_level_span_m
+  real(wp) :: cran_level_sp, cran_lc_kp, cran_lc_ti_s, cran_lc_td_s, cran_lc_tf_s, cran_lc_tt_s, cran_lv_tau_s
+  real(wp) :: cran_lv_open_eq, cran_ret_dz_m, cran_gasline_dp_Pa, cran_s101_gas_m3, cran_pc_kc_perbar, cran_pc_ti_s
+  real(wp) :: cran_pc_tt_s, cran_pc_tau_s, cran_pc_open_eq
+  integer :: equip_status
+  real(wp) :: outlet_reservoir_alpha
+  character(len=12) :: gas_residual_scale
+  character(len=8) :: spatial_reconstruction, muscl_limiter
+  logical :: global_balance
+  character(len=512) :: restart_file
+  integer :: closure_pipe_drift, regime_max_updates
+  logical :: junction_seal_unqualified_riser
+  real(wp), allocatable :: u1_lo_file(:)
+  real(wp) :: lo_vals(4)
+  character(len=512) :: lo_line
+  character(len=1024) :: parse_only_out
+  integer :: parse_only_status
+  logical :: out_dir_holds_run
+  real(wp) :: junction_seal_alpha0_threshold
   logical :: momentum_ledger
   character(len=16)::boundary_method
   integer::outlet_reservoir_phase,initial_phase_hint
@@ -96,7 +143,22 @@ program main
                     stab_si_on, stab_si_off, stab_use_hysteresis, &
                     gas_eos, gas_flow_basis, liquid_flow_basis, single_phase_mode, source_scheme, initial_phase, outlet_reservoir_phase, boundary_method, Cg_fixed, P_standard, T_standard, n_riser, closure_riser, closure_pipe, pipe_regime_mode, &
                     checkpoint_interval_s, dt_min_s, dt_max_s, dt_start_s, perturbation_amplitude, output_interval_s, field_interval_s, flux_scheme, junction_model, junction_trace, junction_flux, junction_riser_limit, dissipation_mode, newton_globalization, junction_transmission, &
-                    junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger
+                    junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
+                    junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, &
+                    newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
+                    roe_path_quadrature, time_scheme, bdf2_dissipation, bdf2_admissibility, closure_geometry_cache, junction_seal_unqualified_riser, &
+                    closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
+                    front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
+                    newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale, spatial_reconstruction, muscl_limiter, &
+                    riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
+                    inlet_gas_table, separator_pressure_table, newton_linear_scaling, &
+                    separator_model, separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, &
+                    separator_temperature_K, gas_feed_model, feed_pressure_Pa, feed_volume_m3, feed_temperature_K, &
+                    feed_ref_inlet_Pa, valve_gamma, gas_flux_bound_speed, &
+                    cran_s104_diameter_m, cran_s104_height_m, cran_s104_head_m, cran_level_zero_m, cran_level_span_m, &
+                    cran_level_sp, cran_lc_kp, cran_lc_ti_s, cran_lc_td_s, cran_lc_tf_s, cran_lc_tt_s, cran_lv_tau_s, &
+                    cran_lv_open_eq, cran_ret_dz_m, cran_gasline_dp_Pa, cran_s101_gas_m3, cran_pc_kc_perbar, cran_pc_ti_s, &
+                    cran_pc_tt_s, cran_pc_tau_s, cran_pc_open_eq, bendiksen_transition
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -248,6 +310,67 @@ program main
   junction_seal_curve_steps = 0
   junction_seal_jacobian = 'FD'
   junction_t1_curve_steps = 8
+  junction_seal_alpha0 = 'DIRECT'
+  junction_seal_alpha0_threshold = 1e-10_wp
+  chexal_derivative = 'FD'
+  bendiksen_transition = 'STEP'
+  newton_jacobian = 'UPGRADE_FD'
+  junction_t1_acoustic_substeps = 1
+  u1_storage = 'DOUBLE'
+  junction_seal_ijac_u2 = 'RELATIVE'
+  roe_path_quadrature = 'GAUSS'
+  time_scheme = 'BE'
+  bdf2_dissipation = 'EXTRAPOLATED'
+  bdf2_admissibility = 'EXTRAPOLATION'
+  closure_geometry_cache = 'OFF'
+  closure_selection = 'FIXED'
+  junction_front = 'AT_FACE'
+  front_init_cell = 0
+  front_init_offset = 0.0_wp
+  front_momentum_jump = 'NONE'
+  gas_flux_positivity = 'OFF'
+  newton_gas_update = 'LINEAR'
+  boundary_jacobian_u2 = 'CENTERED'
+  restart_write = 'OFF'
+  riser_head_outlet = 'CELL'
+  riser_head_dissolve = 'OFF'
+  riser_head_start = 'LIST'
+  riser_head_exit = 'NONE'
+  eigen_gas_row = 'LAPACK'
+  outlet_backflow = 'REFUSE'
+  front_split_start = 'CELL'
+  bdf2_remap_history = 'NONE'
+  gas_flux_jacobian = 'PSI'
+  inlet_gas_table = ''
+  separator_pressure_table = ''
+  newton_linear_scaling = 'NONE'
+  separator_model = 'CONSTANT'; gas_feed_model = 'CONSTANT'
+  separator_volume_m3 = 0.0_wp; separator_liquid_m3 = 0.0_wp; separator_level_tau_s = 0.0_wp
+  separator_downstream_Pa = 101325.0_wp; separator_temperature_K = -1.0_wp
+  feed_pressure_Pa = 0.0_wp; feed_volume_m3 = 0.0_wp; feed_temperature_K = -1.0_wp; feed_ref_inlet_Pa = -1.0_wp
+  valve_gamma = 1.4_wp
+  gas_flux_bound_speed = 'WAVE'
+  cran_s104_diameter_m = 0.5_wp; cran_s104_height_m = 0.5_wp; cran_s104_head_m = 0.0762_wp
+  cran_level_zero_m = -1.0_wp; cran_level_span_m = 0.5_wp; cran_level_sp = -1.0_wp
+  cran_lc_kp = -1.0_wp; cran_lc_ti_s = 0.0_wp; cran_lc_td_s = 0.0_wp; cran_lc_tf_s = 0.0_wp; cran_lc_tt_s = 0.0_wp
+  cran_lv_tau_s = 0.0_wp; cran_lv_open_eq = -1.0_wp; cran_ret_dz_m = -huge(1.0_wp); cran_gasline_dp_Pa = -1.0_wp
+  cran_s101_gas_m3 = -1.0_wp; cran_pc_kc_perbar = -1.0_wp; cran_pc_ti_s = 0.0_wp; cran_pc_tt_s = 0.0_wp
+  cran_pc_tau_s = 0.0_wp; cran_pc_open_eq = -1.0_wp
+  outlet_reservoir_alpha = -1.0_wp
+  gas_residual_scale = 'FLOOR'
+  spatial_reconstruction = 'NONE'
+  muscl_limiter = 'MINMOD'
+  global_balance = .false.
+  restart_file = ''
+  riser_front = 'OFF'
+  junction_h4_start = 'CELL'
+  burr_criterion = 'TAITEL_DUKLER'
+  closure_pipe_drift = 3
+  regime_max_updates = 4
+  ! Round 13 (P1.3, exploratory only): lets the seal junction run with a riser closure it was
+  ! NOT qualified for (anything but CHEXAL_1992). Every result of such a run is NOT_VERIFIED.
+  junction_seal_unqualified_riser = .false.
+  junction_t1_acoustic_curve = 'LINEAR'
   momentum_ledger = .false.
   dissipation_mode = 'LAGGED'
   newton_globalization = 'LINE_SEARCH'
@@ -274,6 +397,15 @@ program main
       write(error_unit,'(a,1x,a)') '  iomsg:', trim(iomsg)
       stop 1
     end if
+    ! Round 11 (P0.1) provenance: PRIMS_PARSE_ONLY_OUT=<file> writes the namelist exactly as
+    ! read (every key, defaults included) and stops before any directory or output is created.
+    call get_environment_variable('PRIMS_PARSE_ONLY_OUT',parse_only_out,status=parse_only_status)
+    if(parse_only_status==0.and.len_trim(parse_only_out)>0)then
+      open(newunit=ios,file=trim(parse_only_out),status='replace',action='write')
+      write(ios,nml=PARAMS)
+      close(ios)
+      stop 'parse-only: effective namelist written; nothing else done'
+    endif
 
     ! mul/mug are inlet mass fluxes (rho*j). If provided (>0), they will override
     ! the internally computed fluxes from jl/jg (see below).
@@ -330,7 +462,8 @@ program main
   if (trim(junction_trace)/='CENTER'.and.trim(junction_trace)/='STEADY') error stop 'Unknown junction_trace'
   if (trim(junction_flux)/='ROE'.and.trim(junction_flux)/='PHASE_UPWIND') error stop 'Unknown junction_flux'
   if (trim(junction_riser_limit)/='NONE'.and.trim(junction_riser_limit)/='ALPHA0') error stop 'Unknown junction_riser_limit'
-  if (trim(dissipation_mode)/='LAGGED'.and.trim(dissipation_mode)/='FULLY_IMPLICIT') error stop 'Unknown dissipation_mode'
+  if (trim(dissipation_mode)/='LAGGED'.and.trim(dissipation_mode)/='FULLY_IMPLICIT'.and.trim(dissipation_mode)/='PICARD') &
+    error stop 'Unknown dissipation_mode: LAGGED (default), FULLY_IMPLICIT or PICARD (experimental)'
   if (mu_l<=0.0_wp .or. mu_g<=0.0_wp .or. eps<0.0_wp .or. eps/D>=1.0_wp) error stop 'Invalid viscosities/roughness'
   if(trim(newton_globalization)/='LINE_SEARCH'.and.trim(newton_globalization)/='ACTIVE_SET') &
     error stop 'Unknown newton_globalization'
@@ -352,7 +485,7 @@ program main
     error stop 'Unknown junction_seal: use OFF (default), LIQUID_BRIDGE or H4_ONLY (experimental)'
   if(trim(junction_seal)/='OFF'.and.trim(junction_transmission)/='T1') &
     error stop 'junction_seal=LIQUID_BRIDGE|H4_ONLY requires junction_transmission=T1'
-  if(trim(junction_seal)/='OFF'.and.(closure_pipe/=1.or.closure_riser/=5)) &
+  if(.not.junction_seal_unqualified_riser.and.(trim(junction_seal)/='OFF'.and.(closure_pipe/=1.or.closure_riser/=5))) &
     error stop 'junction_seal=LIQUID_BRIDGE|H4_ONLY is qualified only with the stratified pipe (1) and CHEXAL_1992 riser (5)'
   if(.not.(junction_seal_curve_steps==0.or.(junction_seal_curve_steps>=8.and.junction_seal_curve_steps<=256))) &
     error stop 'junction_seal_curve_steps must be 0 (legacy adaptive rule) or lie in [8, 256]'
@@ -364,6 +497,186 @@ program main
     error stop 'junction_t1_curve_steps must lie in [4, 256]'
   if(.not.(junction_seal_face_tol>=1e-14_wp.and.junction_seal_face_tol<=1e-9_wp)) &
     error stop 'junction_seal_face_tol must lie in [1e-14, 1e-9]'
+  if(trim(junction_seal_alpha0)/='DIRECT'.and.trim(junction_seal_alpha0)/='ASYMPTOTIC') &
+    error stop 'Unknown junction_seal_alpha0: use DIRECT (default) or ASYMPTOTIC (experimental)'
+  if(trim(junction_seal_alpha0)=='ASYMPTOTIC'.and.(trim(junction_seal)=='OFF'.or.junction_seal_curve_steps==0)) &
+    error stop 'junction_seal_alpha0=ASYMPTOTIC requires junction_seal and junction_seal_curve_steps>0'
+  if(.not.(junction_seal_alpha0_threshold>=1e-14_wp.and.junction_seal_alpha0_threshold<=1e-8_wp)) &
+    error stop 'junction_seal_alpha0_threshold must lie in [1e-14, 1e-8]'
+  if(trim(chexal_derivative)/='FD'.and.trim(chexal_derivative)/='COMPLEX_STEP') &
+    error stop 'Unknown chexal_derivative: use FD (default) or COMPLEX_STEP (experimental)'
+  chexal_derivative_complex_step = trim(chexal_derivative)=='COMPLEX_STEP'
+  if(trim(bendiksen_transition)/='STEP'.and.trim(bendiksen_transition)/='LINEAR') &
+    error stop 'Unknown bendiksen_transition: use STEP (default, printed BBN 2010) or LINEAR (original code, Fr 3.495-3.505)'
+  bendiksen_linear_transition = trim(bendiksen_transition)=='LINEAR'
+  if(trim(junction_t1_acoustic_curve)/='LINEAR'.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
+    error stop 'Unknown junction_t1_acoustic_curve: use LINEAR (default) or PIECEWISE (experimental)'
+  if(trim(junction_t1_acoustic_curve)=='PIECEWISE'.and.trim(junction_transmission)/='T1') &
+    error stop 'junction_t1_acoustic_curve=PIECEWISE requires junction_transmission=T1'
+  if(junction_t1_acoustic_substeps==0.or.abs(junction_t1_acoustic_substeps)>16384) &
+    error stop 'junction_t1_acoustic_substeps must lie in [1, 16384] (negative: RK4 cross-check, diagnostic)'
+  if(junction_t1_acoustic_substeps/=1.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
+    error stop 'junction_t1_acoustic_substeps/=1 requires junction_t1_acoustic_curve=PIECEWISE'
+  if(trim(junction_seal_ijac_u2)/='RELATIVE'.and.trim(junction_seal_ijac_u2)/='PRESSURE') &
+    error stop 'Unknown junction_seal_ijac_u2: use RELATIVE (default) or PRESSURE (experimental)'
+  if(trim(u1_storage)/='DOUBLE'.and.trim(u1_storage)/='DELTA') &
+    error stop 'Unknown u1_storage: use DOUBLE (default) or DELTA (experimental)'
+  if(trim(u1_storage)=='DELTA'.and.trim(newton_globalization)/='LINE_SEARCH') &
+    error stop 'u1_storage=DELTA requires newton_globalization=LINE_SEARCH'
+  if(trim(newton_jacobian)/='UPGRADE_FD'.and.trim(newton_jacobian)/='ASSEMBLED'.and.trim(newton_jacobian)/='COUPLED') &
+    error stop 'Unknown newton_jacobian: use UPGRADE_FD (default), ASSEMBLED or COUPLED (experimental)'
+  if(trim(newton_jacobian)=='COUPLED'.and.(trim(dissipation_mode)/='FULLY_IMPLICIT'.or.jac_dissipation_fd)) &
+    error stop 'newton_jacobian=COUPLED requires dissipation_mode=FULLY_IMPLICIT and jac_dissipation_fd=.false.'
+  if(trim(roe_path_quadrature)/='GAUSS'.and.trim(roe_path_quadrature)/='SPLIT') &
+    error stop 'Unknown roe_path_quadrature: use GAUSS (default) or SPLIT (experimental)'
+  if(trim(time_scheme)/='BE'.and.trim(time_scheme)/='BDF2') &
+    error stop 'Unknown time_scheme: use BE (default) or BDF2 (experimental)'
+  if(trim(time_scheme)=='BDF2'.and.(trim(newton_globalization)/='LINE_SEARCH'.or.trim(single_phase_mode)=='REDUCED')) &
+    error stop 'time_scheme=BDF2 requires newton_globalization=LINE_SEARCH and single_phase_mode/=REDUCED'
+  if(trim(bdf2_dissipation)/='EXTRAPOLATED'.and.trim(bdf2_dissipation)/='OLD') &
+    error stop 'Unknown bdf2_dissipation: use EXTRAPOLATED (default) or OLD'
+  if(trim(bdf2_admissibility)/='EXTRAPOLATION'.and.trim(bdf2_admissibility)/='HISTORY') &
+    error stop 'Unknown bdf2_admissibility: use EXTRAPOLATION (default) or HISTORY'
+  select case(trim(closure_geometry_cache))
+  case('OFF')
+    alpha2gamma_mode=0
+  case('MEMO')
+    alpha2gamma_mode=1
+  case('NEWTON')
+    alpha2gamma_mode=2
+  case default
+    error stop 'Unknown closure_geometry_cache: use OFF (default), MEMO or NEWTON (experimental)'
+  end select
+  if(trim(closure_selection)/='FIXED'.and.trim(closure_selection)/='DYNAMIC_BURR') &
+    error stop 'Unknown closure_selection: use FIXED (default) or DYNAMIC_BURR (experimental)'
+  if(trim(burr_criterion)/='TAITEL_DUKLER'.and.trim(burr_criterion)/='BURR53'.and.trim(burr_criterion)/='PRINTED') &
+    error stop 'Unknown burr_criterion: use TAITEL_DUKLER (default), BURR53 or PRINTED'
+  if(trim(closure_selection)=='DYNAMIC_BURR'.and.(closure_pipe/=1.or.closure_pipe_drift<2.or.closure_pipe_drift>7)) &
+    error stop 'closure_selection=DYNAMIC_BURR needs closure_pipe=1 and closure_pipe_drift in 2..7'
+  if(regime_max_updates<0)error stop 'regime_max_updates must be >= 0'
+  if(trim(junction_front)/='AT_FACE'.and.trim(junction_front)/='SUBCELL') &
+    error stop 'Unknown junction_front: use AT_FACE (default) or SUBCELL (experimental)'
+  if(trim(junction_front)=='SUBCELL'.and.(trim(junction_seal)/='LIQUID_BRIDGE'.or.closure_pipe/=1.or. &
+     trim(closure_selection)/='FIXED'.or.trim(junction_seal_jacobian)/='IMPLICIT')) &
+    error stop 'junction_front=SUBCELL needs junction_seal=LIQUID_BRIDGE, IMPLICIT seal Jacobian, closure_pipe=1 and closure_selection=FIXED'
+  if(trim(junction_front)=='SUBCELL'.and.((trim(time_scheme)/='BE'.and. &
+     .not.(trim(time_scheme)=='BDF2'.and.trim(bdf2_admissibility)=='HISTORY')).or.trim(newton_globalization)/='LINE_SEARCH'.or. &
+     trim(newton_jacobian)=='COUPLED'.or.trim(flux_scheme)=='RUSANOV')) &
+    error stop 'junction_front=SUBCELL needs time_scheme=BE (or BDF2 with bdf2_admissibility=HISTORY), LINE_SEARCH, no COUPLED/RUSANOV'
+  if(front_init_cell<0.or.(front_init_cell/=0.and.trim(junction_front)/='SUBCELL')) &
+    error stop 'front_init_cell needs junction_front=SUBCELL and must be >= 0'
+  if(trim(front_momentum_jump)/='NONE'.and.trim(front_momentum_jump)/='RANKINE_HUGONIOT') &
+    error stop 'Unknown front_momentum_jump: use NONE (default) or RANKINE_HUGONIOT'
+  if(trim(front_momentum_jump)/='NONE'.and.trim(junction_front)/='SUBCELL') &
+    error stop 'front_momentum_jump needs junction_front=SUBCELL'
+  if(trim(gas_flux_positivity)/='OFF'.and.trim(gas_flux_positivity)/='PROBE'.and.trim(gas_flux_positivity)/='LIMITED' &
+     .and.trim(gas_flux_positivity)/='LIMITED_UP') &
+    error stop 'Unknown gas_flux_positivity: use OFF (default), PROBE, LIMITED or LIMITED_UP'
+  if(trim(gas_residual_scale)/='FLOOR'.and.trim(gas_residual_scale)/='FLUX'.and.trim(gas_residual_scale)/='FLUX_FROZEN') &
+    error stop 'Unknown gas_residual_scale: use FLOOR (default), FLUX or FLUX_FROZEN'
+  if(trim(spatial_reconstruction)/='NONE'.and.trim(spatial_reconstruction)/='MUSCL') &
+    error stop 'Unknown spatial_reconstruction: use NONE (default) or MUSCL'
+  if(trim(muscl_limiter)/='MINMOD'.and.trim(muscl_limiter)/='VANLEER'.and.trim(muscl_limiter)/='MC') &
+    error stop 'Unknown muscl_limiter: use MINMOD (default), VANLEER or MC'
+  if(trim(spatial_reconstruction)=='MUSCL'.and.(trim(newton_globalization)/='LINE_SEARCH'.or. &
+     trim(dissipation_mode)/='LAGGED'.or.trim(newton_jacobian)/='ASSEMBLED'.or.trim(flux_scheme)=='RUSANOV'.or. &
+     trim(single_phase_mode)=='REDUCED'.or.use_muscl.or.jac_dissipation_fd)) &
+    error stop 'spatial_reconstruction=MUSCL needs LINE_SEARCH, LAGGED dissipation, newton_jacobian=ASSEMBLED, Roe, no REDUCED single phase'
+  if(trim(gas_flux_positivity(1:7))=='LIMITED'.and.(trim(flux_scheme)=='RUSANOV'.or.trim(newton_jacobian)=='COUPLED')) &
+    error stop 'gas_flux_positivity=LIMITED is not available with RUSANOV or COUPLED'
+  if(trim(newton_gas_update)/='LINEAR'.and.trim(newton_gas_update)/='EXPONENTIAL') &
+    error stop 'Unknown newton_gas_update: use LINEAR (default) or EXPONENTIAL'
+  if(trim(newton_gas_update)=='EXPONENTIAL'.and.trim(newton_globalization)/='LINE_SEARCH') &
+    error stop 'newton_gas_update=EXPONENTIAL needs newton_globalization=LINE_SEARCH'
+  if(trim(boundary_jacobian_u2)/='CENTERED'.and.trim(boundary_jacobian_u2)/='FORWARD') &
+    error stop 'Unknown boundary_jacobian_u2: use CENTERED (default) or FORWARD'
+  if(trim(restart_write)/='OFF'.and.trim(restart_write)/='LAST'.and.trim(restart_write)/='ALL') &
+    error stop 'Unknown restart_write: use OFF (default), LAST or ALL'
+  if(trim(riser_head_outlet)/='CELL'.and.trim(riser_head_outlet)/='TRACE') &
+    error stop 'Unknown riser_head_outlet: use CELL (default) or TRACE'
+  if(trim(riser_head_outlet)=='TRACE'.and.trim(riser_front)/='HEAD') &
+    error stop 'riser_head_outlet=TRACE needs riser_front=HEAD'
+  if(trim(riser_head_dissolve)/='OFF'.and.trim(riser_head_dissolve)/='NO_LIQUID'.and.trim(riser_head_dissolve)/='NO_JUMP') &
+    error stop 'Unknown riser_head_dissolve: use OFF (default), NO_LIQUID or NO_JUMP'
+  if(trim(riser_head_start)/='LIST'.and.trim(riser_head_start)/='FIXED_POINT') &
+    error stop 'Unknown riser_head_start: use LIST (default) or FIXED_POINT'
+  if((trim(riser_head_dissolve)/='OFF'.or.trim(riser_head_start)/='LIST').and.trim(riser_front)/='HEAD') &
+    error stop 'riser_head_dissolve / riser_head_start need riser_front=HEAD'
+  if(trim(newton_linear_scaling)/='NONE'.and.trim(newton_linear_scaling)/='EQUILIBRATED') &
+    error stop 'Unknown newton_linear_scaling: use NONE (default) or EQUILIBRATED'
+  if(trim(gas_flux_jacobian)/='PSI'.and.trim(gas_flux_jacobian)/='EXACT') &
+    error stop 'Unknown gas_flux_jacobian: use PSI (default) or EXACT'
+  if(trim(bdf2_remap_history)/='NONE'.and.trim(bdf2_remap_history)/='RESTART') &
+    error stop 'Unknown bdf2_remap_history: use NONE (default) or RESTART'
+  ! round 24: lumped equipment (opt-in)
+  if(trim(separator_model)/='CONSTANT'.and.trim(separator_model)/='DYNAMIC'.and.trim(separator_model)/='CRANFIELD') &
+    error stop 'Unknown separator_model: use CONSTANT (default), DYNAMIC or CRANFIELD'
+  if(trim(separator_model)=='CRANFIELD')then
+    ! round 25: S104 + S101 with level and pressure control. Every unknown parameter must be given explicitly.
+    if(len_trim(separator_pressure_table)>0)error stop 'separator_model=CRANFIELD excludes separator_pressure_table'
+    if(.not.(min(cran_s104_diameter_m,cran_s104_height_m,cran_s104_head_m,cran_level_span_m)>0.0_wp)) &
+      error stop 'CRANFIELD: S104 diameter, height, head height and level span must be > 0'
+    if(.not.(cran_level_sp>0.0_wp.and.cran_level_sp<1.0_wp))error stop 'CRANFIELD: cran_level_sp (fraction of span) in (0,1)'
+    if(.not.(cran_lc_kp>0.0_wp))error stop 'CRANFIELD: cran_lc_kp > 0 required (valve fraction per span fraction)'
+    if(.not.(min(cran_lc_ti_s,cran_lc_td_s,cran_lc_tf_s,cran_lc_tt_s,cran_lv_tau_s,cran_pc_ti_s,cran_pc_tt_s, &
+      cran_pc_tau_s)>=0.0_wp))error stop 'CRANFIELD: controller and actuator times must be >= 0'
+    if(cran_lc_td_s>0.0_wp.and..not.(cran_lc_tf_s>0.0_wp))error stop 'CRANFIELD: derivative action needs cran_lc_tf_s > 0'
+    if(.not.(cran_lv_open_eq>0.0_wp.and.cran_lv_open_eq<1.0_wp))error stop 'CRANFIELD: cran_lv_open_eq in (0,1) required'
+    if(.not.(cran_pc_open_eq>0.0_wp.and.cran_pc_open_eq<1.0_wp))error stop 'CRANFIELD: cran_pc_open_eq in (0,1) required'
+    if(.not.(cran_ret_dz_m>-1.0e6_wp))error stop 'CRANFIELD: cran_ret_dz_m (S104 bottom above S101 inlet, m) required'
+    if(.not.(cran_gasline_dp_Pa>0.0_wp))error stop 'CRANFIELD: cran_gasline_dp_Pa > 0 required'
+    if(.not.(cran_s101_gas_m3>0.0_wp))error stop 'CRANFIELD: cran_s101_gas_m3 > 0 required'
+    if(.not.(cran_pc_kc_perbar>0.0_wp))error stop 'CRANFIELD: cran_pc_kc_perbar > 0 required'
+    if(.not.(separator_downstream_Pa>0.0_wp.and.separator_downstream_Pa<Ps-cran_gasline_dp_Pa)) &
+      error stop 'CRANFIELD needs 0 < separator_downstream_Pa < Ps - cran_gasline_dp_Pa'
+  endif
+  if(trim(gas_feed_model)/='CONSTANT'.and.trim(gas_feed_model)/='VALVE'.and.trim(gas_feed_model)/='VOLUME_VALVE') &
+    error stop 'Unknown gas_feed_model: use CONSTANT (default), VALVE or VOLUME_VALVE'
+  if(trim(separator_model)=='DYNAMIC')then
+    if(len_trim(separator_pressure_table)>0)error stop 'separator_model=DYNAMIC excludes separator_pressure_table'
+    if(.not.(separator_volume_m3>0.0_wp.and.separator_liquid_m3>=0.0_wp.and.separator_liquid_m3<separator_volume_m3)) &
+      error stop 'separator_model=DYNAMIC needs separator_volume_m3 > separator_liquid_m3 >= 0'
+    if(.not.(separator_level_tau_s>=0.0_wp))error stop 'separator_level_tau_s must be >= 0 (0: ideal level control)'
+    if(.not.(separator_downstream_Pa>0.0_wp.and.separator_downstream_Pa<Ps)) &
+      error stop 'separator_model=DYNAMIC needs 0 < separator_downstream_Pa < Ps (gas leaves the separator)'
+  endif
+  if(trim(gas_feed_model)/='CONSTANT')then
+    if(len_trim(inlet_gas_table)>0)error stop 'gas_feed_model excludes inlet_gas_table'
+    if(.not.(feed_pressure_Pa>Ps))error stop 'gas_feed_model needs feed_pressure_Pa > Ps (upstream of the inlet)'
+    if(trim(gas_feed_model)=='VOLUME_VALVE'.and..not.(feed_volume_m3>0.0_wp)) &
+      error stop 'gas_feed_model=VOLUME_VALVE needs feed_volume_m3 > 0'
+  endif
+  if(.not.(valve_gamma>1.0_wp))error stop 'valve_gamma must be > 1'
+  if(trim(gas_flux_bound_speed)/='WAVE'.and.trim(gas_flux_bound_speed)/='GAS') &
+    error stop 'Unknown gas_flux_bound_speed: use WAVE (default) or GAS'
+  if(trim(gas_flux_bound_speed)=='GAS'.and.gas_flux_positivity(1:7)/='LIMITED') &
+    error stop 'gas_flux_bound_speed=GAS needs gas_flux_positivity=LIMITED or LIMITED_UP'
+  if(trim(front_split_start)/='CELL'.and.trim(front_split_start)/='ROBUST') &
+    error stop 'Unknown front_split_start: use CELL (default) or ROBUST'
+  if(trim(outlet_backflow)/='REFUSE'.and.trim(outlet_backflow)/='RESERVOIR') &
+    error stop 'Unknown outlet_backflow: use REFUSE (default) or RESERVOIR'
+  if(trim(outlet_backflow)=='RESERVOIR'.and..not.(outlet_reservoir_alpha>0.0_wp.and.outlet_reservoir_alpha<1.0_wp)) &
+    error stop 'outlet_backflow=RESERVOIR needs the reservoir datum outlet_reservoir_alpha in (0,1)'
+  if(trim(outlet_backflow)/='RESERVOIR'.and.outlet_reservoir_alpha>=0.0_wp) &
+    error stop 'outlet_reservoir_alpha is only used with outlet_backflow=RESERVOIR'
+  if(trim(eigen_gas_row)/='LAPACK'.and.trim(eigen_gas_row)/='STRUCTURED') &
+    error stop 'Unknown eigen_gas_row: use LAPACK (default) or STRUCTURED'
+  if(trim(riser_head_exit)/='NONE'.and.trim(riser_head_exit)/='REMAP') &
+    error stop 'Unknown riser_head_exit: use NONE (default) or REMAP'
+  if(trim(riser_head_exit)=='REMAP'.and.trim(riser_head_outlet)/='TRACE') &
+    error stop 'riser_head_exit=REMAP needs riser_head_outlet=TRACE'
+  if(len_trim(restart_file)>0.and.len_trim(initial_u_file)>0) &
+    error stop 'restart_file and initial_u_file are mutually exclusive'
+  if(trim(riser_front)/='OFF'.and.trim(riser_front)/='HEAD') &
+    error stop 'Unknown riser_front: use OFF (default) or HEAD'
+  if(trim(junction_h4_start)/='CELL'.and.trim(junction_h4_start)/='EXPAND') &
+    error stop 'Unknown junction_h4_start: use CELL (default) or EXPAND'
+  if(trim(riser_front)=='HEAD'.and.(trim(junction_front)/='SUBCELL'.or.closure_riser/=2.or.gas_flux_positivity(1:7)/='LIMITED')) &
+    error stop 'riser_front=HEAD needs junction_front=SUBCELL, gas_flux_positivity=LIMITED and closure_riser=2'
+  if(trim(newton_jacobian)=='ASSEMBLED'.and.(trim(dissipation_mode)=='FULLY_IMPLICIT'.or.jac_dissipation_fd)) &
+    error stop 'newton_jacobian=ASSEMBLED requires dissipation_mode=LAGGED or PICARD and jac_dissipation_fd=.false.'
+  if(trim(dissipation_mode)=='PICARD'.and.trim(newton_jacobian)/='ASSEMBLED') &
+    error stop 'dissipation_mode=PICARD requires newton_jacobian=ASSEMBLED'
   beta_rad = beta_deg * (acos(-1.0_wp)/180.0_wp)
 
   ! ---------------------- Geometry & properties --------------------------
@@ -476,6 +789,28 @@ program main
     if(any(U(nd+1:N-nd,1:2)<=0.0_wp))error stop 'initial_u_file contains a non-positive phase mass'
     call apply_ghost_cells(U,nd)
     write(output_unit,'(2a)')'[INIT] conservative initial state read from ',trim(initial_u_file)
+    if(trim(u1_storage)=='DELTA')then
+      ! Round 13: optional 4th column = low-order word of U1 (written by ckpt_to_u.py from a
+      ! DELTA checkpoint). All lines or none; absent -> zero, as before.
+      open(newunit=ios,file=trim(initial_u_file),status='old',action='read')
+      allocate(u1_lo_file(N));u1_lo_file=0.0_wp
+      do i=nd+1,N-nd
+        read(ios,'(a)',iostat=ios_open)lo_line
+        if(ios_open/=0)exit
+        read(lo_line,*,iostat=ios_open)lo_vals
+        if(ios_open/=0)exit
+        u1_lo_file(i)=lo_vals(4)
+      end do
+      close(ios)
+      if(i<=N-nd)then
+        if(i>nd+1)error stop 'initial_u_file: the 4th column (U1 low word) must be on every line or on none'
+        deallocate(u1_lo_file)
+      else
+        if(any(abs(u1_lo_file(nd+1:N-nd))>spacing(U(nd+1:N-nd,1)))) &
+          error stop 'initial_u_file: |U1 low word| exceeds ulp(U1)'
+        write(output_unit,'(a)')'[INIT] U1 low-order words read (u1_storage=DELTA restart)'
+      endif
+    endif
   end if
 
   ! ---------------------------- Config -----------------------------------
@@ -497,6 +832,68 @@ program main
   cfg%junction_seal_curve_steps = junction_seal_curve_steps
   cfg%junction_seal_jacobian = junction_seal_jacobian
   cfg%junction_t1_curve_steps = junction_t1_curve_steps
+  cfg%junction_seal_alpha0 = junction_seal_alpha0
+  cfg%junction_t1_acoustic_curve = junction_t1_acoustic_curve
+  cfg%newton_jacobian = newton_jacobian
+  cfg%junction_t1_acoustic_substeps = junction_t1_acoustic_substeps
+  cfg%u1_storage = u1_storage
+  cfg%junction_seal_ijac_u2 = junction_seal_ijac_u2
+  cfg%roe_path_quadrature = roe_path_quadrature
+  cfg%bdf2_admissibility = bdf2_admissibility
+  cfg%time_scheme = time_scheme
+  cfg%bdf2_dissipation = bdf2_dissipation
+  cfg%closure_geometry_cache = closure_geometry_cache
+  cfg%closure_selection = closure_selection
+  cfg%junction_front = junction_front
+  cfg%front_init_cell = front_init_cell
+  cfg%front_init_offset = front_init_offset
+  cfg%front_momentum_jump = front_momentum_jump
+  cfg%gas_flux_positivity = gas_flux_positivity
+  cfg%newton_gas_update = newton_gas_update
+  cfg%boundary_jacobian_u2 = boundary_jacobian_u2
+  cfg%restart_write = restart_write
+  cfg%riser_head_outlet = riser_head_outlet
+  cfg%riser_head_dissolve = riser_head_dissolve
+  cfg%riser_head_start = riser_head_start
+  cfg%riser_head_exit = riser_head_exit
+  cfg%eigen_gas_row = eigen_gas_row
+  cfg%outlet_backflow = outlet_backflow
+  cfg%front_split_start = front_split_start
+  cfg%bdf2_remap_history = bdf2_remap_history
+  cfg%gas_flux_jacobian = gas_flux_jacobian
+  cfg%inlet_gas_table = inlet_gas_table
+  cfg%separator_pressure_table = separator_pressure_table
+  cfg%newton_linear_scaling = newton_linear_scaling
+  cfg%separator_model = separator_model; cfg%gas_feed_model = gas_feed_model
+  cfg%separator_volume_m3 = separator_volume_m3; cfg%separator_liquid_m3 = separator_liquid_m3
+  cfg%separator_level_tau_s = separator_level_tau_s; cfg%separator_downstream_Pa = separator_downstream_Pa
+  cfg%separator_temperature_K = separator_temperature_K; cfg%feed_pressure_Pa = feed_pressure_Pa
+  cfg%feed_volume_m3 = feed_volume_m3; cfg%feed_temperature_K = feed_temperature_K
+  cfg%feed_ref_inlet_Pa = feed_ref_inlet_Pa; cfg%valve_gamma = valve_gamma
+  cfg%cran_s104_diameter_m = cran_s104_diameter_m; cfg%cran_s104_height_m = cran_s104_height_m
+  cfg%cran_s104_head_m = cran_s104_head_m; cfg%cran_level_zero_m = cran_level_zero_m
+  cfg%cran_level_span_m = cran_level_span_m; cfg%cran_level_sp = cran_level_sp; cfg%cran_lc_kp = cran_lc_kp
+  cfg%cran_lc_ti_s = cran_lc_ti_s; cfg%cran_lc_td_s = cran_lc_td_s; cfg%cran_lc_tf_s = cran_lc_tf_s
+  cfg%cran_lc_tt_s = cran_lc_tt_s; cfg%cran_lv_tau_s = cran_lv_tau_s; cfg%cran_lv_open_eq = cran_lv_open_eq
+  cfg%cran_ret_dz_m = cran_ret_dz_m; cfg%cran_gasline_dp_Pa = cran_gasline_dp_Pa; cfg%cran_s101_gas_m3 = cran_s101_gas_m3
+  cfg%cran_pc_kc_perbar = cran_pc_kc_perbar; cfg%cran_pc_ti_s = cran_pc_ti_s; cfg%cran_pc_tt_s = cran_pc_tt_s
+  cfg%cran_pc_tau_s = cran_pc_tau_s; cfg%cran_pc_open_eq = cran_pc_open_eq
+  cfg%eq_Rg = Rg; cfg%eq_Tgas = Tgas
+  cfg%gas_flux_bound_speed = gas_flux_bound_speed
+  cfg%outlet_reservoir_alpha = outlet_reservoir_alpha
+  structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
+  cfg%gas_residual_scale = gas_residual_scale
+  cfg%spatial_reconstruction = spatial_reconstruction
+  cfg%muscl_limiter = muscl_limiter
+  cfg%global_balance = global_balance
+  cfg%restart_file = restart_file
+  cfg%riser_front = riser_front
+  cfg%junction_h4_start = junction_h4_start
+  cfg%burr_criterion = burr_criterion
+  cfg%closure_pipe_drift = closure_pipe_drift
+  cfg%regime_max_updates = regime_max_updates
+  if(allocated(u1_lo_file))cfg%u1_lo_init = u1_lo_file
+  cfg%junction_seal_alpha0_threshold = junction_seal_alpha0_threshold
   cfg%momentum_ledger = momentum_ledger
   cfg%dissipation_mode = dissipation_mode
   cfg%newton_globalization = newton_globalization
@@ -558,6 +955,16 @@ program main
 
   ! --- output directory ---
   cfg%out_dir = trim(out_dir)
+  ! Round 11 (P0.1): PRIMS_REFUSE_EXISTING_OUT=1 refuses an out_dir that already holds a run
+  ! (closure_contract.txt), so a derived probe deck can never overwrite a campaign.
+  call get_environment_variable('PRIMS_REFUSE_EXISTING_OUT',parse_only_out,status=parse_only_status)
+  if(parse_only_status==0.and.trim(parse_only_out)=='1')then
+    inquire(file=trim(out_dir)//'/closure_contract.txt',exist=out_dir_holds_run)
+    if(out_dir_holds_run)then
+      write(error_unit,'(2a)')'[ERROR] out_dir already holds a run (PRIMS_REFUSE_EXISTING_OUT=1): ',trim(out_dir)
+      error stop 4
+    endif
+  endif
   call execute_command_line('mkdir -p -- ' // shell_quote(trim(cfg%out_dir)),exitstat=ios)
   if(ios/=0)error stop 'Unable to create output directory'
 
@@ -636,6 +1043,14 @@ program main
   close(ios)
 
   ! ---------------------------- Simulate ---------------------------------
+  ! round 24: lumped equipment at equilibrium with the deck (valve coefficients from the mean gas mass flow)
+  cfg%eq_pin_steady = initial_pin*omega_P
+  if(feed_ref_inlet_Pa>0.0_wp)cfg%eq_pin_steady = feed_ref_inlet_Pa
+  call equipment_init(cfg,equip_status)
+  if(equip_status/=0)then
+    write(error_unit,'(a,i0)')'Lumped equipment initialization failed, status=',equip_status
+    error stop 4
+  endif
   call sim%init(cfg)
   ! Closure contract: requested (deck) vs effective (dispatched per cell).
   ! Written BEFORE the transient so failed runs carry it; any cell whose
@@ -671,9 +1086,80 @@ program main
     ! Round 20261122 options: written only when not at their defaults (seal5 contracts unchanged).
     if(junction_seal_curve_steps/=0)write(contract_unit,'(a,i0)')'junction_seal_curve_steps=',junction_seal_curve_steps
     if(trim(junction_seal_jacobian)/='FD')write(contract_unit,'(2a)')'junction_seal_jacobian=',trim(junction_seal_jacobian)
+    ! Round 20261124 option: written only when active (earlier contracts unchanged).
+    if(trim(junction_seal_alpha0)/='DIRECT')then
+      write(contract_unit,'(2a)')'junction_seal_alpha0=',trim(junction_seal_alpha0)
+      write(contract_unit,'(a,es10.3)')'junction_seal_alpha0_threshold=',junction_seal_alpha0_threshold
+    endif
   endif
   if(junction_t1_curve_steps/=8)write(contract_unit,'(a,i0)')'junction_t1_curve_steps=',junction_t1_curve_steps
   if(momentum_ledger)write(contract_unit,'(a)')'momentum_ledger=T'
+  ! Round 20261124 option: written only when active (earlier contracts unchanged).
+  if(trim(chexal_derivative)/='FD')write(contract_unit,'(2a)')'chexal_derivative=',trim(chexal_derivative)
+  if(trim(bendiksen_transition)/='STEP')write(contract_unit,'(2a)')'bendiksen_transition=',trim(bendiksen_transition)
+  if(trim(junction_t1_acoustic_curve)/='LINEAR')write(contract_unit,'(2a)')'junction_t1_acoustic_curve=',trim(junction_t1_acoustic_curve)
+  if(trim(newton_jacobian)/='UPGRADE_FD')write(contract_unit,'(2a)')'newton_jacobian=',trim(newton_jacobian)
+  if(junction_t1_acoustic_substeps/=1)write(contract_unit,'(a,i0)')'junction_t1_acoustic_substeps=',junction_t1_acoustic_substeps
+  if(trim(u1_storage)/='DOUBLE')write(contract_unit,'(2a)')'u1_storage=',trim(u1_storage)
+  if(trim(junction_seal_ijac_u2)/='RELATIVE')write(contract_unit,'(2a)')'junction_seal_ijac_u2=',trim(junction_seal_ijac_u2)
+  if(trim(roe_path_quadrature)/='GAUSS')write(contract_unit,'(2a)')'roe_path_quadrature=',trim(roe_path_quadrature)
+  if(trim(closure_geometry_cache)/='OFF')write(contract_unit,'(2a)')'closure_geometry_cache=',trim(closure_geometry_cache)
+  if(trim(junction_front)/='AT_FACE')write(contract_unit,'(2a)')'junction_front=',trim(junction_front)
+  if(trim(front_momentum_jump)/='NONE')write(contract_unit,'(2a)')'front_momentum_jump=',trim(front_momentum_jump)
+  if(trim(gas_flux_positivity)/='OFF')write(contract_unit,'(2a)')'gas_flux_positivity=',trim(gas_flux_positivity)
+  if(trim(newton_gas_update)/='LINEAR')write(contract_unit,'(2a)')'newton_gas_update=',trim(newton_gas_update)
+  if(trim(boundary_jacobian_u2)/='CENTERED')write(contract_unit,'(2a)')'boundary_jacobian_u2=',trim(boundary_jacobian_u2)
+  if(trim(restart_write)/='OFF')write(contract_unit,'(2a)')'restart_write=',trim(restart_write)
+  if(trim(bdf2_admissibility)/='EXTRAPOLATION')write(contract_unit,'(2a)')'bdf2_admissibility=',trim(bdf2_admissibility)
+  if(trim(riser_head_outlet)/='CELL')write(contract_unit,'(2a)')'riser_head_outlet=',trim(riser_head_outlet)
+  if(global_balance)write(contract_unit,'(a)')'global_balance=T'
+  if(trim(riser_head_dissolve)/='OFF')write(contract_unit,'(2a)')'riser_head_dissolve=',trim(riser_head_dissolve)
+  if(trim(riser_head_start)/='LIST')write(contract_unit,'(2a)')'riser_head_start=',trim(riser_head_start)
+  if(trim(riser_head_exit)/='NONE')write(contract_unit,'(2a)')'riser_head_exit=',trim(riser_head_exit)
+  if(trim(eigen_gas_row)/='LAPACK')write(contract_unit,'(2a)')'eigen_gas_row=',trim(eigen_gas_row)
+  if(trim(front_split_start)/='CELL')write(contract_unit,'(2a)')'front_split_start=',trim(front_split_start)
+  if(trim(bdf2_remap_history)/='NONE')write(contract_unit,'(2a)')'bdf2_remap_history=',trim(bdf2_remap_history)
+  if(trim(gas_flux_jacobian)/='PSI')write(contract_unit,'(2a)')'gas_flux_jacobian=',trim(gas_flux_jacobian)
+  if(len_trim(inlet_gas_table)>0)write(contract_unit,'(2a)')'inlet_gas_table=',trim(inlet_gas_table)
+  if(len_trim(separator_pressure_table)>0)write(contract_unit,'(2a)')'separator_pressure_table=',trim(separator_pressure_table)
+  if(trim(newton_linear_scaling)/='NONE')write(contract_unit,'(2a)')'newton_linear_scaling=',trim(newton_linear_scaling)
+  if(trim(gas_flux_bound_speed)/='WAVE')write(contract_unit,'(2a)')'gas_flux_bound_speed=',trim(gas_flux_bound_speed)
+  if(trim(separator_model)/='CONSTANT')then
+    write(contract_unit,'(2a)')'separator_model=',trim(separator_model)
+    write(contract_unit,'(a,5(1x,es24.16))')'separator_V_Vl_tau_pdown_T=',separator_volume_m3,separator_liquid_m3, &
+      separator_level_tau_s,separator_downstream_Pa,eq_Ts
+    write(contract_unit,'(a,es24.16)')'separator_gas_valve_CdA_m2=',eq_Cs
+    if(trim(separator_model)=='CRANFIELD')then
+      write(contract_unit,'(a,6(1x,es24.16))')'cranfield_s104_D_H_head_zero_span_sp=',cran_s104_diameter_m, &
+        cran_s104_height_m,cran_s104_head_m,cran_level_zero_m,cran_level_span_m,cran_level_sp
+      write(contract_unit,'(a,7(1x,es24.16))')'cranfield_lc_kp_ti_td_tf_tt_tau_open=',cran_lc_kp,cran_lc_ti_s,cran_lc_td_s, &
+        cran_lc_tf_s,cran_lc_tt_s,cran_lv_tau_s,cran_lv_open_eq
+      write(contract_unit,'(a,3(1x,es24.16))')'cranfield_retdz_gaslinedp_s101gas=',cran_ret_dz_m,cran_gasline_dp_Pa, &
+        cran_s101_gas_m3
+      write(contract_unit,'(a,5(1x,es24.16))')'cranfield_pc_kc_ti_tt_tau_open=',cran_pc_kc_perbar,cran_pc_ti_s, &
+        cran_pc_tt_s,cran_pc_tau_s,cran_pc_open_eq
+      write(contract_unit,'(a,6(1x,es24.16))')'cranfield_Kv_Cg_Cvent_psp_Vs_zero=',cran_coef
+    endif
+  endif
+  if(trim(gas_feed_model)/='CONSTANT')then
+    write(contract_unit,'(2a)')'gas_feed_model=',trim(gas_feed_model)
+    write(contract_unit,'(a,4(1x,es24.16))')'feed_p_V_T_pinref=',feed_pressure_Pa,feed_volume_m3,eq_Tf,cfg%eq_pin_steady
+    write(contract_unit,'(a,es24.16)')'feed_valve_CdA_m2=',eq_Cf
+  endif
+  if(trim(separator_model)/='CONSTANT'.or.trim(gas_feed_model)/='CONSTANT') &
+    write(contract_unit,'(a,es24.16)')'valve_gamma=',valve_gamma
+  if(trim(outlet_backflow)/='REFUSE')write(contract_unit,'(2a,a,es25.16)')'outlet_backflow=',trim(outlet_backflow), &
+    ' outlet_reservoir_alpha=',outlet_reservoir_alpha
+  if(trim(gas_residual_scale)/='FLOOR')write(contract_unit,'(2a)')'gas_residual_scale=',trim(gas_residual_scale)
+  if(trim(spatial_reconstruction)/='NONE')write(contract_unit,'(4a)')'spatial_reconstruction=',trim(spatial_reconstruction), &
+    ' muscl_limiter=',trim(muscl_limiter)
+  if(len_trim(restart_file)>0)write(contract_unit,'(2a)')'restart_file=',trim(restart_file)
+  if(trim(riser_front)/='OFF')write(contract_unit,'(2a)')'riser_front=',trim(riser_front)
+  if(trim(junction_h4_start)/='CELL')write(contract_unit,'(2a)')'junction_h4_start=',trim(junction_h4_start)
+  if(trim(closure_selection)/='FIXED')write(contract_unit,'(4a,2(a,i0))')'closure_selection=',trim(closure_selection), &
+    ' burr_criterion=',trim(burr_criterion),' closure_pipe_drift=',closure_pipe_drift,' regime_max_updates=',regime_max_updates
+  if(junction_seal_unqualified_riser)write(contract_unit,'(a)')'junction_seal_unqualified_riser=T (NOT_VERIFIED: seal junction outside its qualified closures)'
+  if(trim(time_scheme)/='BE')write(contract_unit,'(4a)')'time_scheme=',trim(time_scheme),' bdf2_dissipation=',trim(bdf2_dissipation)
   write(contract_unit,'(2a)')'newton_globalization=',trim(newton_globalization)
   write(contract_unit,'(2a)')'dissipation_mode=',trim(dissipation_mode)
   write(contract_unit,'(2a)')'flux_scheme=',trim(flux_scheme)
@@ -683,6 +1169,151 @@ program main
   if(any(effective_ids(nd+1:nd+cfg%N_pipe)/=cfg%closure_pipe).or. &
      any(effective_ids(nd+cfg%N_pipe+1:cfg%nCells-nd)/=cfg%closure_riser)) &
     error stop 'Closure contract violated: dispatched cell closure differs from the resolved section closure'
+  ! Diagnostic (round 20261123, P0.3): linearization of the SEMI-DISCRETE operator
+  ! dU/dt = L(U) around the initial state (normally a discrete steady state read
+  ! with initial_u_file), then stop without time integration. Activated only by the
+  ! environment variable PRIMS_LINEARIZATION_OUT; the namelist, run_metadata and
+  ! every default path are unchanged.
+  block
+    character(len=512)::lin_out,lin_kind,ss_out
+    integer::lin_status,kind_status,ss_status
+    ! Round 20261124 (P0.4): PRIMS_STEADY_NEWTON_OUT=<file> solves L(U) = 0 directly
+    ! (Newton, dt = infinity) from the initial state and writes the physical-cell U
+    ! as an initial_u_file. Backward Euler cannot reach an unstable steady state when
+    ! dt < 2 Re(lambda)/|lambda|^2 (the amplification 1/|1 - lambda dt| exceeds 1).
+    ! Round 20261124 (P0.2): PRIMS_FACE_SCAN_OUT=<csv> evaluates every face of the
+    ! initial state exactly as prepare_dissipation does (status, flux, H4/H7 info);
+    ! with PRIMS_FACE_SEGMENT_U=<initial_u_file B> it also evaluates the JUNCTION face
+    ! along U_A + theta (U_B - U_A), theta in [0,1] (PRIMS_FACE_SEGMENT_POINTS, default 2001).
+    ! Round 20261124 (P0.2): PRIMS_NEWTON_PROBE_OUT=<csv> with PRIMS_NEWTON_PROBE_OLD=<u_old>
+    ! and PRIMS_NEWTON_PROBE_DT=<dt_nd>: full Newton steps of ONE backward-Euler step from the
+    ! initial state (the rejected iterate), with the assembled Jacobian; per iteration the
+    ! scaled norm, the junction face (status, flux, H4/H7, g0) and the face along x + lambda dx.
+    ! Round 20261124 (P0.2): PRIMS_GSCAN_IN=<file of 'UL1 UL2 UL3 UR1 UR2 UR3' lines> and
+    ! PRIMS_GSCAN_OUT=<csv>: junction face of each pair with the g(z) sampling switched on.
+    ! Round 20261124 (P0.3): PRIMS_POINT_STATE_IN=<'U1 U2 U3 cell' lines>, PRIMS_POINT_STATE_OUT=<csv>:
+    ! primitives v and flux F of point_state with the closure dispatched to that cell.
+    call get_environment_variable('PRIMS_POINT_STATE_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      block
+        character(len=512)::pin
+        real(wp)::uu(3),pv(6),pf(3),ps(3),pa(3,3),pd(3,3)
+        integer::cell,iin,iout,ios_p,pst,cid
+        call get_environment_variable('PRIMS_POINT_STATE_IN',pin)
+        open(newunit=iin,file=trim(pin),status='old');open(newunit=iout,file=trim(ss_out),status='replace')
+        write(iout,'(a)')'cell,status,alpha,rho_l,rho_g,p,u_l,u_g,F1,F2,F3'
+        do
+          read(iin,*,iostat=ios_p)uu,cell
+          if(ios_p/=0)exit
+          cid=cfg%closure_riser;if(cell<=nd+cfg%N_pipe)cid=cfg%closure_pipe
+          call sim%point_state(uu,cfg%thetav(cell),pv,pf,ps,pa,pd,pst,.false.,cid)
+          write(iout,'(i0,",",i0,9(",",es24.16))')cell,pst,pv,pf
+        enddo
+        close(iin);close(iout)
+      end block
+      stop 'point states written; no time integration'
+    endif
+    call get_environment_variable('PRIMS_GSCAN_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call gscan(trim(ss_out))
+      stop 'g(z) scan written; no time integration'
+    endif
+    call get_environment_variable('PRIMS_NEWTON_PROBE_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call newton_probe(trim(ss_out))
+      stop 'Newton probe written; no time integration'
+    endif
+    ! Round 11 (P0.4): PRIMS_JACOBIAN_CHECK_OUT=<csv> with PRIMS_NEWTON_PROBE_OLD/DT: column-wise
+    ! check of the assembled block Jacobian (the matrix the Newton loop uses, current
+    ! jac_dissipation_fd setting) against central differences of the TRUE residual (assemble),
+    ! at steps h and h/4, with the out-of-band entries and a round-off noise estimate.
+    call get_environment_variable('PRIMS_JACOBIAN_CHECK_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call jacobian_check(trim(ss_out))
+      stop 'Jacobian check written; no time integration'
+    endif
+    ! Round 12 (P0.2): PRIMS_FULL_RESIDUAL_OUT=<csv> logs, per accepted step, the norm of the
+    ! fully implicit residual of the accepted state next to the converged lagged one.
+    call get_environment_variable('PRIMS_FULL_RESIDUAL_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      open(newunit=full_residual_log_unit,file=trim(ss_out),status='replace',action='write')
+      write(full_residual_log_unit,'(a)')'step,time_s,dt_s,norm_lagged,norm_full,status_full'
+      full_residual_log_on=.true.
+    endif
+    ! Round 14 (P0.5): PRIMS_SEAL_LAX_OUT=<csv> logs, per accepted step, the Lax margin of the H7 front.
+    call get_environment_variable('PRIMS_SEAL_LAX_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      open(newunit=seal_lax_log_unit,file=trim(ss_out),status='replace',action='write')
+      write(seal_lax_log_unit,'(a)')'step,time_s,configuration,front_speed_m_s,lax_margin_m_s,alpha_UL1,ug_UL1_m_s'
+      seal_lax_log_on=.true.
+    endif
+    ! Round 13 (P0.3): PRIMS_PICARD_TRACE_OUT=<csv> logs every dissipation update of
+    ! dissipation_mode='PICARD' (write-only).
+    call get_environment_variable('PRIMS_PICARD_TRACE_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      open(newunit=picard_trace_unit,file=trim(ss_out),status='replace',action='write')
+      write(picard_trace_unit,'(a)')'step,time_s,dt_s,iteration,norm_lagged_before,norm_full_after,cell,equation,'// &
+        'face,rel_dD,faces_changed,UL1,UL2,UL3,UR1,UR2,UR3,Db11,Db21,Db31,Db12,Db22,Db32,Db13,Db23,Db33,'// &
+        'Da11,Da21,Da31,Da12,Da22,Da32,Da13,Da23,Da33,'// &
+        'L_Reg_2000,L_Reg_2300,L_Rel_2000,L_Rel_2200,L_Rel_2300,R_Reg_2000,R_Reg_2300,R_Rel_2000,R_Rel_2200,R_Rel_2300'
+      picard_trace_on=.true.
+    endif
+    ! Round 13 (P0.3): PRIMS_PICARD_OPERATOR_OUT=<csv> (with PRIMS_NEWTON_PROBE_OLD/DT): blocks of
+    ! the lagged Jacobian J_lag and of G = (dR/dD)(dD/dU) at the initial state, for the
+    ! iteration matrix B = -J_lag^{-1} G of the Picard update. Nothing is integrated.
+    call get_environment_variable('PRIMS_PICARD_OPERATOR_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call picard_operator_dump(trim(ss_out))
+      stop 'Picard operator written; no time integration'
+    endif
+    ! Round 12 (P0.1): PRIMS_JACOBIAN_FWD_OUT=<csv> (with PRIMS_NEWTON_PROBE_OLD/DT): gas-mass
+    ! columns with U2 below PRIMS_JACOBIAN_FWD_U2MAX (default 1e-9) by FORWARD differences
+    ! with absolute steps h >> U2 (admissible: gas mass only increases), and J v actions.
+    call get_environment_variable('PRIMS_JACOBIAN_FWD_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call jacobian_forward_check(trim(ss_out))
+      stop 'Jacobian forward check written; no time integration'
+    endif
+    ! Round 11 (P0.3): PRIMS_ROE_AUDIT_OUT=<csv>: per regular face of the initial state, the Roe
+    ! path matrix A, |A| from roe_absA_from_A, the speed and the end states/fluxes (secant test).
+    call get_environment_variable('PRIMS_ROE_AUDIT_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call roe_audit(trim(ss_out))
+      stop 'Roe audit written; no time integration'
+    endif
+    ! Round 11 (P1.1): PRIMS_PIECEWISE_EVENTS_OUT=<csv> logs every regime crossing located by
+    ! the PIECEWISE acoustic curve (write-only; numerics unchanged).
+    call get_environment_variable('PRIMS_PIECEWISE_EVENTS_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      open(newunit=piecewise_log_unit,file=trim(ss_out),status='replace',action='write')
+      write(piecewise_log_unit,'(a)')'step,indicator,s_e,e_u0,e_u1,p0,p1,theta'
+      piecewise_log_on=.true.
+      call get_environment_variable('PRIMS_PIECEWISE_EVENTS_ALL',ss_out,status=ss_status)
+      piecewise_log_all=ss_status==0.and.trim(ss_out)=='1'
+    endif
+    call get_environment_variable('PRIMS_FACE_SCAN_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call face_scan(trim(ss_out))
+      stop 'face scan written; no time integration'
+    endif
+    call get_environment_variable('PRIMS_STEADY_NEWTON_OUT',ss_out,status=ss_status)
+    if(ss_status==0.and.len_trim(ss_out)>0)then
+      call steady_newton(trim(ss_out))
+      stop 'steady Newton finished; no time integration'
+    endif
+    call get_environment_variable('PRIMS_LINEARIZATION_OUT',lin_out,status=lin_status)
+    if(lin_status==0.and.len_trim(lin_out)>0)then
+      ! PRIMS_LINEARIZATION_KIND=ANALYTIC (round 20261124): J from the solver's own
+      ! assembled block Jacobian (lagged dissipation) instead of central differences.
+      call get_environment_variable('PRIMS_LINEARIZATION_KIND',lin_kind,status=kind_status)
+      if(kind_status==0.and.trim(lin_kind)=='ANALYTIC')then
+        call write_analytic_linearization(trim(lin_out))
+      else
+        call write_semidiscrete_linearization(trim(lin_out))
+      endif
+      stop 'linearization written; no time integration'
+    endif
+  end block
   call sim%simulate(U, vns_ext, thetav_ext, cfg%T, max_iter=max_iter, &
                    it_target=it_target, use_it_target=use_it_target, it_p=it_p, &
                    dt_fac_min=dt_fac_min, dt_fac_max=dt_fac_max, &
@@ -732,6 +1363,634 @@ program main
   write(*,'(a,1x,a)') 'Done. Wrote', trim(outname)
 
 contains
+
+  subroutine write_semidiscrete_linearization(path)
+    !! With Uold = U and dt = 1 (nondimensional), assemble returns R = -L(U), where
+    !! L is the semi-discrete operator of dU/dt = L(U) (cell averages, M = I).
+    !! Columns of dL/dU by central differences of the solver's own assemble, step
+    !! h = 1e-5 * max(|U_k|, floor_k) with the solver's scale floors (1e-3, 1e-7, 1).
+    !! Two linearizations are written:
+    !!   LAG : dissipation coefficients frozen at the base state (what one LAGGED
+    !!         Newton iteration differentiates);
+    !!   FULL: dissipation re-prepared at every perturbed state (the derivative of
+    !!         the semi-discrete operator actually integrated as dt -> 0).
+    !! Unformatted stream file: int32 n, nd, N_pipe; real64 omega_t, omega_u, Lr;
+    !! theta(n), width(n), U(n,3), L(U)(n,3), JLAG(3n,3n), JFULL(3n,3n) (column major,
+    !! unknown index 3*(cell-1)+component). Any failed evaluation stops with its code.
+    character(len=*),intent(in)::path
+    real(wp),allocatable::r0(:,:),rp(:,:),rm(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:),jlag(:,:),jfull(:,:),up(:,:),um(:,:)
+    integer::lo,hi,np,j,k,col,code,iu,pass
+    real(wp)::norm,fin(3),fout(3),h,floor_k
+    ! NOTE: Fortran is case-insensitive; a local 'n' would shadow the host's N.
+    lo=nd+1;hi=N-nd;np=hi-lo+1
+    allocate(r0(3,np),rp(3,np),rm(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np),jlag(3*np,3*np),jfull(3*np,3*np),up(N,3),um(N,3))
+    call sim%prepare_dissipation(U,code)
+    if(code/=0)then
+      write(error_unit,'(a,i0)')'linearization: prepare_dissipation(base) status=',code;error stop 5
+    endif
+    call sim%assemble(U,U,1.0_wp,r0,ja,jb,jc,norm,fin,fout,code,.false.)
+    if(code/=0)then
+      write(error_unit,'(a,i0)')'linearization: assemble(base) status=',code;error stop 5
+    endif
+    do pass=1,2
+      do j=lo,hi
+        do k=1,3
+          col=3*(j-lo)+k
+          floor_k=1.0_wp;if(k==1)floor_k=1e-3_wp;if(k==2)floor_k=1e-7_wp
+          h=1e-5_wp*max(abs(U(j,k)),floor_k)
+          up=U;um=U;up(j,k)=up(j,k)+h;um(j,k)=um(j,k)-h
+          if(pass==2)call sim%prepare_dissipation(up,code)
+          if(code==0)call sim%assemble(up,up,1.0_wp,rp,ja,jb,jc,norm,fin,fout,code,.false.)
+          if(code/=0)then
+            write(error_unit,'(a,4(i0,1x))')'linearization: plus evaluation failed (pass cell comp status) ',pass,j,k,code
+            error stop 5
+          endif
+          if(pass==2)call sim%prepare_dissipation(um,code)
+          if(code==0)call sim%assemble(um,um,1.0_wp,rm,ja,jb,jc,norm,fin,fout,code,.false.)
+          if(code/=0)then
+            write(error_unit,'(a,4(i0,1x))')'linearization: minus evaluation failed (pass cell comp status) ',pass,j,k,code
+            error stop 5
+          endif
+          ! R = -L  =>  dL/dU = -(R+ - R-)/(2h)
+          if(pass==1)jlag(:,col)=-reshape(rp-rm,[3*np])/(2*h)
+          if(pass==2)jfull(:,col)=-reshape(rp-rm,[3*np])/(2*h)
+        enddo
+      enddo
+      if(pass==1)write(output_unit,'(a)')'[LINEARIZATION] LAG done'
+    enddo
+    call sim%prepare_dissipation(U,code)
+    open(newunit=iu,file=path,access='stream',form='unformatted',status='replace',action='write')
+    write(iu)int(np,4),int(nd,4),int(cfg%N_pipe,4),omega_t,omega_u,Lr
+    write(iu)cfg%thetav(lo:hi),cfg%cell_width(lo:hi),U(lo:hi,1),U(lo:hi,2),U(lo:hi,3)
+    write(iu)-r0(1,:),-r0(2,:),-r0(3,:)
+    write(iu)jlag,jfull
+    close(iu)
+    write(output_unit,'(2a)')'[LINEARIZATION] written ',path
+  end subroutine write_semidiscrete_linearization
+
+  subroutine dense_from_blocks(np,ja,jb,jc,jl)
+    !! J_L = I - dR/dU for R assembled with Uold = U and dt = 1 (R = -L).
+    integer,intent(in)::np
+    real(wp),intent(in)::ja(3,3,np),jb(3,3,np),jc(3,3,np)
+    real(wp),intent(out)::jl(3*np,3*np)
+    integer::i,k,q
+    jl=0
+    do i=1,np
+      k=3*(i-1)
+      jl(k+1:k+3,k+1:k+3)=-jb(:,:,i)
+      if(i>1)jl(k+1:k+3,k-2:k)=-ja(:,:,i)
+      if(i<np)jl(k+1:k+3,k+4:k+6)=-jc(:,:,i)
+      do q=1,3
+        jl(k+q,k+q)=jl(k+q,k+q)+1.0_wp
+      enddo
+    enddo
+  end subroutine dense_from_blocks
+
+  subroutine write_analytic_linearization(path)
+    !! Round 20261124 (P0.1): J_L = dL/dU from the solver's assembled block Jacobian
+    !! (lagged dissipation, analytic flux and source Jacobians, implicit junction face,
+    !! one-sided boundary differences), i.e. the analytic counterpart of JLAG. Also per
+    !! physical cell: primitives v = (alpha, rho_l, rho_g, p, u_l, u_g), flux Jacobian
+    !! A = dF/dU and source Jacobian dS = dS/dU from point_state with the dispatched
+    !! section closure (hyperbolicity and frozen-coefficient high-frequency bounds).
+    !! Stream file: int32 n, nd, N_pipe, kind=2; real64 omega_t, omega_u, Lr; theta(n),
+    !! width(n), U(n,3), L(U)(n,3); J_L(3n,3n); v(6,n); A(3,3,n); dS(3,3,n); int32 status(n).
+    character(len=*),intent(in)::path
+    real(wp),allocatable::r0(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:),jl(:,:),pv(:,:),pa(:,:,:),pds(:,:,:)
+    integer,allocatable::pst(:)
+    real(wp)::norm,fin(3),fout(3),f(3),s(3)
+    integer::lo,hi,np,i,code,iu,cid
+    lo=nd+1;hi=N-nd;np=hi-lo+1
+    allocate(r0(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np),jl(3*np,3*np),pv(6,np),pa(3,3,np),pds(3,3,np),pst(np))
+    call sim%prepare_dissipation(U,code)
+    if(code/=0)then
+      write(error_unit,'(a,i0)')'analytic linearization: prepare_dissipation status=',code;error stop 5
+    endif
+    call sim%assemble(U,U,1.0_wp,r0,ja,jb,jc,norm,fin,fout,code,.true.)
+    if(code/=0)then
+      write(error_unit,'(a,i0)')'analytic linearization: assemble status=',code;error stop 5
+    endif
+    call dense_from_blocks(np,ja,jb,jc,jl)
+    do i=lo,hi
+      cid=cfg%closure_riser;if(i<=nd+cfg%N_pipe)cid=cfg%closure_pipe
+      call sim%point_state(U(i,:),cfg%thetav(i),pv(:,i-lo+1),f,s,pa(:,:,i-lo+1),pds(:,:,i-lo+1),pst(i-lo+1), &
+        .true.,cid)
+    enddo
+    open(newunit=iu,file=path,access='stream',form='unformatted',status='replace',action='write')
+    write(iu)int(np,4),int(nd,4),int(cfg%N_pipe,4),int(2,4),omega_t,omega_u,Lr
+    write(iu)cfg%thetav(lo:hi),cfg%cell_width(lo:hi),U(lo:hi,1),U(lo:hi,2),U(lo:hi,3)
+    write(iu)-r0(1,:),-r0(2,:),-r0(3,:)
+    write(iu)jl,pv,pa,pds,int(pst,4)
+    close(iu)
+    write(output_unit,'(2a)')'[LINEARIZATION] analytic written ',path
+  end subroutine write_analytic_linearization
+
+  subroutine steady_newton(path)
+    !! Newton on the steady discrete residual L(U) = 0 (dt = infinity), Jacobian from
+    !! the assembled blocks (lagged dissipation re-prepared at every iterate, so the
+    !! converged state solves the same L as the transient). Backtracking on the
+    !! solver-scaled max norm. Stops at max|L|/scale <= 1e-13, or when 20 halvings do
+    !! not decrease the norm (round-off floor, reported). Writes U (physical cells,
+    !! %.17e) and path//'.log' (iterations, boundary mass fluxes).
+    character(len=*),intent(in)::path
+    real(wp),allocatable::r(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:),jm(:,:),rhs(:),ut(:,:),sc(:,:)
+    integer,allocatable::ipiv(:)
+    integer::lo,hi,np,i,it,code,info,iu,il,ls,m
+    real(wp)::norm,fin(3),fout(3),nrm,nrm_new,lam
+    external::dgesv
+    lo=nd+1;hi=N-nd;np=hi-lo+1;m=3*np
+    allocate(r(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np),jm(m,m),rhs(m),ipiv(m),ut(N,3),sc(3,np))
+    open(newunit=il,file=path//'.log',status='replace',action='write')
+    write(il,'(a)')'iteration,max_scaled_L,lambda,liquid_in,liquid_out,gas_in,gas_out'
+    nrm=huge(1.0_wp);lam=0.0_wp
+    do it=0,60
+      call sim%prepare_dissipation(U,code)
+      if(code==0)call sim%assemble(U,U,1.0_wp,r,ja,jb,jc,norm,fin,fout,code,.true.)
+      if(code/=0)then
+        write(il,'(a,i0)')'assemble failed at the current iterate, status=',code;exit
+      endif
+      do i=1,np
+        sc(:,i)=[max(U(lo+i-1,1),1e-3_wp),max(U(lo+i-1,2),1e-7_wp),max(abs(U(lo+i-1,3)),1.0_wp)]
+      enddo
+      nrm=maxval(abs(r)/sc)
+      write(il,'(i0,6(",",es23.15))')it,nrm,lam,fin(1),fout(1),fin(2),fout(2)
+      write(output_unit,'(a,i3,a,es12.4)')'[STEADY] iteration ',it,' max|L|/scale ',nrm
+      if(nrm<=1e-13_wp)exit
+      call dense_from_blocks(np,ja,jb,jc,jm)
+      rhs=reshape(r,[m])          ! Newton for L = 0 with R = -L: J_L dU = R
+      call dgesv(m,1,jm,m,ipiv,rhs,m,info)
+      if(info/=0)then
+        write(il,'(a,i0)')'dgesv info=',info;exit
+      endif
+      lam=1.0_wp
+      do ls=0,20
+        ut=U
+        ut(lo:hi,:)=U(lo:hi,:)+lam*transpose(reshape(rhs,[3,np]))
+        call apply_ghost_cells(ut,nd)
+        call sim%prepare_dissipation(ut,code)
+        if(code==0)call sim%assemble(ut,ut,1.0_wp,r,ja,jb,jc,norm,fin,fout,code,.false.)
+        if(code==0)then
+          nrm_new=maxval(abs(r)/sc)
+          if(nrm_new<nrm)exit
+        endif
+        lam=lam/2
+      enddo
+      if(ls>20)then
+        write(il,'(a)')'no decrease in 20 halvings: round-off floor reached at the current iterate'
+        exit
+      endif
+      U=ut
+    enddo
+    close(il)
+    open(newunit=iu,file=path,status='replace',action='write')
+    do i=lo,hi
+      write(iu,'(3es25.17)')U(i,:)
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[STEADY] written ',path
+  end subroutine steady_newton
+
+  subroutine gscan(path)
+    use module_simulate_pipe_riser, only: junction_seal_gscan_on,junction_seal_gscan,junction_seal_inner_last, &
+      junction_seal_gscan_z,junction_seal_gscan_qstart
+    character(len=*),intent(in)::path
+    character(len=512)::inp,zs
+    real(wp)::ul(3),ur(3),fm(3),fp(3),info(3),v(6),f(3),s(3),a(3,3),ds(3,3),innr(8)
+    integer::ij,iu,ii,ist,code,k,line,pst
+    ij=nd+cfg%N_pipe
+    call get_environment_variable('PRIMS_GSCAN_IN',inp,status=ist)
+    if(ist/=0)error stop 'PRIMS_GSCAN_IN required'
+    call get_environment_variable('PRIMS_GSCAN_Z0',zs,status=ist)
+    if(ist==0.and.len_trim(zs)>0)read(zs,*)junction_seal_gscan_z(1)
+    call get_environment_variable('PRIMS_GSCAN_Z1',zs,status=ist)
+    if(ist==0.and.len_trim(zs)>0)read(zs,*)junction_seal_gscan_z(2)
+    call get_environment_variable('PRIMS_GSCAN_QSTART',zs,status=ist)
+    if(ist==0.and.len_trim(zs)>0)read(zs,*)junction_seal_gscan_qstart
+    open(newunit=ii,file=trim(inp),status='old',action='read')
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'pair,status,config,s_front,g0,F1,F2,F3,alpha_R_cell,z_c,z,g,inner_status,fail_stage,fail_code,fail_U2,'// &
+      'root_inner_it,root_inner_res,root_smin,root_smax,root_path,root_z,root_q1,root_q2'
+    line=0
+    do
+      read(ii,*,iostat=ist)ul,ur
+      if(ist/=0)exit
+      line=line+1
+      call sim%point_state(ur,cfg%thetav(ij+1),v,f,s,a,ds,pst,.false.,cfg%closure_riser)
+      ! the face once WITHOUT sampling: its last inner solve is the one at the returned root
+      call sim%face_pair(ul,ur,cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,code,left_cell=ij,junction_seal_info=info)
+      innr=junction_seal_inner_last
+      junction_seal_gscan_on=.true.
+      call sim%face_pair(ul,ur,cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,code,left_cell=ij,junction_seal_info=info)
+      junction_seal_gscan_on=.false.
+      do k=0,200
+        write(iu,'(i0,",",i0,8(",",es24.16),",",es12.5,",",es24.16,",",i0,",",i0,",",i0,",",es12.5,8(",",es24.16))') &
+          line,code,info,fp,v(1), &
+          sqrt(max(v(1),1e-30_wp)),junction_seal_gscan_z(1)+real(k,wp)/200.0_wp*(junction_seal_gscan_z(2)-junction_seal_gscan_z(1)), &
+          junction_seal_gscan(1,k),nint(junction_seal_gscan(2,k)), &
+          nint(junction_seal_gscan(3,k)),nint(junction_seal_gscan(4,k)),junction_seal_gscan(5,k),innr
+      enddo
+    enddo
+    close(ii);close(iu)
+    write(output_unit,'(a,i0,2a)')'[GSCAN] pairs ',line,' written ',path
+  end subroutine gscan
+
+  subroutine newton_probe(path)
+    character(len=*),intent(in)::path
+    character(len=512)::old_file,dts
+    real(wp),allocatable::uo(:,:),x(:,:),xt(:,:),r(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:),jm(:,:),dx(:),sc(:,:)
+    integer,allocatable::ipiv(:)
+    real(wp)::dtn,norm,fin(3),fout(3),fm(3),fp(3),info(3),lam,nrmx
+    integer::lo,hi,np,m,i,k,it,code,iu,ist,info_l,ij,l
+    external::dgesv
+    lo=nd+1;hi=N-nd;np=hi-lo+1;m=3*np;ij=nd+cfg%N_pipe
+    allocate(uo(N,3),x(N,3),xt(N,3),r(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np),jm(m,m),dx(m),sc(3,np),ipiv(m))
+    call get_environment_variable('PRIMS_NEWTON_PROBE_OLD',old_file,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_OLD required'
+    call get_environment_variable('PRIMS_NEWTON_PROBE_DT',dts,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_DT required'
+    read(dts,*)dtn
+    uo=U
+    open(newunit=k,file=trim(old_file),status='old',action='read')
+    do i=lo,hi
+      read(k,*)uo(i,:)
+    enddo
+    close(k)
+    call apply_ghost_cells(uo,nd)
+    x=U
+    call sim%prepare_dissipation(uo,code)
+    if(code/=0)error stop 'Newton probe: prepare_dissipation(old) failed'
+    do i=1,np
+      sc(:,i)=[max(uo(lo+i-1,1),1e-3_wp),max(uo(lo+i-1,2),1e-7_wp),max(abs(uo(lo+i-1,3)),1.0_wp)]
+    enddo
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'kind,iteration,lambda,status,scaled_norm,max_dx_scaled,F1,F2,F3,config,s_front,g0,UL1,UL2,UL3,UR1,UR2,UR3'
+    do it=0,8
+      call sim%assemble(x,uo,dtn,r,ja,jb,jc,norm,fin,fout,code,.true.)
+      call sim%face_pair(x(ij,:),x(ij+1,:),cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,ist,left_cell=ij,junction_seal_info=info)
+      nrmx=huge(1.0_wp);if(code==0)nrmx=maxval(abs(r)/sc)
+      write(iu,'(a,i0,a,es10.3,a,i0,15(",",es24.16))')'ITER,',it,',',0.0_wp,',',code,nrmx,0.0_wp,fp,info,x(ij,:),x(ij+1,:)
+      if(code/=0)exit
+      jm=0
+      do i=1,np
+        l=3*(i-1)
+        jm(l+1:l+3,l+1:l+3)=jb(:,:,i)
+        if(i>1)jm(l+1:l+3,l-2:l)=ja(:,:,i)
+        if(i<np)jm(l+1:l+3,l+4:l+6)=jc(:,:,i)
+      enddo
+      dx=-reshape(r,[m])
+      call dgesv(m,1,jm,m,ipiv,dx,m,info_l)
+      if(info_l/=0)exit
+      do k=0,60
+        lam=1.0_wp;if(k>0)lam=2.0_wp**(-real(60-k,wp)*0.5_wp)
+        if(k==60)lam=1.0_wp
+        xt=x;xt(lo:hi,:)=x(lo:hi,:)+lam*transpose(reshape(dx,[3,np]))
+        call sim%face_pair(xt(ij,:),xt(ij+1,:),cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,ist,left_cell=ij,junction_seal_info=info)
+        write(iu,'(a,i0,a,es10.3,a,i0,15(",",es24.16))')'LINE,',it,',',lam,',',ist,0.0_wp, &
+          maxval(abs(transpose(reshape(dx,[3,np])))/transpose(sc))*lam,fp,info,xt(ij,:),xt(ij+1,:)
+      enddo
+      x(lo:hi,:)=x(lo:hi,:)+transpose(reshape(dx,[3,np]))
+      call apply_ghost_cells(x,nd)
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[NEWTON_PROBE] written ',path
+  end subroutine newton_probe
+
+  subroutine roe_audit(path)
+    use module_simulate_pipe_riser, only: roe_last_a0, roe_last_dmat, roe_last_sp, roe_last_ends
+    character(len=*),intent(in)::path
+    real(wp)::fm(3),fp(3),dmat(3,3)
+    integer::lo,hi,i,code,iu,ij
+    lo=nd+1;hi=N-nd;ij=nd+cfg%N_pipe
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'face,status,junction,theta_l,theta_r,sp,A11,A21,A31,A12,A22,A32,A13,A23,A33,'// &
+      'D11,D21,D31,D12,D22,D32,D13,D23,D33,UL1,UL2,UL3,UR1,UR2,UR3,FL1,FL2,FL3,FR1,FR2,FR3'
+    do i=lo,hi-1
+      roe_last_sp=-1
+      call sim%face_pair(U(i,:),U(i+1,:),cfg%thetav(i),cfg%thetav(i+1),fm,fp,code,used_dissipation=dmat,left_cell=i)
+      write(iu,'(i0,",",i0,",",i0,33(",",es24.16))')i,code,merge(1,0,i==ij.or.roe_last_sp<0),cfg%thetav(i), &
+        cfg%thetav(i+1),roe_last_sp,roe_last_a0,roe_last_dmat,roe_last_ends
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[ROE_AUDIT] written ',path
+  end subroutine roe_audit
+
+  subroutine jacobian_forward_check(path)
+    !! Round 12 P0.1. (1) Columns dR/dU2 of cells with a tiny gas mass: the central difference
+    !! needs h <= U2 (admissibility) and is then below round-off. A FORWARD difference with
+    !! h >> U2 is admissible (the perturbed state has MORE gas) and resolvable; its truncation
+    !! is bounded by the Hoelder continuity of dF/dU2 at alpha -> 0+ (exponent 0.45), so the
+    !! error must decrease with h until the round-off level eps*|U|/h. (2) Actions J v on
+    !! admissible directions v (v2 >= 0), forward differences with Richardson in eps.
+    character(len=*),intent(in)::path
+    character(len=512)::old_file,dts,sel
+    real(wp),allocatable::uo(:,:),x(:,:),xp(:,:),r0(:,:),rp(:,:),rq(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:)
+    real(wp),allocatable::az(:,:,:),bz(:,:,:),cz(:,:,:),an(:,:),fd(:,:),v(:,:),jv(:,:)
+    real(wp)::dtn,norm,fin(3),fout(3),h,err,san,sfd,outside,fm(3),fp(3),info0(3),info(3),u2max,rmax,ee,sd
+    integer::lo,hi,np,i,j,k,m,code,iu,ist,ij,ilo,ihi,q,rows(2)
+    integer(8)::lcg
+    lo=nd+1;hi=N-nd;np=hi-lo+1;ij=nd+cfg%N_pipe
+    allocate(uo(N,3),x(N,3),xp(N,3),r0(3,np),rp(3,np),rq(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np))
+    allocate(az(3,3,np),bz(3,3,np),cz(3,3,np),an(3,np),fd(3,np),v(N,3),jv(3,np))
+    call get_environment_variable('PRIMS_NEWTON_PROBE_OLD',old_file,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_OLD required'
+    call get_environment_variable('PRIMS_NEWTON_PROBE_DT',dts,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_DT required'
+    read(dts,*)dtn
+    u2max=1e-9_wp
+    call get_environment_variable('PRIMS_JACOBIAN_FWD_U2MAX',sel,status=ist)
+    if(ist==0.and.len_trim(sel)>0)read(sel,*)u2max
+    uo=U
+    open(newunit=k,file=trim(old_file),status='old',action='read')
+    do i=lo,hi
+      read(k,*)uo(i,:)
+    enddo
+    close(k)
+    call apply_ghost_cells(uo,nd)
+    x=U
+    call sim%prepare_dissipation(uo,code)
+    if(code/=0)error stop 'forward check: prepare_dissipation(old) failed'
+    call sim%assemble(x,uo,dtn,r0,ja,jb,jc,norm,fin,fout,code,.true.)
+    if(code/=0)error stop 'forward check: assembly failed'
+    call sim%face_pair(x(ij,:),x(ij+1,:),cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,ist,left_cell=ij,junction_seal_info=info0)
+    rmax=max(maxval(abs(r0)),maxval(abs(x(lo:hi,:))))
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'kind,cell,U2,h,status,err,norm_an,norm_fd,outside_band,noise_rel,config_base,config_pert'
+    do j=1,np
+      i=lo+j-1
+      if(x(i,2)>=u2max)cycle
+      an=0;an(:,j)=jb(:,2,j);an(2,j)=an(2,j)-1.0_wp
+      if(j>1)an(:,j-1)=jc(:,2,j-1)
+      if(j<np)an(:,j+1)=ja(:,2,j+1)
+      ilo=max(1,j-1);ihi=min(np,j+1);san=maxval(abs(an(:,ilo:ihi)))
+      do m=8,18
+        h=10.0_wp**(-m)
+        xp=x;xp(i,2)=x(i,2)+h;call apply_ghost_cells(xp,nd)
+        call sim%assemble(xp,uo,dtn,rp,az,bz,cz,norm,fin,fout,code,.false.)
+        err=-1.0_wp;sfd=-1.0_wp;outside=-1.0_wp;info=-1.0_wp
+        if(code==0)then
+          fd=(rp-r0)/h;fd(2,j)=fd(2,j)-1.0_wp
+          sfd=maxval(abs(fd(:,ilo:ihi)));err=maxval(abs(fd(:,ilo:ihi)-an(:,ilo:ihi)))/max(san,tiny(1.0_wp))
+          outside=0
+          do q=1,np
+            if(q<ilo.or.q>ihi)outside=max(outside,maxval(abs(fd(:,q))))
+          enddo
+          call sim%face_pair(xp(ij,:),xp(ij+1,:),cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,ist,left_cell=ij,junction_seal_info=info)
+        endif
+        write(iu,'(a,i0,",",es24.16,",",es10.2,",",i0,5(",",es12.4),2(",",f4.1))')'FWD,',j,x(i,2),h,code,err,san,sfd, &
+          outside,epsilon(1.0_wp)*rmax/h/max(san,tiny(1.0_wp)),info0(1),info(1)
+      enddo
+    enddo
+    ! J v on admissible directions: v1 = r U1, v2 = |r| max(U2, 1e-6), v3 = r max(|U3|, 1)
+    lcg=20261123_8
+    do m=1,3
+      v=0
+      do i=lo,hi
+        do k=1,3
+          lcg=mod(lcg*6364136223846793005_8+1442695040888963407_8,9223372036854775807_8)
+          sd=real(abs(mod(lcg,2000001_8)),wp)/1.0e6_wp-1.0_wp
+          select case(k)
+          case(1);v(i,1)=sd*x(i,1)
+          case(2);v(i,2)=abs(sd)*max(x(i,2),1e-6_wp)
+          case(3);v(i,3)=sd*max(abs(x(i,3)),1.0_wp)
+          end select
+        enddo
+      enddo
+      do j=1,np
+        jv(:,j)=matmul(jb(:,:,j),v(lo+j-1,:))
+        if(j>1)jv(:,j)=jv(:,j)+matmul(ja(:,:,j),v(lo+j-2,:))
+        if(j<np)jv(:,j)=jv(:,j)+matmul(jc(:,:,j),v(lo+j,:))
+        jv(:,j)=jv(:,j)-v(lo+j-1,:)
+      enddo
+      do k=6,9
+        ee=10.0_wp**(-k)
+        xp=x;xp(lo:hi,:)=x(lo:hi,:)+ee*v(lo:hi,:);call apply_ghost_cells(xp,nd)
+        call sim%assemble(xp,uo,dtn,rp,az,bz,cz,norm,fin,fout,code,.false.)
+        xp=x;xp(lo:hi,:)=x(lo:hi,:)+0.5_wp*ee*v(lo:hi,:);call apply_ghost_cells(xp,nd)
+        call sim%assemble(xp,uo,dtn,rq,az,bz,cz,norm,fin,fout,ist,.false.)
+        err=-1.0_wp;sfd=-1.0_wp
+        if(code==0.and.ist==0)then
+          ! Richardson of the forward difference (cancels the O(eps) term), identity removed
+          fd=2.0_wp*(rq-r0)/(0.5_wp*ee)-(rp-r0)/ee
+          do j=1,np
+            fd(:,j)=fd(:,j)-v(lo+j-1,:)
+          enddo
+          sfd=maxval(abs(fd));err=maxval(abs(fd-jv))/maxval(abs(jv))
+          rows=maxloc(abs(fd-jv))
+        endif
+        write(iu,'(a,i0,",",es24.16,",",es10.2,",",i0,5(",",es12.4),2(",",f4.1))')'JV,',m,0.0_wp,ee,code+ist,err, &
+          maxval(abs(jv)),sfd,real(rows(2),wp),epsilon(1.0_wp)*rmax/ee/maxval(abs(jv)),info0(1),info0(1)
+      enddo
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[JACOBIAN_FWD] written ',path
+  end subroutine jacobian_forward_check
+
+  subroutine picard_operator_dump(path)
+    !! Round 13 (P0.3). At x = U (initial state) with old state and dt of the probe:
+    !!   J_lag = dR(x; D)/dx with D = D(x) frozen (assembled block-tridiagonal matrix),
+    !!   G(:,c) = [R(x; D(x + h e_c)) - R(x; D(x))]/h  (forward difference, h relative 1e-6:
+    !!            only the dissipation sees the perturbed state),
+    !! so that the Picard update U^{m+1} = Phi(U^m), R(U^{m+1}; D(U^m)) = 0, has the iteration
+    !! matrix B = -J_lag^{-1} G. Lines: 'J,l,block(A|B|C),9 values (column major)' and
+    !! 'G,j,k,h,status,row offsets -1..+1 x 3 values'. R is the dt-scaled residual of assemble.
+    character(len=*),intent(in)::path
+    character(len=512)::old_file,dts
+    real(wp),allocatable::uo(:,:),x(:,:),xp(:,:),r0(:,:),rp(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:),az(:,:,:),bz(:,:,:),cz(:,:,:)
+    real(wp)::dtn,norm,fin(3),fout(3),h,g(3,-1:1),outside,relh
+    integer::lo,hi,np,i,k,q,code,iu,ist,j,l
+    lo=nd+1;hi=N-nd;np=hi-lo+1
+    allocate(uo(N,3),x(N,3),xp(N,3),r0(3,np),rp(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np),az(3,3,np),bz(3,3,np),cz(3,3,np))
+    call get_environment_variable('PRIMS_NEWTON_PROBE_OLD',old_file,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_OLD required'
+    call get_environment_variable('PRIMS_NEWTON_PROBE_DT',dts,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_DT required'
+    read(dts,*)dtn
+    ! optional relative difference step (default 1e-6): PRIMS_PICARD_OPERATOR_REL
+    relh=1e-6_wp
+    call get_environment_variable('PRIMS_PICARD_OPERATOR_REL',dts,status=ist)
+    if(ist==0.and.len_trim(dts)>0)read(dts,*)relh
+    uo=U
+    open(newunit=k,file=trim(old_file),status='old',action='read')
+    do i=lo,hi
+      read(k,*)uo(i,:)
+    enddo
+    close(k)
+    call apply_ghost_cells(uo,nd)
+    x=U
+    call sim%prepare_dissipation(x,code)
+    if(code/=0)error stop 'Picard operator: prepare_dissipation(x) failed'
+    call sim%assemble(x,uo,dtn,r0,ja,jb,jc,norm,fin,fout,code,.true.)
+    if(code/=0)error stop 'Picard operator: assembly failed'
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a,i0,a,es24.16,a,es24.16)')'# np=',np,' dt_nd=',dtn,' omega_t=',cfg%omega_t
+    do l=1,np
+      write(iu,'(a,i0,a,9(",",es24.16))')'J,',l,',A',ja(:,:,l)
+      write(iu,'(a,i0,a,9(",",es24.16))')'J,',l,',B',jb(:,:,l)
+      write(iu,'(a,i0,a,9(",",es24.16))')'J,',l,',C',jc(:,:,l)
+    enddo
+    do j=1,np
+      i=lo+j-1
+      do k=1,3
+        h=relh*max(abs(x(i,k)),merge(1e-3_wp,1.0_wp,k==1))
+        if(k==2)h=relh*abs(x(i,k))
+        xp=x;xp(i,k)=x(i,k)+h;call apply_ghost_cells(xp,nd)
+        call sim%prepare_dissipation(xp,code)
+        g=0;outside=-1;ist=code
+        if(code==0)then
+          call sim%assemble(x,uo,dtn,rp,az,bz,cz,norm,fin,fout,code,.false.)
+          ist=code
+          if(code==0)then
+            outside=0
+            do q=1,np
+              if(abs(q-j)<=1)then
+                g(:,q-j)=(rp(:,q)-r0(:,q))/h
+              else
+                outside=max(outside,maxval(abs(rp(:,q)-r0(:,q)))/h)
+              endif
+            enddo
+          endif
+        endif
+        write(iu,'(a,i0,",",i0,",",es12.4,",",i0,10(",",es24.16))')'G,',j,k,h,ist,g,outside
+      enddo
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[PICARD_OPERATOR] written ',path
+  end subroutine picard_operator_dump
+  subroutine jacobian_check(path)
+    !! Column k of the assembled block-tridiagonal Jacobian versus
+    !! [R(x + h e_k) - R(x - h e_k)]/(2h) of the true residual, h and h/4.
+    !! Steps never leave the admissible set (h <= U/4 for the phase masses); a column
+    !! whose difference is below the round-off level (eps*max|R|/h) is reported as such,
+    !! not as agreement.
+    character(len=*),intent(in)::path
+    character(len=512)::old_file,dts,sel
+    real(wp),allocatable::uo(:,:),x(:,:),xp(:,:),r(:,:),r0(:,:),rp(:,:),rm(:,:),ja(:,:,:),jb(:,:,:),jc(:,:,:)
+    real(wp),allocatable::az(:,:,:),bz(:,:,:),cz(:,:,:),an(:,:),fd(:,:,:)
+    real(wp)::dtn,norm,fin(3),fout(3),h,hs(2),err(2),scale_an,scale_fd,outside,noise,rmax,rel2
+    integer::lo,hi,np,i,k,q,code,iu,ist,j,c1,c2,ilo,ihi,s
+    lo=nd+1;hi=N-nd;np=hi-lo+1
+    allocate(uo(N,3),x(N,3),xp(N,3),r(3,np),r0(3,np),rp(3,np),rm(3,np),ja(3,3,np),jb(3,3,np),jc(3,3,np))
+    allocate(az(3,3,np),bz(3,3,np),cz(3,3,np),an(3,np),fd(3,np,2))
+    call get_environment_variable('PRIMS_NEWTON_PROBE_OLD',old_file,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_OLD required'
+    call get_environment_variable('PRIMS_NEWTON_PROBE_DT',dts,status=ist)
+    if(ist/=0)error stop 'PRIMS_NEWTON_PROBE_DT required'
+    read(dts,*)dtn
+    ! optional cell window 'first last' (physical-cell indices 1..np); default all
+    c1=1;c2=np
+    call get_environment_variable('PRIMS_JACOBIAN_CHECK_CELLS',sel,status=ist)
+    if(ist==0.and.len_trim(sel)>0)read(sel,*)c1,c2
+    ! relative step of the gas-mass column (default 1e-6); larger values resolve tiny U2
+    rel2=1e-6_wp
+    call get_environment_variable('PRIMS_JACOBIAN_CHECK_REL2',sel,status=ist)
+    if(ist==0.and.len_trim(sel)>0)read(sel,*)rel2
+    uo=U
+    open(newunit=k,file=trim(old_file),status='old',action='read')
+    do i=lo,hi
+      read(k,*)uo(i,:)
+    enddo
+    close(k)
+    call apply_ghost_cells(uo,nd)
+    x=U
+    call sim%prepare_dissipation(uo,code)
+    if(code/=0)error stop 'Jacobian check: prepare_dissipation(old) failed'
+    call sim%assemble(x,uo,dtn,r0,ja,jb,jc,norm,fin,fout,code,.true.)
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'cell,comp,U,h,status,err_h,err_h4,norm_an,norm_fd,outside_band,noise,assembly_status'
+    if(code/=0)then
+      write(iu,'(a,i0)')'# assembly with Jacobian failed, status ',code
+      close(iu);return
+    endif
+    ! residual rows contain U - U_old: their round-off scales with |U|, not with |R|
+    rmax=max(maxval(abs(r0)),maxval(abs(x(lo:hi,:))))
+    do j=c1,c2
+      i=lo+j-1
+      do k=1,3
+        h=1e-7_wp*max(abs(x(i,k)),merge(1e-3_wp,1.0_wp,k==1))
+        if(k==2)h=rel2*abs(x(i,k))
+        if(k<=2)h=min(h,0.25_wp*x(i,k))
+        hs=[h,0.25_wp*h];ist=0
+        do s=1,2
+          xp=x;xp(i,k)=x(i,k)+hs(s);call apply_ghost_cells(xp,nd)
+          call sim%assemble(xp,uo,dtn,rp,az,bz,cz,norm,fin,fout,code,.false.)
+          if(code/=0)then
+            ist=code;exit
+          endif
+          xp=x;xp(i,k)=x(i,k)-hs(s);call apply_ghost_cells(xp,nd)
+          call sim%assemble(xp,uo,dtn,rm,az,bz,cz,norm,fin,fout,code,.false.)
+          if(code/=0)then
+            ist=code;exit
+          endif
+          fd(:,:,s)=(rp-rm)/(2*hs(s))
+        enddo
+        ! analytic column: rows j-1 (C block of row j-1), j (B), j+1 (A block of row j+1)
+        ! the identity of dR/dU (U - U_old) is removed from both, so the comparison is on the
+        ! flux and source part dt*d(...)/dU, which is what the Jacobian approximates
+        an=0
+        an(:,j)=jb(:,k,j)
+        if(j>1)an(:,j-1)=jc(:,k,j-1)
+        if(j<np)an(:,j+1)=ja(:,k,j+1)
+        an(k,j)=an(k,j)-1.0_wp
+        if(ist==0)then
+          fd(k,j,1)=fd(k,j,1)-1.0_wp;fd(k,j,2)=fd(k,j,2)-1.0_wp
+        endif
+        ilo=max(1,j-1);ihi=min(np,j+1)
+        err=-1.0_wp;outside=-1.0_wp;scale_fd=-1.0_wp   ! -1: not computed (inadmissible sample)
+        scale_an=maxval(abs(an(:,ilo:ihi)))
+        if(ist==0)then
+          do s=1,2
+            err(s)=maxval(abs(fd(:,ilo:ihi,s)-an(:,ilo:ihi)))/max(scale_an,maxval(abs(fd(:,ilo:ihi,s))),tiny(1.0_wp))
+          enddo
+          scale_fd=maxval(abs(fd(:,ilo:ihi,1)))
+          outside=0
+          do q=1,np
+            if(q<ilo.or.q>ihi)outside=max(outside,maxval(abs(fd(:,q,1))))
+          enddo
+        endif
+        noise=epsilon(1.0_wp)*rmax/h
+        write(iu,'(i0,",",i0,",",es24.16,",",es12.4,",",i0,6(",",es12.4),",",i0)')j,k,x(i,k),h,ist,err,scale_an, &
+          scale_fd,outside,noise,0
+      enddo
+    enddo
+    close(iu)
+    write(output_unit,'(2a)')'[JACOBIAN_CHECK] written ',path
+  end subroutine jacobian_check
+
+  subroutine face_scan(path)
+    character(len=*),intent(in)::path
+    character(len=512)::seg_file,npts_s
+    real(wp)::fm(3),fp(3),dmat(3,3),info(3),ub(N,3),ua(N,3),ul(3),ur(3),th
+    integer::lo,hi,i,code,iu,ios_s,ist,npts,k,ij
+    lo=nd+1;hi=N-nd;ij=nd+cfg%N_pipe
+    open(newunit=iu,file=path,status='replace',action='write')
+    write(iu,'(a)')'kind,face_left_cell,theta,status,FM1,FM2,FM3,FP1,FP2,FP3,config,s_front,g0'
+    do i=lo,hi-1
+      call sim%face_pair(U(i,:),U(i+1,:),cfg%thetav(i),cfg%thetav(i+1),fm,fp,code,used_dissipation=dmat, &
+        left_cell=i,junction_seal_info=info)
+      write(iu,'(a,i0,a,es9.2,a,i0,9(",",es24.16))')'FACE,',i,',',0.0_wp,',',code,fm,fp,info
+    enddo
+    call get_environment_variable('PRIMS_FACE_SEGMENT_U',seg_file,status=ist)
+    if(ist==0.and.len_trim(seg_file)>0)then
+      npts=2001
+      call get_environment_variable('PRIMS_FACE_SEGMENT_POINTS',npts_s,status=ist)
+      if(ist==0.and.len_trim(npts_s)>0)read(npts_s,*)npts
+      ua=U;ub=U
+      open(newunit=k,file=trim(seg_file),status='old',action='read')
+      do i=lo,hi
+        read(k,*,iostat=ios_s)ub(i,:)
+        if(ios_s/=0)error stop 'face scan: segment file too short'
+      enddo
+      close(k)
+      do k=0,npts-1
+        th=real(k,wp)/real(max(npts-1,1),wp)
+        ul=ua(ij,:)+th*(ub(ij,:)-ua(ij,:));ur=ua(ij+1,:)+th*(ub(ij+1,:)-ua(ij+1,:))
+        call sim%face_pair(ul,ur,cfg%thetav(ij),cfg%thetav(ij+1),fm,fp,code,left_cell=ij,junction_seal_info=info)
+        write(iu,'(a,i0,a,es24.16,a,i0,9(",",es24.16))')'SEGMENT,',ij,',',th,',',code,fm,fp,info
+      enddo
+    endif
+    close(iu)
+    write(output_unit,'(2a)')'[FACE_SCAN] written ',path
+  end subroutine face_scan
 
   subroutine contract_int(key,value)
     character(*),intent(in)::key

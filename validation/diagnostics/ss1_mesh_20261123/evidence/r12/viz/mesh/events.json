@@ -1,0 +1,157 @@
+{
+ "series": {
+  "N51": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/DLT_N51_dt0.125",
+   "interval_s": [
+    0.0,
+    64.4884708611816
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.806852759837284,
+     "t_last_H4_s": 28.68185275983728,
+     "t_refined_estimate_s": 28.704932443102457
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 35.43185275983739,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 57.05685275983773,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 64.18185275983784,
+     "t_last_H4_s": 64.05685275983784,
+     "t_refined_estimate_s": 64.07674460600381
+    }
+   ]
+  },
+  "N101": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/DLT_N101_dt0.125",
+   "interval_s": [
+    0.0,
+    64.98154709283199
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.431852759837277,
+     "t_last_H4_s": 28.306852759837277,
+     "t_refined_estimate_s": 28.33720717975912
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 36.1818527598374,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 57.931852759837746,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 64.68185275983785,
+     "t_last_H4_s": 64.55685275983785,
+     "t_refined_estimate_s": 64.60891906823834
+    }
+   ]
+  },
+  "N201": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/DLT_N201_dt0.125",
+   "interval_s": [
+    0.0,
+    65.25056078398998
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.181852759837273,
+     "t_last_H4_s": 28.056852759837273,
+     "t_refined_estimate_s": 28.161563655647516
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 36.28240155047581,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 58.446494304172994,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 64.9464943041731,
+     "t_last_H4_s": 64.8214943041731,
+     "t_refined_estimate_s": 64.89683133248822
+    }
+   ]
+  },
+  "N401": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/DLT_N401_dt0.125",
+   "interval_s": [
+    0.0,
+    65.39378782021578
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.181852759837273,
+     "t_last_H4_s": 28.056852759837273,
+     "t_refined_estimate_s": 28.08839083457905
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 36.28218913119445,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 58.71444909718521,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 65.08944909718531,
+     "t_last_H4_s": 64.96444909718531,
+     "t_refined_estimate_s": 65.04932394626276
+    }
+   ]
+  }
+ },
+ "animations": {},
+ "spacetime": {
+  "N401": {
+   "files": {
+    "p": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r12/viz/mesh/spacetime_N401_p_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r12/viz/mesh/spacetime_N401_p_pyvista.png"
+    ],
+    "alpha": [
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r12/viz/mesh/spacetime_N401_alpha_mpl.png",
+     "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r12/viz/mesh/spacetime_N401_alpha_pyvista.png"
+    ]
+   },
+   "snapshots": 125,
+   "t_last": 65.39378782021578
+  }
+ }
+}

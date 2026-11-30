@@ -1,0 +1,37 @@
+release rc=0
+check_all rc=0
+ea3fddf7f606f8350f7cb8f615cda1fef7987628cd01768ce9bdcff486c10e1b  bin/prims_f
+62a490686dd268c2e9e96d9e87382b49b54193b9a9e75ff851cdecb927962635  bin/prims_f_check_all
+make test rc=0
+PASS: 31/31 tests; summary: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/tmp/unit_tests/summary.json
+python rc=0
+Ran 123 tests in 0.511s
+
+OK
+deck tests rc=0
+OK
+preflight tests rc=0
+Ran 16 tests in 2.027s  OK 
+CLI total=8 failed=0
+DEFAULT IDENTICAL monitor.csv
+DEFAULT IDENTICAL conservation.csv
+DEFAULT IDENTICAL fields.csv
+DEFAULT IDENTICAL boundary_conditions.csv
+DEFAULT IDENTICAL junction_transmission.csv
+DEFAULT IDENTICAL momentum_ledger.csv
+DEFAULT IDENTICAL checkpoint.dat
+DEFAULT IDENTICAL rejected_proposals.csv
+DEFAULT IDENTICAL steps 1-12
+DEFAULT IDENTICAL closure_contract (except input_file)
+ASM: r14 final == round-13 option run (monitor, checkpoint, junction bitwise)
+CS: r14 final == round-13 option run (monitor, checkpoint, junction bitwise)
+PW: r14 final == round-13 option run (monitor, checkpoint, junction bitwise)
+DELTA: r14 final == round-13 option run (monitor, checkpoint, junction bitwise)
+IJU2: r14 final == round-13 option run (monitor, checkpoint, junction bitwise)
+MEMO: r14 final == round-13 option run (monitor, checkpoint, junction bitwise)
+NEWTONG: r14 final == round-13 option run (monitor, checkpoint, junction bitwise)
+SPLIT: r14 final == round-13 option run (monitor, checkpoint, junction bitwise)
+BDF2: r14 final == round-13 option run (monitor, checkpoint, junction bitwise)
+PICARD: r14 final == round-13 option run (monitor bitwise)
+COUPLED+SPLIT: r14 final == round-13 option run (monitor bitwise)
+CACHE: Bendiksen riser, MEMO == OFF (monitor, checkpoint, junction, fields bitwise)

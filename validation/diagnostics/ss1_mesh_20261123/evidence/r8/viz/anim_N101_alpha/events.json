@@ -1,0 +1,48 @@
+{
+ "series": {
+  "N101": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/VIZ_P250_N101",
+   "interval_s": [
+    0.0,
+    65.01182522439312
+   ],
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "events": [
+    {
+     "event": "SEAL",
+     "t_step_s": 28.431852759837277,
+     "t_last_H4_s": 28.306852759837277,
+     "t_refined_estimate_s": 28.337207179823153
+    },
+    {
+     "event": "PEN",
+     "t_step_s": 36.17247763425606,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "BLOW",
+     "t_step_s": 58.05110144234221,
+     "t_last_H4_s": null,
+     "t_refined_estimate_s": null
+    },
+    {
+     "event": "SEAL",
+     "t_step_s": 64.67610144234231,
+     "t_last_H4_s": 64.55110144234231,
+     "t_refined_estimate_s": 64.64743507264585
+    }
+   ]
+  }
+ },
+ "animations": {
+  "N101": {
+   "gif": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r8/viz/anim_N101_alpha/ss1_3d_N101_alpha.gif",
+   "mp4": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r8/viz/anim_N101_alpha/ss1_3d_N101_alpha.mp4",
+   "snapshots": 123,
+   "t_first": 0.0,
+   "t_last": 65.01182522439312,
+   "pngs": 12
+  }
+ }
+}

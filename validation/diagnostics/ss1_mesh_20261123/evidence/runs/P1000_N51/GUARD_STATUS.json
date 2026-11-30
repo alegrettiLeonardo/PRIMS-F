@@ -1,0 +1,105 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/decks/P1000_N51.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_cf746ef",
+ "limits": {
+  "max_wall_s": 14400.0,
+  "window_s": 1800.0,
+  "min_advance_s": 0.001
+ },
+ "wall_s": 510.00977280101506,
+ "wall_clock_incl_suspension_s": 510.0097737312317,
+ "last_monitor_time_s": 36.87724642056489,
+ "returncode": 3,
+ "verdict": "FAIL:NEWTON_GLOBALIZATION_FAILURE",
+ "solver_status": {
+  "status": "6000",
+  "reached_time_s": "3.6877246420564887E+01",
+  "requested_time_s": "8.0000000000000000E+01",
+  "accepted_steps": "480",
+  "rejected_steps": "82",
+  "last_rejection_status": "6000",
+  "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+  "cpu_seconds": "4.8525426700000003E+02",
+  "wall_seconds": "4.8566825543099998E+02",
+  "newton_iterations_total": "2306",
+  "jacobian_evaluations_total": "2306",
+  "residual_evaluations_total": "10190",
+  "linear_solves_total": "2305",
+  "backtrack_trials_total": "7884",
+  "junction_face_solves_total": "11988",
+  "junction_face_cpu_s": "3.962435E+02",
+  "junction_face_implicit_jacobians_total": "2306",
+  "junction_seal_map_evaluations_total": "677434",
+  "prepare_calls_total": "562"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.001,
+   2.5568527598372963
+  ],
+  [
+   60.001,
+   9.306852759837279
+  ],
+  [
+   90.005,
+   15.931852759837245
+  ],
+  [
+   120.005,
+   23.744352759837206
+  ],
+  [
+   150.005,
+   26.488302067370743
+  ],
+  [
+   180.005,
+   28.630497800274608
+  ],
+  [
+   210.006,
+   30.618297688868008
+  ],
+  [
+   240.006,
+   33.26300363217827
+  ],
+  [
+   270.006,
+   35.62440987875978
+  ],
+  [
+   300.007,
+   36.70651011991087
+  ],
+  [
+   330.007,
+   36.86866875594726
+  ],
+  [
+   360.008,
+   36.87505125322111
+  ],
+  [
+   390.008,
+   36.87643237830036
+  ],
+  [
+   420.008,
+   36.877224370616354
+  ],
+  [
+   450.009,
+   36.877235233044814
+  ],
+  [
+   480.009,
+   36.87724635946633
+  ],
+  [
+   510.009,
+   36.87724642056489
+  ]
+ ]
+}

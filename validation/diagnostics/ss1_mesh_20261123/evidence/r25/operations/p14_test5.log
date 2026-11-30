@@ -1,0 +1,30 @@
+2026-11-27T16:34:14-03:00 restart files before the simulated drop: 3
+== state after the simulated drop
+LAUNCH_BUDGET_MB
+MAXHEAVY
+MAXLIGHT
+MAXRUN
+PAUSE
+STOP_PREVENTIVE
+fake_avail_mb
+guard.out
+samples.tsv
+worst_rate_mbps
+2026-11-27T16:34:16-03:00 C_avail 5400 MB rate 2433 MB/s predicted -140580 MB killed: 358197 
+time	C_avail_MB	ext4_used_MB	vhdx_MB	commit_MB	commit_limit_MB	pagefile_MB	wsl_memavail_MB	rate2min_MBps	R_ext_MB	C_growth_MB	budget_MB	state	maxrun	maxheavy
+16:34:11	20000	199228	236356	41322	50045	17945	12365	0	16800	0	-2432	PAUSE	0	0
+16:34:16	5400	199229	236356	41322	50045	17945	12368	2433	145980	0	-146212	PREVENTIVE	0	0
+test run alive: 0
+test guard instance alive: 0
+production guard alive: 1
+t(s)=    414.0762 step=6643 dt(s)=  6.250E-02 Newton=2 rejects=0
+restart files: 3
+A5 run_status: no termination line (killed)
+resume /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r25/runs/P14_GUARD_A5 from /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r25/runs/P14_GUARD_A5/restart_step6709.dat
+BITWISE monitor.csv (215 rows from t=  4.1832623686329941E+02)
+BITWISE conservation.csv (429 rows from t=6710)
+BITWISE fields.csv (5100 rows from t=  4.1851373686329936E+02)
+BITWISE boundary_conditions.csv (429 rows from t=6710)
+BITWISE junction_transmission.csv (215 rows from t=  4.1832623686329941E+02)
+BITWISE checkpoint.dat
+termination_reason=COMPLETED

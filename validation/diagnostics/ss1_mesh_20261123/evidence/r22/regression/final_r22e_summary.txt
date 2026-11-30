@@ -1,0 +1,33 @@
+unit tests PASS 36 of 36
+DEFAULT IDENTICAL monitor.csv
+DEFAULT IDENTICAL conservation.csv
+DEFAULT IDENTICAL fields.csv
+DEFAULT IDENTICAL boundary_conditions.csv
+DEFAULT IDENTICAL junction_transmission.csv
+DEFAULT IDENTICAL momentum_ledger.csv
+DEFAULT IDENTICAL checkpoint.dat
+DEFAULT IDENTICAL rejected_proposals.csv
+DEFAULT IDENTICAL run_status.txt (except timings)
+ASM: final == round-13 option run (monitor, checkpoint, junction bitwise)
+CS: final == round-13 option run (monitor, checkpoint, junction bitwise)
+PW: final == round-13 option run (monitor, checkpoint, junction bitwise)
+DELTA: final == round-13 option run (monitor, checkpoint, junction bitwise)
+IJU2: final == round-13 option run (monitor, checkpoint, junction bitwise)
+MEMO: final == round-13 option run (monitor, checkpoint, junction bitwise)
+NEWTONG: final == round-13 option run (monitor, checkpoint, junction bitwise)
+SPLIT: final == round-13 option run (monitor, checkpoint, junction bitwise)
+BDF2: final == round-13 option run (monitor, checkpoint, junction bitwise)
+PICARD: final == round 13 (monitor bitwise)
+COUPLED+SPLIT: final == round 13 (monitor bitwise)
+BENDIKSEN fixed: final == R0q_BEN_T30_MEMO (bitwise)
+DYNAMIC_BURR: final == FX16_BEN_DYN3 (bitwise)
+SUBCELL r17: final == S17H_BEN_SUB_N51 (bitwise)
+LIMITED r18: final == P18D_LIM (bitwise)
+PASS R18_SS1_BASELINE N51 130 s: 9 solver outputs identical bit for bit
+PASS restart after step 509 (t = 6.0475352759837463E+01 s): 9 outputs and the final checkpoint identical bit for bit
+PASS restart after step 841 (t = 1.0086635275983801E+02 s): 9 outputs and the final checkpoint identical bit for bit
+PASS refusal (truncated): ERROR STOP restart_file: truncated state
+PASS refusal (option): ERROR STOP restart_file: option set differs from this run
+FAIL: continuous run missing (see /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/final_r22/restart_bdf2/RBC_20261126T091406.log)
+DOE point A, first 19.9 s: r22e DIFFERS from the round-21 run
+DOE point C, first 19.9 s: r22e DIFFERS from the round-21 run

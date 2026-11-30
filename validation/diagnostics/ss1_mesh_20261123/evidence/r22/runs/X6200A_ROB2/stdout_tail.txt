@@ -1,0 +1,6 @@
+t(s)=    118.3113 step=7610 dt(s)=  1.562E-02 Newton=3 rejects=8
+t(s)=    121.5301 step=7816 dt(s)=  1.562E-02 Newton=3 rejects=8
+t(s)=    125.3738 step=8062 dt(s)=  1.562E-02 Newton=3 rejects=8
+t(s)=    129.1395 step=8303 dt(s)=  1.562E-02 Newton=3 rejects=8
+t(s)=    130.0000 step=8359 dt(s)=  1.163E-03 Newton=2 rejects=8
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/X6200A_ROB2/results_X6200A_ROB2.dat

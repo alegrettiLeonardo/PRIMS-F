@@ -1,0 +1,1 @@
+OPERATOR_TERMINATED 2026-11-23T06:55:10-03:00: discrete steady state reached (monitor t=10013.5 s: mdot_g base=in=out=2.8714440172e-04 kg/s, mdot_l base=in); time_dim=1e5 was only an upper bound. Checkpoint (atomic) and fields snapshot t=1e4 s used for the P0.3 initial conditions.

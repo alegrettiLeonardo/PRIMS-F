@@ -1,0 +1,30 @@
+faces 1701  Roe evaluation refused 0  Roe outside the donor bound 363  limited 370
+smallest psi  1.547E-28  largest |F2_limited/F2_upwind|  3.326E+07  limited faces with |F2_limited| > |F2_upwind| 353
+drained cell 1: nu =  1.496E+03  m_old/(1+nu) =  1.403E-26 kg/m3  sign changes limited 1  Roe 0  Roe trials with g > 0: 2801
+drained cell 2: nu =  1.497E+03  m_old/(1+nu) =  6.675E-34 kg/m3  sign changes limited 19  Roe 92  Roe trials with g > 0: 2731
+vanishing gas, face 2.00|1.98 bar, u_l 1.0|1.2 m/s:  U2 (kg/m3), psi, F2_Roe/U2, F2_limited/U2, F2_upwind/U2 (m/s)
+  1.0E-30  0.0000  -2.99317E+10  -1.49910E+03   1.60796E+00
+   limited:  dF2/dU2_R  U2=  1.0E-30  analytic row   2.901979E-09  differences  -1.499100E+03
+  1.0E-28  0.0000  -2.99317E+08  -1.49910E+03   1.60796E+00
+   limited:  dF2/dU2_R  U2=  1.0E-28  analytic row   2.901979E-07  differences  -1.499100E+03
+  1.0E-26  0.0005  -2.99317E+06  -1.49910E+03   1.60796E+00
+   limited:  dF2/dU2_R  U2=  1.0E-26  analytic row   2.901979E-05  differences  -1.499100E+03
+  1.0E-24  0.0501  -2.99300E+04  -1.49910E+03   1.60796E+00
+   limited:  dF2/dU2_R  U2=  1.0E-24  analytic row   2.901990E-03  differences  -1.499100E+03
+  1.0E-22  1.0000  -2.96149E+02  -2.96149E+02   1.60796E+00
+  1.0E-20  1.0000   1.72427E+00   1.72427E+00   1.60796E+00
+  1.0E-18  1.0000   1.69449E+00   1.69449E+00   1.60796E+00
+  1.0E-16  1.0000   1.72398E+00   1.72398E+00   1.60796E+00
+  1.0E-14  1.0000   1.72436E+00   1.72436E+00   1.60796E+00
+  1.0E-12  1.0000   1.72436E+00   1.72436E+00   1.60796E+00
+   Roe kept: dF2/dU2_L  U2=  1.0E-12  analytic row   1.665836E+00  differences   1.651148E+00
+  1.0E-10  1.0000   1.72436E+00   1.72436E+00   1.60796E+00
+   Roe kept: dF2/dU2_L  U2=  1.0E-10  analytic row   1.665836E+00  differences   1.665966E+00
+  1.0E-08  1.0000   1.72436E+00   1.72436E+00   1.60796E+00
+   Roe kept: dF2/dU2_L  U2=  1.0E-08  analytic row   1.665841E+00  differences   1.666157E+00
+  1.0E-06  1.0000   1.72436E+00   1.72436E+00   1.60796E+00
+   Roe kept: dF2/dU2_L  U2=  1.0E-06  analytic row   1.666347E+00  differences   1.666666E+00
+  1.0E-04  1.0000   1.72461E+00   1.72461E+00   1.60800E+00
+   Roe kept: dF2/dU2_L  U2=  1.0E-04  analytic row   1.705562E+00  differences   1.705964E+00
+vanishing gas: limited in 4 of 14 levels; Roe kept (U2 >= 1e-12): largest relative mismatch of dF2/dU2_L  8.895E-03; limited: largest |analytic - differences| of dF2/dU2_R  1.499E+03 m/s (d psi/dU is not carried)
+test_gas_flux_limiter: checks 11924  failures 0

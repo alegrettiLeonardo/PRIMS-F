@@ -1,0 +1,72 @@
+== map classification (46 finished)
+M26G_T4C09         NUMERICAL_FAILURE  t_end   134.9 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=3623 LAST_REJECTION_STATUS=3623 TERMINATION_REASON=ASSEMBLY
+M26L_T3C05         NUMERICAL_FAILURE  t_end    34.7 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9214 LAST_REJECTION_STATUS=0 TERMINATION_REASON=PREPARE_DISSIPA
+M26L_T3C06         NUMERICAL_FAILURE  t_end   128.5 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9214 LAST_REJECTION_STATUS=1014 TERMINATION_REASON=PREPARE_DISS
+M26L_T3C08         NUMERICAL_FAILURE  t_end    87.9 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9214 LAST_REJECTION_STATUS=3623 TERMINATION_REASON=PREPARE_DISS
+M26L_T3C11         NUMERICAL_FAILURE  t_end    99.4 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9214 LAST_REJECTION_STATUS=1014 TERMINATION_REASON=PREPARE_DISS
+M26L_T3C12         NUMERICAL_FAILURE  t_end   149.6 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9623 LAST_REJECTION_STATUS=3623 TERMINATION_REASON=PREPARE_DISS
+M26L_T4C01         NUMERICAL_FAILURE  t_end   109.5 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9214 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=PREPARE_DISS
+M26L_T4C05         NUMERICAL_FAILURE  t_end   169.4 T     nan A nan Ls    nan x  0.59 est 0 | STATUS=9623 LAST_REJECTION_STATUS=3623 TERMINATION_REASON=PREPARE_DISS
+M26_T3C01          NUMERICAL_FAILURE  t_end   123.6 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9214 LAST_REJECTION_STATUS=1614 TERMINATION_REASON=PREPARE_DISS
+M26_T3C02          SS1                t_end  1200.0 T   77.80 A 0.206 Ls  28.47 x  2.71 est 10 | blocked every cycle, L_s 28.47 m vs s_t 12.5463 m
+M26_T3C03          NUMERICAL_FAILURE  t_end    83.3 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9624 LAST_REJECTION_STATUS=3623 TERMINATION_REASON=PREPARE_DISS
+M26_T3C04          NUMERICAL_FAILURE  t_end    56.2 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9623 LAST_REJECTION_STATUS=3623 TERMINATION_REASON=PREPARE_DISS
+M26_T3C05          NUMERICAL_FAILURE  t_end    34.0 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=6000 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=NEWTON_GLOBA
+M26_T3C06          NUMERICAL_FAILURE  t_end    79.3 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=6000 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=NEWTON_GLOBA
+M26_T3C07          NUMERICAL_FAILURE  t_end    97.9 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=1614 LAST_REJECTION_STATUS=1614 TERMINATION_REASON=ASSEMBLY
+M26_T3C08          NUMERICAL_FAILURE  t_end    85.0 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=6000 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=NEWTON_GLOBA
+M26_T3C09          NUMERICAL_FAILURE  t_end    77.3 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9214 LAST_REJECTION_STATUS=6100 TERMINATION_REASON=PREPARE_DISS
+M26_T3C10          NUMERICAL_FAILURE  t_end    75.8 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=1621 LAST_REJECTION_STATUS=1621 TERMINATION_REASON=ASSEMBLY
+M26_T3C11          NUMERICAL_FAILURE  t_end    96.6 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=6000 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=NEWTON_GLOBA
+M26_T3C12          NUMERICAL_FAILURE  t_end   140.2 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=6000 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=NEWTON_GLOBA
+M26_T3C13          NUMERICAL_FAILURE  t_end   196.6 T   24.25 A 0.457 Ls   0.00 x  0.63 est 0 | STATUS=9214 LAST_REJECTION_STATUS=3623 TERMINATION_REASON=PREPARE_DISS
+M26_T3C14          STABLE             t_end  1200.0 T     nan A nan Ls    nan x  0.00 est 0 | last-quarter P_b p-p below threshold, not growing, base never blocked
+M26_T3C15          SS2                t_end  1200.0 T   34.39 A 0.529 Ls   6.01 x  2.92 est 24 | blocked every cycle, L_s 6.01 m vs s_t 12.5463 m
+M26_T3C16          STABLE             t_end  1200.0 T     nan A nan Ls    nan x  0.00 est 0 | last-quarter P_b p-p below threshold, not growing, base never blocked
+M26_T3C18          SS2                t_end  1200.0 T   45.47 A 0.460 Ls  11.71 x  4.02 est 18 | blocked every cycle, L_s 11.71 m vs s_t 12.5463 m
+M26_T3C20          STABLE             t_end  1200.0 T   20.95 A 0.001 Ls   0.00 x  0.00 est 0 | last-quarter P_b p-p below threshold, not growing, base never blocked
+M26_T3C21          SS1                t_end  1200.0 T   35.88 A 0.077 Ls  13.76 x  0.62 est 23 | blocked every cycle, L_s 13.76 m vs s_t 12.5463 m
+M26_T4C01          NUMERICAL_FAILURE  t_end   108.2 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=6000 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=NEWTON_GLOBA
+M26_T4C02          NUMERICAL_FAILURE  t_end    94.1 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9623 LAST_REJECTION_STATUS=3623 TERMINATION_REASON=PREPARE_DISS
+M26_T4C03          SS2                t_end  1200.0 T   56.87 A 0.538 Ls   7.19 x  3.83 est 13 | blocked every cycle, L_s 7.19 m vs s_t 12.5463 m
+M26_T4C04          NUMERICAL_FAILURE  t_end    97.2 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=3623 LAST_REJECTION_STATUS=3623 TERMINATION_REASON=ASSEMBLY
+M26_T4C05          NUMERICAL_FAILURE  t_end   162.4 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=6000 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=NEWTON_GLOBA
+M26_T4C06          NUMERICAL_FAILURE  t_end    95.7 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=6000 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=NEWTON_GLOBA
+M26_T4C09          NUMERICAL_FAILURE  t_end   104.5 T     nan A nan Ls    nan x  0.00 est 0 | STATUS=9623 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=PREPARE_DISS
+M26_T4C10          SS1                t_end  1200.0 T   42.75 A 0.086 Ls  12.84 x  0.60 est 19 | blocked every cycle, L_s 12.84 m vs s_t 12.5463 m
+M26_T4C12          SS1                t_end  1830.0 T  158.13 A 0.097 Ls  36.59 x  1.21 est 6 | blocked every cycle, L_s 36.59 m vs s_t 12.5463 m
+M26_T4C13          STABLE             t_end  1200.0 T   20.62 A 0.000 Ls   0.00 x  0.00 est 0 | last-quarter P_b p-p below threshold, not growing, base never blocked
+M26_T4C14          STABLE             t_end  1200.0 T     nan A nan Ls    nan x  0.00 est 0 | last-quarter P_b p-p below threshold, not growing, base never blocked
+M26_T4C15          STABLE             t_end  1200.0 T   23.70 A 0.000 Ls   0.00 x  0.00 est 0 | last-quarter P_b p-p below threshold, not growing, base never blocked
+M26_T4C16          SS2                t_end  1200.0 T   49.18 A 0.603 Ls   3.67 x  3.43 est 17 | blocked every cycle, L_s 3.67 m vs s_t 12.5463 m
+M26_T4C17          NUMERICAL_FAILURE  t_end   179.4 T     nan A nan Ls    nan x  0.16 est 0 | STATUS=6000 LAST_REJECTION_STATUS=6000 TERMINATION_REASON=NEWTON_GLOBA
+M26_T4C18          SS2                t_end  1200.0 T   28.85 A 0.253 Ls   6.24 x  0.77 est 29 | blocked every cycle, L_s 6.24 m vs s_t 12.5463 m
+M26_T4C19          SS2                t_end  1200.0 T   34.75 A 0.179 Ls   9.15 x  0.91 est 24 | blocked every cycle, L_s 9.15 m vs s_t 12.5463 m
+M26_T4C20          STABLE             t_end  1200.0 T   23.65 A 0.000 Ls   0.00 x  0.00 est 0 | last-quarter P_b p-p below threshold, not growing, base never blocked
+M26_T3C19          SS1                t_end  1200.0 T   57.75 A 0.363 Ls  18.17 x  3.98 est 13 | blocked every cycle, L_s 18.17 m vs s_t 12.5463 m
+M26_T4C07          SS1                t_end  1200.0 T   80.22 A 0.470 Ls  13.31 x  4.39 est 9 | blocked every cycle, L_s 13.31 m vs s_t 12.5463 m
+== conv
+G26X_E_N51             COMPLETED  t    650 cyc  8/ 4 est  6 T  78.477±0.008 A 0.2083 Pbmin 2.8493 x 2.721 lost 0.198
+G26_E_N101             COMPLETED  t    650 cyc  7/ 4 est  5 T  78.288±0.039 A 0.2088 Pbmin 2.8507 x 2.782 lost 0.197
+G26_E_N201             COMPLETED  t    650 cyc  7/ 4 est  0 T  78.342±0.228 A 0.2099 Pbmin 2.8509 x 2.824 lost 0.197
+P16N_BEN               COMPLETED  t    400 cyc  5/ 1 est  2 T  75.937±nan A 0.2000 Pbmin 2.8573 x 2.609 lost 0.191
+P16N_BEN_X             COMPLETED  t    800 cyc  4/ 4 est  3 T  75.937±0.000 A 0.2000 Pbmin 2.8573 x 2.608 lost 0.191
+P16N_BHAGWAT           COMPLETED  t    400 cyc  4/ 0 est  1 T     nan±nan A nan Pbmin nan x nan lost nan
+P16N_BHAGWAT_X         COMPLETED  t    800 cyc  4/ 4 est  3 T  80.875±0.000 A 0.2129 Pbmin 2.8445 x 2.776 lost 0.204
+P16N_CHEXAL            NEWTON_GLO t    109 cyc  1/ 0 est  0 T     nan±nan A nan Pbmin nan x nan lost nan
+P3T_E51_dt03           COMPLETED  t    650 cyc  7/ 4 est  5 T  78.437±0.000 A 0.2107 Pbmin 2.8501 x 2.852 lost 0.197
+P3T_E51_dt0625         COMPLETED  t    650 cyc  7/ 4 est  5 T  78.000±0.000 A 0.2088 Pbmin 2.8514 x 2.813 lost 0.196
+P3T_M101_dt03          COMPLETED  t    650 cyc  7/ 4 est  5 T  78.865±0.015 A 0.2129 Pbmin 2.8494 x 2.899 lost 0.198
+P3T_M101_dt125         COMPLETED  t    650 cyc  7/ 4 est  5 T  78.577±0.079 A 0.2120 Pbmin 2.8502 x 2.884 lost 0.197
+P3T_M201_dt03          COMPLETED  t    650 cyc  7/ 4 est  5 T  78.841±0.006 A 0.2128 Pbmin 2.8496 x 2.898 lost 0.198
+P3T_M51_dt015          COMPLETED  t    650 cyc  7/ 4 est  5 T  78.850±0.009 A 0.2126 Pbmin 2.8489 x 2.892 lost 0.198
+P3T_M51_dt03           COMPLETED  t    650 cyc  7/ 4 est  5 T  78.844±0.000 A 0.2125 Pbmin 2.8489 x 2.891 lost 0.198
+P3T_M51_dt0625         COMPLETED  t    650 cyc  7/ 4 est  5 T  78.750±0.000 A 0.2122 Pbmin 2.8492 x 2.885 lost 0.198
+P3T_M51_dt125          COMPLETED  t    650 cyc  7/ 4 est  5 T  78.498±0.022 A 0.2114 Pbmin 2.8500 x 2.869 lost 0.197
+P3T_R101_dt125         COMPLETED  t    650 cyc  7/ 4 est  5 T  78.061±0.112 A 0.2081 Pbmin 2.8514 x 2.788 lost 0.196
+P3T_E51_dt015          COMPLETED  t    650 cyc  7/ 4 est  5 T  78.642±0.003 A 0.2116 Pbmin 2.8495 x 2.872 lost 0.198
+G26_E_N51              COMPLETED  t    650 cyc  8/ 4 est  6 T  78.467±0.037 A 0.2083 Pbmin 2.8494 x 2.725 lost 0.198
+== linmap 113 points
+L101_G_jg2.0_jl0.7 2.013 20.0 2.0 0.7 ss=ok == /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/linmap/L101_G_jg2.0_jl0.7.lin.bin: cells=202 st
+L101_T4C15 2.72 16.3 0.23 0.81 ss=ok == /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/linmap/L101_T4C15.lin.bin: cells=202 steadiness max|L|
+LINMAP N101 DONE 2026-11-28T13:32:27-03:00

@@ -1,0 +1,12 @@
+# R20_SS1_BASELINE: R18/R19 option set plus the three round-20 corrections qualified in round 20
+# (outlet trace of the riser head, dissolution of a head without liquid ahead, fixed-point head reference).
+junction_front='SUBCELL'
+front_momentum_jump='RANKINE_HUGONIOT'
+gas_flux_positivity='LIMITED'
+newton_gas_update='EXPONENTIAL'
+boundary_jacobian_u2='FORWARD'
+junction_seal_ijac_u2='PRESSURE'
+riser_front='HEAD'
+riser_head_outlet='TRACE'
+riser_head_dissolve='NO_LIQUID'
+riser_head_start='FIXED_POINT'

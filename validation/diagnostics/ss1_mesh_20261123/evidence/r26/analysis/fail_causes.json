@@ -1,0 +1,677 @@
+{
+ "M26G_T4C09": {
+  "termination": "ASSEMBLY",
+  "status": "3623",
+  "last_rejection": "3623",
+  "t_end": 134.91632972364872,
+  "last_proposal": {
+   "t": 134.9128284109844,
+   "status": "3623",
+   "index": "53",
+   "stage": "FACE"
+  },
+  "snapshot": {
+   "t_snapshot": 134.91632972364872,
+   "riser_cells": 51,
+   "n_Fr_band": 0,
+   "Fr_max": 0.06525556565119968,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.8191303073592221,
+   "alpha_last_pipe": 0.6370320360849523,
+   "alpha_first_riser": 4.8020549251266326e-05,
+   "alpha_riser_max": 0.6919502995842376,
+   "j_min_riser": -0.0013804400512611448,
+   "n_countercurrent_liquid": 46
+  }
+ },
+ "M26L_T3C05": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9214",
+  "last_rejection": "0",
+  "t_end": 34.701236863347354,
+  "last_proposal": {
+   "t": 3.4512368633474626,
+   "status": "0",
+   "index": "0",
+   "stage": "NONE"
+  },
+  "snapshot": {
+   "t_snapshot": 34.701236863347354,
+   "riser_cells": 51,
+   "n_Fr_band": 4,
+   "Fr_max": 3.9443606298156095,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7989213183165936,
+   "alpha_last_pipe": 0.866481233345596,
+   "alpha_first_riser": 0.7584186568890928,
+   "alpha_riser_max": 0.7584186568890928,
+   "j_min_riser": 2.0794504469782087,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26L_T3C06": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9214",
+  "last_rejection": "1014",
+  "t_end": 128.53673686335026,
+  "last_proposal": {
+   "t": 128.43773686335027,
+   "status": "1014",
+   "index": "64",
+   "stage": "CELL"
+  },
+  "snapshot": {
+   "t_snapshot": 128.53673686335026,
+   "riser_cells": 51,
+   "n_Fr_band": 18,
+   "Fr_max": 4.072624321061201,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.8656520477457763,
+   "alpha_last_pipe": 0.717497131762839,
+   "alpha_first_riser": 0.7256221875322998,
+   "alpha_riser_max": 0.7265560400626869,
+   "j_min_riser": 2.447273993540197,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26L_T3C08": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9214",
+  "last_rejection": "3623",
+  "t_end": 87.9154100633488,
+  "last_proposal": {
+   "t": 87.72791006334879,
+   "status": "0",
+   "index": "0",
+   "stage": "NONE"
+  },
+  "snapshot": {
+   "t_snapshot": 87.9154100633488,
+   "riser_cells": 51,
+   "n_Fr_band": 16,
+   "Fr_max": 4.109251203047348,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.9185315707790955,
+   "alpha_last_pipe": 0.8146805398170895,
+   "alpha_first_riser": 0.7700248487529097,
+   "alpha_riser_max": 0.7700248487529097,
+   "j_min_riser": 2.4657867667521645,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26L_T3C11": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9214",
+  "last_rejection": "1014",
+  "t_end": 99.41694006334347,
+  "last_proposal": {
+   "t": 99.34566006334346,
+   "status": "1014",
+   "index": "64",
+   "stage": "CELL"
+  },
+  "snapshot": {
+   "t_snapshot": 99.41694006334347,
+   "riser_cells": 51,
+   "n_Fr_band": 13,
+   "Fr_max": 4.199194091939171,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.8697430054187016,
+   "alpha_last_pipe": 0.7241158029146524,
+   "alpha_first_riser": 0.7252401850520237,
+   "alpha_riser_max": 0.7280903438887504,
+   "j_min_riser": 2.412689427997254,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26L_T3C12": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9623",
+  "last_rejection": "3623",
+  "t_end": 149.56133378350856,
+  "last_proposal": {
+   "t": 149.37383378350853,
+   "status": "0",
+   "index": "0",
+   "stage": "NONE"
+  },
+  "snapshot": {
+   "t_snapshot": 149.56133378350856,
+   "riser_cells": 51,
+   "n_Fr_band": 0,
+   "Fr_max": 0.062345379794758474,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.8426616400758029,
+   "alpha_last_pipe": 0.00624104797057305,
+   "alpha_first_riser": 8.317155456901262e-06,
+   "alpha_riser_max": 0.7085297798488767,
+   "j_min_riser": -0.024030755356136774,
+   "n_countercurrent_liquid": 45
+  }
+ },
+ "M26L_T4C01": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9214",
+  "last_rejection": "6000",
+  "t_end": 109.53673686334945,
+  "last_proposal": {
+   "t": 108.9314868633495,
+   "status": "1014",
+   "index": "72",
+   "stage": "CELL"
+  },
+  "snapshot": {
+   "t_snapshot": 109.53673686334945,
+   "riser_cells": 102,
+   "n_Fr_band": 16,
+   "Fr_max": 4.125431725599977,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.8564785726277906,
+   "alpha_last_pipe": 0.8143007044840274,
+   "alpha_first_riser": 0.756514751967198,
+   "alpha_riser_max": 0.756514751967198,
+   "j_min_riser": 2.3522459263751756,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26L_T4C05": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9623",
+  "last_rejection": "3623",
+  "t_end": 169.43069963150143,
+  "last_proposal": {
+   "t": 169.36819963150143,
+   "status": "3623",
+   "index": "53",
+   "stage": "FACE"
+  },
+  "snapshot": {
+   "t_snapshot": 169.43069963150143,
+   "riser_cells": 51,
+   "n_Fr_band": 0,
+   "Fr_max": 0.04315509174311179,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.8726372658543883,
+   "alpha_last_pipe": 0.5815168077705368,
+   "alpha_first_riser": 0.00012089038138230546,
+   "alpha_riser_max": 0.7363585683099547,
+   "j_min_riser": -0.028569048587761325,
+   "n_countercurrent_liquid": 49
+  }
+ },
+ "M26_T3C01": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9214",
+  "last_rejection": "1614",
+  "t_end": 123.55498686334226,
+  "last_proposal": {
+   "t": 123.48623686334227,
+   "status": "1614",
+   "index": "94",
+   "stage": "CELL"
+  },
+  "snapshot": {
+   "t_snapshot": 123.55498686334226,
+   "riser_cells": 51,
+   "n_Fr_band": 2,
+   "Fr_max": 3.556383010819091,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7092829414271903,
+   "alpha_last_pipe": 0.7096611758268184,
+   "alpha_first_riser": 0.6738605565839265,
+   "alpha_riser_max": 0.6738605565839265,
+   "j_min_riser": 2.067206657808349,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T3C03": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9624",
+  "last_rejection": "3623",
+  "t_end": 83.34248686334719,
+  "last_proposal": {
+   "t": 83.29748686334719,
+   "status": "3623",
+   "index": "53",
+   "stage": "FACE"
+  },
+  "snapshot": {
+   "t_snapshot": 83.34248686334719,
+   "riser_cells": 51,
+   "n_Fr_band": 0,
+   "Fr_max": 0.04653339576938251,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.6755572125609165,
+   "alpha_last_pipe": 0.0,
+   "alpha_first_riser": 1.8748616676748026e-07,
+   "alpha_riser_max": 0.5675475751715962,
+   "j_min_riser": -0.033407523624501334,
+   "n_countercurrent_liquid": 51
+  }
+ },
+ "M26_T3C04": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9623",
+  "last_rejection": "3623",
+  "t_end": 56.23248686334728,
+  "last_proposal": {
+   "t": 56.20123686334728,
+   "status": "3623",
+   "index": "53",
+   "stage": "FACE"
+  },
+  "snapshot": {
+   "t_snapshot": 56.23248686334728,
+   "riser_cells": 51,
+   "n_Fr_band": 0,
+   "Fr_max": 0.06562129764399512,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7969856893974574,
+   "alpha_last_pipe": 0.35587643086197895,
+   "alpha_first_riser": 4.488379423750527e-05,
+   "alpha_riser_max": 0.671523388436371,
+   "j_min_riser": -0.030144269199257334,
+   "n_countercurrent_liquid": 50
+  }
+ },
+ "M26_T3C05": {
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "status": "6000",
+  "last_rejection": "6000",
+  "t_end": 33.99860215167235,
+  "last_proposal": {
+   "t": 33.99860215167235,
+   "status": "3004",
+   "index": "104",
+   "stage": "BOUNDARY"
+  },
+  "snapshot": {
+   "t_snapshot": 33.99860215167235,
+   "riser_cells": 51,
+   "n_Fr_band": 1,
+   "Fr_max": 3.4999128630076575,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.778276304236508,
+   "alpha_last_pipe": 0.8664347159085907,
+   "alpha_first_riser": 0.7388743598747026,
+   "alpha_riser_max": 0.7388743598747026,
+   "j_min_riser": 1.8641431839440454,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T3C06": {
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "status": "6000",
+  "last_rejection": "6000",
+  "t_end": 79.30659053066543,
+  "last_proposal": {
+   "t": 79.30659053066543,
+   "status": "3004",
+   "index": "104",
+   "stage": "BOUNDARY"
+  },
+  "snapshot": {
+   "t_snapshot": 79.30659053066543,
+   "riser_cells": 51,
+   "n_Fr_band": 1,
+   "Fr_max": 3.499923252131615,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7051367443428193,
+   "alpha_last_pipe": 0.7166617910885968,
+   "alpha_first_riser": 0.669712475240826,
+   "alpha_riser_max": 0.669712475240826,
+   "j_min_riser": 1.9477962389671872,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T3C07": {
+  "termination": "ASSEMBLY",
+  "status": "1614",
+  "last_rejection": "1614",
+  "t_end": 97.92152753086116,
+  "last_proposal": {
+   "t": 97.92152582226741,
+   "status": "1621",
+   "index": "97",
+   "stage": "CELL"
+  },
+  "snapshot": {
+   "t_snapshot": 97.92152753086116,
+   "riser_cells": 51,
+   "n_Fr_band": 8,
+   "Fr_max": 3.502872722143586,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7515904577133434,
+   "alpha_last_pipe": 0.7981293382123403,
+   "alpha_first_riser": 0.7139972886127035,
+   "alpha_riser_max": 0.7139972886127035,
+   "j_min_riser": 1.9964772601851108,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T3C08": {
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "status": "6000",
+  "last_rejection": "6000",
+  "t_end": 84.96096659496182,
+  "last_proposal": {
+   "t": 84.96096659496182,
+   "status": "3004",
+   "index": "104",
+   "stage": "BOUNDARY"
+  },
+  "snapshot": {
+   "t_snapshot": 84.96096659496182,
+   "riser_cells": 51,
+   "n_Fr_band": 1,
+   "Fr_max": 3.4999555165804037,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7588393447753863,
+   "alpha_last_pipe": 0.8141162487675424,
+   "alpha_first_riser": 0.7208130496490556,
+   "alpha_riser_max": 0.7208130496490556,
+   "j_min_riser": 1.963654468883889,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T3C09": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9214",
+  "last_rejection": "6100",
+  "t_end": 77.28716006334771,
+  "last_proposal": {
+   "t": 77.09966006334773,
+   "status": "0",
+   "index": "0",
+   "stage": "NONE"
+  },
+  "snapshot": {
+   "t_snapshot": 77.28716006334771,
+   "riser_cells": 51,
+   "n_Fr_band": 5,
+   "Fr_max": 3.5057774832240702,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7841075554668347,
+   "alpha_last_pipe": 0.8663913314648086,
+   "alpha_first_riser": 0.7448735795243226,
+   "alpha_riser_max": 0.7448735795243226,
+   "j_min_riser": 1.983573155864641,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T3C10": {
+  "termination": "ASSEMBLY",
+  "status": "1621",
+  "last_rejection": "1621",
+  "t_end": 75.81951917120915,
+  "last_proposal": {
+   "t": 75.81951867682437,
+   "status": "1621",
+   "index": "101",
+   "stage": "CELL"
+  },
+  "snapshot": {
+   "t_snapshot": 75.81951917120915,
+   "riser_cells": 51,
+   "n_Fr_band": 5,
+   "Fr_max": 3.5027280250299646,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7792618665102784,
+   "alpha_last_pipe": 0.857190191630348,
+   "alpha_first_riser": 0.7402477340623113,
+   "alpha_riser_max": 0.7402477340623113,
+   "j_min_riser": 1.977269323746938,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T3C11": {
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "status": "6000",
+  "last_rejection": "6000",
+  "t_end": 96.62242112943352,
+  "last_proposal": {
+   "t": 96.62242112943352,
+   "status": "3004",
+   "index": "104",
+   "stage": "BOUNDARY"
+  },
+  "snapshot": {
+   "t_snapshot": 96.62242112943352,
+   "riser_cells": 51,
+   "n_Fr_band": 1,
+   "Fr_max": 3.4999517298801552,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7000546787642642,
+   "alpha_last_pipe": 0.7233502351076401,
+   "alpha_first_riser": 0.6650223158486225,
+   "alpha_riser_max": 0.6650223158486225,
+   "j_min_riser": 1.9269697309215794,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T3C12": {
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "status": "6000",
+  "last_rejection": "6000",
+  "t_end": 140.1721486422579,
+  "last_proposal": {
+   "t": 140.1721486422579,
+   "status": "3004",
+   "index": "104",
+   "stage": "BOUNDARY"
+  },
+  "snapshot": {
+   "t_snapshot": 140.1721486422579,
+   "riser_cells": 51,
+   "n_Fr_band": 1,
+   "Fr_max": 3.4999450662842513,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7088336988872201,
+   "alpha_last_pipe": 0.7233884426871757,
+   "alpha_first_riser": 0.6732907590522041,
+   "alpha_riser_max": 0.6732907590522041,
+   "j_min_riser": 1.9576599176048235,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T3C13": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9214",
+  "last_rejection": "3623",
+  "t_end": 196.57623686335702,
+  "last_proposal": {
+   "t": 196.32623686335702,
+   "status": "0",
+   "index": "0",
+   "stage": "NONE"
+  },
+  "snapshot": {
+   "t_snapshot": 196.57623686335702,
+   "riser_cells": 51,
+   "n_Fr_band": 5,
+   "Fr_max": 3.5303674703715497,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.5996458698436852,
+   "alpha_last_pipe": 0.5503572356568526,
+   "alpha_first_riser": 0.5697035032268818,
+   "alpha_riser_max": 0.5697035032268818,
+   "j_min_riser": 2.0174559968144736,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T4C01": {
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "status": "6000",
+  "last_rejection": "6000",
+  "t_end": 108.20206238742664,
+  "last_proposal": {
+   "t": 108.20206238742664,
+   "status": "3004",
+   "index": "104",
+   "stage": "BOUNDARY"
+  },
+  "snapshot": {
+   "t_snapshot": 108.20206238742664,
+   "riser_cells": 51,
+   "n_Fr_band": 1,
+   "Fr_max": 3.4999451055761672,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7645994880589443,
+   "alpha_last_pipe": 0.8140775465424797,
+   "alpha_first_riser": 0.7268056948162752,
+   "alpha_riser_max": 0.7268056948162752,
+   "j_min_riser": 2.0328591572880006,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T4C02": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9623",
+  "last_rejection": "3623",
+  "t_end": 94.05823686334531,
+  "last_proposal": {
+   "t": 94.00423686334531,
+   "status": "0",
+   "index": "0",
+   "stage": "NONE"
+  },
+  "snapshot": {
+   "t_snapshot": 94.05823686334531,
+   "riser_cells": 51,
+   "n_Fr_band": 0,
+   "Fr_max": 0.05713897446613701,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.8087498358865839,
+   "alpha_last_pipe": 0.24646786810091595,
+   "alpha_first_riser": 1.229786511246942e-06,
+   "alpha_riser_max": 0.6816981138089875,
+   "j_min_riser": -0.04102154179371598,
+   "n_countercurrent_liquid": 51
+  }
+ },
+ "M26_T4C04": {
+  "termination": "ASSEMBLY",
+  "status": "3623",
+  "last_rejection": "3623",
+  "t_end": 97.15030779888797,
+  "last_proposal": {
+   "t": 97.09030779888798,
+   "status": "3623",
+   "index": "53",
+   "stage": "FACE"
+  },
+  "snapshot": {
+   "t_snapshot": 97.15030779888797,
+   "riser_cells": 51,
+   "n_Fr_band": 0,
+   "Fr_max": 0.050937000733846736,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7478216905541465,
+   "alpha_last_pipe": 0.531401746897464,
+   "alpha_first_riser": 1.8426452154881613e-05,
+   "alpha_riser_max": 0.6308204961580135,
+   "j_min_riser": -0.025072059606161462,
+   "n_countercurrent_liquid": 47
+  }
+ },
+ "M26_T4C05": {
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "status": "6000",
+  "last_rejection": "6000",
+  "t_end": 162.3768634340893,
+  "last_proposal": {
+   "t": 162.3768634340893,
+   "status": "3004",
+   "index": "104",
+   "stage": "BOUNDARY"
+  },
+  "snapshot": {
+   "t_snapshot": 162.3768634340893,
+   "riser_cells": 51,
+   "n_Fr_band": 1,
+   "Fr_max": 3.4999203545311715,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7746013743234461,
+   "alpha_last_pipe": 0.830838615547775,
+   "alpha_first_riser": 0.736178460213374,
+   "alpha_riser_max": 0.736178460213374,
+   "j_min_riser": 1.991385165366991,
+   "n_countercurrent_liquid": 0
+  }
+ },
+ "M26_T4C06": {
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "status": "6000",
+  "last_rejection": "6000",
+  "t_end": 95.726286605333,
+  "last_proposal": {
+   "t": 95.726286605333,
+   "status": "3132",
+   "index": "104",
+   "stage": "BOUNDARY"
+  },
+  "snapshot": {
+   "t_snapshot": 95.726286605333,
+   "riser_cells": 51,
+   "n_Fr_band": 0,
+   "Fr_max": 0.4473412381169786,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.8106475544036035,
+   "alpha_last_pipe": 0.7478847304294877,
+   "alpha_first_riser": 0.15599826600766295,
+   "alpha_riser_max": 0.6875261546968113,
+   "j_min_riser": -0.3211577993291366,
+   "n_countercurrent_liquid": 51
+  }
+ },
+ "M26_T4C09": {
+  "termination": "PREPARE_DISSIPATION",
+  "status": "9623",
+  "last_rejection": "6000",
+  "t_end": 104.47667447665665,
+  "last_proposal": {
+   "t": 104.41417447665665,
+   "status": "0",
+   "index": "0",
+   "stage": "NONE"
+  },
+  "snapshot": {
+   "t_snapshot": 104.47667447665665,
+   "riser_cells": 51,
+   "n_Fr_band": 0,
+   "Fr_max": 0.07115201180055934,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7706887601454011,
+   "alpha_last_pipe": 0.4432966079432733,
+   "alpha_first_riser": 0.01956827534212563,
+   "alpha_riser_max": 0.6539064043526186,
+   "j_min_riser": -0.01825021774033686,
+   "n_countercurrent_liquid": 51
+  }
+ },
+ "M26_T4C17": {
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "status": "6000",
+  "last_rejection": "6000",
+  "t_end": 179.41062438188828,
+  "last_proposal": {
+   "t": 179.41062438188828,
+   "status": "3004",
+   "index": "104",
+   "stage": "BOUNDARY"
+  },
+  "snapshot": {
+   "t_snapshot": 179.41062438188828,
+   "riser_cells": 51,
+   "n_Fr_band": 1,
+   "Fr_max": 3.499955274425856,
+   "n_alpha_near_crit": 0,
+   "alpha_over_ac_max": 0.7032821512958344,
+   "alpha_last_pipe": 0.6984633027457768,
+   "alpha_first_riser": 0.6685977117127815,
+   "alpha_riser_max": 0.6685977117127815,
+   "j_min_riser": 2.0590818057967737,
+   "n_countercurrent_liquid": 0
+  }
+ }
+}

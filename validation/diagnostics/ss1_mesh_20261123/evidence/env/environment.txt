@@ -1,0 +1,10 @@
+host=BRJGSD461043 date=2026-11-23T06:44:35-03:00
+Linux BRJGSD461043 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux
+CPU(s):                               4
+Model name:                           Intel(R) Core(TM) Ultra 7 265
+GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python 3.12.3
+numpy 1.26.4 scipy 1.11.4
+/usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so.3
+/usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3
+HEAD cf746ef67fe39acfbcc3e76d9b1aaed99a346265

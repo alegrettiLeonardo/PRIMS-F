@@ -1,0 +1,34 @@
+{
+ "BENDIKSEN": {
+  "states": 24,
+  "max_abs_lambda2_minus_ug_m_s": 3.96541e-07,
+  "max_abs_N2": 6.00971e-07,
+  "min_abs_N1": 0.814681,
+  "min_abs_N3": 0.781631,
+  "max_rel_dlambda2_along_curve": 2.25295e-07,
+  "max_rel_dp_along_curve": 0.00172562,
+  "max_abs_curve_end_minus_rh_ul_m_s": 3.60377e-07,
+  "max_abs_curve_end_minus_rh_p_Pa": 0.000224132,
+  "max_abs_jump_speed_minus_lambda2_m_s": 3.96541e-07,
+  "N2_range": [
+   -6.00971e-07,
+   -1.29279e-09
+  ]
+ },
+ "BHAGWAT": {
+  "states": 24,
+  "max_abs_lambda2_minus_ug_m_s": 0.114418,
+  "max_abs_N2": 0.305616,
+  "min_abs_N1": 0.831309,
+  "min_abs_N3": 0.789066,
+  "max_rel_dlambda2_along_curve": 0.198862,
+  "max_rel_dp_along_curve": 0.000929334,
+  "max_abs_curve_end_minus_rh_ul_m_s": 1.70705e-05,
+  "max_abs_curve_end_minus_rh_p_Pa": 1.60071,
+  "max_abs_jump_speed_minus_lambda2_m_s": 0.114418,
+  "N2_range": [
+   -0.305616,
+   -0.00109727
+  ]
+ }
+}

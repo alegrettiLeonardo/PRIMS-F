@@ -1,0 +1,264 @@
+{
+ "SS1 N51": {
+  "steps_with_front": 88,
+  "events": [
+   {
+    "event": "formation",
+    "time_s": 51.55685275983764,
+    "cell_from_junction": 1,
+    "phi_after": 0.0,
+    "position_m": 0.0,
+    "remap_nondim": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   {
+    "event": "crossing_upstream",
+    "time_s": 57.43185275983773,
+    "cell_from_junction": 2,
+    "phi_after": 0.0058360484814620195,
+    "position_m": 1.132058611428152,
+    "remap_nondim": [
+     0.0032673450270295223,
+     -8.139545408739318e-06,
+     -0.0014847396909202226
+    ]
+   }
+  ],
+  "front": {
+   "t_first_s": 51.55685275983764,
+   "t_last_s": 61.29275460773815,
+   "x_max_m": 2.0569646422236105,
+   "x_last_m": 2.0569646422236105,
+   "x_rh_last_m": 2.055594631152276,
+   "x_balance_last_m": 2.0776443623494436,
+   "max_abs_x_minus_x_rh_m": 0.006633434961049511,
+   "max_abs_x_minus_x_balance_m": 0.02067972012583308,
+   "speed_min_m_s": -0.24481509207921892,
+   "speed_max_m_s": 0.0406001301264346,
+   "alpha_S_min": 0.559140999487347,
+   "alpha_S_max": 0.5598079695993966,
+   "lax_margin_min_m_s": 1.5732687618937748,
+   "lax_violations": 0,
+   "rh_liquid_max_abs_kg_m2_s": 1.320035331042746e-13,
+   "rh_gas_max_abs_kg_m2_s": 0.0,
+   "rh_momentum_max_abs_Pa": 513.6081291329723
+  },
+  "junction_gas_flux_max_abs_kg_s_with_front": 0.0,
+  "junction_gas_flux_samples": 77,
+  "mass_balance_max_abs_kg": {
+   "liquid": 6.394884621840902e-13,
+   "gas": 1.734723475976807e-16
+  },
+  "time_end_s": 61.29275460773815,
+  "alpha_riser_base_end": 8.256491189357757e-24,
+  "configuration_end": 7.0,
+  "status": {
+   "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+   "reached_time_s": "6.1292754607738154E+01",
+   "accepted_steps": "521",
+   "rejected_steps": "27",
+   "front_formed": null,
+   "front_crossings_upstream": null,
+   "front_crossings_downstream": null,
+   "front_vanished": null,
+   "front_lax_violations": null,
+   "front_max_position_m": null
+  },
+  "run": "S17H_BEN_SUB_N51",
+  "reference_at_face": {
+   "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r13/runs/BEN_N51_dt0.125",
+   "reference_end_s": 56.82495304714729,
+   "max_abs_base_pressure_difference_Pa": 1585.9790940581006,
+   "samples": 44
+  }
+ },
+ "fixture: cruzamento": {
+  "steps_with_front": 71,
+  "events": [
+   {
+    "event": "crossing_upstream",
+    "time_s": 0.9318527598372963,
+    "cell_from_junction": 2,
+    "phi_after": 0.008786453529663785,
+    "position_m": 1.1353792633843633,
+    "remap_nondim": [
+     0.004916327895316375,
+     -1.2253883060916272e-05,
+     -0.0019221850316503142
+    ]
+   }
+  ],
+  "front": {
+   "t_first_s": 0.001,
+   "t_last_s": 4.57789289866964,
+   "x_max_m": 2.1156384553861765,
+   "x_last_m": 2.1156384553861765,
+   "x_rh_last_m": 2.1105948351343122,
+   "x_balance_last_m": 2.128379802537881,
+   "max_abs_x_minus_x_rh_m": 0.005188139394622038,
+   "max_abs_x_minus_x_balance_m": 0.012741347151704385,
+   "speed_min_m_s": -0.2980097684965567,
+   "speed_max_m_s": 0.17488491185233934,
+   "alpha_S_min": 0.5586975690511348,
+   "alpha_S_max": 0.5594872116409476,
+   "lax_margin_min_m_s": 1.4423114220453033,
+   "lax_violations": 0,
+   "rh_liquid_max_abs_kg_m2_s": 1.320035331042746e-13,
+   "rh_gas_max_abs_kg_m2_s": 0.0,
+   "rh_momentum_max_abs_Pa": 551.9959638737473
+  },
+  "junction_gas_flux_max_abs_kg_s_with_front": 0.0,
+  "junction_gas_flux_samples": 36,
+  "mass_balance_max_abs_kg": {
+   "liquid": 3.858025010572419e-14,
+   "gas": 6.938893903907228e-17
+  },
+  "time_end_s": 4.57789289866964,
+  "alpha_riser_base_end": 4.256281312038259e-24,
+  "configuration_end": 7.0,
+  "status": {
+   "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+   "reached_time_s": "4.5778928986696403E+00",
+   "accepted_steps": "71",
+   "rejected_steps": "27",
+   "front_formed": null,
+   "front_crossings_upstream": null,
+   "front_crossings_downstream": null,
+   "front_vanished": null,
+   "front_lax_violations": null,
+   "front_max_position_m": null
+  },
+  "run": "FX17H_CROSS"
+ },
+ "fixture: g\u00e1s \u00d75": {
+  "steps_with_front": 61,
+  "events": [
+   {
+    "event": "crossing_upstream",
+    "time_s": 1.9838282198101793,
+    "cell_from_junction": 2,
+    "phi_after": 0.0005483793964147221,
+    "position_m": 1.1261073917128244,
+    "remap_nondim": [
+     0.00030694883206083823,
+     -7.754413217298813e-07,
+     -1.7116739133404835e-05
+    ]
+   },
+   {
+    "event": "crossing_downstream",
+    "time_s": 2.694328219810179,
+    "cell_from_junction": 1,
+    "phi_after": 0.9971963266414073,
+    "position_m": 1.1223346892003034,
+    "remap_nondim": [
+     -0.00156953511652691,
+     3.9854785854063005e-06,
+     -9.162916146432387e-05
+    ]
+   }
+  ],
+  "front": {
+   "t_first_s": 0.001,
+   "t_last_s": 3.232171060363617,
+   "x_max_m": 1.130216657794078,
+   "x_last_m": 1.0916780047862171,
+   "x_rh_last_m": 1.0859803898971976,
+   "x_balance_last_m": 1.0967912548513434,
+   "max_abs_x_minus_x_rh_m": 0.005697614889019542,
+   "max_abs_x_minus_x_balance_m": 0.005146029133108465,
+   "speed_min_m_s": -0.09560150263074439,
+   "speed_max_m_s": 0.22257706931741522,
+   "alpha_S_min": 0.5586814834235854,
+   "alpha_S_max": 0.5597063959822781,
+   "lax_margin_min_m_s": 1.395695190093449,
+   "lax_violations": 0,
+   "rh_liquid_max_abs_kg_m2_s": 1.369847985044359e-13,
+   "rh_gas_max_abs_kg_m2_s": 0.0,
+   "rh_momentum_max_abs_Pa": 414.24062086357947
+  },
+  "junction_gas_flux_max_abs_kg_s_with_front": 0.0,
+  "junction_gas_flux_samples": 26,
+  "mass_balance_max_abs_kg": {
+   "liquid": 3.2862601528904634e-14,
+   "gas": 5.681219383824043e-17
+  },
+  "time_end_s": 3.232171060363617,
+  "alpha_riser_base_end": 1.9281609890644674e-22,
+  "configuration_end": 7.0,
+  "status": {
+   "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+   "reached_time_s": "3.2321710603636169E+00",
+   "accepted_steps": "61",
+   "rejected_steps": "27",
+   "front_formed": null,
+   "front_crossings_upstream": null,
+   "front_crossings_downstream": null,
+   "front_vanished": null,
+   "front_lax_violations": null,
+   "front_max_position_m": null
+  },
+  "run": "FX17H_UPDOWN"
+ },
+ "fixture: Ps 1,90 bar": {
+  "steps_with_front": 64,
+  "events": [
+   {
+    "event": "disappearance",
+    "time_s": 1.0659305553370204,
+    "cell_from_junction": 0,
+    "phi_after": 0.0,
+    "position_m": 0.0,
+    "remap_nondim": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "front": {
+   "t_first_s": 0.001,
+   "t_last_s": 1.0459305553370206,
+   "x_max_m": 0.9921291927980308,
+   "x_last_m": 0.026584553992070284,
+   "x_rh_last_m": 0.026526951013531145,
+   "x_balance_last_m": 0.04214633374286467,
+   "max_abs_x_minus_x_rh_m": 0.00032944561233083647,
+   "max_abs_x_minus_x_balance_m": 0.015561779750794383,
+   "speed_min_m_s": -0.13091864672076442,
+   "speed_max_m_s": 1.5314977059295265,
+   "alpha_S_min": 0.5586975690511348,
+   "alpha_S_max": 0.5596243919440161,
+   "lax_margin_min_m_s": 0.10548830671554073,
+   "lax_violations": 0,
+   "rh_liquid_max_abs_kg_m2_s": 3.520094216113989e-13,
+   "rh_gas_max_abs_kg_m2_s": 0.0,
+   "rh_momentum_max_abs_Pa": 437.44068377373713
+  },
+  "junction_gas_flux_max_abs_kg_s_with_front": 0.0,
+  "junction_gas_flux_samples": 9,
+  "mass_balance_max_abs_kg": {
+   "liquid": 9.414691248821327e-14,
+   "gas": 1.3461454173580023e-15
+  },
+  "time_end_s": 8.0,
+  "alpha_riser_base_end": 0.27611545914029617,
+  "configuration_end": 4.0,
+  "status": {
+   "termination_reason": "COMPLETED",
+   "reached_time_s": "8.0000000000000000E+00",
+   "accepted_steps": "414",
+   "rejected_steps": "1",
+   "front_formed": null,
+   "front_crossings_upstream": null,
+   "front_crossings_downstream": null,
+   "front_vanished": null,
+   "front_lax_violations": null,
+   "front_max_position_m": null
+  },
+  "run": "FX17H_RECEDE"
+ }
+}

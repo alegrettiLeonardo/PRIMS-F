@@ -1,0 +1,20 @@
+t(s)=    684.0137 step=10962 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    688.8262 step=11039 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    690.8262 step=11071 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    692.2012 step=11093 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=    694.6387 step=11132 dt(s)=  6.250E-02 Newton=6 rejects=0
+t(s)=    705.6387 step=11308 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    717.9512 step=11505 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    736.0137 step=11794 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=    750.5762 step=12027 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    754.7637 step=12094 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    757.5137 step=12138 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    759.5762 step=12171 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    763.7012 step=12237 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    767.2637 step=12294 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    768.8887 step=12320 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    769.9512 step=12337 dt(s)=  6.250E-02 Newton=8 rejects=0
+t(s)=    778.1387 step=12468 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    789.8887 step=12656 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=    800.0000 step=12818 dt(s)=  4.876E-02 Newton=2 rejects=0
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r21/runs/EOS_ISO_N51/results_EOS_ISO_N51.dat

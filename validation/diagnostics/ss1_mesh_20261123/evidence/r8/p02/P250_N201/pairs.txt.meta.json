@@ -1,0 +1,38 @@
+[
+ {
+  "why": "iterate",
+  "kind": "ITER",
+  "iteration": "0",
+  "lam": " 0.000E+00",
+  "status": "0",
+  "config": "7.0000000000000000E+00",
+  "F3": "1.0718455459928589E+03"
+ },
+ {
+  "why": "iterate",
+  "kind": "ITER",
+  "iteration": "1",
+  "lam": " 0.000E+00",
+  "status": "3625",
+  "config": "NaN",
+  "F3": "1.0718455460250452E+03"
+ },
+ {
+  "why": "line_before_jump_it0",
+  "kind": "LINE",
+  "iteration": "0",
+  "lam": " 1.863E-09",
+  "status": "0",
+  "config": "7.0000000000000000E+00",
+  "F3": "1.0718455459928580E+03"
+ },
+ {
+  "why": "line_after_jump_it0",
+  "kind": "LINE",
+  "iteration": "0",
+  "lam": " 2.634E-09",
+  "status": "1625",
+  "config": "4.0000000000000000E+00",
+  "F3": "1.0718455459928580E+03"
+ }
+]

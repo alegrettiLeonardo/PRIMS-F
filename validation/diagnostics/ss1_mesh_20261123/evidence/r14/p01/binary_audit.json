@@ -1,0 +1,43 @@
+{
+ "by_binary": {
+  "e81e9404 r13g": {
+   "REPRODUCED": 3,
+   "EQUIVALENT": 10,
+   "INVALID": 6
+  },
+  "00a1045f r12 final": {
+   "VALID": 1
+  },
+  "782b4cf2 r13f": {
+   "REPRODUCED": 7,
+   "EQUIVALENT": 23
+  },
+  "545a4e73 r13h = final": {
+   "VALID": 23
+  },
+  "d51afb07 r13a": {
+   "REPRODUCED": 1,
+   "EQUIVALENT": 2
+  },
+  "e9152214 r13e": {
+   "REPRODUCED": 2,
+   "EQUIVALENT": 4
+  },
+  "9456fcfc r13c": {
+   "EQUIVALENT": 2
+  },
+  "61c4d663 r13b": {
+   "REPRODUCED": 1
+  },
+  "1076f826 r13a -pg": {
+   "VALID": 2
+  }
+ },
+ "total": {
+  "REPRODUCED": 14,
+  "EQUIVALENT": 41,
+  "VALID": 26,
+  "INVALID": 6
+ },
+ "manifests": 87
+}

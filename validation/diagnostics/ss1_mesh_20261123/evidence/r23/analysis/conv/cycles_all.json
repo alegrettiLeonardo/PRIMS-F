@@ -1,0 +1,360 @@
+{
+ "E_N51": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/R_E_N51",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 77.17499999998822,
+  "period_std_s": 0.06846531968815614,
+  "pb_min_bar": 2.853055281276238,
+  "pb_max_bar": 3.0573086392656417,
+  "alpha_B_exit_median": 0.05927932098626952,
+  "alpha_B_exit_range": [
+   0.059215611618671955,
+   0.05939255860484103
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "6.7797731740370182E-02",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.5707550455160001E+03"
+ },
+ "E_N51_r23": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/BCREF_E_N51",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 77.17499999998822,
+  "period_std_s": 0.06846531968815614,
+  "pb_min_bar": 2.853055281276238,
+  "pb_max_bar": 3.0573086392656417,
+  "alpha_B_exit_median": 0.05927932098626952,
+  "alpha_B_exit_range": [
+   0.059215611618671955,
+   0.05939255860484103
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "1.5677414921810851E-10",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.2996362069419999E+03"
+ },
+ "E_N101": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/S_E_N101",
+  "t_end_s": 650.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 77.58132489999058,
+  "period_std_s": 0.047087398324583654,
+  "pb_min_bar": 2.852677820654727,
+  "pb_max_bar": 3.0590141124471115,
+  "alpha_B_exit_median": 0.0542659151918708,
+  "alpha_B_exit_range": [
+   0.05353016745992831,
+   0.054630469207207356
+  ],
+  "n_exits": 5,
+  "mass_balance_max_abs_liquid_kg": "5.8435034588910639E-11",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.6481729789920000E+03"
+ },
+ "E_N201": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/S_E_N201",
+  "t_end_s": 650.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 77.86501094525013,
+  "period_std_s": 0.03315608753004983,
+  "pb_min_bar": 2.852353951894359,
+  "pb_max_bar": 3.060260740369704,
+  "alpha_B_exit_median": 0.04110511888421192,
+  "alpha_B_exit_range": [
+   0.03655739952370689,
+   0.04147207128095013
+  ],
+  "n_exits": 5,
+  "mass_balance_max_abs_liquid_kg": "4.2064129956997931E-11",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "2.6673041009670001E+03"
+ },
+ "G_N51": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/D8_G_N51",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 78.01439999998816,
+  "period_std_s": 0.017593144971817756,
+  "pb_min_bar": 2.8513768307803757,
+  "pb_max_bar": 3.060202411982157,
+  "alpha_B_exit_median": null,
+  "alpha_B_exit_range": null,
+  "n_exits": 0,
+  "mass_balance_max_abs_liquid_kg": "1.5018031263025478E-10",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "2.5643812817449998E+03"
+ },
+ "G_N101": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/S_G_N101",
+  "t_end_s": 650.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 78.07544942761838,
+  "period_std_s": 0.05834805683333482,
+  "pb_min_bar": 2.8517651979514613,
+  "pb_max_bar": 3.0610846521636583,
+  "alpha_B_exit_median": 0.049312824878681404,
+  "alpha_B_exit_range": [
+   0.04837390269185779,
+   0.04963804386596098
+  ],
+  "n_exits": 5,
+  "mass_balance_max_abs_liquid_kg": "5.6502358347643167E-11",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "2.0544890479259998E+03"
+ },
+ "G_N201": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/S_G_N201",
+  "t_end_s": 650.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 78.16654471720378,
+  "period_std_s": 0.09662433964808646,
+  "pb_min_bar": 2.851709728091042,
+  "pb_max_bar": 3.061747174250467,
+  "alpha_B_exit_median": 0.04006775362905889,
+  "alpha_B_exit_range": [
+   0.03762817758823989,
+   0.04730022259578784
+  ],
+  "n_exits": 5,
+  "mass_balance_max_abs_liquid_kg": "5.0931703299283981E-11",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "3.8731877004339999E+03"
+ },
+ "E_dt0.125": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/T_E_dt0.125",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 76.43958367998961,
+  "period_std_s": 0.07830641615937713,
+  "pb_min_bar": 2.855375069221034,
+  "pb_max_bar": 3.0570618474816333,
+  "alpha_B_exit_median": 0.05660423887161152,
+  "alpha_B_exit_range": [
+   0.05505176538409395,
+   0.057961196847001246
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "6.7984728957526386E-11",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.2139592860580001E+03"
+ },
+ "E_dt0.0625": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/R_E_N51",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 77.17499999998822,
+  "period_std_s": 0.06846531968815614,
+  "pb_min_bar": 2.853055281276238,
+  "pb_max_bar": 3.0573086392656417,
+  "alpha_B_exit_median": 0.05927932098626952,
+  "alpha_B_exit_range": [
+   0.059215611618671955,
+   0.05939255860484103
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "6.7797731740370182E-02",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.5707550455160001E+03"
+ },
+ "E_dt0.03125": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/T_E_dt0.03125",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 77.5499999999882,
+  "period_std_s": 0.06846531968815096,
+  "pb_min_bar": 2.8519293383127096,
+  "pb_max_bar": 3.057531240889523,
+  "alpha_B_exit_median": 0.05875930365158992,
+  "alpha_B_exit_range": [
+   0.05873276894284612,
+   0.058770285833058676
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "3.2002844818634912E-10",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "2.2353094157430000E+03"
+ },
+ "F_dt0.125": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/T_F_dt0.125",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 80.113393267252,
+  "period_std_s": 0.08261209847687426,
+  "pb_min_bar": 2.8435618541293928,
+  "pb_max_bar": 3.0576995100583315,
+  "alpha_B_exit_median": 0.2326173756964003,
+  "alpha_B_exit_range": [
+   0.22409526398116275,
+   0.26744171126145794
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "8.0717654782347381E-11",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.1682085507669999E+03"
+ },
+ "F_dt0.0625": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/R_F_N51",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 78.58167319998812,
+  "period_std_s": 0.06854714390473621,
+  "pb_min_bar": 2.848794050905205,
+  "pb_max_bar": 3.0577551871100956,
+  "alpha_B_exit_median": 0.10283512422033707,
+  "alpha_B_exit_range": [
+   0.08763959572533009,
+   0.11277229451645063
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "1.5415935195051134E-10",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.2844632087600000E+03"
+ },
+ "F_dt0.03125": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/T_F_dt0.03125",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 78.1980249999881,
+  "period_std_s": 0.06678419068161306,
+  "pb_min_bar": 2.849972497842081,
+  "pb_max_bar": 3.05776990021849,
+  "alpha_B_exit_median": 0.07537031456947037,
+  "alpha_B_exit_range": [
+   0.07260217544906583,
+   0.07602193234058705
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "3.2810021366458386E-10",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "2.2989805587209999E+03"
+ },
+ "F_RST_dt0.125": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/T2_F_dt0.125",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 77.70970700810288,
+  "period_std_s": 0.08381533045685029,
+  "pb_min_bar": 2.8514992519727707,
+  "pb_max_bar": 3.0576499509869373,
+  "alpha_B_exit_median": 0.058245087414928995,
+  "alpha_B_exit_range": [
+   0.05639772883988901,
+   0.0587070748301274
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "8.3900886238552630E-11",
+  "bdf2_remap_history_restarts": "540",
+  "wall_s": "1.0234084009310000E+03"
+ },
+ "F_RST_dt0.0625": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/T2_F_dt0.0625",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 77.89768423998818,
+  "period_std_s": 0.050645220851350224,
+  "pb_min_bar": 2.8509189663972183,
+  "pb_max_bar": 3.0577468011742766,
+  "alpha_B_exit_median": 0.058496262990141185,
+  "alpha_B_exit_range": [
+   0.058186732004522235,
+   0.059456451388606404
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "1.5450041246367618E-10",
+  "bdf2_remap_history_restarts": "540",
+  "wall_s": "1.3355974246950000E+03"
+ },
+ "F_N101": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/S_F_N101",
+  "t_end_s": 650.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 80.09757838959047,
+  "period_std_s": 0.033878798888963856,
+  "pb_min_bar": 2.8449072238298365,
+  "pb_max_bar": 3.0598707970410706,
+  "alpha_B_exit_median": 0.35327345617044975,
+  "alpha_B_exit_range": [
+   0.3385912496464194,
+   0.3617285145753492
+  ],
+  "n_exits": 5,
+  "mass_balance_max_abs_liquid_kg": "6.8666849983856082E-11",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.4021275683219999E+03"
+ },
+ "F_RST_N101": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/H1_F_N101_RESTART",
+  "t_end_s": 650.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 78.25776940595867,
+  "period_std_s": 0.0616348227745235,
+  "pb_min_bar": 2.8507486726219176,
+  "pb_max_bar": 3.059730497997787,
+  "alpha_B_exit_median": 0.05393379171195708,
+  "alpha_B_exit_range": [
+   0.05347391522914798,
+   0.05514892860054362
+  ],
+  "n_exits": 5,
+  "mass_balance_max_abs_liquid_kg": "6.3437255448661745E-11",
+  "bdf2_remap_history_restarts": "760",
+  "wall_s": "1.3646375816220000E+03"
+ },
+ "H_N101": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/S_H_N101",
+  "t_end_s": 650.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 80.22433965321218,
+  "period_std_s": 0.14022037482278424,
+  "pb_min_bar": 2.844819651004,
+  "pb_max_bar": 3.062500625832084,
+  "alpha_B_exit_median": 0.5227039018394887,
+  "alpha_B_exit_range": [
+   0.42153148521794936,
+   0.5568163846202543
+  ],
+  "n_exits": 5,
+  "mass_balance_max_abs_liquid_kg": "4.8657966544851661E-11",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "3.2360267887320001E+03"
+ },
+ "H_N51": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/R_H_N51",
+  "t_end_s": 800.0,
+  "termination": "COMPLETED",
+  "n_cycles": 5,
+  "period_s": 79.24774999998797,
+  "period_std_s": 0.022066660372575313,
+  "pb_min_bar": 2.8476798336193156,
+  "pb_max_bar": 3.0614483070009277,
+  "alpha_B_exit_median": 0.11418199277394453,
+  "alpha_B_exit_range": [
+   0.10634070641910597,
+   0.12369127734024186
+  ],
+  "n_exits": 7,
+  "mass_balance_max_abs_liquid_kg": "1.5609202819177881E-10",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.7346218721749999E+03"
+ }
+}

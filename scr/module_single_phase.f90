@@ -5,6 +5,7 @@ module module_single_phase
   use module_config,only:sim_config_t,first_physical_cell,last_physical_cell
   use mod_void_helpers,only:ffan
   use,intrinsic::ieee_arithmetic,only:ieee_is_finite,ieee_value,ieee_quiet_nan
+  use module_feed_contracts,only:separator_np
   implicit none
   private
   integer,parameter,public::PHASE_TRANSITION_REQUIRED=932,PHASE_GEOMETRY_REQUIRED=933
@@ -64,8 +65,8 @@ contains
     real(wp)::c2,p0,rho0,mu,rhot,zref
     integer::cell
     call coefficients(cfg,phase,c2,p0,rho0,mu)
-    rhot=cfg%nPs/cfg%nCg**2
-    if(phase==1)rhot=cfg%nrho_l0+(cfg%nPs-cfg%nP_l0)/cfg%nCl**2
+    rhot=separator_np(cfg)/cfg%nCg**2
+    if(phase==1)rhot=cfg%nrho_l0+(separator_np(cfg)-cfg%nP_l0)/cfg%nCl**2
     zref=cfg%z_faces(ubound(cfg%z_faces,1));cell=i-cfg%num_dummy_cells
     rho=rhot*sum(qw*exp(-cfg%G*(cfg%z_quadrature(:,cell)-zref)/(cfg%omega_u**2*c2)))/sum(qw)
   end function
@@ -270,8 +271,8 @@ contains
         rhob=mid;vb=target/rhob
       endif
     else
-      rhob=cfg%nPs/cfg%nCg**2
-      if(phase==1)rhob=cfg%nrho_l0+(cfg%nPs-cfg%nP_l0)/cfg%nCl**2
+      rhob=separator_np(cfg)/cfg%nCg**2
+      if(phase==1)rhob=cfg%nrho_l0+(separator_np(cfg)-cfg%nP_l0)/cfg%nCl**2
       if(trim(cfg%source_scheme)=='HYDROSTATIC'.and.allocated(cfg%z_quadrature).and.allocated(cfg%z_faces))then
         ! Well-balanced deviation form (equilibrium-preserving reconstruction):
         ! rho_face/rho_b = u_N/rho_eq,N exactly in exact arithmetic, because the

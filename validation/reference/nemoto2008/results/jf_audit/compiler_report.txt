@@ -1,0 +1,13 @@
+== compiler
+GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+== warnings for the printed routine (-Wall -Wextra -Wuninitialized -O2)
+build/nemoto_closures_printed.f:70:72:
+
+   70 |       XJF=JF
+      |                                                                        ^
+Warning: ‘jf’ is used uninitialized [-Wuninitialized]
+build/nemoto_closures_printed.f:70:12:
+
+   70 |       XJF=JF
+      |            ^
+note: ‘jf’ was declared here

@@ -1,0 +1,40 @@
+   95         5.428E+00   6.810E+01  4.772E-02  2.247E+00  5.300E-01  4.960E-02  9.971E+02  2.670E+00
+   96         5.448E+00   6.835E+01  4.825E-02  2.225E+00  5.300E-01  5.009E-02  9.971E+02  2.644E+00
+   97         5.467E+00   6.859E+01  4.879E-02  2.203E+00  5.300E-01  5.060E-02  9.971E+02  2.617E+00
+   98         5.487E+00   6.884E+01  4.933E-02  2.181E+00  5.300E-01  5.112E-02  9.971E+02  2.591E+00
+   99         5.506E+00   6.909E+01  4.988E-02  2.158E+00  5.300E-01  5.165E-02  9.971E+02  2.564E+00
+  100         5.526E+00   6.933E+01  5.044E-02  2.136E+00  5.300E-01  5.219E-02  9.971E+02  2.538E+00
+  101         5.546E+00   6.958E+01  5.101E-02  2.114E+00  5.300E-01  5.274E-02  9.971E+02  2.511E+00
+  102 OUT     5.565E+00   6.982E+01  5.159E-02  2.091E+00  5.300E-01  5.330E-02  9.971E+02  2.485E+00
+[RESTART] continuing after step 37181 at t =   5.8042892317914766E+02 s
+t(s)=    580.4445 step=37182 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    580.9289 step=37213 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    581.4758 step=37248 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    582.0227 step=37283 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    583.0227 step=37347 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    584.2414 step=37425 dt(s)=  1.562E-02 Newton=2 rejects=7
+t(s)=    585.8352 step=37527 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    587.1789 step=37613 dt(s)=  1.562E-02 Newton=4 rejects=7
+t(s)=    588.1945 step=37678 dt(s)=  1.562E-02 Newton=4 rejects=7
+t(s)=    588.9133 step=37724 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    589.3977 step=37755 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    589.8508 step=37784 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    590.3039 step=37813 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    590.7570 step=37842 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    591.2414 step=37873 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    591.6945 step=37902 dt(s)=  1.562E-02 Newton=4 rejects=7
+t(s)=    592.1320 step=37930 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    594.1633 step=38060 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    597.9445 step=38302 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    601.9133 step=38556 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    605.9602 step=38815 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    609.8977 step=39067 dt(s)=  1.562E-02 Newton=3 rejects=7
+t(s)=    614.8508 step=39384 dt(s)=  1.562E-02 Newton=2 rejects=7
+t(s)=    620.1008 step=39720 dt(s)=  1.562E-02 Newton=2 rejects=7
+t(s)=    625.1008 step=40040 dt(s)=  1.562E-02 Newton=2 rejects=7
+t(s)=    630.5539 step=40389 dt(s)=  1.562E-02 Newton=2 rejects=7
+t(s)=    635.9445 step=40734 dt(s)=  1.562E-02 Newton=2 rejects=7
+t(s)=    641.0852 step=41063 dt(s)=  1.562E-02 Newton=2 rejects=7
+t(s)=    646.4289 step=41405 dt(s)=  1.562E-02 Newton=2 rejects=7
+t(s)=    650.0000 step=41634 dt(s)=  8.577E-03 Newton=2 rejects=7
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/runs/P3T_E51_dt015_R/results_P3T_E51_dt015_R.dat

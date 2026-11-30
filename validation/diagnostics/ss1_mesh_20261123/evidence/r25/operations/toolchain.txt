@@ -1,0 +1,45 @@
+# ldd prims_f_r24_final
+	linux-vdso.so.1 (0x00007fffe8fb9000)
+	liblapack.so.3 => /lib/x86_64-linux-gnu/liblapack.so.3 (0x00007f2cdc600000)
+	libblas.so.3 => /lib/x86_64-linux-gnu/libblas.so.3 (0x00007f2cdccbf000)
+	libgfortran.so.5 => /lib/x86_64-linux-gnu/libgfortran.so.5 (0x00007f2cdc200000)
+	libm.so.6 => /lib/x86_64-linux-gnu/libm.so.6 (0x00007f2cdc117000)
+	libmvec.so.1 => /lib/x86_64-linux-gnu/libmvec.so.1 (0x00007f2cdc01e000)
+	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f2cdcc8f000)
+	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f2cdbe00000)
+	libopenblas.so.0 => /lib/x86_64-linux-gnu/libopenblas.so.0 (0x00007f2cd9a20000)
+	/lib64/ld-linux-x86-64.so.2 (0x00007f2cdce07000)
+# packages
+gfortran 4:13.2.0-7ubuntu1
+gfortran-13 13.3.0-6ubuntu2~24.04.1
+gfortran-13-doc 
+gfortran-13-multilib 
+gfortran-13-x86-64-linux-gnu 13.3.0-6ubuntu2~24.04.1
+gfortran-doc 
+gfortran-mod-15 
+gfortran-multilib 
+gfortran-x86-64-linux-gnu 4:13.2.0-7ubuntu1
+libblas-dev 3.12.0-3build1.1
+libblas.so 
+libblas.so.3 
+libblas3 3.12.0-3build1.1
+libc6 2.39-0ubuntu8.7
+libgfortran-13-dev 13.3.0-6ubuntu2~24.04.1
+libgfortran5 14.2.0-4ubuntu2~24.04.1
+liblapack-dev 3.12.0-3build1.1
+liblapack-doc 
+liblapack.so 
+liblapack.so.3 
+liblapack3 3.12.0-3build1.1
+libopenblas-dev 0.3.26+ds-1ubuntu0.1
+libopenblas-openmp-dev 
+libopenblas-pthread-dev 0.3.26+ds-1ubuntu0.1
+libopenblas-serial-dev 
+libopenblas0 0.3.26+ds-1ubuntu0.1
+libopenblas0-openmp 
+libopenblas0-pthread 0.3.26+ds-1ubuntu0.1
+libopenblas0-serial 
+libquadmath0 14.2.0-4ubuntu2~24.04.1
+# gfortran
+GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Linux BRJGSD461043 6.6.87.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun  5 18:30:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux

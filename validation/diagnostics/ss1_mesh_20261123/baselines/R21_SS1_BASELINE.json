@@ -1,0 +1,343 @@
+{
+ "name": "R21_SS1_BASELINE",
+ "case": "SS1 = case 2 of Table 3, Balino, Burr & Nemoto (2010)",
+ "frozen_utc": "2026-11-26",
+ "toolchain": {
+  "compiler_in_binary": [
+   "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  ],
+  "gfortran_on_path": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "linked_libraries": {
+   "liblapack.so.3": "/usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so.3",
+   "libblas.so.3": "/usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3",
+   "libgfortran.so.5": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0",
+   "libopenblas.so.0": "/usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so"
+  }
+ },
+ "binaries": {
+  "prims_f_r21e": "4aa499368152d8b98d64befa56be911e934c2d86d65497bd5868330fdd4f2c0f",
+  "prims_f_r22d": "4a78dd247847d46e9e473502d60e9e61511f13051c91ead1c9a18272139f268d",
+  "prims_f_r22e": "36a15eb47e05a0b0e0f234efb77145fc237c4c0e043b38c532d3c2d27c272fef",
+  "prims_f_r22f": "e7022b44e14e710800602607ebbf5ade976a167cd7043d075e61bd149ac42f35"
+ },
+ "tolerances_and_parameters_of_the_effective_N51_deck": {
+  "tol_res": "1e-10",
+  "tol": "1.0e-12",
+  "tola": "1.0e-13",
+  "newton_max": "25",
+  "dt_max_s": "0.0625 in the reference runs",
+  "dt_start_s": "0.001",
+  "output_interval_s": "0.1",
+  "checkpoint_interval_s": 20.0
+ },
+ "run_script": "run_baseline.sh NAME RUN_ID WALL_S [extra overrides] (BIN, RUNS, DECKS, BASE in the environment)",
+ "numerics": {
+  "time": "backward Euler (default) or BDF2 with bdf2_admissibility=HISTORY (fallback to backward Euler logged in bdf2_history.csv)",
+  "space": "first-order Roe (default) or MUSCL on regular faces (junction and tracked cells first order)",
+  "fronts": "SUBCELL/ALE pipe front with complete Rankine-Hugoniot; tracked riser gas head (HEAD) with TRACE outlet, NO_LIQUID dissolution, FIXED_POINT start",
+  "storage": "u1_storage='DELTA', junction_seal_ijac_u2='PRESSURE'",
+  "newton": "LAGGED dissipation, ASSEMBLED Jacobian, tol_res=1e-10 (COUPLED/SPLIT only in regressions)",
+  "gas_flux": "gas_flux_positivity='LIMITED', newton_gas_update='EXPONENTIAL', boundary_jacobian_u2='FORWARD'",
+  "restart": "restart_write='LAST' in the reference runs (format 3 with the BDF2 history)"
+ },
+ "boundaries": {
+  "inlet": "prescribed phase mass flows (liquid_resolved = gas_resolved = MASS)",
+  "outlet": "prescribed pressure Ps = 208000 Pa abs"
+ },
+ "geometry_and_fluids": {
+  "D_m": 0.05254,
+  "eps_m": 4.6e-05,
+  "Lp_m": 57.4,
+  "beta_deg": 2.0,
+  "X_m": 6.435,
+  "Z_m": 9.886,
+  "rho_l0_kg_m3": 997.05,
+  "P_l0_Pa": 101325.0,
+  "Cl_m_s": 1498.0,
+  "mu_l_Pa_s": 0.00089,
+  "mu_g_Pa_s": 1.85e-05,
+  "G_m_s2": 9.81,
+  "mdot_l_kg_m2_s": 528.4365,
+  "mdot_g_kg_m2_s": 0.1324434043053912,
+  "closure_pipe": "stratified (1)",
+  "closure_riser": "Bendiksen (2)",
+  "junction": "T1 conservative transmission, LIQUID_BRIDGE seal"
+ },
+ "gas_equation_of_state": {
+  "profile": "THESIS_BAROTROPIC",
+  "gas_eos": "BAROTROPIC",
+  "Cg_fixed_m_s": 343.0,
+  "dp_drho_m2_s2": 117649.0
+ },
+ "options": [
+  "junction_front='SUBCELL'",
+  "front_momentum_jump='RANKINE_HUGONIOT'",
+  "gas_flux_positivity='LIMITED'",
+  "newton_gas_update='EXPONENTIAL'",
+  "boundary_jacobian_u2='FORWARD'",
+  "junction_seal_ijac_u2='PRESSURE'",
+  "riser_front='HEAD'",
+  "riser_head_outlet='TRACE'",
+  "riser_head_dissolve='NO_LIQUID'",
+  "riser_head_start='FIXED_POINT'"
+ ],
+ "options_file": "R21_SS1_BASELINE.overrides",
+ "deck": {
+  "N51": {
+   "deck": "fixtures/BEN_N51_dt0.125.nml",
+   "deck_sha256": "6d68786539f84d75d0a6c7e1afbd12a25abfd3a690c0a42e5cba06515fb05c22",
+   "extra_overrides": "time_dim=800.0 dt_max_s=0.0625 global_balance=.true. restart_write=LAST checkpoint_interval_s=20.0",
+   "initial_state": "fixtures/U_BEN_N51_dp250.txt",
+   "initial_state_sha256": "cd97885a48d48bf294530dc1b95b7a2ddeb23f169659a8878bafa9ec1ccfb7e0",
+   "initial_state_definition": "discrete steady state of this EOS (backward Euler, dt = 1e4 s, to 1e5 s) + 250 Pa seed, tanh profile of width 2 m at the junction"
+  }
+ },
+ "reference_runs": [
+  {
+   "label": "A",
+   "run": "D8_A_N51",
+   "campaign": "r22",
+   "role": "backward Euler + first-order Roe",
+   "extra_overrides": [],
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "binary_sha256": "4a78dd247847d46e9e473502d60e9e61511f13051c91ead1c9a18272139f268d",
+   "code_sha": "5316047a7c930922234f59b5f0213a57e683efda",
+   "deck_sha256": "9a12548e7736c9bfa0ea06b80dffdac52ee99e6492f5cf96e5edc1070921e3b4",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12832,
+   "rejected_steps": 5,
+   "established_cycles_at_end": 8,
+   "cpu_seconds": 1511.430259,
+   "period_s": 71.68749999998909,
+   "p_in_amplitude_bar": 0.26040044517578503,
+   "p_riser_base_amplitude_bar": 0.26297747558467427,
+   "x_max_m": 3.3155018800694864,
+   "alpha_max": 0.3257098236739082,
+   "froude_max": 1.4088363796850791,
+   "mass_balance_max_abs_kg": {
+    "liquid": 1.5279510989785194e-10,
+    "gas": 3.108624468950438e-14
+   },
+   "poincare_return_last": 1.167974383781919e-06,
+   "checkpoint_sha256": "1fd878b7709cc07851a1a48e6f5d8227d7a8a9dea7ce081b2cd7b961e4bdb2f3",
+   "monitor_sha256": "cc26a3c4c3de264a555825f86ae0551086e2e6fb550b832f0531ece3dac37003",
+   "reproduces_round21_run": {
+    "run": "DOE_A_N51",
+    "binary": "prims_f_r21e",
+    "bitwise_identical": {
+     "monitor.csv": true,
+     "checkpoint.dat": true,
+     "front.csv": true,
+     "riser_front.csv": true,
+     "conservation.csv": true,
+     "global_balance.csv": true,
+     "fields.csv": true,
+     "boundary_conditions.csv": true,
+     "junction_transmission.csv": true,
+     "gas_flux_limiter.csv": true,
+     "restart.dat": true,
+     "steps.csv (columns 1-12, without CPU/wall times)": true
+    },
+    "all_identical": true
+   }
+  },
+  {
+   "label": "B",
+   "run": "D8_B_N51",
+   "campaign": "r22",
+   "role": "BDF2 (HISTORY) + first-order Roe",
+   "extra_overrides": [
+    "time_scheme='BDF2'",
+    "bdf2_admissibility='HISTORY'"
+   ],
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "binary_sha256": "4a78dd247847d46e9e473502d60e9e61511f13051c91ead1c9a18272139f268d",
+   "code_sha": "a2a3150c980627089029dd5833dc5d6964d223f3",
+   "deck_sha256": "292e7ba211496b79a32c78b036ffa573403f8da7f78ea2794314c1d47cf68320",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12880,
+   "rejected_steps": 26,
+   "established_cycles_at_end": 8,
+   "cpu_seconds": 1450.648388,
+   "period_s": 72.96916204014899,
+   "p_in_amplitude_bar": 0.2661035377773089,
+   "p_riser_base_amplitude_bar": 0.26915418681226644,
+   "x_max_m": 3.4364001892446874,
+   "alpha_max": 0.33677561551005364,
+   "froude_max": 1.453530408870857,
+   "mass_balance_max_abs_kg": {
+    "liquid": 1.5654677554266527e-10,
+    "gas": 7.767397836033751e-14
+   },
+   "poincare_return_last": 0.0007539778023119734,
+   "checkpoint_sha256": "127c05c88181b3f4ae784645b6191acfa5a5c4c56c2cc3830b4fd8771c3ec739",
+   "monitor_sha256": "b626eb338a0c2c14c7d8bced59038a7ac7fe4392026c197aefba2f258ebc3c02",
+   "reproduces_round21_run": {
+    "run": "DOE_B_N51",
+    "binary": "prims_f_r21e",
+    "bitwise_identical": {
+     "monitor.csv": true,
+     "checkpoint.dat": true,
+     "front.csv": true,
+     "riser_front.csv": true,
+     "conservation.csv": true,
+     "global_balance.csv": true,
+     "fields.csv": true,
+     "boundary_conditions.csv": true,
+     "junction_transmission.csv": true,
+     "gas_flux_limiter.csv": true,
+     "restart.dat": true,
+     "steps.csv (columns 1-12, without CPU/wall times)": true
+    },
+    "all_identical": true
+   }
+  },
+  {
+   "label": "C",
+   "run": "D8_C_N51",
+   "campaign": "r22",
+   "role": "backward Euler + MUSCL (van Leer)",
+   "extra_overrides": [
+    "spatial_reconstruction='MUSCL'",
+    "muscl_limiter='VANLEER'"
+   ],
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "binary_sha256": "4a78dd247847d46e9e473502d60e9e61511f13051c91ead1c9a18272139f268d",
+   "code_sha": "a2a3150c980627089029dd5833dc5d6964d223f3",
+   "deck_sha256": "a161c2daf3ca7e0de1e8b56f6dc71f6b35814c0435719e0af004c8ccc0ce3741",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12843,
+   "rejected_steps": 3,
+   "established_cycles_at_end": 8,
+   "cpu_seconds": 1950.1719810000002,
+   "period_s": 72.49999999998894,
+   "p_in_amplitude_bar": 0.26464664453545617,
+   "p_riser_base_amplitude_bar": 0.2689772814591528,
+   "x_max_m": 3.4901275788500126,
+   "alpha_max": 0.3322320389140959,
+   "froude_max": 1.409225542775753,
+   "mass_balance_max_abs_kg": {
+    "liquid": 1.5791101759532467e-10,
+    "gas": 5.365152766501069e-14
+   },
+   "poincare_return_last": 2.779946356217482e-14,
+   "checkpoint_sha256": "fa0399d4460c8adc76e507d220880598998a0695dfba418cb54c42a27a9fee4d",
+   "monitor_sha256": "eaeae6e162aa5390135b8fb25a18c01661ad37fe13e58b1d6619f16b67cc8954",
+   "reproduces_round21_run": {
+    "run": "DOE_C_N51",
+    "binary": "prims_f_r21e",
+    "bitwise_identical": {
+     "monitor.csv": true,
+     "checkpoint.dat": true,
+     "front.csv": true,
+     "riser_front.csv": true,
+     "conservation.csv": true,
+     "global_balance.csv": true,
+     "fields.csv": true,
+     "boundary_conditions.csv": true,
+     "junction_transmission.csv": true,
+     "gas_flux_limiter.csv": true,
+     "restart.dat": true,
+     "steps.csv (columns 1-12, without CPU/wall times)": true
+    },
+    "all_identical": true
+   }
+  },
+  {
+   "label": "D",
+   "run": "D8_D_N51",
+   "campaign": "r22",
+   "role": "BDF2 (HISTORY) + MUSCL (van Leer)",
+   "extra_overrides": [
+    "time_scheme='BDF2'",
+    "bdf2_admissibility='HISTORY'",
+    "spatial_reconstruction='MUSCL'",
+    "muscl_limiter='VANLEER'"
+   ],
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "binary_sha256": "4a78dd247847d46e9e473502d60e9e61511f13051c91ead1c9a18272139f268d",
+   "code_sha": "a2a3150c980627089029dd5833dc5d6964d223f3",
+   "deck_sha256": "491064c62f8356becaee0fd36615246c3c42a91cd0295149d9b0a52a45a23456",
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12843,
+   "rejected_steps": 11,
+   "established_cycles_at_end": 8,
+   "cpu_seconds": 1996.1101789999998,
+   "period_s": 73.61493749998883,
+   "p_in_amplitude_bar": 0.27126246395833353,
+   "p_riser_base_amplitude_bar": 0.27521701709158514,
+   "x_max_m": 3.616158174836748,
+   "alpha_max": 0.34330654030676966,
+   "froude_max": 1.4487479732261561,
+   "mass_balance_max_abs_kg": {
+    "liquid": 1.5438672562595457e-10,
+    "gas": 4.657385588302532e-14
+   },
+   "poincare_return_last": 0.00034238576488191714,
+   "checkpoint_sha256": "dbad85c453ddc353e01cc7b347324b5894373a9480cf62fbf382d289644d0e00",
+   "monitor_sha256": "9a91a475a4c6be883106f25f1efe06e0e6c0b36eea33c10bb5ee5b316133008e",
+   "reproduces_round21_run": {
+    "run": "DOE_D_N51",
+    "binary": "prims_f_r21e",
+    "bitwise_identical": {
+     "monitor.csv": true,
+     "checkpoint.dat": true,
+     "front.csv": true,
+     "riser_front.csv": true,
+     "conservation.csv": true,
+     "global_balance.csv": true,
+     "fields.csv": true,
+     "boundary_conditions.csv": true,
+     "junction_transmission.csv": true,
+     "gas_flux_limiter.csv": true,
+     "restart.dat": true,
+     "steps.csv (columns 1-12, without CPU/wall times)": true
+    },
+    "all_identical": true
+   }
+  }
+ ],
+ "preserved_baselines": [
+  "R18_SS1_BASELINE",
+  "R19_SS1_BASELINE",
+  "R20_SS1_BASELINE (same option set)"
+ ],
+ "failure_fixtures_resolved_in_round_22": [
+  {
+   "run": "r21/DOE_B_N101",
+   "status": 3133,
+   "cause": "outlet flux of the step in which the riser head leaves (liquid trace for the whole step)",
+   "option": "riser_head_exit='REMAP'"
+  },
+  {
+   "run": "r21/DOE_D_N101",
+   "status": 6204,
+   "cause": "start of the split secant in the Froude gap of the Bendiksen closure",
+   "option": "front_split_start='ROBUST'"
+  },
+  {
+   "run": "r21/TR_A_N51_dt0.015625_T40, r21/TR_B_N51_dt0.015625",
+   "status": 6200,
+   "cause": "head reference (junction trace) falls below the gas content of the cell: not a crossing",
+   "option": "riser_head_dissolve='NO_JUMP'"
+  },
+  {
+   "run": "r21/TR_B_N51_dt0.125",
+   "status": 9623,
+   "cause": "round-off of the gas component of the acoustic eigenvector at U2 = 1.5e-39",
+   "option": "eigen_gas_row='STRUCTURED'"
+  }
+ ]
+}

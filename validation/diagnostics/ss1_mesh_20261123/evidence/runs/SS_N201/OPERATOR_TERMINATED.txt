@@ -1,0 +1,1 @@
+OPERATOR_TERMINATED 2026-11-23T07:01:19-03:00: discrete steady state reached (mdot_g base/in = 1 +- 1e-12, see monitor); atomic checkpoint copied to ic/SS_N201_checkpoint_snapshot.dat and used for P0.3 ICs via a 0.01 s run (SSX_N201).

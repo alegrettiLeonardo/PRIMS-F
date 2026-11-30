@@ -1,0 +1,30 @@
+release rc=0
+check_all rc=0
+6feee26cdc47f5afface061ec31e53c75fd2b11a8d7feeffc3efe3c061f484ca  bin/prims_f
+264af3c9475cb95a7ebb4c51e20d471af2f3c90cbda2b280c8e043044370c64b  bin/prims_f_check_all
+final differs from campaign binary (prims_f_r11b): write-only diagnostics, CS alpha in (0,1) guard, PIECEWISE log/substeps
+make test rc=0
+PASS: 31/31 tests; summary: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/tmp/unit_tests/summary.json
+python rc=0
+Ran 123 tests in 0.421s
+
+OK
+deck tests rc=0
+
+OK
+CLI total=8 failed=0
+DEFAULT IDENTICAL monitor.csv
+DEFAULT IDENTICAL conservation.csv
+DEFAULT IDENTICAL fields.csv
+DEFAULT IDENTICAL boundary_conditions.csv
+DEFAULT IDENTICAL junction_transmission.csv
+DEFAULT IDENTICAL momentum_ledger.csv
+DEFAULT IDENTICAL checkpoint.dat
+DEFAULT IDENTICAL rejected_proposals.csv
+DEFAULT IDENTICAL steps 1-12
+DEFAULT IDENTICAL closure_contract (except input_file)
+ASM H4 0-20 s: rows 161/161, monitor identical=True, max |dp| 0.000e+00 Pa
+CS H4 0-20 s: rows 161/161, monitor identical=False, max |dp| 7.567e-10 Pa
+PW H4 0-20 s: rows 161/161, monitor identical=False, max |dp| 1.585e-02 Pa
+CS: r11 final == r10 option run (monitor bitwise)
+PW: r11 final == r10 option run (monitor bitwise)

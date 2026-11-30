@@ -1,0 +1,11 @@
+[INIT] conservative initial state read from /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r13/p13/U_BEN_N51_dp250.txt
+t(s)=      0.0010 step=1 dt(s)=  1.000E-03 Newton=3 rejects=0
+t(s)=      0.2918 step=25 dt(s)=  1.597E-02 Newton=4 rejects=1
+t(s)=      0.4534 step=40 dt(s)=  1.780E-02 Newton=3 rejects=4
+t(s)=      0.7028 step=50 dt(s)=  1.846E-02 Newton=7 rejects=5
+t(s)=      1.1847 step=65 dt(s)=  3.307E-02 Newton=8 rejects=6
+t(s)=      1.8455 step=79 dt(s)=  5.400E-02 Newton=17 rejects=7
+t(s)=      2.6350 step=94 dt(s)=  6.250E-02 Newton=6 rejects=8
+t(s)=      3.3772 step=108 dt(s)=  6.250E-02 Newton=8 rejects=9
+t(s)=      3.8430 step=118 dt(s)=  5.400E-02 Newton=9 rejects=10
+t(s)=      4.1157 step=123 dt(s)=  3.125E-02 Newton=14 rejects=11

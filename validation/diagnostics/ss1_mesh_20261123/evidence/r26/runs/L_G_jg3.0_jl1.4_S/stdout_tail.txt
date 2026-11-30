@@ -1,0 +1,11 @@
+[INFO] Reading input file: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/L_G_jg3.0_jl1.4_S.nml
+[INFO] Input parsed: nodes=51  regime=L_G_jg3.0_jl1.4_S
+ERROR STOP 2
+
+Error termination. Backtrace:
+#0  0x77c4e9423e59 in ???
+#1  0x77c4e9424a71 in ???
+#2  0x62ad8aec8327 in MAIN__
+#3  0x62ad8ae2258e in main
+Steady initialization failed, status=24
+[INLET] resolved liquid=MASS gas=MASS

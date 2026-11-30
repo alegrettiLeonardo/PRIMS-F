@@ -1,0 +1,650 @@
+{
+ "BE N101 dt0.125": {
+  "events": [
+   [
+    28.432,
+    "SEAL"
+   ],
+   [
+    36.182,
+    "PEN"
+   ],
+   [
+    64.682,
+    "SEAL"
+   ]
+  ],
+  "reseal": [],
+  "min_Gg_after_first_PEN": 0.008836374956786956,
+  "t_min_s": 36.556852759837405,
+  "lag_min_s": 0.3750000000000071,
+  "max_abs_balance_l_kg": 6.679101716144942e-13,
+  "max_abs_balance_g_kg": 2.411265631607762e-16,
+  "T_step_s": 36.250000000000576,
+  "dp_kPa": 40.281693440479636,
+  "seal1_s": 28.431852759837277,
+  "seal2_s": 64.68185275983785,
+  "first_pen_s": 36.1818527598374,
+  "end_s": 64.98154709283199,
+  "accepted": 551,
+  "rejected": 25,
+  "cpu_s": 623.2475109999999,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE"
+ },
+ "BE N201 dt0.125": {
+  "events": [
+   [
+    28.182,
+    "SEAL"
+   ],
+   [
+    36.282,
+    "PEN"
+   ],
+   [
+    64.946,
+    "SEAL"
+   ]
+  ],
+  "reseal": [],
+  "min_Gg_after_first_PEN": 0.010679999028014758,
+  "t_min_s": 36.653508673804566,
+  "lag_min_s": 0.3711071233287555,
+  "max_abs_balance_l_kg": 6.963318810448982e-13,
+  "max_abs_balance_g_kg": 2.0816681711721685e-16,
+  "T_step_s": 36.76464154433583,
+  "dp_kPa": 40.91941875902674,
+  "seal1_s": 28.181852759837273,
+  "seal2_s": 64.9464943041731,
+  "first_pen_s": 36.28240155047581,
+  "end_s": 65.25056078398998,
+  "accepted": 581,
+  "rejected": 34,
+  "cpu_s": 795.272406,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE"
+ },
+ "BE N201 dt0.0625": {
+  "events": [
+   [
+    27.951,
+    "SEAL"
+   ],
+   [
+    36.033,
+    "PEN"
+   ],
+   [
+    65.186,
+    "SEAL"
+   ]
+  ],
+  "reseal": [],
+  "min_Gg_after_first_PEN": 0.00823866828206935,
+  "t_min_s": 37.43564786271057,
+  "lag_min_s": 1.4026428789164669,
+  "max_abs_balance_l_kg": 6.110667527536862e-13,
+  "max_abs_balance_g_kg": 4.2847669856627135e-16,
+  "T_step_s": 37.23441099936334,
+  "dp_kPa": 41.88882574796345,
+  "seal1_s": 27.951236863347667,
+  "seal2_s": 65.18564786271101,
+  "first_pen_s": 36.0330049837941,
+  "end_s": 65.4455512045079,
+  "accepted": 1091,
+  "rejected": 30,
+  "cpu_s": 1139.30689,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE"
+ },
+ "BE N401 dt0.125": {
+  "events": [
+   [
+    28.182,
+    "SEAL"
+   ],
+   [
+    36.282,
+    "PEN"
+   ],
+   [
+    65.089,
+    "SEAL"
+   ]
+  ],
+  "reseal": [],
+  "min_Gg_after_first_PEN": 0.01092295298952565,
+  "t_min_s": 37.21444909718487,
+  "lag_min_s": 0.9322599659904185,
+  "max_abs_balance_l_kg": 5.684341886080801e-13,
+  "max_abs_balance_g_kg": 2.8059152223924855e-16,
+  "T_step_s": 36.90759633734804,
+  "dp_kPa": 41.24155989244831,
+  "seal1_s": 28.181852759837273,
+  "seal2_s": 65.08944909718531,
+  "first_pen_s": 36.28218913119445,
+  "end_s": 65.39378782021578,
+  "accepted": 592,
+  "rejected": 33,
+  "cpu_s": 961.693382,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE"
+ },
+ "BE N401 dt0.0625": {
+  "events": [
+   [
+    27.951,
+    "SEAL"
+   ],
+   [
+    35.706,
+    "PEN"
+   ],
+   [
+    65.431,
+    "SEAL"
+   ]
+  ],
+  "reseal": [],
+  "min_Gg_after_first_PEN": 0.005230322062171291,
+  "t_min_s": 37.68103778987186,
+  "lag_min_s": 1.9746836773244283,
+  "max_abs_balance_l_kg": 7.958078640513122e-13,
+  "max_abs_balance_g_kg": 4.2500725161431774e-16,
+  "T_step_s": 37.479800926524625,
+  "dp_kPa": 42.174084471660024,
+  "seal1_s": 27.951236863347667,
+  "seal2_s": 65.43103778987229,
+  "first_pen_s": 35.70635411254743,
+  "end_s": 65.59348563785812,
+  "accepted": 1623,
+  "rejected": 60,
+  "cpu_s": 1341.353871,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE"
+ },
+ "BE N401 dt0.03125": {
+  "events": [
+   [
+    27.842,
+    "SEAL"
+   ],
+   [
+    35.346,
+    "PEN"
+   ],
+   [
+    65.574,
+    "SEAL"
+   ]
+  ],
+  "reseal": [],
+  "min_Gg_after_first_PEN": 0.0001808878599132718,
+  "t_min_s": 37.82400844538862,
+  "lag_min_s": 2.47784216816887,
+  "max_abs_balance_l_kg": 1.8758328224066645e-12,
+  "max_abs_balance_g_kg": 5.915407053080912e-16,
+  "T_step_s": 37.731768445700354,
+  "dp_kPa": 42.61130045671848,
+  "seal1_s": 27.842239999685628,
+  "seal2_s": 65.57400844538599,
+  "first_pen_s": 35.34616627721975,
+  "end_s": 65.69980041531761,
+  "accepted": 2272,
+  "rejected": 34,
+  "cpu_s": 2183.8112770000002,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE"
+ },
+ "BDF2 N101 dt0.125": {
+  "events": [
+   [
+    27.932,
+    "SEAL"
+   ],
+   [
+    35.807,
+    "PEN"
+   ],
+   [
+    65.182,
+    "SEAL"
+   ]
+  ],
+  "reseal": [],
+  "min_Gg_after_first_PEN": 0.007498480777929024,
+  "t_min_s": 36.1818527598374,
+  "lag_min_s": 0.375,
+  "max_abs_balance_l_kg": 7.247535904753022e-13,
+  "max_abs_balance_g_kg": 2.697495005143935e-16,
+  "T_step_s": 37.25000000000058,
+  "dp_kPa": 42.201977622117674,
+  "seal1_s": 27.93185275983727,
+  "seal2_s": 65.18185275983785,
+  "first_pen_s": 35.8068527598374,
+  "end_s": 65.37067092825582,
+  "accepted": 553,
+  "rejected": 25,
+  "cpu_s": 326.11658800000004,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE"
+ },
+ "BDF2 N101 dt0.0625": {
+  "events": [
+   [
+    27.826,
+    "SEAL"
+   ],
+   [
+    35.826,
+    "PEN"
+   ],
+   [
+    65.201,
+    "SEAL"
+   ]
+  ],
+  "reseal": [],
+  "min_Gg_after_first_PEN": 0.007126518652034224,
+  "t_min_s": 37.326236863347816,
+  "lag_min_s": 1.5000000000000284,
+  "max_abs_balance_l_kg": 5.826450433232822e-13,
+  "max_abs_balance_g_kg": 8.430756093247282e-16,
+  "T_step_s": 37.3750000000006,
+  "dp_kPa": 42.24940354542632,
+  "seal1_s": 27.826236863347663,
+  "seal2_s": 65.20123686334826,
+  "first_pen_s": 35.82623686334779,
+  "end_s": 65.36781916080061,
+  "accepted": 1074,
+  "rejected": 25,
+  "cpu_s": 536.7114660000001,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE"
+ },
+ "BDF2 N201 dt0.125": {
+  "events": [
+   [
+    27.932,
+    "SEAL"
+   ],
+   [
+    35.534,
+    "PEN"
+   ],
+   [
+    65.492,
+    "SEAL"
+   ]
+  ],
+  "reseal": [],
+  "min_Gg_after_first_PEN": 0.0022435608521184243,
+  "t_min_s": 37.86680680417268,
+  "lag_min_s": 2.3331212320565555,
+  "max_abs_balance_l_kg": 6.252776074688882e-13,
+  "max_abs_balance_g_kg": 2.5153490401663703e-16,
+  "T_step_s": 37.55995404433584,
+  "dp_kPa": 42.675803128293396,
+  "seal1_s": 27.93185275983727,
+  "seal2_s": 65.49180680417311,
+  "first_pen_s": 35.53368557211613,
+  "end_s": 65.64199545788405,
+  "accepted": 582,
+  "rejected": 33,
+  "cpu_s": 363.95393,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "bdf2": {
+   "steps": 582,
+   "euler": 36,
+   "euler_fraction": 0.061855670103092786,
+   "by_reason": {
+    "START": 1,
+    "EVENT": 3,
+    "POSITIVITY": 19,
+    "REJECTION": 13
+   },
+   "by_configuration": {
+    "H4": 2,
+    "H7": 34
+   },
+   "by_phase": {
+    "before the first SEAL (H4)": 1,
+    "sealed, first 2 s after a SEAL": 14,
+    "sealed, later": 21
+   }
+  }
+ },
+ "BDF2 N201 dt0.0625": {
+  "events": [
+   [
+    27.826,
+    "SEAL"
+   ],
+   [
+    35.305,
+    "PEN"
+   ],
+   [
+    37.553,
+    "SEAL"
+   ],
+   [
+    38.303,
+    "PEN"
+   ],
+   [
+    65.553,
+    "SEAL"
+   ]
+  ],
+  "reseal": [
+   {
+    "t_seal_s": 37.55346036271057,
+    "t_pen_s": 38.30346036271058,
+    "duration_s": 0.7500000000000142,
+    "lag_after_first_pen_s": 2.2482439018306266
+   }
+  ],
+  "min_Gg_after_first_PEN": 0.0,
+  "t_min_s": 37.55346036271057,
+  "lag_min_s": 2.2482439018306266,
+  "max_abs_balance_l_kg": 6.821210263296962e-13,
+  "max_abs_balance_g_kg": 4.614364446098307e-16,
+  "T_step_s": 37.72722349936335,
+  "dp_kPa": 42.78071011009402,
+  "seal1_s": 27.826236863347663,
+  "seal2_s": 65.55346036271101,
+  "first_pen_s": 35.30521646087994,
+  "end_s": 65.65963323515828,
+  "accepted": 1097,
+  "rejected": 30,
+  "cpu_s": 607.653901,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "bdf2": {
+   "steps": 1097,
+   "euler": 19,
+   "euler_fraction": 0.01731996353691887,
+   "by_reason": {
+    "START": 1,
+    "EVENT": 5,
+    "REJECTION": 13
+   },
+   "by_configuration": {
+    "H4": 3,
+    "H7": 16
+   },
+   "by_phase": {
+    "before the first SEAL (H4)": 1,
+    "sealed, first 2 s after a SEAL": 13,
+    "sealed, later": 4,
+    "open, first 6 s after a PEN": 1
+   }
+  }
+ },
+ "BDF2 N201 dt0.03125": {
+  "events": [
+   [
+    27.842,
+    "SEAL"
+   ],
+   [
+    35.316,
+    "PEN"
+   ],
+   [
+    37.551,
+    "SEAL"
+   ],
+   [
+    38.426,
+    "PEN"
+   ],
+   [
+    65.551,
+    "SEAL"
+   ]
+  ],
+  "reseal": [
+   {
+    "t_seal_s": 37.551435311816995,
+    "t_pen_s": 38.42643531181701,
+    "duration_s": 0.8750000000000142,
+    "lag_after_first_pen_s": 2.2351146916849487
+   }
+  ],
+  "min_Gg_after_first_PEN": 0.0,
+  "t_min_s": 37.551435311816995,
+  "lag_min_s": 2.2351146916849487,
+  "max_abs_balance_l_kg": 1.9042545318370685e-12,
+  "max_abs_balance_g_kg": 5.39499001028787e-16,
+  "T_step_s": 37.70919531212874,
+  "dp_kPa": 42.791991108599525,
+  "seal1_s": 27.842239999685628,
+  "seal2_s": 65.55143531181437,
+  "first_pen_s": 35.316320620132046,
+  "end_s": 65.65828680983388,
+  "accepted": 2140,
+  "rejected": 28,
+  "cpu_s": 1582.8404500000001,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "bdf2": {
+   "steps": 2140,
+   "euler": 20,
+   "euler_fraction": 0.009345794392523364,
+   "by_reason": {
+    "START": 1,
+    "EVENT": 5,
+    "REJECTION": 14
+   },
+   "by_configuration": {
+    "H4": 3,
+    "H7": 17
+   },
+   "by_phase": {
+    "before the first SEAL (H4)": 1,
+    "sealed, first 2 s after a SEAL": 12,
+    "sealed, later": 5,
+    "open, first 6 s after a PEN": 1,
+    "open, later": 1
+   }
+  }
+ },
+ "BDF2 N401 dt0.125": {
+  "events": [
+   [
+    27.932,
+    "SEAL"
+   ],
+   [
+    35.411,
+    "PEN"
+   ],
+   [
+    37.632,
+    "SEAL"
+   ],
+   [
+    38.507,
+    "PEN"
+   ],
+   [
+    65.632,
+    "SEAL"
+   ]
+  ],
+  "reseal": [
+   {
+    "t_seal_s": 37.63190428311602,
+    "t_pen_s": 38.506904283116036,
+    "duration_s": 0.8750000000000142,
+    "lag_after_first_pen_s": 2.220525050746474
+   }
+  ],
+  "min_Gg_after_first_PEN": 0.0,
+  "t_min_s": 37.63190428311602,
+  "lag_min_s": 2.220525050746474,
+  "max_abs_balance_l_kg": 6.110667527536862e-13,
+  "max_abs_balance_g_kg": 3.434752482434078e-16,
+  "T_step_s": 37.7000515232792,
+  "dp_kPa": 42.800826936531635,
+  "seal1_s": 27.93185275983727,
+  "seal2_s": 65.63190428311647,
+  "first_pen_s": 35.41137923236955,
+  "end_s": 65.76238099319947,
+  "accepted": 579,
+  "rejected": 32,
+  "cpu_s": 450.781385,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "bdf2": {
+   "steps": 579,
+   "euler": 82,
+   "euler_fraction": 0.14162348877374784,
+   "by_reason": {
+    "START": 1,
+    "POSITIVITY": 66,
+    "EVENT": 5,
+    "REJECTION": 10
+   },
+   "by_configuration": {
+    "H4": 5,
+    "H7": 77
+   },
+   "by_phase": {
+    "before the first SEAL (H4)": 1,
+    "sealed, first 2 s after a SEAL": 31,
+    "sealed, later": 48,
+    "open, first 6 s after a PEN": 2
+   }
+  }
+ },
+ "BDF2 N401 dt0.0625": {
+  "events": [
+   [
+    27.826,
+    "SEAL"
+   ],
+   [
+    35.177,
+    "PEN"
+   ],
+   [
+    37.052,
+    "SEAL"
+   ],
+   [
+    39.677,
+    "PEN"
+   ],
+   [
+    65.688,
+    "SEAL"
+   ]
+  ],
+  "reseal": [
+   {
+    "t_seal_s": 37.051606677146076,
+    "t_pen_s": 39.67660667714612,
+    "duration_s": 2.6250000000000426,
+    "lag_after_first_pen_s": 1.8750139765016485
+   }
+  ],
+  "min_Gg_after_first_PEN": 0.0,
+  "t_min_s": 37.051606677146076,
+  "lag_min_s": 1.8750139765016485,
+  "max_abs_balance_l_kg": 8.242295734817162e-13,
+  "max_abs_balance_g_kg": 4.371503159461554e-16,
+  "T_step_s": 37.86186981379886,
+  "dp_kPa": 42.92485425996326,
+  "seal1_s": 27.826236863347663,
+  "seal2_s": 65.68810667714652,
+  "first_pen_s": 35.17659270064443,
+  "end_s": 65.79123273046072,
+  "accepted": 1425,
+  "rejected": 50,
+  "cpu_s": 1083.7240860000002,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "bdf2": {
+   "steps": 1425,
+   "euler": 89,
+   "euler_fraction": 0.062456140350877196,
+   "by_reason": {
+    "START": 1,
+    "EVENT": 5,
+    "POSITIVITY": 59,
+    "REJECTION": 24
+   },
+   "by_configuration": {
+    "H4": 5,
+    "H7": 84
+   },
+   "by_phase": {
+    "before the first SEAL (H4)": 1,
+    "sealed, first 2 s after a SEAL": 28,
+    "sealed, later": 59,
+    "open, first 6 s after a PEN": 1
+   }
+  }
+ },
+ "BDF2 N401 dt0.03125": {
+  "events": [
+   [
+    27.842,
+    "SEAL"
+   ],
+   [
+    35.124,
+    "PEN"
+   ],
+   [
+    36.981,
+    "SEAL"
+   ],
+   [
+    39.833,
+    "PEN"
+   ],
+   [
+    65.68,
+    "SEAL"
+   ]
+  ],
+  "reseal": [
+   {
+    "t_seal_s": 36.981053191330105,
+    "t_pen_s": 39.83261569133015,
+    "duration_s": 2.8515625000000426,
+    "lag_after_first_pen_s": 1.8566063864115705
+   }
+  ],
+  "min_Gg_after_first_PEN": 0.0,
+  "t_min_s": 36.981053191330105,
+  "lag_min_s": 1.8566063864115705,
+  "max_abs_balance_l_kg": 2.0605739337042905e-12,
+  "max_abs_balance_g_kg": 6.817463260588852e-16,
+  "T_step_s": 37.83802479164184,
+  "dp_kPa": 42.95800727229589,
+  "seal1_s": 27.842239999685628,
+  "seal2_s": 65.68026479132747,
+  "first_pen_s": 35.124446804918534,
+  "end_s": 65.79766067525996,
+  "accepted": 2298,
+  "rejected": 40,
+  "cpu_s": 2164.5146529999997,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "bdf2": {
+   "steps": 2298,
+   "euler": 32,
+   "euler_fraction": 0.01392515230635335,
+   "by_reason": {
+    "START": 1,
+    "EVENT": 5,
+    "POSITIVITY": 1,
+    "REJECTION": 25
+   },
+   "by_configuration": {
+    "H4": 4,
+    "H7": 28
+   },
+   "by_phase": {
+    "before the first SEAL (H4)": 1,
+    "sealed, first 2 s after a SEAL": 14,
+    "sealed, later": 14,
+    "open, first 6 s after a PEN": 2,
+    "open, later": 1
+   }
+  }
+ }
+}

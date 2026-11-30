@@ -1,0 +1,30 @@
+   92         5.369E+00   6.736E+01  6.329E-02  2.310E+00  5.300E-01  6.746E-02  9.971E+02  1.963E+00
+   93         5.389E+00   6.761E+01  6.395E-02  2.288E+00  5.300E-01  6.810E-02  9.971E+02  1.945E+00
+   94         5.408E+00   6.786E+01  6.463E-02  2.266E+00  5.300E-01  6.876E-02  9.971E+02  1.926E+00
+   95         5.428E+00   6.810E+01  6.532E-02  2.244E+00  5.300E-01  6.943E-02  9.971E+02  1.908E+00
+   96         5.448E+00   6.835E+01  6.601E-02  2.222E+00  5.300E-01  7.011E-02  9.971E+02  1.889E+00
+   97         5.467E+00   6.859E+01  6.671E-02  2.201E+00  5.300E-01  7.081E-02  9.971E+02  1.870E+00
+   98         5.487E+00   6.884E+01  6.743E-02  2.179E+00  5.300E-01  7.152E-02  9.971E+02  1.852E+00
+   99         5.506E+00   6.909E+01  6.815E-02  2.157E+00  5.300E-01  7.225E-02  9.971E+02  1.833E+00
+  100         5.526E+00   6.933E+01  6.889E-02  2.135E+00  5.300E-01  7.299E-02  9.971E+02  1.815E+00
+  101         5.546E+00   6.958E+01  6.964E-02  2.113E+00  5.300E-01  7.375E-02  9.971E+02  1.796E+00
+  102 OUT     5.565E+00   6.982E+01  7.040E-02  2.091E+00  5.300E-01  7.452E-02  9.971E+02  1.777E+00
+[INIT] conservative initial state read from /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r13/p13/U_BEN_N51_dp250.txt
+t(s)=      0.0010 step=1 dt(s)=  1.000E-03 Newton=2 rejects=0
+t(s)=     10.3069 step=104 dt(s)=  1.250E-01 Newton=2 rejects=0
+t(s)=     18.3069 step=168 dt(s)=  1.250E-01 Newton=3 rejects=0
+t(s)=     24.6819 step=219 dt(s)=  1.250E-01 Newton=3 rejects=0
+t(s)=     33.5569 step=290 dt(s)=  1.250E-01 Newton=3 rejects=0
+t(s)=     40.1819 step=343 dt(s)=  1.250E-01 Newton=3 rejects=0
+t(s)=     45.6819 step=387 dt(s)=  1.250E-01 Newton=3 rejects=0
+t(s)=     50.5569 step=426 dt(s)=  1.250E-01 Newton=3 rejects=0
+Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL
+ERROR STOP 3
+
+Error termination. Backtrace:
+#0  0x7abfb1023e59 in ???
+#1  0x7abfb1024a71 in ???
+#2  0x641453b5cdaa in MAIN__
+#3  0x641453abe58e in main
+Transient did not reach requested final time; status=6000
+Time step exhausted at t(s)=  6.129275E+01 status=6000

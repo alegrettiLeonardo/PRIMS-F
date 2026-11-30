@@ -1,0 +1,30 @@
+   93         5.389E+00   6.761E+01  4.669E-02  2.292E+00  5.300E-01  4.864E-02  9.971E+02  2.723E+00
+   94         5.408E+00   6.786E+01  4.720E-02  2.270E+00  5.300E-01  4.911E-02  9.971E+02  2.697E+00
+   95         5.428E+00   6.810E+01  4.772E-02  2.247E+00  5.300E-01  4.960E-02  9.971E+02  2.670E+00
+   96         5.448E+00   6.835E+01  4.825E-02  2.225E+00  5.300E-01  5.009E-02  9.971E+02  2.644E+00
+   97         5.467E+00   6.859E+01  4.879E-02  2.203E+00  5.300E-01  5.060E-02  9.971E+02  2.617E+00
+   98         5.487E+00   6.884E+01  4.933E-02  2.181E+00  5.300E-01  5.112E-02  9.971E+02  2.591E+00
+   99         5.506E+00   6.909E+01  4.988E-02  2.158E+00  5.300E-01  5.165E-02  9.971E+02  2.564E+00
+  100         5.526E+00   6.933E+01  5.044E-02  2.136E+00  5.300E-01  5.219E-02  9.971E+02  2.538E+00
+  101         5.546E+00   6.958E+01  5.101E-02  2.114E+00  5.300E-01  5.274E-02  9.971E+02  2.511E+00
+  102 OUT     5.565E+00   6.982E+01  5.159E-02  2.091E+00  5.300E-01  5.330E-02  9.971E+02  2.485E+00
+[INIT] conservative initial state read from /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/ic/U_ISO_N51_dp250.txt
+t(s)=      0.0010 step=1 dt(s)=  1.000E-03 Newton=2 rejects=0
+t(s)=      3.3262 step=71 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=      7.7012 step=141 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     12.3262 step=215 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     15.3887 step=264 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     18.5762 step=315 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     21.1387 step=356 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     27.2637 step=454 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     34.0137 step=562 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     37.2637 step=614 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     39.7012 step=653 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     41.6387 step=684 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     43.9512 step=721 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     48.7637 step=798 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     50.8262 step=831 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     52.4512 step=857 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     56.2012 step=917 dt(s)=  6.250E-02 Newton=5 rejects=0
+t(s)=     60.0000 step=983 dt(s)=  6.590E-03 Newton=3 rejects=2
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/runs/R4x_BDF2RST/results_R4x_BDF2RST.dat

@@ -1,0 +1,6 @@
+#1  0x72c011424a71 in ???
+#2  0x5779ba9607d8 in MAIN__
+#3  0x5779ba8c858e in main
+Transient did not reach requested final time; status=3133
+[RESTART] continuing after step 1860 at t =   1.1384140155599853E+02 s
+Time step exhausted at t(s)=  1.138414E+02 status=3133

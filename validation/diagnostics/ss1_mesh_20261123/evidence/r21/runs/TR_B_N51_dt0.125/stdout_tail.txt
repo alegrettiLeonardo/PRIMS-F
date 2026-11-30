@@ -1,0 +1,17 @@
+[INIT] conservative initial state read from /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r13/p13/U_BEN_N51_dp250.txt
+t(s)=      0.0010 step=1 dt(s)=  1.000E-03 Newton=2 rejects=0
+t(s)=      4.5569 step=58 dt(s)=  1.250E-01 Newton=3 rejects=0
+t(s)=     11.9319 step=117 dt(s)=  1.250E-01 Newton=3 rejects=0
+t(s)=     16.0569 step=150 dt(s)=  1.250E-01 Newton=3 rejects=0
+t(s)=     20.5569 step=186 dt(s)=  1.250E-01 Newton=5 rejects=0
+t(s)=     23.1819 step=207 dt(s)=  1.250E-01 Newton=8 rejects=0
+t(s)=     24.2819 step=216 dt(s)=  1.000E-01 Newton=16 rejects=0
+Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL
+ERROR STOP 3
+
+Error termination. Backtrace:
+#0  0x7f18f8a23e59 in ???
+#1  0x7f18f8a24a71 in ???
+#2  0x58cba3cdd0c8 in MAIN__
+#3  0x58cba3c4657e in main
+Transient did not reach requested final time; status=9623

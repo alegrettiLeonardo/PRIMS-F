@@ -1,0 +1,109 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/decks/ASY_P250_N201.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r9_campaign",
+ "limits": {
+  "max_wall_s": 43200.0,
+  "window_s": 1800.0,
+  "min_advance_s": 0.001
+ },
+ "wall_s": 540.0139552360051,
+ "wall_clock_incl_suspension_s": 540.0139558315277,
+ "last_monitor_time_s": 32.72049679050988,
+ "returncode": 3,
+ "verdict": "FAIL:PREPARE_DISSIPATION",
+ "solver_status": {
+  "status": "9323",
+  "reached_time_s": "3.2720496790509877E+01",
+  "requested_time_s": "1.3000000000000000E+02",
+  "accepted_steps": "503",
+  "rejected_steps": "68",
+  "last_rejection_status": "6000",
+  "termination_reason": "PREPARE_DISSIPATION",
+  "cpu_seconds": "5.1702662699999996E+02",
+  "wall_seconds": "5.2986554992399999E+02",
+  "newton_iterations_total": "1812",
+  "jacobian_evaluations_total": "1812",
+  "residual_evaluations_total": "6315",
+  "linear_solves_total": "1812",
+  "backtrack_trials_total": "4503",
+  "junction_face_solves_total": "8156",
+  "junction_face_cpu_s": "2.746808E+02",
+  "junction_face_implicit_jacobians_total": "1812",
+  "junction_seal_map_evaluations_total": "463205",
+  "prepare_calls_total": "572"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.001,
+   2.3068527598372963
+  ],
+  [
+   60.002,
+   9.431852759837279
+  ],
+  [
+   90.002,
+   16.18185275983724
+  ],
+  [
+   120.004,
+   21.806852759837213
+  ],
+  [
+   150.004,
+   27.431852759837263
+  ],
+  [
+   180.005,
+   28.995052759837282
+  ],
+  [
+   210.006,
+   29.426608899246478
+  ],
+  [
+   240.01,
+   29.685475049209913
+  ],
+  [
+   270.01,
+   30.09591208503263
+  ],
+  [
+   300.01,
+   30.389131916851486
+  ],
+  [
+   330.011,
+   30.64247166799514
+  ],
+  [
+   360.011,
+   31.010121863691896
+  ],
+  [
+   390.011,
+   31.404689810416496
+  ],
+  [
+   420.012,
+   31.643222819744615
+  ],
+  [
+   450.012,
+   32.024879841542166
+  ],
+  [
+   480.012,
+   32.23473246406199
+  ],
+  [
+   510.012,
+   32.41734504687652
+  ],
+  [
+   540.013,
+   32.72049679050988
+  ]
+ ]
+}

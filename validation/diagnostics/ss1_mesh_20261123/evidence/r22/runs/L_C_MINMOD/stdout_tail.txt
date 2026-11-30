@@ -1,0 +1,6 @@
+t(s)=    774.1231 step=12415 dt(s)=  6.250E-02 Newton=5 rejects=3
+t(s)=    775.1231 step=12431 dt(s)=  6.250E-02 Newton=8 rejects=3
+t(s)=    780.9356 step=12524 dt(s)=  6.250E-02 Newton=5 rejects=3
+t(s)=    792.6231 step=12711 dt(s)=  6.250E-02 Newton=5 rejects=3
+t(s)=    800.0000 step=12830 dt(s)=  1.931E-03 Newton=2 rejects=3
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/L_C_MINMOD/results_L_C_MINMOD.dat

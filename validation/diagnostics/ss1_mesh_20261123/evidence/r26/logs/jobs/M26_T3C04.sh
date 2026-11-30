@@ -1,0 +1,5 @@
+#!/bin/bash
+cd /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26
+bash /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/slot26.sh MEDIUM 430 bash /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/rerun26.sh /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/BCREF_E_N51 M26_T3C04 Ps=193000.0 Tgas=294.55 jl=0.13 jg=0.07 mul=129.6165 mug=0.08428216637615807 time_dim=5860.0 initial_u_file=\'\' restart_write=\'LAST\' checkpoint_interval_s=50.0 
+rc=$?; echo "$(date -Is) M26_T3C04 exit $rc" >> /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/logs/finished.log
+[ -d /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/runs/M26_T3C04 ] && bash /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/compact26.sh /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/runs/M26_T3C04 >> /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/logs/M26_T3C04.compact.log 2>&1

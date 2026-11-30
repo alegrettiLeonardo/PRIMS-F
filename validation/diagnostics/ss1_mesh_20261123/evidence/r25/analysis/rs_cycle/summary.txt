@@ -1,0 +1,52 @@
+R25 P0.2 restart through one SS1 cycle of E6_LCPC (CRANFIELD S104+S101, Euler, N51), binary prims_f_r25b
+criterion: rows 1..n-1 of the continuation byte-identical to the continuous run; row n = step truncated to time_dim (excluded)
+== RSC1 termination_reason=COMPLETED from restart_step10430.dat
+  BITWISE monitor.csv (321 rows)
+  BITWISE equipment.csv (710 rows)
+  BITWISE cranfield.csv (710 rows)
+  BITWISE conservation.csv (710 rows)
+  BITWISE boundary_conditions.csv (710 rows)
+  BITWISE front.csv (710 rows)
+  BITWISE riser_front.csv (710 rows)
+  BITWISE junction_transmission.csv (321 rows)
+  DIFF global_balance.csv
+  window   6.3466285765803821E+02 ..   6.7460000000000002E+02 s; P_b   2.8676035675713484E+05 ..   3.0573449060698779E+05 Pa; riser_head_exit rows in continuation: 0
+== RSC2 termination_reason=COMPLETED from restart_step10751.dat
+  BITWISE monitor.csv (322 rows)
+  BITWISE equipment.csv (710 rows)
+  BITWISE cranfield.csv (710 rows)
+  BITWISE conservation.csv (710 rows)
+  BITWISE boundary_conditions.csv (710 rows)
+  BITWISE front.csv (710 rows)
+  BITWISE riser_front.csv (710 rows)
+  BITWISE junction_transmission.csv (322 rows)
+  DIFF global_balance.csv
+  window   6.5466285765803525E+02 ..   6.9466300000000001E+02 s; P_b   2.8676035675713484E+05 ..   3.0572492172250507E+05 Pa; riser_head_exit rows in continuation: 0
+== RSC3 termination_reason=COMPLETED from restart_step11141.dat
+  BITWISE monitor.csv (320 rows)
+  BITWISE equipment.csv (641 rows)
+  BITWISE cranfield.csv (641 rows)
+  BITWISE conservation.csv (641 rows)
+  BITWISE boundary_conditions.csv (641 rows)
+  BITWISE front.csv (641 rows)
+  BITWISE riser_front.csv (641 rows)
+  BITWISE junction_transmission.csv (320 rows)
+  DIFF global_balance.csv
+  window   6.7477524860367214E+02 ..   7.1471299999999997E+02 s; P_b   3.0488699573627888E+05 ..   3.0573004112158908E+05 Pa; riser_head_exit rows in continuation: 0
+== RSC4 termination_reason=COMPLETED from restart_step11462.dat
+  BITWISE monitor.csv (320 rows)
+  BITWISE equipment.csv (644 rows)
+  BITWISE cranfield.csv (644 rows)
+  BITWISE conservation.csv (644 rows)
+  BITWISE boundary_conditions.csv (644 rows)
+  BITWISE front.csv (644 rows)
+  BITWISE riser_front.csv (644 rows)
+  BITWISE junction_transmission.csv (320 rows)
+  DIFF global_balance.csv
+  window   6.9477524860366907E+02 ..   7.3477499999999998E+02 s; P_b   2.8676433756280883E+05 ..   3.0573004112158908E+05 Pa; riser_head_exit rows in continuation: 0
+global_balance.csv: only the cumulative residual columns (Ml/Mg/P_residual_cum) differ, because each run accumulates from zero; their increments agree to 2.5e-29 and every per-step column is bitwise (rs_cycle_fix2.sh)
+RSC1 riser head exits in the continuation: 1 (all found verbatim in E6: yes); equipment rows with exit-remap mass: 1
+RSC2 riser head exits in the continuation: 0 (all found verbatim in E6: yes); equipment rows with exit-remap mass: 0
+RSC3 riser head exits in the continuation: 0 (all found verbatim in E6: yes); equipment rows with exit-remap mass: 0
+RSC4 riser head exits in the continuation: 1 (all found verbatim in E6: yes); equipment rows with exit-remap mass: 1
+GATE P0.2-cycle PASS (RSC1 and RSC4 each cross a P_b minimum with one riser head exit + exit remap; RSC2/RSC3 cover the build-up and production phases)

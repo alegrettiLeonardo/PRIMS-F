@@ -1,0 +1,109 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/decks/P50_N101.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_cf746ef",
+ "limits": {
+  "max_wall_s": 21600.0,
+  "window_s": 1800.0,
+  "min_advance_s": 0.001
+ },
+ "wall_s": 540.0127835610183,
+ "wall_clock_incl_suspension_s": 540.0127847194672,
+ "last_monitor_time_s": 72.47885396020311,
+ "returncode": 3,
+ "verdict": "FAIL:NEWTON_GLOBALIZATION_FAILURE",
+ "solver_status": {
+  "status": "6000",
+  "reached_time_s": "7.2478853960203111E+01",
+  "requested_time_s": "1.3000000000000000E+02",
+  "accepted_steps": "663",
+  "rejected_steps": "44",
+  "last_rejection_status": "6000",
+  "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+  "cpu_seconds": "4.8950076899999999E+02",
+  "wall_seconds": "5.3322607810000000E+02",
+  "newton_iterations_total": "2099",
+  "jacobian_evaluations_total": "2099",
+  "residual_evaluations_total": "7479",
+  "linear_solves_total": "2099",
+  "backtrack_trials_total": "5380",
+  "junction_face_solves_total": "10094",
+  "junction_face_cpu_s": "3.514764E+02",
+  "junction_face_implicit_jacobians_total": "2099",
+  "junction_seal_map_evaluations_total": "565378",
+  "prepare_calls_total": "707"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.006,
+   3.8068527598372968
+  ],
+  [
+   60.006,
+   13.056852759837259
+  ],
+  [
+   90.007,
+   18.55685275983723
+  ],
+  [
+   120.007,
+   26.931852759837255
+  ],
+  [
+   150.007,
+   32.056852759837334
+  ],
+  [
+   180.008,
+   38.80685275983744
+  ],
+  [
+   210.008,
+   47.05685275983757
+  ],
+  [
+   240.008,
+   52.05685275983765
+  ],
+  [
+   270.009,
+   59.18185275983776
+  ],
+  [
+   300.009,
+   63.056852759837824
+  ],
+  [
+   330.009,
+   68.93185275983791
+  ],
+  [
+   360.01,
+   70.09470463823793
+  ],
+  [
+   390.01,
+   71.07086515493097
+  ],
+  [
+   420.01,
+   71.97658366355043
+  ],
+  [
+   450.01,
+   72.476264465945
+  ],
+  [
+   480.011,
+   72.47878174939873
+  ],
+  [
+   510.011,
+   72.47885335441558
+  ],
+  [
+   540.012,
+   72.47885396020311
+  ]
+ ]
+}

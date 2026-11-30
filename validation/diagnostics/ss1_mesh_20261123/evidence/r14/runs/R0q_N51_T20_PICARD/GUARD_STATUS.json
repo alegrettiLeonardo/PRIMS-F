@@ -1,0 +1,105 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/decks/R0q_N51_T20_PICARD.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r14_final",
+ "limits": {
+  "max_wall_s": 3600.0,
+  "window_s": 600.0,
+  "min_advance_s": 0.01
+ },
+ "wall_s": 510.08685860899277,
+ "wall_clock_incl_suspension_s": 510.08685970306396,
+ "last_monitor_time_s": 20.0,
+ "returncode": 0,
+ "verdict": "COMPLETED",
+ "solver_status": {
+  "status": "0",
+  "reached_time_s": "2.0000000000000000E+01",
+  "requested_time_s": "2.0000000000000000E+01",
+  "accepted_steps": "182",
+  "rejected_steps": "0",
+  "last_rejection_status": "0",
+  "termination_reason": "COMPLETED",
+  "cpu_seconds": "4.2327274800000004E+02",
+  "wall_seconds": "5.0544264728700000E+02",
+  "newton_iterations_total": "1277",
+  "jacobian_evaluations_total": "1277",
+  "residual_evaluations_total": "2372",
+  "linear_solves_total": "1095",
+  "backtrack_trials_total": "1095",
+  "junction_face_solves_total": "4513",
+  "junction_face_cpu_s": "3.803961E+02",
+  "junction_face_implicit_jacobians_total": "1994",
+  "junction_seal_map_evaluations_total": "323187",
+  "prepare_calls_total": "182"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.015,
+   0.012915903999999999
+  ],
+  [
+   60.015,
+   0.12811666640442618
+  ],
+  [
+   90.016,
+   0.5673772998644137
+  ],
+  [
+   120.028,
+   1.0568527598372963
+  ],
+  [
+   150.034,
+   1.8068527598372963
+  ],
+  [
+   180.035,
+   2.8068527598372963
+  ],
+  [
+   210.036,
+   3.3068527598372968
+  ],
+  [
+   240.036,
+   4.556852759837296
+  ],
+  [
+   270.054,
+   6.4318527598372945
+  ],
+  [
+   300.057,
+   7.681852759837288
+  ],
+  [
+   330.07,
+   9.431852759837279
+  ],
+  [
+   360.071,
+   10.931852759837271
+  ],
+  [
+   390.071,
+   12.056852759837264
+  ],
+  [
+   420.072,
+   13.681852759837255
+  ],
+  [
+   450.072,
+   15.681852759837245
+  ],
+  [
+   480.073,
+   18.55685275983723
+  ],
+  [
+   510.082,
+   20.0
+  ]
+ ]
+}

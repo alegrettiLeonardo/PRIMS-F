@@ -1,0 +1,9 @@
+reason=MAX_NEWTON
+newton_iteration=25
+backtrack=13
+jac_dissipation_fd=F
+lambda=  2.4414062500000000E-004
+proposal_status=0
+proposal_index=0
+proposal_stage=NONE
+proposal_norm=  3.6768847016020495E-001

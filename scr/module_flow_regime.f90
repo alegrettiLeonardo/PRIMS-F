@@ -88,6 +88,51 @@ contains
     test%status = BURR15_OK
   end function burr15_stability
 
+  function stratified_stability_margin(alpha, ug, rhol, rhog, theta, diameter, g, form, status) result(margin)
+    !! Round 16 (closure_selection='DYNAMIC_BURR'): margin = ug**2 - ucrit**2 [m2/s2] of a stratified
+    !! candidate state, SI, with ucrit = (1 - hL/D) sqrt[(rhol-rhog) g cos(theta) A alpha / den]:
+    !!   form 1 TAITEL_DUKLER: den = rhog S_i, S_i = D sin(pi gamma) = dA_l/dh_L (primary source);
+    !!   form 2 BURR53       : den = rhog S_l, S_l = pi D gamma (Burr, 15-page PDF, Eqs.53-54);
+    !!   form 3 PRINTED      : den = rhol S_l (Burr, Eq.15 of that PDF / Eq.20 of the LaTeX version).
+    !! The Bernoulli argument behind the criterion is even in ug, hence the squared comparison for
+    !! either direction of the gas. status: 0 ok, 1 invalid input, 2 phase absent, 4 cos(theta) <= 0,
+    !! 7 no numerical representation. Nothing is clipped.
+    real(wp), intent(in) :: alpha, ug, rhol, rhog, theta, diameter, g
+    integer, intent(in) :: form
+    integer, intent(out) :: status
+    real(wp) :: margin
+    real(wp), parameter :: pi = acos(-1.0_wp)
+    real(wp) :: gamma, headroom, den, crit2
+    integer :: code
+
+    margin = ieee_value(0.0_wp, ieee_quiet_nan); status = 1
+    if (.not. all(ieee_is_finite([alpha, ug, rhol, rhog, theta, diameter, g]))) return
+    if (alpha < 0.0_wp .or. alpha > 1.0_wp .or. rhog <= 0.0_wp .or. rhol <= rhog) return
+    if (g <= 0.0_wp .or. diameter <= 0.0_wp .or. form < 1 .or. form > 3) return
+    status = 2
+    if (alpha == 0.0_wp .or. alpha == 1.0_wp) return
+    status = 4
+    if (cos(theta) <= 0.0_wp) return
+    status = 7
+    gamma = alpha2gamma(alpha, 1e-14_wp, code)
+    if (code /= 0) return
+    if (gamma <= 0.0_wp .or. gamma >= 1.0_wp) return
+    headroom = sin((pi/2)*(1.0_wp-gamma))**2
+    select case (form)
+    case (1)
+      den = rhog*diameter*sin(pi*gamma)
+    case (2)
+      den = rhog*pi*diameter*gamma
+    case default
+      den = rhol*pi*diameter*gamma
+    end select
+    if (den <= 0.0_wp) return
+    crit2 = headroom**2*(rhol-rhog)*g*cos(theta)*(pi/4)*diameter**2*alpha/den
+    margin = ug**2-crit2
+    if (.not. ieee_is_finite(margin)) return
+    status = 0
+  end function stratified_stability_margin
+
   pure real(wp) function clamp(x, lo, hi) result(y)
     real(wp), intent(in) :: x, lo, hi
     y = min(max(x, lo), hi)

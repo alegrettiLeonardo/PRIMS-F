@@ -1,0 +1,31 @@
+C     ===================================================================
+C     Nemoto (2008), Apendice B, p. 52 -- TRANSCRICAO FIEL.
+C     Transcrito visualmente do PDF (pagina 65 do arquivo). Sem alteracoes.
+C     ===================================================================
+      SUBROUTINE CDUD_DRIFT(TETA, AJ, FRL0, CD, UD)
+C
+C     CALCULATES CD AND UD FROM DRIFT FLUX CORRELATION.
+C     TETA:       INCLINATION ANGLE (RADIANS).
+C     AJ:         TOTAL SUPERFICIAL VELOCITY.
+C     FRL0:       REFERENCE FROUDE NUMBER.
+C     OUTPUT: CD, UD.
+C
+      IMPLICIT REAL*8(A-H,O-Z)
+      FRJ=DABS(AJ)*FRL0
+      IF(FRJ.LE.3.495D0) THEN
+          CD=1.05D0+0.15D0*DSIN(TETA)
+          UD=(0.35D0*DSIN(TETA)+0.54D0*DCOS(TETA))/FRL0
+      ELSE IF(FRJ.GE.3.505D0) THEN
+          CD=1.2D0
+          UD=0.35D0*DSIN(TETA)/FRL0
+      ELSE
+          CD1=1.05D0+0.15D0*DSIN(TETA)
+          UD1=(0.35D0*DSIN(TETA)+0.54D0*DCOS(TETA))/FRL0
+          CD2=1.2D0
+          UD2=0.35D0*DSIN(TETA)/FRL0
+          FRAC=(FRJ-3.495D0)/1.D-2
+          CD=CD1*(1.D0-FRAC)+CD2*FRAC
+          UD=UD1*(1.D0-FRAC)+UD2*FRAC
+      END IF
+
+      END

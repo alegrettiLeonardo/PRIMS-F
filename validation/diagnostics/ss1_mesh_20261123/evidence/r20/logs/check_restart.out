@@ -1,0 +1,4 @@
+PASS restart after step 509 (t = 6.0475352759837463E+01 s): 9 outputs and the final checkpoint identical bit for bit
+FAIL restart after step 835 (t = 1.0000000000000000E+02 s): differs in fields.csv
+PASS refusal (truncated): ERROR STOP restart_file: truncated state
+FAIL refusal (option): the incompatible restart file was not refused

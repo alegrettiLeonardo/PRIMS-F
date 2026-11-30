@@ -1,0 +1,5 @@
+PICARD N51 run interrupted manually (pkill) on 2026-11-24 06:4x local, not by the solver.
+State at interruption: step 1907, t = 53.051117920 s, dt = 4.57e-08 s, 415 rejected steps,
+55071 Newton iterations, CPU 45091 s. Last rejection: MAX_NEWTON at iteration 120 (lagged
+residual 1.1e-16, i.e. the inner problem converges; the outer dissipation update does not
+contract to tol_res).  No run_status.txt exists for this run.

@@ -1,0 +1,4 @@
+PASS restart after step 509 (t = 6.0475352759837463E+01 s): 9 outputs and the final checkpoint identical bit for bit
+PASS restart after step 841 (t = 1.0086635275983801E+02 s): 9 outputs and the final checkpoint identical bit for bit
+PASS refusal (truncated): ERROR STOP restart_file: truncated state
+PASS refusal (option): ERROR STOP restart_file: option set differs from this run

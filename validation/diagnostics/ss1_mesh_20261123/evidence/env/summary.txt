@@ -1,0 +1,26 @@
+release rc=0
+check_all rc=0
+91d52b4485ac092eea24eb3d78747cad3bf7911576f97c380447796a91f1c655  bin/prims_f
+09897cfb7d110124f0bdebde43aeab0ca19e8da54d05462ead36900bc12a577c  bin/prims_f_check_all
+release warnings: 204
+make test rc=0
+PASS: 31/31 tests; summary: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/tmp/unit_tests/summary.json
+
+real	0m42.159s
+user	0m38.577s
+sys	0m1.462s
+python rc=0
+----------------------------------------------------------------------
+Ran 123 tests in 0.245s
+
+OK
+cli test_accepted_telemetry_cli rc=0
+cli test_boundary_telemetry_cli rc=0
+cli test_chexal_default_cli rc=0
+cli test_closure_contract_cli rc=0
+cli test_feed_contract_cli rc=0
+cli test_initial_inventory_cli rc=0
+cli test_pipe_regime_cli rc=0
+cli test_reduced_equilibrium_cli rc=0
+CLI total=8 failed=0
+DONE

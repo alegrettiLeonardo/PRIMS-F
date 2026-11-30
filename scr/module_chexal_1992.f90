@@ -27,6 +27,7 @@ module module_chexal_1992
   real(wp),parameter :: PI=acos(-1.0_wp),ANGLE_TOL=32*epsilon(1.0_wp)
   public :: chexal_coefficients_si,chexal_residual_si,chexal_ccfl
   public :: chexal_solve_alpha,chexal_recover_velocities
+  public :: chexal_residual_cocurrent_cs
   type :: parameters
     real(wp) :: rl,rg,d,g,ml,mg,sigma,theta
     integer :: fluid=CHEXAL_FLUID_AIR_WATER
@@ -356,6 +357,108 @@ contains
       branch,signature,jl_ccfl,fluid,pressure,pcrit)
     residual=nan()
     if(status==CHEXAL_OK)residual=alpha*(c0*(jl+jg)+v)-jg
+  end subroutine
+
+  subroutine chexal_residual_cocurrent_cs(x,theta,D,G,mul,mug,sigma,f,status,signature)
+    !! Round 20261124 (opt-in complex-step derivatives): the SAME residual as
+    !! chexal_residual_si with x = (alpha, rho_l, rho_g, u_l, u_g) [SI], jl = (1-alpha) u_l,
+    !! jg = alpha u_g, written in complex arithmetic for the AIR_WATER cocurrent pair
+    !! with non-negative source fluxes (f_l, f_g >= 0) and theta >= 0 -- the branch of the
+    !! gas-vanishing limit. Every branch decision (Reynolds selection, caps of b1, L and
+    !! C3, C2/C4 forms, vertical/inclined blend) uses REAL parts, so for a real argument
+    !! the value equals the real routine and Im f(x + i h e_k)/h is the exact derivative
+    !! of the branch selected at x. status = CHEXAL_OK, or CHEXAL_SOURCE_UNRESOLVED when the
+    !! state is outside this branch (the caller then keeps its own method).
+    complex(wp),intent(in)::x(5)
+    real(wp),intent(in)::theta,D,G,mul,mug,sigma
+    complex(wp),intent(out)::f
+    integer,intent(out)::status,signature
+    complex(wp)::a,rl,rg,jl,jg,cv,vv,ch,vh,c0,v
+    real(wp)::theta_deg,fr
+    integer::sv,sh
+    f=cmplx(nan(),0.0_wp,wp);status=CHEXAL_SOURCE_UNRESOLVED;signature=0
+    a=x(1);rl=x(2);rg=x(3);jl=(1-a)*x(4);jg=a*x(5)
+    if(.not.all(ieee_is_finite([real(x),aimag(x),theta,D,G,mul,mug,sigma])))return
+    ! Round 11 (P0.2): open interval only. alpha**0.45, alpha**0.6, alpha**0.05 and
+    ! (1-alpha)**b1 have infinite derivatives at alpha = 0 and alpha = 1; there the complex
+    ! step would return an h-dependent number, not a derivative, so it is declined and the
+    ! caller keeps its legacy method.
+    if(real(a)<=0.or.real(a)>=1.or.theta<0.or.abs(theta)>PI/2+ANGLE_TOL)return
+    if(.not.(real(rl)>real(rg).and.real(rg)>0.and.D>0.and.G>=0.and.mul>0.and.mug>0.and.sigma>=0))return
+    if(real(rg)/real(rl)>CHEXAL_AW_MAX_DENSITY_RATIO.or.D<CHEXAL_AW_MIN_DIAMETER.or.D>CHEXAL_AW_MAX_DIAMETER)return
+    if(real(jl)<0.or.real(jg)<0)return
+    theta_deg=90.0_wp-abs(theta)*180.0_wp/PI
+    if(abs(abs(theta)-PI/2)<=ANGLE_TOL)theta_deg=0.0_wp
+    call comp(.false.,jl,jg,cv,vv,sv)
+    if(status/=CHEXAL_OK)return
+    signature=sv
+    if(theta_deg==0)then
+      c0=cv;v=vv
+    else
+      call comp(.true.,jl,jg,ch,vh,sh)
+      if(status/=CHEXAL_OK)return
+      signature=ior(signature,ishft(sh,13))
+      fr=(90-theta_deg)/90
+      v=fr*vv+(1-fr)*vh;c0=fr*cv+(1-fr)*ch
+    endif
+    f=a*(c0*(jl+jg)+v)-jg
+  contains
+    subroutine comp(horizontal,fl,fg,c0c,vc,sig)
+      logical,intent(in)::horizontal
+      complex(wp),intent(in)::fl,fg
+      complex(wp),intent(out)::c0c,vc
+      integer,intent(out)::sig
+      complex(wp)::rel,reg,re,b1,k0,r,l,c2,c3,c4,c5,c7,c9,ratio,v0,xx
+      sig=0;status=CHEXAL_NUMERIC
+      rel=rl*fl*D/mul;reg=rg*fg*D/mug
+      if(real(reg)>real(rel))then
+        re=reg;sig=ibset(sig,0)
+      else
+        re=rel
+      endif
+      if(real(re)>=0)then
+        b1=1/(1+exp(-re/60000.0_wp))
+      else
+        xx=exp(re/60000.0_wp);b1=xx/(1+xx)
+      endif
+      if(real(b1)>=0.8_wp)then
+        b1=(0.8_wp,0.0_wp);sig=ibset(sig,1)
+      endif
+      ratio=rg/rl;k0=b1+(1-b1)*ratio**0.25_wp
+      r=(1+1.57_wp*ratio)/(1-b1)
+      if(horizontal)then
+        l=1.125_wp*a**0.6_wp
+      else
+        l=1.15_wp*a**0.45_wp
+      endif
+      if(real(l)>=1)then
+        l=(1.0_wp,0.0_wp);sig=ibset(sig,3)
+      endif
+      c0c=l/(k0+(1-k0)*a**r)
+      if(real(1/ratio)<=18)then
+        c2=0.4757_wp*log(1/ratio)**0.7_wp;sig=ibset(sig,4)
+      else
+        c5=sqrt(150*ratio);c2=(1.0_wp,0.0_wp)
+        if(real(c5)<1)then
+          c2=1/(1-exp(-c5/(1-c5)));sig=ibset(sig,5)
+        endif
+      endif
+      c7=cmplx((0.09144_wp/D)**0.6_wp,0.0_wp,wp);c4=(1.0_wp,0.0_wp)
+      if(real(c7)<1)then
+        c4=1/(1-exp(-c7/(1-c7)));sig=ibset(sig,6)
+      endif
+      ! fl, fg >= 0 here: Eq.3-34 with |rel| = rel * sign(Re rel)
+      c3=2*exp(-rel*sign(1.0_wp,real(rel))/60000.0_wp)
+      if(real(c3)<=0.5_wp)then
+        c3=(0.5_wp,0.0_wp);sig=ibset(sig,7)
+      endif
+      v0=1.41_wp*((rl-rg)*sigma*G/rl**2)**0.25_wp*c2*c3*c4
+      c9=(1-a)**b1
+      if(horizontal)c0c=(1+a**0.05_wp*(1-a)**2)*c0c
+      vc=v0*c9
+      if(.not.all(ieee_is_finite([real(c0c),aimag(c0c),real(vc),aimag(vc)])))return
+      status=CHEXAL_OK
+    end subroutine
   end subroutine
 
   recursive real(wp) function residual(a,p,jl,jg,b,status,flood) result(f)

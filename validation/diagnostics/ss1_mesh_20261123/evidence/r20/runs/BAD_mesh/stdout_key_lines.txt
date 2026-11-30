@@ -1,0 +1,1 @@
+ERROR STOP restart_file: number of cells, ghost cells, pipe cells or closures differ from this run

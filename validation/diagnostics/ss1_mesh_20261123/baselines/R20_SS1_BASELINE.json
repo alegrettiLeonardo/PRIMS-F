@@ -1,0 +1,169 @@
+{
+ "name": "R20_SS1_BASELINE",
+ "frozen_utc": "2026-11-25",
+ "case": "SS1 = case 2 of Table 3, Balino, Burr & Nemoto (2010)",
+ "options": [
+  "junction_front='SUBCELL'",
+  "front_momentum_jump='RANKINE_HUGONIOT'",
+  "gas_flux_positivity='LIMITED'",
+  "newton_gas_update='EXPONENTIAL'",
+  "boundary_jacobian_u2='FORWARD'",
+  "junction_seal_ijac_u2='PRESSURE'",
+  "riser_front='HEAD'",
+  "riser_head_outlet='TRACE'",
+  "riser_head_dissolve='NO_LIQUID'",
+  "riser_head_start='FIXED_POINT'"
+ ],
+ "options_file": "R20_SS1_BASELINE.overrides (R19_SS1_BASELINE + the three round-20 corrections)",
+ "preserved": [
+  "backward Euler / Roe",
+  "u1_storage='DELTA'",
+  "junction_seal_ijac_u2='PRESSURE'",
+  "LAGGED dissipation (COUPLED/SPLIT regressions kept)",
+  "SUBCELL/ALE pipe front",
+  "full Rankine-Hugoniot",
+  "LIMITED gas flux",
+  "tracked gas penetration head in the riser",
+  "distributed gas tail (not tracked)",
+  "FORWARD boundary Jacobian",
+  "EXPONENTIAL gas update",
+  "gas_eos BAROTROPIC, Cg_fixed = 343 m/s (dissertation profile; Burr uses the isothermal ideal gas, see round-21 report section 2.2)"
+ ],
+ "source": {
+  "overrides_commit": "e741697",
+  "solver_default_path": "8d6f115 (round 20); the round-21 binaries reproduce it bit for bit with these options"
+ },
+ "binaries": {
+  "prims_f_r20g = prims_f_r20_final (round 20, rebuilt identical)": "658e9a2b3507adb11111211ef571aa24f47a4c0d20cede50af1262f1943001be",
+  "prims_f_r21e (round-21 DOE, refinement)": "4aa499368152d8b98d64befa56be911e934c2d86d65497bd5868330fdd4f2c0f",
+  "prims_f_r21g (round-21 diagnostics, restart, EOS sensitivity)": "3e5daad79d89b6939a2e52eca334030a379f26eef822f1ca9cf6294b65613ae2"
+ },
+ "toolchain": {
+  "compiler_in_binary": [
+   "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  ],
+  "gfortran_on_path": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "linked_libraries": {
+   "liblapack.so.3": "/usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so.3",
+   "libblas.so.3": "/usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3",
+   "libgfortran.so.5": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0",
+   "libopenblas.so.0": "/usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so"
+  }
+ },
+ "tolerances_and_parameters_of_the_effective_N51_deck": {
+  "tol_res": "1e-10",
+  "tol": "1.0e-12",
+  "tola": "1.0e-13",
+  "newton_max": "25",
+  "dt_max_s": "0.125 in the deck; 0.0625 in the round-21 reference runs",
+  "dt_start_s": "0.001",
+  "output_interval_s": "0.1",
+  "checkpoint_interval_s": 20.0
+ },
+ "decks": {
+  "N51": {
+   "deck": "fixtures/BEN_N51_dt0.125.nml",
+   "deck_sha256": "6d68786539f84d75d0a6c7e1afbd12a25abfd3a690c0a42e5cba06515fb05c22",
+   "extra_overrides": "",
+   "initial_state": "fixtures/U_BEN_N51_dp250.txt",
+   "initial_state_sha256": "cd97885a48d48bf294530dc1b95b7a2ddeb23f169659a8878bafa9ec1ccfb7e0"
+  },
+  "N101": {
+   "deck": "fixtures/B14_BEN_N101.nml",
+   "deck_sha256": "66d99d938be4cbbc4e6080af651004a1a1bc4b3f4e8fe5981262389a1918cdf7",
+   "extra_overrides": "",
+   "initial_state": "fixtures/U_BEN_N101_dp250.txt",
+   "initial_state_sha256": "f47c79f1abfcb235f588ef8b7ad100b8f900851103f4bcee6b750f66d40763ec"
+  }
+ },
+ "run_script": "run_r20_baseline.sh (BIN, RUNS, DECKS, BASE in the environment)",
+ "reference_runs": [
+  {
+   "run": "DOE_A_N51",
+   "campaign": "r21",
+   "binary": "prims_f_r21e",
+   "role": "R20 baseline, backward Euler + first-order Roe (DOE point A)",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12832,
+   "established_cycles_at_end": 8,
+   "period_s": 71.6875,
+   "p_in_amplitude_bar": 0.2604,
+   "x_max_m": 3.3155,
+   "checkpoint_sha256": "1fd878b7709cc07851a1a48e6f5d8227d7a8a9dea7ce081b2cd7b961e4bdb2f3",
+   "monitor_sha256": "cc26a3c4c3de264a555825f86ae0551086e2e6fb550b832f0531ece3dac37003"
+  },
+  {
+   "run": "DOE_B_N51",
+   "campaign": "r21",
+   "binary": "prims_f_r21e",
+   "role": "R20 baseline + BDF2 (HISTORY) (DOE point B)",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12880,
+   "established_cycles_at_end": 8,
+   "period_s": 72.9692,
+   "p_in_amplitude_bar": 0.2661,
+   "x_max_m": 3.4364,
+   "checkpoint_sha256": "127c05c88181b3f4ae784645b6191acfa5a5c4c56c2cc3830b4fd8771c3ec739",
+   "monitor_sha256": "b626eb338a0c2c14c7d8bced59038a7ac7fe4392026c197aefba2f258ebc3c02"
+  },
+  {
+   "run": "DOE_C_N51",
+   "campaign": "r21",
+   "binary": "prims_f_r21e",
+   "role": "R20 baseline + MUSCL van Leer (DOE point C)",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12843,
+   "established_cycles_at_end": 8,
+   "period_s": 72.5,
+   "p_in_amplitude_bar": 0.26465,
+   "x_max_m": 3.4901,
+   "checkpoint_sha256": "fa0399d4460c8adc76e507d220880598998a0695dfba418cb54c42a27a9fee4d",
+   "monitor_sha256": "eaeae6e162aa5390135b8fb25a18c01661ad37fe13e58b1d6619f16b67cc8954"
+  },
+  {
+   "run": "DOE_D_N51",
+   "campaign": "r21",
+   "binary": "prims_f_r21e",
+   "role": "R20 baseline + BDF2 + MUSCL (DOE point D)",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "time_s": 800.0,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "accepted_steps": 12843,
+   "established_cycles_at_end": 8,
+   "period_s": 73.6149,
+   "p_in_amplitude_bar": 0.27126,
+   "x_max_m": 3.6162,
+   "checkpoint_sha256": "dbad85c453ddc353e01cc7b347324b5894373a9480cf62fbf382d289644d0e00",
+   "monitor_sha256": "9a91a475a4c6be883106f25f1efe06e0e6c0b36eea33c10bb5ee5b316133008e"
+  }
+ ],
+ "failure_fixtures": [
+  {
+   "run": "TR_B_N51_dt0.125",
+   "campaign": "r21",
+   "binary": "prims_f_r21e",
+   "role": "BDF2, dt_max 0.125 s: status 9623 at 28.398 s (junction liquid-bridge solve 1623 at the accepted state, pipe front at phi = 8.9e-5 in the last pipe cell)"
+  },
+  {
+   "run": "DOE_B_N101",
+   "campaign": "r21",
+   "binary": "prims_f_r21e",
+   "role": "BDF2, N101, dt_max 0.0625 s: status 3133 at 113.84 s (outlet reverse flow after the riser head left the top; BC data required)"
+  }
+ ],
+ "note": "The round-21 reference runs start from fixtures/U_BEN_N51_dp250.txt with dt_max_s=0.0625, time_dim=800, global_balance, restart_write LAST, checkpoint_interval_s=20."
+}

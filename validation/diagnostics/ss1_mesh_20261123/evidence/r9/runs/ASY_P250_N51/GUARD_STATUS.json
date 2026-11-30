@@ -1,0 +1,105 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/decks/ASY_P250_N51.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r9_campaign",
+ "limits": {
+  "max_wall_s": 14400.0,
+  "window_s": 1800.0,
+  "min_advance_s": 0.001
+ },
+ "wall_s": 510.0115382280201,
+ "wall_clock_incl_suspension_s": 510.0115387439728,
+ "last_monitor_time_s": 53.97655892434358,
+ "returncode": 3,
+ "verdict": "FAIL:NEWTON_GLOBALIZATION_FAILURE",
+ "solver_status": {
+  "status": "6000",
+  "reached_time_s": "5.3976558924343578E+01",
+  "requested_time_s": "1.3000000000000000E+02",
+  "accepted_steps": "489",
+  "rejected_steps": "37",
+  "last_rejection_status": "6000",
+  "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+  "cpu_seconds": "4.9429450099999997E+02",
+  "wall_seconds": "5.0808883510499999E+02",
+  "newton_iterations_total": "1805",
+  "jacobian_evaluations_total": "1805",
+  "residual_evaluations_total": "6443",
+  "linear_solves_total": "1805",
+  "backtrack_trials_total": "4638",
+  "junction_face_solves_total": "8378",
+  "junction_face_cpu_s": "4.311966E+02",
+  "junction_face_implicit_jacobians_total": "1805",
+  "junction_seal_map_evaluations_total": "630305",
+  "prepare_calls_total": "526"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.001,
+   3.4318527598372968
+  ],
+  [
+   60.002,
+   13.431852759837257
+  ],
+  [
+   90.002,
+   21.556852759837213
+  ],
+  [
+   120.005,
+   27.93185275983727
+  ],
+  [
+   150.005,
+   33.57669915983735
+  ],
+  [
+   180.005,
+   35.17346768769485
+  ],
+  [
+   210.009,
+   40.870136432036254
+  ],
+  [
+   240.009,
+   47.99513643203636
+  ],
+  [
+   270.009,
+   53.93263643203646
+  ],
+  [
+   300.009,
+   53.970136432036455
+  ],
+  [
+   330.01,
+   53.975995807036455
+  ],
+  [
+   360.01,
+   53.97628877578645
+  ],
+  [
+   390.01,
+   53.97651729141145
+  ],
+  [
+   420.01,
+   53.97655842422395
+  ],
+  [
+   450.011,
+   53.97655878018099
+  ],
+  [
+   480.011,
+   53.97655883357454
+  ],
+  [
+   510.011,
+   53.97655892434358
+  ]
+ ]
+}

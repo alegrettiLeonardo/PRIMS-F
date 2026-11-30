@@ -1,0 +1,40 @@
+t(s)=     38.5137 step=634 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     41.4512 step=681 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     44.5762 step=731 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     47.3262 step=775 dt(s)=  6.250E-02 Newton=2 rejects=0
+t(s)=     49.2637 step=806 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     50.9512 step=833 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     52.8262 step=863 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     56.0137 step=914 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     59.2637 step=966 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     62.7637 step=1022 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=     65.8262 step=1071 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=     66.8887 step=1088 dt(s)=  6.250E-02 Newton=7 rejects=0
+t(s)=     67.3887 step=1096 dt(s)=  6.250E-02 Newton=8 rejects=0
+t(s)=     71.1387 step=1156 dt(s)=  6.250E-02 Newton=6 rejects=0
+t(s)=     78.2123 step=1274 dt(s)=  7.812E-03 Newton=3 rejects=6
+t(s)=     87.3048 step=1431 dt(s)=  6.250E-02 Newton=7 rejects=9
+t(s)=     97.0383 step=1592 dt(s)=  6.250E-02 Newton=5 rejects=13
+t(s)=    109.1633 step=1786 dt(s)=  6.250E-02 Newton=3 rejects=13
+t(s)=    124.4363 step=2033 dt(s)=  6.250E-02 Newton=3 rejects=15
+t(s)=    129.5613 step=2115 dt(s)=  6.250E-02 Newton=3 rejects=15
+t(s)=    131.4988 step=2146 dt(s)=  6.250E-02 Newton=3 rejects=15
+t(s)=    133.1238 step=2172 dt(s)=  6.250E-02 Newton=3 rejects=15
+t(s)=    135.8738 step=2216 dt(s)=  6.250E-02 Newton=3 rejects=15
+t(s)=    138.9988 step=2266 dt(s)=  6.250E-02 Newton=4 rejects=15
+t(s)=    140.6863 step=2293 dt(s)=  6.250E-02 Newton=5 rejects=15
+t(s)=    141.1238 step=2300 dt(s)=  6.250E-02 Newton=4 rejects=15
+t(s)=    141.4988 step=2306 dt(s)=  6.250E-02 Newton=4 rejects=15
+t(s)=    141.8738 step=2312 dt(s)=  6.250E-02 Newton=4 rejects=15
+t(s)=    142.2488 step=2318 dt(s)=  6.250E-02 Newton=4 rejects=15
+t(s)=    143.9363 step=2345 dt(s)=  6.250E-02 Newton=4 rejects=15
+t(s)=    144.6238 step=2356 dt(s)=  6.250E-02 Newton=11 rejects=15
+Note: The following floating-point exceptions are signalling: IEEE_UNDERFLOW_FLAG IEEE_DENORMAL
+ERROR STOP 3
+
+Error termination. Backtrace:
+#0  0x765f6d223e59 in ???
+#1  0x765f6d224a71 in ???
+#2  0x608a499fc3b1 in MAIN__
+#3  0x608a4995558e in main
+Transient did not reach requested final time; status=9623

@@ -1,0 +1,6 @@
+P11W_EXT reached_time_s=  6.5000000000000000E+02 rejected_steps=689 termination_reason=COMPLETED mass_balance_max_abs_liquid_kg=  6.0822458181064576E-11 mass_balance_max_abs_gas_kg=  1.9639845305619019E-13 gas_flux_limited_mass_kg=  8.8597032217422589E-01 
+P11X_FG reached_time_s=  6.5000000000000000E+02 rejected_steps=706 termination_reason=COMPLETED mass_balance_max_abs_liquid_kg=  5.7980287238024175E-11 mass_balance_max_abs_gas_kg=  2.1976864772454974E-13 gas_flux_limited_mass_kg=  8.8621389494147540E-01 
+P11X_FW reached_time_s=  6.9694804733704515E+01 rejected_steps=16 termination_reason=PREPARE_DISSIPATION mass_balance_max_abs_liquid_kg=  6.5369931689929217E-13 mass_balance_max_abs_gas_kg=  2.8949065367100957E-14 gas_flux_limited_mass_kg=  2.3443168825704015E-06 
+FLUX_GAS               t_end  650.0 COMPLETED  ncyc  4 T 72.792 +- 0.058  Pb 2.7907..3.0585  alphaB -  exits 0
+FLOOR_GAS              t_end  650.0 COMPLETED  ncyc  4 T 72.789 +- 0.060  Pb 2.7907..3.0585  alphaB -  exits 0
+FLOOR_WAVE             t_end   69.7 PREPARE_DI ncyc  0 T - +- -  Pb 0.0000..0.0000  alphaB -  exits 0

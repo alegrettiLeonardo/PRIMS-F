@@ -1,0 +1,51 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/decks/A14_FX_CPL_GAUSS.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_c358c2de",
+ "limits": {
+  "max_wall_s": 14400.0,
+  "window_s": 150.0,
+  "min_advance_s": 0.0001
+ },
+ "wall_s": 180.0104755560169,
+ "wall_clock_incl_suspension_s": 180.01047611236572,
+ "last_monitor_time_s": 0.0,
+ "returncode": -15,
+ "verdict": "COST_STAGNATION",
+ "solver_status": {},
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.004,
+   0.0
+  ],
+  [
+   60.005,
+   0.0
+  ],
+  [
+   90.008,
+   0.0
+  ],
+  [
+   120.008,
+   0.0
+  ],
+  [
+   150.008,
+   0.0
+  ],
+  [
+   180.009,
+   0.0
+  ]
+ ],
+ "stagnation": {
+  "window_start_monotonic_s": 30.003879213007167,
+  "window_end_monotonic_s": 180.00887867901474,
+  "window_length_s": 150.00499946600758,
+  "sim_time_start_s": 0.0,
+  "sim_time_end_s": 0.0,
+  "advance_s": 0.0,
+  "min_advance_s": 0.0001,
+  "comparison": "advance_s < min_advance_s"
+ }
+}

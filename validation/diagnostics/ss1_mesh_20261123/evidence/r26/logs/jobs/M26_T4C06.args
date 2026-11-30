@@ -1,0 +1,1 @@
+Ps=264000.0 Tgas=292.15 jl=0.1 jg=0.12 mul=99.705 mug=0.1444837137876995 time_dim=3640.0 initial_u_file=\'\' restart_write=\'LAST\' checkpoint_interval_s=50.0 

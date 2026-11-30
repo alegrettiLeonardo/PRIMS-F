@@ -1,0 +1,104 @@
+{
+ "GAS_EXACT_E51": {
+  "rows": 11948,
+  "accepted": 11948,
+  "limited_face_evaluations": 391405,
+  "limited_mass_kg": 0.9161697262938218,
+  "faces_per_limited_step_mean": 32.75903916973552,
+  "faces_max": 82,
+  "most_limited_face_U2_bins": {
+   "[0.1,1e+09)": {
+    "frac_steps": 0.4934717107465685,
+    "median_rel_excess": -2.6562101563956277
+   },
+   "[0.001,0.1)": {
+    "frac_steps": 0.00987612989621694,
+    "median_rel_excess": 0.005901813565472637
+   },
+   "[1e-08,0.001)": {
+    "frac_steps": 0.006528289253431537,
+    "median_rel_excess": 0.0008685101477312869
+   },
+   "[0,1e-08)": {
+    "frac_steps": 0.49012387010378305,
+    "median_rel_excess": 0.0003979670233086895
+   }
+  },
+  "top_faces": {
+   "64": 6555,
+   "19": 852,
+   "65": 715,
+   "18": 551,
+   "66": 524,
+   "67": 396
+  }
+ },
+ "WAVE_E51": {
+  "rows": 12820,
+  "accepted": 12820,
+  "limited_face_evaluations": 2008,
+  "limited_mass_kg": 2.39195985751063e-11,
+  "faces_per_limited_step_mean": 0.15663026521060844,
+  "faces_max": 1,
+  "most_limited_face_U2_bins": {
+   "[0.1,1e+09)": {
+    "frac_steps": 0.0,
+    "median_rel_excess": null
+   },
+   "[0.001,0.1)": {
+    "frac_steps": 0.0,
+    "median_rel_excess": null
+   },
+   "[1e-08,0.001)": {
+    "frac_steps": 0.0,
+    "median_rel_excess": null
+   },
+   "[0,1e-08)": {
+    "frac_steps": 1.0,
+    "median_rel_excess": 0.0
+   }
+  },
+  "top_faces": {
+   "0": 10812,
+   "54": 356,
+   "55": 40,
+   "56": 40,
+   "73": 40,
+   "58": 40
+  }
+ },
+ "WAVE_M51_BDF2": {
+  "rows": 10424,
+  "accepted": 10424,
+  "limited_face_evaluations": 1209,
+  "limited_mass_kg": 5.857243663350099e-20,
+  "faces_per_limited_step_mean": 0.1159823484267076,
+  "faces_max": 1,
+  "most_limited_face_U2_bins": {
+   "[0.1,1e+09)": {
+    "frac_steps": 0.0,
+    "median_rel_excess": null
+   },
+   "[0.001,0.1)": {
+    "frac_steps": 0.0,
+    "median_rel_excess": null
+   },
+   "[1e-08,0.001)": {
+    "frac_steps": 0.0,
+    "median_rel_excess": null
+   },
+   "[0,1e-08)": {
+    "frac_steps": 1.0,
+    "median_rel_excess": 0.0
+   }
+  },
+  "top_faces": {
+   "0": 9215,
+   "54": 53,
+   "55": 29,
+   "89": 28,
+   "80": 28,
+   "77": 28
+  }
+ }
+}

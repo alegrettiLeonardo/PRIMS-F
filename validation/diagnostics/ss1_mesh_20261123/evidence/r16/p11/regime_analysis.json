@@ -1,0 +1,201 @@
+{
+ "Fixo (r14)": {
+  "run": "LAX_BEN_N51",
+  "reached_time_s": 56.82495304714729,
+  "termination": "NEWTON_GLOBALIZATION_FAILURE",
+  "accepted": 485,
+  "rejected": 25,
+  "regime_updates_total": 0,
+  "regime_inconsistent_steps": 0,
+  "events": [
+   {
+    "kind": "SEAL",
+    "t": 51.55685275983764
+   }
+  ],
+  "n_seals": 1,
+  "seal_to_seal": [],
+  "p_base_min_bar": 2.8328083933422166,
+  "p_base_max_bar": 3.046501763760351,
+  "last_40s": {
+   "p_base_swing_bar": 0.21369337041813413,
+   "Gg_min": 0.0,
+   "Gg_max": 0.7427624039875461,
+   "Gg_mean": 0.2196307811851761
+  },
+  "drift_zone_max_m": 0.0,
+  "drift_zone_end_m": 0.0,
+  "n_pipe": null,
+  "first_drift_time_s": null
+ },
+ "Din\u00e2mico, Bhagwat N51": {
+  "run": "S16_BEN_DYN3_N51",
+  "reached_time_s": 400.0,
+  "termination": "COMPLETED",
+  "accepted": 3222,
+  "rejected": 0,
+  "regime_updates_total": 4,
+  "regime_inconsistent_steps": 0,
+  "events": [
+   {
+    "kind": "SEAL",
+    "t": 51.55685275983764
+   },
+   {
+    "kind": "PEN",
+    "t": 54.931852759837696
+   }
+  ],
+  "n_seals": 1,
+  "seal_to_seal": [],
+  "p_base_min_bar": 2.8328083933422166,
+  "p_base_max_bar": 3.046501763760351,
+  "last_40s": {
+   "p_base_swing_bar": 0.0002447063586569857,
+   "Gg_min": 0.13223061838968567,
+   "Gg_max": 0.13277840617423348,
+   "Gg_mean": 0.13238977383335057
+  },
+  "drift_zone_max_m": 4.5019607843137255,
+  "drift_zone_end_m": 4.5019607843137255,
+  "n_pipe": 51,
+  "first_drift_time_s": 54.931852759837696
+ },
+ "Din\u00e2mico, Bhagwat N101": {
+  "run": "S16_BEN_DYN3_N101",
+  "reached_time_s": 249.99999999999997,
+  "termination": "COMPLETED",
+  "accepted": 2026,
+  "rejected": 2,
+  "regime_updates_total": 8,
+  "regime_inconsistent_steps": 0,
+  "events": [
+   {
+    "kind": "SEAL",
+    "t": 25.181852759837227
+   },
+   {
+    "kind": "PEN",
+    "t": 27.156852759837257
+   },
+   {
+    "kind": "SEAL",
+    "t": 51.766199159837626
+   },
+   {
+    "kind": "PEN",
+    "t": 54.01619915983766
+   }
+  ],
+  "n_seals": 2,
+  "seal_to_seal": [
+   {
+    "t_seal": 25.181852759837227,
+    "T": 26.5843464000004,
+    "dp_bar": 0.22225518287504675
+   }
+  ],
+  "p_base_min_bar": 2.8262250695939426,
+  "p_base_max_bar": 3.0484802524689893,
+  "last_40s": {
+   "p_base_swing_bar": 0.004790755121423281,
+   "Gg_min": 0.12709124918851467,
+   "Gg_max": 0.14191195674815854,
+   "Gg_mean": 0.13578063539833465
+  },
+  "drift_zone_max_m": 4.546534653465346,
+  "drift_zone_end_m": 4.546534653465346,
+  "n_pipe": 101,
+  "first_drift_time_s": 54.01619915983766
+ },
+ "Din\u00e2mico, Bendiksen N51": {
+  "run": "S16_BEN_DYN2_N51",
+  "reached_time_s": 400.0,
+  "termination": "COMPLETED",
+  "accepted": 3222,
+  "rejected": 0,
+  "regime_updates_total": 51,
+  "regime_inconsistent_steps": 0,
+  "events": [
+   {
+    "kind": "SEAL",
+    "t": 51.55685275983764
+   },
+   {
+    "kind": "PEN",
+    "t": 54.931852759837696
+   }
+  ],
+  "n_seals": 1,
+  "seal_to_seal": [],
+  "p_base_min_bar": 2.8328083933422166,
+  "p_base_max_bar": 3.046501763760351,
+  "last_40s": {
+   "p_base_swing_bar": 0.0027127138838422254,
+   "Gg_min": 0.1324435395661075,
+   "Gg_max": 0.1330807908017036,
+   "Gg_mean": 0.13249374237041797
+  },
+  "drift_zone_max_m": 57.4,
+  "drift_zone_end_m": 57.4,
+  "n_pipe": 51,
+  "first_drift_time_s": 54.931852759837696
+ },
+ "Bhagwat, Eqs. 53\u201354": {
+  "run": "S16_BEN_DYN3_BURR53_N51",
+  "reached_time_s": 249.99999999999997,
+  "termination": "COMPLETED",
+  "accepted": 2022,
+  "rejected": 0,
+  "regime_updates_total": 10,
+  "regime_inconsistent_steps": 0,
+  "events": [
+   {
+    "kind": "SEAL",
+    "t": 51.55685275983764
+   },
+   {
+    "kind": "PEN",
+    "t": 54.55685275983769
+   }
+  ],
+  "n_seals": 1,
+  "seal_to_seal": [],
+  "p_base_min_bar": 2.8328083933422166,
+  "p_base_max_bar": 3.046501763760351,
+  "last_40s": {
+   "p_base_swing_bar": 0.013132566299238825,
+   "Gg_min": 0.1425194115172681,
+   "Gg_max": 0.18363095583054723,
+   "Gg_mean": 0.16005025089591313
+  },
+  "drift_zone_max_m": 11.254901960784313,
+  "drift_zone_end_m": 11.254901960784313,
+  "n_pipe": 51,
+  "first_drift_time_s": 54.55685275983769
+ },
+ "Bhagwat, Eq. 15 impressa": {
+  "run": "S16_BEN_DYN3_PRINTED_N51",
+  "reached_time_s": 249.99999999999997,
+  "termination": "COMPLETED",
+  "accepted": 2022,
+  "rejected": 0,
+  "regime_updates_total": 62,
+  "regime_inconsistent_steps": 13,
+  "events": [],
+  "n_seals": 0,
+  "seal_to_seal": [],
+  "p_base_min_bar": 2.6613686731972046,
+  "p_base_max_bar": 3.090240577982712,
+  "last_40s": {
+   "p_base_swing_bar": 0.010525102539273794,
+   "Gg_min": 0.1321495903203668,
+   "Gg_max": 0.14784962572334173,
+   "Gg_mean": 0.1367152241492686
+  },
+  "drift_zone_max_m": 57.4,
+  "drift_zone_end_m": 57.4,
+  "n_pipe": 51,
+  "first_drift_time_s": 36.306852759837405
+ }
+}

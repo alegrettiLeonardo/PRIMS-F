@@ -1,0 +1,109 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r14/decks/A14_BM_OFF.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_c358c2de",
+ "limits": {
+  "max_wall_s": 14400.0,
+  "window_s": 150.0,
+  "min_advance_s": 0.0001
+ },
+ "wall_s": 540.0238375539775,
+ "wall_clock_incl_suspension_s": 540.0238392353058,
+ "last_monitor_time_s": 36.0,
+ "returncode": 0,
+ "verdict": "COMPLETED",
+ "solver_status": {
+  "status": "0",
+  "reached_time_s": "3.6000000000000000E+01",
+  "requested_time_s": "3.6000000000000000E+01",
+  "accepted_steps": "310",
+  "rejected_steps": "0",
+  "last_rejection_status": "0",
+  "termination_reason": "COMPLETED",
+  "cpu_seconds": "3.0897959600000002E+02",
+  "wall_seconds": "5.3768913676499994E+02",
+  "newton_iterations_total": "778",
+  "jacobian_evaluations_total": "778",
+  "residual_evaluations_total": "1568",
+  "linear_solves_total": "778",
+  "backtrack_trials_total": "790",
+  "junction_face_solves_total": "2787",
+  "junction_face_cpu_s": "2.949742E+02",
+  "junction_face_implicit_jacobians_total": "778",
+  "junction_seal_map_evaluations_total": "207010",
+  "prepare_calls_total": "310"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.006,
+   2.0568527598372963
+  ],
+  [
+   60.006,
+   3.3068527598372968
+  ],
+  [
+   90.006,
+   6.181852759837295
+  ],
+  [
+   120.007,
+   8.181852759837286
+  ],
+  [
+   150.007,
+   11.931852759837266
+  ],
+  [
+   180.007,
+   14.68185275983725
+  ],
+  [
+   210.012,
+   17.556852759837234
+  ],
+  [
+   240.016,
+   20.30685275983722
+  ],
+  [
+   270.02,
+   22.55685275983721
+  ],
+  [
+   300.02,
+   23.681852759837202
+  ],
+  [
+   330.021,
+   25.931852759837238
+  ],
+  [
+   360.021,
+   26.931852759837255
+  ],
+  [
+   390.021,
+   29.806852759837298
+  ],
+  [
+   420.022,
+   30.556852759837312
+  ],
+  [
+   450.022,
+   32.056852759837334
+  ],
+  [
+   480.022,
+   32.93185275983735
+  ],
+  [
+   510.023,
+   33.80685275983736
+  ],
+  [
+   540.023,
+   36.0
+  ]
+ ]
+}

@@ -1,0 +1,5 @@
+2026-11-27T13:37:46-03:00 C_avail 7093 MB rate 106 MB/s predicted 733 MB killed: 291570 305861 
+Context: 13:37:11 C 16 772 MB, pagefile 17 473 MB, commit 47.4 of 49.6 GB; 13:37:46 C 7 093 MB, pagefile 23 738 MB
+(+6.3 GB), commit 53.9 of 55.8 GB, WSL MemAvailable unchanged. Fifth external surge of the round. Preventive stop:
+S_SEP_V0.1 and S_FEED_PR3.5 killed (restart files atomic). Decision (risk / stagnation rule of the round): no further
+campaign launches; waiting launchers stopped; the two interrupted runs are reported as partial. Nothing deleted.

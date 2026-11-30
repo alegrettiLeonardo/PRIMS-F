@@ -1,0 +1,22 @@
+categories {'NUMERICAL_FAILURE': 19, 'SS1': 6, 'STABLE': 7, 'SS2': 6, 'não executado': 3}
+families {'A': 13, 'B': 6}
+valid (non-failure) results 19 ; stability agreement 17 of 19 ; type match 9 of 19
+   T3C02 SS1 -> SS1 T 77,80 vs 85.6 / 80.4 A 0,206 vs 0.51 / 0.22
+   T3C14 SF -> STABLE T — vs None / None A — vs None / 0.0
+   T3C15 OSC -> SS2 T 34,39 vs 25.3–41.9 / 35.3 A 0,529 vs 0.66 / 0.57
+   T3C16 PF -> STABLE T — vs None / None A — vs None / 0.0
+   T3C18 OSC -> SS2 T 45,47 vs 32.0 / 45.7 A 0,460 vs 0.57 / 0.48
+   T3C19 OSC -> SS1 T 57,75 vs 47.6 / 59.2 A 0,363 vs 0.62 / 0.39
+   T3C20 OSC -> STABLE T 20,95 vs 28.7 / 25.9 A 0,001 vs 0.37 / 0.15
+   T3C21 OSC -> SS1 T 35,88 vs 32.9–65.8 / 35.5 A 0,077 vs 0.32 / 0.08
+   T4C03 SS2 -> SS2 T 56,87 vs 66.7 / 58.2 A 0,538 vs 0.92 / 0.55
+   T4C07 SS2 -> SS1 T 80,22 vs 76.1 / 80.7 A 0,470 vs 0.83 / 0.47
+   T4C10 SS1 -> SS1 T 42,75 vs 63.0 / 44.5 A 0,086 vs 0.48 / 0.09
+   T4C12 SS1 -> SS1 T 158,13 vs 136 / 153 A 0,097 vs 0.69 / 0.09
+   T4C13 SLUG -> STABLE T 20,62 vs None / None A 0,000 vs None / 0.0
+   T4C14 SLUG -> STABLE T — vs None / None A — vs None / 0.0
+   T4C15 OSC -> STABLE T 23,70 vs 29.0 / 22.7 A 0,000 vs 0.4 / 0.09
+   T4C16 OSC -> SS2 T 49,18 vs 70.2 / 50.3 A 0,603 vs 0.82 / 0.63
+   T4C18 OSC -> SS2 T 28,85 vs 28.5 / 28.7 A 0,253 vs 0.58 / 0.25
+   T4C19 OSC -> SS2 T 34,75 vs 38.6 / 35.3 A 0,179 vs 0.46 / 0.18
+   T4C20 BF -> STABLE T 23,65 vs None / None A 0,000 vs None / 0.0

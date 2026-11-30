@@ -1,0 +1,44 @@
+unit tests PASS 36 of 36
+binary prims_f_r22f sha256 e7022b44e14e710800602607ebbf5ade976a167cd7043d075e61bd149ac42f35; rebuilt from HEAD: identical; HEAD 6bc0cc8
+DEFAULT IDENTICAL monitor.csv
+DEFAULT IDENTICAL conservation.csv
+DEFAULT IDENTICAL fields.csv
+DEFAULT IDENTICAL boundary_conditions.csv
+DEFAULT IDENTICAL junction_transmission.csv
+DEFAULT IDENTICAL momentum_ledger.csv
+DEFAULT IDENTICAL checkpoint.dat
+DEFAULT IDENTICAL rejected_proposals.csv
+DEFAULT IDENTICAL run_status.txt (except timings)
+ASM: final == round-13 option run (monitor, checkpoint, junction bitwise)
+CS: final == round-13 option run (monitor, checkpoint, junction bitwise)
+PW: final == round-13 option run (monitor, checkpoint, junction bitwise)
+DELTA: final == round-13 option run (monitor, checkpoint, junction bitwise)
+IJU2: final == round-13 option run (monitor, checkpoint, junction bitwise)
+MEMO: final == round-13 option run (monitor, checkpoint, junction bitwise)
+NEWTONG: final == round-13 option run (monitor, checkpoint, junction bitwise)
+SPLIT: final == round-13 option run (monitor, checkpoint, junction bitwise)
+BDF2: final == round-13 option run (monitor, checkpoint, junction bitwise)
+PICARD: final == round 13 (monitor bitwise)
+COUPLED+SPLIT: final == round 13 (monitor bitwise)
+BENDIKSEN fixed: final == R0q_BEN_T30_MEMO (bitwise)
+DYNAMIC_BURR: final == FX16_BEN_DYN3 (bitwise)
+SUBCELL r17: final == S17H_BEN_SUB_N51 (bitwise)
+LIMITED r18: final == P18D_LIM (bitwise)
+PASS R18_SS1_BASELINE N51 130 s: 9 solver outputs identical bit for bit
+PASS restart after step 509 (t = 6.0475352759837463E+01 s): 9 outputs and the final checkpoint identical bit for bit
+PASS restart after step 841 (t = 1.0086635275983801E+02 s): 9 outputs and the final checkpoint identical bit for bit
+PASS refusal (truncated): ERROR STOP restart_file: truncated state
+PASS refusal (option): ERROR STOP restart_file: option set differs from this run
+PASS restart after step 985 (t = 6.0115285063348175E+01 s): 11 outputs and the final checkpoint identical bit for bit (790 BDF2 steps after the restart)
+PASS restart after step 1626 (t = 1.0017778506334788E+02 s): 11 outputs and the final checkpoint identical bit for bit (157 BDF2 steps after the restart)
+PASS refusal (truncated): ERROR STOP restart_file: truncated state
+PASS refusal (berd): ERROR STOP restart_file: option set differs from this run
+PASS backward-Euler file read by a BDF2 run: first step BE,EVENT, then 91 BDF2 steps
+DOE point A, first 19.9 s: r22f == round-21 run (r21e), monitor/front/riser_front rows bitwise
+DOE point C, first 19.9 s: r22f == round-21 run (r21e), monitor/front/riser_front rows bitwise
+ISOTHERMAL, BDF2, round-22 options: PASS restart after step 984 (t = 6.0122160063348176E+01 s): 11 outputs and the final checkpoint identical bit for bit (786 BDF2 steps after the restart)
+ISOTHERMAL, BDF2, round-22 options: PASS restart after step 1625 (t = 1.0018466006334789E+02 s): 11 outputs and the final checkpoint identical bit for bit (158 BDF2 steps after the restart)
+ISOTHERMAL, BDF2, round-22 options: PASS refusal (truncated): ERROR STOP restart_file: truncated state
+ISOTHERMAL, BDF2, round-22 options: PASS refusal (berd): ERROR STOP restart_file: option set differs from this run
+ISOTHERMAL, BDF2, round-22 options: PASS backward-Euler file read by a BDF2 run: first step BE,EVENT, then 98 BDF2 steps
+ISOTHERMAL, Euler, BURR_ISOTHERMAL_SS1_ROBUST: PASS restart after step 1620 (t = 100.2 s): 9 outputs and the final checkpoint identical bit for bit, across 1 head exit with REMAP; global_balance.csv identical except its three cumulative-residual columns (accumulators of a write-only diagnostic, not stored in the restart file since round 20)

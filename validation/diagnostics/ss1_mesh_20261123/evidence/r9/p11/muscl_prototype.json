@@ -1,0 +1,139 @@
+{
+ "model": "Round 9 (P1.1): ISOLATED implicit MUSCL prototype (no PRIMS-F code, no SS1 campaign).\n\nModel (barotropic, isothermal sound speed c; s = arc length, z(s) elevation):\n    d_t rho + d_s m = 0\n    d_t m   + d_s (m^2/rho + c^2 rho) = -rho g dz/ds - k m|m|/rho + q(s)\nBackward Euler, residual R(U) = (U - U^n)/dt + (F_{i+1/2} - F_{i-1/2})/ds - S_i, Newton with\nthe Jacobian of the COMPLETE residual (column differences; 5-point stencil for MUSCL),\nfull steps with backtracking on ||R||. Rusanov flux in every scheme.\n\nSchemes\n  FO   : first order (piecewise constant), pointwise source (reference, as Roe/FV1).\n  MP   : MUSCL on primitives (rho, u), limiter minmod | vanleer | mc, pointwise source.\n  MHR  : MUSCL with HYDROSTATIC reconstruction (Audusse et al. 2004 type): the limited\n         reconstruction acts on h = c^2 ln rho + g z and u; face densities rho = exp((h - g z_f)/c^2);\n         the gravity source is the well-balanced pressure correction\n         S_i = [c^2 rho_{i+1/2}^- - c^2 rho_{i-1/2}^+] / ds  (exact for the discrete rest state).\nTests (printed and in OUT.json)\n  T1 uniform state (periodic): max|R| at U^n = U.\n  T2 conservation (periodic, 20 implicit steps of an acoustic pulse): drift of sum(rho ds), sum(m ds).\n  T3 spatial order: steady manufactured solution rho* = 1 + 0.2 sin(2 pi s), m* = 0.3, flat,\n     source q = d_s(m*^2/rho* + c^2 rho*) + k m*|m*|/rho*, Newton with dt = inf; L1 error vs\n     exact CELL AVERAGES, N = 25..400.\n  T4 discrete hydrostatic rest on a catenary z = CA (cosh(x/CA) - 1) (walls): max|R| of the\n     exact rest state rho = rho0 exp(-g z/c^2) evaluated at cell centres.\n  T5 shock tube (rho 2 | 1, u = 0, flat, transmissive): positivity, total-variation increase,\n     Newton iterations, at CFL ~ 2 (implicit).\nUsage: muscl_prototype.py OUT.json\n",
+ "T1_uniform": {
+  "FO_minmod": 0.0,
+  "MP_minmod": 0.0,
+  "MP_vanleer": 0.0,
+  "MHR_mc": 0.0
+ },
+ "T2_conservation": {
+  "FO_minmod": [
+   2.220446049250313e-16,
+   3.5236570605778894e-19
+  ],
+  "MP_vanleer": [
+   1.3744561044859438e-13,
+   2.7018604415622607e-16
+  ]
+ },
+ "T3_order": {
+  "FO_minmod": {
+   "L1": [
+    0.0708631723387616,
+    0.007113298130766708,
+    0.004186118773655631,
+    0.001869528562955055,
+    0.005201341464631324
+   ],
+   "observed_order": [
+    3.316445516382397,
+    0.7649053846072877,
+    1.162938732984552,
+    -1.4762092399305722
+   ]
+  },
+  "MP_vanleer": {
+   "L1": [
+    0.003009392651775027,
+    0.0015103905026383746,
+    4.935680413500232e-05,
+    0.0003308318710766933,
+    3.5700578845959673e-06
+   ],
+   "observed_order": [
+    0.9945507570466096,
+    4.935528805265339,
+    -2.744777337153124,
+    6.5340069485283445
+   ]
+  },
+  "MP_mc": {
+   "L1": [
+    0.008277025580574096,
+    0.022051259062281177,
+    0.00017322779072620698,
+    2.6976013569471878e-05,
+    2.8190876415573606e-06
+   ],
+   "observed_order": [
+    -1.4136767105389598,
+    6.99204682310573,
+    2.6829213262534144,
+    3.258376931974455
+   ]
+  }
+ },
+ "T4_hydrostatic": {
+  "FO_minmod": [
+   0.16182015263114363,
+   0.16211268233492251,
+   0.16222977044869663,
+   0.162281183473931
+  ],
+  "MP_vanleer": [
+   0.24937258673440366,
+   0.24642631543706425,
+   0.24495731386309944,
+   0.24422410852854987
+  ],
+  "MHR_vanleer": [
+   3.969047313034935e-15,
+   5.329070518200751e-15,
+   2.120525977034049e-14,
+   4.4297898682543746e-14
+  ]
+ },
+ "T5_shock": {
+  "FO_minmod": {
+   "min_rho": 1.0000000009593253,
+   "tv_initial": 1.0,
+   "tv_max": 1.0,
+   "newton_iterations": [
+    6,
+    5,
+    5,
+    5,
+    5,
+    5,
+    4,
+    4,
+    4,
+    4
+   ]
+  },
+  "MP_minmod": {
+   "min_rho": 1.0000000000244522,
+   "tv_initial": 1.0,
+   "tv_max": 1.0013406657933799,
+   "newton_iterations": [
+    37,
+    37,
+    37,
+    34,
+    19,
+    16,
+    10,
+    5,
+    6,
+    5
+   ]
+  },
+  "MP_vanleer": {
+   "min_rho": 1.0000000000062532,
+   "tv_initial": 1.0,
+   "tv_max": 1.0025106497779133,
+   "newton_iterations": [
+    16,
+    16,
+    17,
+    16,
+    14,
+    11,
+    8,
+    7,
+    10,
+    8
+   ]
+  }
+ }
+}

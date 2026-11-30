@@ -1,0 +1,616 @@
+{
+ "name": "R19_SS1_BASELINE",
+ "frozen_utc": "2026-11-25",
+ "case": "SS1 = case 2 of Table 3, Balino, Burr & Nemoto (2010)",
+ "options": [
+  "junction_front='SUBCELL'",
+  "front_momentum_jump='RANKINE_HUGONIOT'",
+  "gas_flux_positivity='LIMITED'",
+  "newton_gas_update='EXPONENTIAL'",
+  "boundary_jacobian_u2='FORWARD'",
+  "junction_seal_ijac_u2='PRESSURE'",
+  "riser_front='HEAD'"
+ ],
+ "options_file": "R19_SS1_BASELINE.overrides (identical option set to R18_SS1_BASELINE.overrides)",
+ "preserved": [
+  "backward Euler / Roe",
+  "u1_storage='DELTA'",
+  "junction_seal_ijac_u2='PRESSURE'",
+  "LAGGED dissipation (COUPLED/SPLIT regressions kept)",
+  "SUBCELL/ALE pipe front",
+  "full Rankine-Hugoniot",
+  "LIMITED gas flux",
+  "tracked gas penetration head in the riser",
+  "distributed gas tail (not tracked)",
+  "FORWARD boundary Jacobian",
+  "EXPONENTIAL gas update"
+ ],
+ "source": {
+  "campaign_commit": "712e3ba",
+  "diagnostic_commit": "adfcf68",
+  "round19_head": "23cd51f"
+ },
+ "binaries": {
+  "prims_f_r19b (campaign)": "e0e1ac1ebf2c2679aeb7d308af291e7769ccf05377b4a0d299c2d87724ce2560",
+  "prims_f_r19c = prims_f_r19_final (diagnostics)": "5d7cefbd5ff529b659655e87d2c3c19f299b2c55e11542ed06862393e9e26946",
+  "prims_f_r18g = prims_f_r18_final (round-18 N401 campaign)": "ec1049bffe62c3e2b64197bb0c95a4fe0f29c826b68b7be91348ccb8b2bcbbd6"
+ },
+ "toolchain": {
+  "compiler_in_binary": [
+   "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  ],
+  "gfortran_on_path": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "linked_libraries": {
+   "liblapack.so.3": "/usr/lib/x86_64-linux-gnu/openblas-pthread/liblapack.so.3",
+   "libblas.so.3": "/usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3",
+   "libgfortran.so.5": "/usr/lib/x86_64-linux-gnu/libgfortran.so.5.0.0",
+   "libopenblas.so.0": "/usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.26.so"
+  }
+ },
+ "tolerances_and_parameters_of_the_effective_N51_deck": {
+  "tol_res": "1e-10",
+  "tol": "1.0e-12",
+  "tola": "1.0e-13",
+  "newton_max": "25",
+  "dt_max_s": "0.125",
+  "dt_start_s": "0.001",
+  "output_interval_s": "0.1",
+  "checkpoint_interval_s": null
+ },
+ "effective_deck_example": {
+  "run": "REP_N51_HEAD_RH",
+  "sha256": "8ce5a2c0b1ba2fafe754f6d992792f6ff4bfd3704ddadb2bd43f0041acb76048",
+  "path": "evidence/r19/manifests/REP_N51_HEAD_RH.nml"
+ },
+ "decks": {
+  "N51": {
+   "deck": "fixtures/BEN_N51_dt0.125.nml",
+   "deck_sha256": "6d68786539f84d75d0a6c7e1afbd12a25abfd3a690c0a42e5cba06515fb05c22",
+   "extra_overrides": "",
+   "initial_state": "fixtures/U_BEN_N51_dp250.txt",
+   "initial_state_sha256": "cd97885a48d48bf294530dc1b95b7a2ddeb23f169659a8878bafa9ec1ccfb7e0"
+  },
+  "N101": {
+   "deck": "fixtures/B14_BEN_N101.nml",
+   "deck_sha256": "66d99d938be4cbbc4e6080af651004a1a1bc4b3f4e8fe5981262389a1918cdf7",
+   "extra_overrides": "",
+   "initial_state": "fixtures/U_BEN_N101_dp250.txt",
+   "initial_state_sha256": "f47c79f1abfcb235f588ef8b7ad100b8f900851103f4bcee6b750f66d40763ec"
+  },
+  "N201": {
+   "deck": "fixtures/DLT_N201_dt0.125.nml",
+   "deck_sha256": "8e1a4a570189ad2487f4188c91a1cf473e80db1c88639202fbff02c958585d2e",
+   "extra_overrides": "closure_riser=2 junction_seal_unqualified_riser=.true. closure_geometry_cache='MEMO'",
+   "initial_state": "fixtures/U_BEN_N201_dp250.txt",
+   "initial_state_sha256": "0cbc32fea296a94f3110f186c3abb181b163c0016de167f93182748f5b58c0c0"
+  },
+  "N401": {
+   "deck": "fixtures/DLT_N401_dt0.125.nml",
+   "deck_sha256": "068fd3aadbf7e920562056ace6ec222ea2cf71a8d6a8af942af84cdb2608fa32",
+   "extra_overrides": "closure_riser=2 junction_seal_unqualified_riser=.true. closure_geometry_cache='MEMO'",
+   "initial_state": "fixtures/U_BEN_N401b_dp250.txt",
+   "initial_state_sha256": "01324c7811e82f8525e7fc00cfa92a19468b66a3c5cb07c24edbc9d8ecf20e2a"
+  }
+ },
+ "reference_runs": [
+  {
+   "run": "REP_N51_HEAD_RH",
+   "campaign": "r19",
+   "role": "bitwise reproduction of r18 N51_HEAD_RH",
+   "N": 51,
+   "dt_max_s": 0.125,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 499.99999999999994,
+   "accepted_steps": 4165,
+   "rejected_steps": 69,
+   "binary_sha256": "e0e1ac1ebf2c2679aeb7d308af291e7769ccf05377b4a0d299c2d87724ce2560",
+   "events": {
+    "seal_s": [
+     51.531853,
+     115.366353,
+     186.235798,
+     257.110538,
+     328.154538,
+     399.132882,
+     470.101729
+    ],
+    "penetration_s": [
+     96.866353,
+     167.760798,
+     238.735538,
+     309.719038,
+     380.695382,
+     451.601729
+    ],
+    "head_exit_s": [
+     107.866353,
+     178.760798,
+     249.735538,
+     320.804538,
+     391.695382,
+     462.601729
+    ]
+   },
+   "sha256": {
+    "front.csv": "950b68cd18e6b796687dcb145ef0ab8544a4a180da4a7c693fb88c90c5d3be84",
+    "riser_front.csv": "532ba7bdb0af01cbaf2c30a7299f5d4c60deefc9067917ceb41ae4870a4dc6e6",
+    "monitor.csv": "ab748b5d5973ed41aae1149d6b8948d552ea8f07f96d11dd518fd91d7bba59a5",
+    "checkpoint.dat": "3f15db3119fca45a152ad73dc2e8e8494d8e30384ecdea3b652917f46594b3a3"
+   }
+  },
+  {
+   "run": "B19_N51_dt0.125_T1000",
+   "campaign": "r19",
+   "role": "long run",
+   "N": 51,
+   "dt_max_s": 0.125,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 999.9999999999999,
+   "accepted_steps": 8292,
+   "rejected_steps": 140,
+   "binary_sha256": "e0e1ac1ebf2c2679aeb7d308af291e7769ccf05377b4a0d299c2d87724ce2560",
+   "events": {
+    "seal_s": [
+     51.531853,
+     115.366353,
+     186.235798,
+     257.110538,
+     328.154538,
+     399.132882,
+     470.101729,
+     540.929229,
+     611.959729,
+     682.817229,
+     753.67205,
+     824.567897,
+     895.444897,
+     966.469003
+    ],
+    "penetration_s": [
+     96.866353,
+     167.760798,
+     238.735538,
+     309.719038,
+     380.695382,
+     451.601729,
+     522.554229,
+     593.459729,
+     664.317229,
+     735.19705,
+     806.107397,
+     877.069897,
+     947.969003
+    ],
+    "head_exit_s": [
+     107.866353,
+     178.760798,
+     249.735538,
+     320.804538,
+     391.695382,
+     462.601729,
+     533.554229,
+     604.459729,
+     675.317229,
+     746.19705,
+     817.192897,
+     888.069897,
+     958.969003
+    ]
+   },
+   "sha256": {
+    "front.csv": "0425e27e365a83317147c627c26299bde976624fe14ae677900ef0eb2a5405b8",
+    "riser_front.csv": "41ce3099801ae227ed0269c6dda24670f8fc6606e7b48d21b717bddf5ee43518",
+    "monitor.csv": "5562779f8a17c21ee795fa01d0160db0e77013de5aa1cbbf1888fdf4c42517dc",
+    "checkpoint.dat": "d79b3c4f35ffb8770b5615d28b4c089b86be30d5c4af22062347e14a806f2ee3"
+   }
+  },
+  {
+   "run": "B19_N51_dt0.03125_T800",
+   "campaign": "r19",
+   "role": "qualified limit cycle",
+   "N": 51,
+   "dt_max_s": 0.03125,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "accepted_steps": 25615,
+   "rejected_steps": 0,
+   "binary_sha256": "e0e1ac1ebf2c2679aeb7d308af291e7769ccf05377b4a0d299c2d87724ce2560",
+   "events": {
+    "seal_s": [
+     24.62349,
+     51.62349,
+     118.09224,
+     190.09224,
+     262.09224,
+     334.15474,
+     406.18599,
+     478.21724,
+     550.24849,
+     622.27974,
+     694.31099,
+     766.34224
+    ],
+    "penetration_s": [
+     27.93599,
+     99.56099,
+     171.56099,
+     243.59224,
+     315.62349,
+     387.65474,
+     459.68599,
+     531.71724,
+     603.74849,
+     675.77974,
+     747.81099
+    ],
+    "head_exit_s": [
+     53.12349,
+     120.02974,
+     192.02974,
+     264.02974,
+     336.06099,
+     408.09224,
+     480.12349,
+     552.15474,
+     624.18599,
+     696.21724,
+     768.24849
+    ]
+   },
+   "sha256": {
+    "front.csv": "9920a0bf7e36f3fefb8ae2365ca1d09cb7f03a2b653d8cf91a84fe2650a6dd77",
+    "riser_front.csv": "e3fb06ed9b616bcd70eb513823878a5fc8f50199758ded205b22adb7027dfd68",
+    "monitor.csv": "2770725c629fb38ad0d88e1988f3974504c9131608c802d5a1519e808cba8a41",
+    "checkpoint.dat": "8d57d9dcb218f04ac59603428345c3c77069df28e12aaa5787a49d8989a6375e"
+   }
+  },
+  {
+   "run": "B19_N101_dt0.125_T1000",
+   "campaign": "r19",
+   "role": "qualified limit cycle",
+   "N": 101,
+   "dt_max_s": 0.125,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 999.9999999999999,
+   "accepted_steps": 10834,
+   "rejected_steps": 1053,
+   "binary_sha256": "e0e1ac1ebf2c2679aeb7d308af291e7769ccf05377b4a0d299c2d87724ce2560",
+   "events": {
+    "seal_s": [
+     25.107477,
+     51.78101,
+     117.542673,
+     188.944351,
+     260.290269,
+     331.730958,
+     403.220237,
+     474.554556,
+     546.03121,
+     617.500926,
+     688.899685,
+     760.268491,
+     831.643048,
+     903.014427,
+     974.375953
+    ],
+    "penetration_s": [
+     27.454067,
+     98.942981,
+     170.342954,
+     241.733069,
+     313.187419,
+     384.60189,
+     456.013209,
+     527.474114,
+     598.90758,
+     670.301639,
+     741.681491,
+     813.047348,
+     884.402227,
+     955.760106
+    ],
+    "head_exit_s": [
+     38.56181,
+     109.427673,
+     180.600151,
+     252.160069,
+     323.687958,
+     394.980237,
+     466.511556,
+     537.95621,
+     609.340926,
+     680.805485,
+     752.100491,
+     823.423848,
+     894.795227,
+     966.135953
+    ]
+   },
+   "sha256": {
+    "front.csv": "38d54f4a8215ac5bb82751e6db8945642eb381f05cc535c59d5d1f357c262a4f",
+    "riser_front.csv": "838e97e56171326575566ef691dd4e9bd66e55178dd815e4249dcd3e7e4b81ca",
+    "monitor.csv": "4c47ed63d87264b7eaf75d1df964ba5cc136a4f23e432b6d447911d79b0de11f",
+    "checkpoint.dat": "c9dd53cc8051b9af5155775d3bd92029bd8a98e6938eca5d0e9dea2ae85b17c3"
+   }
+  },
+  {
+   "run": "B19_N101_dt0.03125_T800",
+   "campaign": "r19",
+   "role": "qualified limit cycle",
+   "N": 101,
+   "dt_max_s": 0.03125,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "accepted_steps": 25617,
+   "rejected_steps": 2,
+   "binary_sha256": "e0e1ac1ebf2c2679aeb7d308af291e7769ccf05377b4a0d299c2d87724ce2560",
+   "events": {
+    "seal_s": [
+     24.15474,
+     51.93599,
+     119.71724,
+     192.18599,
+     264.62349,
+     337.09224,
+     409.52974,
+     481.988615,
+     554.457365,
+     626.926115,
+     699.363615,
+     771.82249
+    ],
+    "penetration_s": [
+     28.71724,
+     101.06099,
+     173.49849,
+     245.96724,
+     318.40474,
+     390.87349,
+     463.332365,
+     535.801115,
+     608.238615,
+     680.707365,
+     753.16624
+    ],
+    "head_exit_s": [
+     53.02974,
+     121.37349,
+     193.84224,
+     266.27974,
+     338.74849,
+     411.18599,
+     483.644865,
+     556.113615,
+     628.582365,
+     701.019865,
+     773.47874
+    ]
+   },
+   "sha256": {
+    "front.csv": "d5bb15c46067a32257e9237bf848e99bc05856c701dd9573db3abf90d75c6b5b",
+    "riser_front.csv": "38fc459a6686d1d9fbe230374d0a696725854ce21756c906d70f89c67dfbd756",
+    "monitor.csv": "0f6e0df0f6328694912c23a56da5587505db5f5be7549084c702c5688e32e69c",
+    "checkpoint.dat": "7b8cb988b6bf6bf350a1b9c827639a8e48ace41d4e14a9b282af6a6c64617524"
+   }
+  },
+  {
+   "run": "B19_N201_dt0.03125_T800",
+   "campaign": "r19",
+   "role": "qualified limit cycle",
+   "N": 201,
+   "dt_max_s": 0.03125,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 800.0,
+   "accepted_steps": 26651,
+   "rejected_steps": 701,
+   "binary_sha256": "e0e1ac1ebf2c2679aeb7d308af291e7769ccf05377b4a0d299c2d87724ce2560",
+   "events": {
+    "seal_s": [
+     24.00474,
+     52.11722,
+     120.360893,
+     193.04799,
+     265.746115,
+     338.424154,
+     411.116952,
+     483.814744,
+     556.518302,
+     629.18785,
+     701.8866,
+     774.576637
+    ],
+    "penetration_s": [
+     28.89322,
+     101.620768,
+     174.29799,
+     246.996115,
+     319.674154,
+     392.373202,
+     465.074619,
+     537.753177,
+     610.4446,
+     683.14285,
+     755.826637
+    ],
+    "head_exit_s": [
+     40.62347,
+     112.173393,
+     184.86049,
+     257.558615,
+     330.236654,
+     402.935702,
+     475.627244,
+     548.305802,
+     621.00035,
+     693.70535,
+     766.389137
+    ]
+   },
+   "sha256": {
+    "front.csv": "8ac6865c9d53fce85ff683dc51541b4fe11ebf9edc22236ec5b19d2fcea44a97",
+    "riser_front.csv": "49189ebba7b3715f6b5f24324e7073962b3dff9654404affe16073417ba044cd",
+    "monitor.csv": "411b9f5a107fd2ff633bb212d7950d0c95b98630223e588eb7e0e81803882c72",
+    "checkpoint.dat": "2e25065fd865d6a726cbd513f236c4918fa4f0c04d3d3cbccff55ec59966a7cf"
+   }
+  },
+  {
+   "run": "B19_N401_dt0.125",
+   "campaign": "r19",
+   "role": "round-19 N401 (binary r19b, with Rankine-Hugoniot): 2 established cycles",
+   "N": 401,
+   "dt_max_s": 0.125,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 400.0,
+   "accepted_steps": 11943,
+   "rejected_steps": 2406,
+   "binary_sha256": "e0e1ac1ebf2c2679aeb7d308af291e7769ccf05377b4a0d299c2d87724ce2560",
+   "events": {
+    "seal_s": [
+     24.459943,
+     52.022846,
+     119.487133,
+     191.752398,
+     264.089101,
+     336.430948
+    ],
+    "penetration_s": [
+     28.458449,
+     100.733786,
+     173.066955,
+     245.343256,
+     317.767855,
+     390.081799
+    ],
+    "head_exit_s": [
+     39.86081,
+     111.268498,
+     183.612872,
+     256.014978,
+     329.202816
+    ]
+   },
+   "sha256": {
+    "front.csv": "c55b2bc5cbb49b1f27194be50f2245146cc1f14069a669917e9c4c62b2ab5044",
+    "riser_front.csv": "93fe86675a61440cfa65588c99cf3ce1324194449939a50c88dad28e36e2840f",
+    "monitor.csv": "392304f7fe5cd128fd80fb01a433d502e3b6e93ea11161988bc04343afa5925e",
+    "checkpoint.dat": "d6b29a9c6c620b0a57296e87a21423474357ff416ab0bcb453f986b8a8a1af11"
+   }
+  }
+ ],
+ "failure_fixtures": [
+  {
+   "run": "B19_N51_dt0.0625",
+   "campaign": "r19",
+   "role": "status 6200 at 36.47 s (weak head meeting gas ahead)",
+   "N": 51,
+   "dt_max_s": 0.0625,
+   "status": "6200",
+   "termination_reason": "FRONT_RANGE",
+   "reached_time_s": 36.4650708477228,
+   "accepted_steps": 606,
+   "rejected_steps": 24,
+   "binary_sha256": "e0e1ac1ebf2c2679aeb7d308af291e7769ccf05377b4a0d299c2d87724ce2560",
+   "events": {
+    "seal_s": [
+     25.013737
+    ],
+    "penetration_s": [
+     27.138737
+    ],
+    "head_exit_s": []
+   },
+   "sha256": {
+    "front.csv": "c0ddea78f420528f121808cfb271a8283ba3fe2bae03bd5700a955b7ef8cf2e7",
+    "riser_front.csv": "95e4e96b9777a2a8f81b74b65f456bf1f7b163d3f87c0004cf9945c2d81a7007",
+    "monitor.csv": "7b714e188de97562388645453e16650ba0c50675bbe778d1ab59a56416c3b701",
+    "checkpoint.dat": "f0c574f6127193bafeb96d5f6134cddc847cfd25f07c2daa65c833028fd74a8d"
+   }
+  },
+  {
+   "run": "N401_HEAD",
+   "campaign": "r18",
+   "role": "round-18 N401 (binary r18g, WITHOUT Rankine-Hugoniot): 9623 at 245.52 s",
+   "N": 401,
+   "dt_max_s": 0.125,
+   "status": "9623",
+   "termination_reason": "PREPARE_DISSIPATION",
+   "reached_time_s": 245.52017306324709,
+   "accepted_steps": 6921,
+   "rejected_steps": 1332,
+   "binary_sha256": "ec1049bffe62c3e2b64197bb0c95a4fe0f29c826b68b7be91348ccb8b2bcbbd6",
+   "events": {
+    "seal_s": [
+     24.459943,
+     52.023073,
+     119.493705,
+     191.81561
+    ],
+    "penetration_s": [
+     28.470135,
+     100.821545,
+     173.077423,
+     245.520173
+    ],
+    "head_exit_s": [
+     39.999469,
+     111.3354,
+     183.734392
+    ]
+   },
+   "sha256": {
+    "front.csv": "ee87e91a0721bd4e6b84e9e04ddccf022660d0b08267e390f0fcd0ed2378b607",
+    "riser_front.csv": "7049afcabb5a4d024d9224319ed253ff351b74e1382bfab8b6199d8deae52bb3",
+    "monitor.csv": "6793d22272cd2f286f72d5846732f170df9c6f87c186a76926c4d449e1cce910",
+    "checkpoint.dat": "66f9b168d3d7848bc07bddbb8236d94f5d7f2975e58ecf486f9d749dbaa980d2"
+   }
+  },
+  {
+   "run": "P01_N401_HEAD_noRH",
+   "campaign": "r19",
+   "role": "round-18 N401 repeated with r19b: identical up to the stop, completes with the 2nd head candidate",
+   "N": 401,
+   "dt_max_s": 0.125,
+   "status": "0",
+   "termination_reason": "COMPLETED",
+   "reached_time_s": 300.0,
+   "accepted_steps": 8628,
+   "rejected_steps": 1664,
+   "binary_sha256": "e0e1ac1ebf2c2679aeb7d308af291e7769ccf05377b4a0d299c2d87724ce2560",
+   "events": {
+    "seal_s": [
+     24.459943,
+     52.023073,
+     119.493705,
+     191.81561,
+     264.167305
+    ],
+    "penetration_s": [
+     28.470135,
+     100.821545,
+     173.077423,
+     245.520173
+    ],
+    "head_exit_s": [
+     39.999469,
+     111.3354,
+     183.734392,
+     256.004589
+    ]
+   },
+   "sha256": {
+    "front.csv": "a84a4db62115ff88547b67de7d517f831217b3c52cd4faeed81b4bb3ddfe3c41",
+    "riser_front.csv": "6443d9cf364543f3148d78e2c3c779200284abca7fdc2777e5c15b32b96a4574",
+    "monitor.csv": "817dc706198607c46b37060632534bca44aca4efec59cc19ffa2cb0ccd4db5cb",
+    "checkpoint.dat": "afb30230d7cf23c92f74f90c582fd44fe65ab8045b36af8fae4830533fc1366c"
+   }
+  }
+ ],
+ "note": "The round-18 and round-19 N401 runs are different campaigns: different binaries AND different option sets (the round-18 run has no front_momentum_jump=RANKINE_HUGONIOT). Never mix their numbers."
+}

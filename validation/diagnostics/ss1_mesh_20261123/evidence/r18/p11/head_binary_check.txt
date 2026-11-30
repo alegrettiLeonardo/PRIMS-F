@@ -1,0 +1,2 @@
+N51_HEAD vs HD18_C (binary r18f) bitwise=1
+N51_HEAD_RH vs HD18_C_RH (binary r18f) bitwise=1

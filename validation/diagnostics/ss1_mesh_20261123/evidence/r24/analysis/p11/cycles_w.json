@@ -1,0 +1,53 @@
+{
+ "FLUX_GAS": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/analysis/p11/runs/P11W_EXT",
+  "t_end_s": 650.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 72.79165103641519,
+  "period_std_s": 0.057578639088851254,
+  "pb_min_bar": 2.790729727769957,
+  "pb_max_bar": 3.0585460598892613,
+  "alpha_B_exit_median": null,
+  "alpha_B_exit_range": null,
+  "n_exits": 0,
+  "mass_balance_max_abs_liquid_kg": "6.0822458181064576E-11",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "1.3634568280230001E+03"
+ },
+ "R18_LIM_WAVE_FLOOR": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r23/runs/R0w_LIM18",
+  "t_end_s": 499.99999999999994,
+  "termination": "COMPLETED",
+  "n_cycles": 3,
+  "period_s": 69.70799199999095,
+  "period_std_s": 0.03647467877819647,
+  "pb_min_bar": 2.804270974967899,
+  "pb_max_bar": 3.0577683296070783,
+  "alpha_B_exit_median": null,
+  "alpha_B_exit_range": null,
+  "n_exits": 0,
+  "mass_balance_max_abs_liquid_kg": "1.7564616427989677E-11",
+  "bdf2_remap_history_restarts": null,
+  "wall_s": "7.1437491697400003E+02"
+ },
+ "P04_BDF2": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r24/runs/P04_9621_EXT",
+  "t_end_s": 650.0,
+  "termination": "COMPLETED",
+  "n_cycles": 4,
+  "period_s": 72.40221874998899,
+  "period_std_s": 0.005308331698039514,
+  "pb_min_bar": 2.7922235222705565,
+  "pb_max_bar": 3.058778286474358,
+  "alpha_B_exit_median": 0.07860598677377906,
+  "alpha_B_exit_range": [
+   0.07837879857936479,
+   0.07872225255503365
+  ],
+  "n_exits": 6,
+  "mass_balance_max_abs_liquid_kg": "3.0513547244481742E-10",
+  "bdf2_remap_history_restarts": "394",
+  "wall_s": "2.6878194643090001E+03"
+ }
+}

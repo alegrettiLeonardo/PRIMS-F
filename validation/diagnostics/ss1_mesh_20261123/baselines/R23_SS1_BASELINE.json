@@ -1,0 +1,210 @@
+{
+ "name": "R23_SS1_BASELINE",
+ "frozen_utc": "2026-11-27",
+ "case": "SS1 = case 2 of Table 3, Balino, Burr & Nemoto (2010); data of Wordsworth et al. (1998)",
+ "commits": {
+  "code": "33bece62111b59c994f627754678bbbcccdad8f3",
+  "docs_evidence": "ba1907035f44619c2094adac95eebe15d78cbbf0",
+  "main_untouched": "f3717dd29c8e9f8918e208a3e5b194f9db96ca32"
+ },
+ "binary": {
+  "prims_f_r23_final": "28cee12a3b6e0817841ac6552bd2cd784e53a697eed2a71305c549c54168e0a5",
+  "built_from": "33bece6 (rebuilt from HEAD in R23: identical)",
+  "prims_f_r23e": "f1b5a918f12f3b70d87ba50f24d9d06d847d511b86b591ba27e248998e342764"
+ },
+ "toolchain": {
+  "gfortran": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "compiler_in_binary": "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "lapack": [
+   "liblapack.so.3 => /lib/x86_64-linux-gnu/liblapack.so.3 (0x00007486f3c00000)",
+   "\tlibblas.so.3 => /lib/x86_64-linux-gnu/libblas.so.3 (0x00007486f4376000)",
+   "\tlibopenblas.so.0 => /lib/x86_64-linux-gnu/libopenblas.so.0 (0x00007486f1020000)"
+  ]
+ },
+ "option_sets": {
+  "isothermal_reference (Burr EOS)": {
+   "file": "BURR_ISOTHERMAL_SS1_R23.overrides",
+   "sha256": "738223ebddc520674bad1f5d52788c0f0c8dc4790b9492e610bef9fb56c835f8",
+   "options": [
+    "junction_front='SUBCELL'",
+    "front_momentum_jump='RANKINE_HUGONIOT'",
+    "gas_flux_positivity='LIMITED'",
+    "newton_gas_update='EXPONENTIAL'",
+    "boundary_jacobian_u2='FORWARD'",
+    "junction_seal_ijac_u2='PRESSURE'",
+    "riser_front='HEAD'",
+    "riser_head_outlet='TRACE'",
+    "riser_head_start='FIXED_POINT'",
+    "gas_eos='ISOTHERMAL'",
+    "riser_head_exit='REMAP'",
+    "eigen_gas_row='STRUCTURED'",
+    "riser_head_dissolve='NO_JUMP'",
+    "front_split_start='ROBUST'",
+    "bdf2_remap_history='RESTART'"
+   ]
+  },
+  "historical (dissertation barotropic EOS)": {
+   "file": "R22_SS1_ROBUST.overrides + bdf2_remap_history=RESTART",
+   "sha256": "53c55e35b72781637ffe804dd4241924a3808a828881aebb8a36759c8a871c49",
+   "options": [
+    "junction_front='SUBCELL'",
+    "front_momentum_jump='RANKINE_HUGONIOT'",
+    "gas_flux_positivity='LIMITED'",
+    "newton_gas_update='EXPONENTIAL'",
+    "boundary_jacobian_u2='FORWARD'",
+    "junction_seal_ijac_u2='PRESSURE'",
+    "riser_front='HEAD'",
+    "riser_head_outlet='TRACE'",
+    "riser_head_start='FIXED_POINT'",
+    "riser_head_exit='REMAP'",
+    "eigen_gas_row='STRUCTURED'",
+    "riser_head_dissolve='NO_JUMP'",
+    "front_split_start='ROBUST'",
+    "bdf2_remap_history='RESTART'"
+   ]
+  },
+  "FLUX residual fixture (R23 P1.1)": {
+   "options": [
+    "gas_residual_scale='FLUX_FROZEN'",
+    "gas_flux_jacobian='EXACT'",
+    "newton_linear_scaling='EQUILIBRATED'",
+    "eigen_gas_row='STRUCTURED'"
+   ],
+   "deck": "r23/decks/P11V_FEE_SGR.nml",
+   "status": "stops at 66.567 s (9625 after 3625 rejections), R24 P1.1"
+  },
+  "time schemes": {
+   "BE": "default",
+   "BDF2": [
+    "time_scheme='BDF2'",
+    "bdf2_admissibility='HISTORY'",
+    "bdf2_remap_history='RESTART'"
+   ]
+  },
+  "MUSCL": [
+   "spatial_reconstruction='MUSCL'",
+   "muscl_limiter='VANLEER'"
+  ],
+  "tabulated boundaries (R23)": [
+   "inlet_gas_table='<csv s,kg/s>'",
+   "separator_pressure_table='<csv s,Pa>'"
+  ]
+ },
+ "fixtures": {
+  "U_ISO_N51_dp250.txt": "000dd5f5b38ee6c70d9f945056befc719d3fd6461bad56b8b8af6697927c877d",
+  "U_BEN_N51_dp250.txt": "cd97885a48d48bf294530dc1b95b7a2ddeb23f169659a8878bafa9ec1ccfb7e0",
+  "U_BEN_N101_dp250.txt": "f47c79f1abfcb235f588ef8b7ad100b8f900851103f4bcee6b750f66d40763ec",
+  "U_BEN_N201_dp250.txt": "0cbc32fea296a94f3110f186c3abb181b163c0016de167f93182748f5b58c0c0"
+ },
+ "decks": {
+  "T2_F_dt0.0625": {
+   "deck_body_sha256": "ea60d4b1fa053c1421595528e0d34fc4b033ecb5048a80411ce602a73d738174"
+  },
+  "BCREF_E_N51": {
+   "deck_body_sha256": "f08a8fc088d452dbf0ebc7ee4ad68e29a5144bdca11d84d4b211e88bd98b1e2d"
+  },
+  "DOE_C1_CONST": {
+   "deck_body_sha256": "87da6114e7c9d84dc8ad0aae3e422755355be27307572d2dae1fe2015966bf10"
+  },
+  "S_E_N201": {
+   "deck_body_sha256": "6733db684c909ec7180410c26b6f8cfc5c8f986b76035c634eb770fe66e4ac8e"
+  },
+  "S_G_N201": {
+   "deck_body_sha256": "9fe58bd2f824d6c612f498fdf84ef5aa00d005db6efb625a2aa0a8d46a6b74ae"
+  },
+  "H1_F_N101_RESTART": {
+   "deck_body_sha256": "55cea08fb8a41a7ab382947d79eb683b70c165527ab7c3e763ea0828b17035e2"
+  },
+  "S2_H_N101": {
+   "deck_body_sha256": "82a94cc29c59e5f35646988f2a21ed171acfad5ef5c06e224ae90a3eccb5306c"
+  },
+  "P13_9621_RESTART": {
+   "deck_body_sha256": "eb7f764a21a87fe7e55ef3e7f31a94b9c9d83cd619544f63a16e2b3253b40cd7"
+  },
+  "P11V_FEE_SGR": {
+   "deck_body_sha256": "a8e10eda833a2960b7c7fb4818b9dc922307122b4643cd990127e11e8f976832"
+  },
+  "P11T_FEE_SGR": {
+   "deck_body_sha256": "e8dd97ba7b9e2d3b34389163f1eb79268fdebb77a58b011738bd26af80641d4d"
+  }
+ },
+ "tables": {
+  "tables.json": "6fc72d1631e039653e328b77e7381bacb9732cf4b15bc0c78b321790bb821f0e",
+  "inlet_gas_table.txt": "09364605d149474d2047146c728d5150408c173dbdea84a6f10f5e6e25aee30e",
+  "separator_pressure_table.txt": "f6171db6c6799fddacfbeaf4ff71b61af608dc6b6a089d3c0005fc541089ec8c"
+ },
+ "reference_runs": {
+  "T2_F_dt0.0625": {
+   "manifest_sha256": "321143d9e5c584eaac991a661bb42e9ab9fb9c3ab4f4251b8af530f3a483b7a0",
+   "run_id": "T2_F_dt0.0625",
+   "binary_sha256": "74f8a5059ca49e68b9fece38dbb49fcac46362d834e675e69107f157fa6c22b2",
+   "termination": "COMPLETED",
+   "reached_time_s": "8.0000000000000000E+02"
+  },
+  "BCREF_E_N51": {
+   "manifest_sha256": "67fc4fcf536a675bf107855edb8bfb78b823f5ef4768f1424e38e46c62765d27",
+   "run_id": "BCREF_E_N51",
+   "binary_sha256": "74f8a5059ca49e68b9fece38dbb49fcac46362d834e675e69107f157fa6c22b2",
+   "termination": "COMPLETED",
+   "reached_time_s": "8.0000000000000000E+02"
+  },
+  "DOE_C1_CONST": {
+   "manifest_sha256": "19fddcc746df0773e9fc48a114f1a3e4aecfeafd2c6d5d4feef719310cba7431",
+   "run_id": "DOE_C1_CONST",
+   "binary_sha256": "74f8a5059ca49e68b9fece38dbb49fcac46362d834e675e69107f157fa6c22b2",
+   "termination": "COMPLETED",
+   "reached_time_s": "7.0500000000000000E+02"
+  },
+  "S_E_N201": {
+   "manifest_sha256": "b4af3214e088b2938831b2169bda00c2d8b6c18765a7e8b71356ebe582004275",
+   "run_id": "S_E_N201",
+   "binary_sha256": "7b0eea6affa0923a9d9a602efd8603e5f586ee004721edd2c2132b527c6f798e",
+   "termination": "COMPLETED",
+   "reached_time_s": "6.5000000000000000E+02"
+  },
+  "S_G_N201": {
+   "manifest_sha256": "98ca622fb1331890230e2be2d0adb21c7db60190d688f7afa00b0bee11745989",
+   "run_id": "S_G_N201",
+   "binary_sha256": "7b0eea6affa0923a9d9a602efd8603e5f586ee004721edd2c2132b527c6f798e",
+   "termination": "COMPLETED",
+   "reached_time_s": "6.5000000000000000E+02"
+  },
+  "H1_F_N101_RESTART": {
+   "manifest_sha256": "3dfe1005087f8e6edbd47f06ffc9693c9e37291ec0a4d7876cbb7cc5f73181f4",
+   "run_id": "H1_F_N101_RESTART",
+   "binary_sha256": "7b0eea6affa0923a9d9a602efd8603e5f586ee004721edd2c2132b527c6f798e",
+   "termination": "COMPLETED",
+   "reached_time_s": "6.5000000000000000E+02"
+  },
+  "S2_H_N101": {
+   "manifest_sha256": "6dddda60e29b1a89cd13fdda4b8bffb202d88f2047450a3b9fd70d9a0d6779bd",
+   "run_id": "S2_H_N101",
+   "binary_sha256": "74f8a5059ca49e68b9fece38dbb49fcac46362d834e675e69107f157fa6c22b2",
+   "termination": "COMPLETED",
+   "reached_time_s": "6.5000000000000000E+02"
+  },
+  "P13_9621_RESTART": {
+   "manifest_sha256": "adbe159459b746b48a09d8b15da0ac90b7cf348ddc34f18ea6ba0907b1d44842",
+   "run_id": "P13_9621_RESTART",
+   "binary_sha256": "74f8a5059ca49e68b9fece38dbb49fcac46362d834e675e69107f157fa6c22b2",
+   "termination": "COMPLETED",
+   "reached_time_s": "1.3000000000000000E+02"
+  },
+  "P11V_FEE_SGR": {
+   "manifest_sha256": "62878fe0d4f23d913b1f8e27c83b62cedf32810ffc2c0a71dcf3336cfcc77b34",
+   "run_id": "P11V_FEE_SGR",
+   "binary_sha256": "f1b5a918f12f3b70d87ba50f24d9d06d847d511b86b591ba27e248998e342764",
+   "termination": "PREPARE_DISSIPATION",
+   "reached_time_s": "6.6566838425110717E+01"
+  },
+  "P11T_FEE_SGR": {
+   "manifest_sha256": "4477bd367d6d083a825c1d3ff7c2e0c62cf866989d9356b5a3ee44b23b108a72",
+   "run_id": "P11T_FEE_SGR",
+   "binary_sha256": "f1b5a918f12f3b70d87ba50f24d9d06d847d511b86b591ba27e248998e342764",
+   "termination": "COMPLETED",
+   "reached_time_s": "1.3000000000000000E+02"
+  }
+ },
+ "r23_final_regression_summary_sha256": "8c0f687c821f80d6100d30858c9857adcb2c1bb889b172fde3520845aee99257",
+ "reproducibility": "R23 final regression (evidence/r23/regression): default outputs bitwise, options R13-R22 bitwise, R18 baseline PASS, Euler/BDF2 restart PASS, remap ledger PASS, DOE A/C bitwise vs r21e; binary rebuilt from 33bece6 identical. R24 re-verification with the R24 binary: see evidence/r24/regression."
+}

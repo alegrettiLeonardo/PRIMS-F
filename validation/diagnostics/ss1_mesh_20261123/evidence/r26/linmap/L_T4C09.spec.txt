@@ -1,0 +1,15 @@
+== /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/linmap/L_T4C09.lin.bin: cells=102 steadiness max|L|/scale=2.33e-09 ||JLAG-JFULL||/||JFULL||=1.53e-04
+  JLAG: unstable eigenvalues=4 max Re=7.0905e-02 1/s
+     Re=+7.0905e-02  Im=6.0391e-02  T=  104.04 s  pipe/riser energy=0.00/1.00
+     Re=+5.9329e-03  Im=3.5279e-01  T=   17.81 s  pipe/riser energy=0.00/1.00
+     Re=-3.6124e-02  Im=6.1505e-01  T=   10.22 s  pipe/riser energy=0.00/1.00
+     Re=-8.2630e-02  Im=8.2357e-01  T=    7.63 s  pipe/riser energy=0.00/1.00
+     Re=-1.6498e-01  Im=5.2960e-02  T=  118.64 s  pipe/riser energy=0.02/0.98
+     Re=-1.8338e-01  Im=1.5407e-01  T=   40.78 s  pipe/riser energy=0.03/0.97
+  JFULL: unstable eigenvalues=4 max Re=7.1410e-02 1/s
+     Re=+7.1410e-02  Im=6.2399e-02  T=  100.69 s  pipe/riser energy=0.00/1.00
+     Re=+6.6577e-03  Im=3.6089e-01  T=   17.41 s  pipe/riser energy=0.00/1.00
+     Re=-3.3344e-02  Im=6.2774e-01  T=   10.01 s  pipe/riser energy=0.00/1.00
+     Re=-8.1995e-02  Im=8.3715e-01  T=    7.51 s  pipe/riser energy=0.00/1.00
+     Re=-1.6396e-01  Im=5.3001e-02  T=  118.55 s  pipe/riser energy=0.02/0.98
+     Re=-1.8241e-01  Im=1.5421e-01  T=   40.75 s  pipe/riser energy=0.03/0.97

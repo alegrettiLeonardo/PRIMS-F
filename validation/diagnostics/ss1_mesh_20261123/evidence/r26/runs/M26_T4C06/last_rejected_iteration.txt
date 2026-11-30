@@ -1,0 +1,9 @@
+reason=NEWTON_GLOBALIZATION_FAILURE
+newton_iteration=7
+backtrack=18
+jac_dissipation_fd=F
+lambda=  7.6293945312500000E-006
+proposal_status=3132
+proposal_index=104
+proposal_stage=BOUNDARY
+proposal_norm=                      NaN

@@ -9,6 +9,7 @@ module module_matrix_roe
   use mod_kinds, only: wp, i4
   use module_find, only: compute_primitive_variables
   use module_jacobian, only: DFduj
+  use mod_void_helpers, only: alpha2gamma
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
   private
@@ -55,7 +56,8 @@ contains
 
 
   function calculate_roe_matrix(U_i,U_ip1,Cl,Cg,theta,rho_l0,P_l0,D,AREA,EPS,G,MUL,MUG,sigma,njl_ref, &
-                                w_u,w_rho,w_P,tol,tola,num_points,a,b,ul_prev,ug_prev,status,fixed_regime,closure_id,theta_right) result(RoeA)
+                                w_u,w_rho,w_P,tol,tola,num_points,a,b,ul_prev,ug_prev,status,fixed_regime,closure_id,theta_right, &
+                                split_stratified) result(RoeA)
     !! Quadrature of dF/dU on the conservative segment. The closure branch
     !! is selected once and held fixed at every node. This is an approximate
     !! path integral, not an exact algebraic Roe average for a general closure.
@@ -69,6 +71,14 @@ contains
     real(wp), intent(in), optional :: a,b,ul_prev,ug_prev,theta_right
     integer(i4), intent(out), optional :: status
     integer(i4), intent(in), optional :: fixed_regime,closure_id
+    ! Round 13 (roe_path_quadrature='SPLIT'): for the stratified closure (closure id 1), locate
+    ! the regime switches crossed by the path and integrate each smooth piece with the same
+    ! Gauss rule. The exact path integral of a piecewise-continuous dF/dU is continuous in the
+    ! end states; the fixed-node rule is not. Absent or .false.: the legacy rule, untouched.
+    logical, intent(in), optional :: split_stratified
+    real(wp) :: e0(5),e1(5),em(5),brk(7),ta,tb,tm,ea,len_k,tswap
+    integer(i4) :: nb,kb,ie,itb,jb
+    logical :: do_split
     real(wp) :: RoeA(3,3),aa,bb,xi(5),wi(5),t,Ux(3),partial(3,3),Jmat(3,3)
     real(wp) :: alpha_i,rho_l_i,rho_g_i,P_i,u_l_i,u_g_i,ul_seed,ug_seed,theta_end,theta_node
     integer(i4) :: idx,j,cid,code
@@ -106,6 +116,79 @@ contains
     if (present(closure_id)) cid=closure_id
     call gauss_legendre_points(num_points,aa,bb,xi(:num_points),wi(:num_points))
     partial=0.0_wp
+    do_split=.false.
+    if(present(split_stratified))do_split=split_stratified.and.cid==1
+    if(do_split)then
+      nb=2;brk(1)=0.0_wp;brk(2)=1.0_wp
+      call indicators(0.0_wp,e0)
+      if(code/=0)then
+        if(present(status))status=300+code
+        return
+      endif
+      call indicators(1.0_wp,e1)
+      if(code/=0)then
+        if(present(status))status=300+code
+        return
+      endif
+      do ie=1,5
+        if(.not.(e0(ie)*e1(ie)<0.0_wp))cycle
+        ta=0.0_wp;tb=1.0_wp;ea=e0(ie)
+        do itb=1,60
+          tm=0.5_wp*(ta+tb)
+          if(.not.(tm>ta.and.tm<tb))exit
+          call indicators(tm,em)
+          if(code/=0)then
+            if(present(status))status=300+code
+            return
+          endif
+          if(em(ie)==0.0_wp)then
+            ta=tm;tb=tm;exit
+          else if(em(ie)*ea<0.0_wp)then
+            tb=tm
+          else
+            ta=tm;ea=em(ie)
+          endif
+        enddo
+        nb=nb+1;brk(nb)=0.5_wp*(ta+tb)
+      enddo
+      do kb=2,nb                      ! insertion sort of the break points
+        do jb=kb,2,-1
+          if(brk(jb)<brk(jb-1))then
+            tswap=brk(jb);brk(jb)=brk(jb-1);brk(jb-1)=tswap
+          endif
+        enddo
+      enddo
+      do kb=1,nb-1
+        len_k=brk(kb+1)-brk(kb)
+        if(.not.(len_k>0.0_wp))cycle
+        do j=1,num_points
+          t=brk(kb)+len_k*((xi(j)-aa)/(bb-aa))
+          Ux=U_i+t*(U_ip1-U_i)
+          theta_node=theta+t*(theta_end-theta)
+          if(have_history)then
+            call recover_at_node(ul_seed,ug_seed)
+          else
+            call recover_at_node()
+          endif
+          if (code/=0) then
+            if (present(status)) status=10+code
+            return
+          end if
+          ul_seed=u_l_i; ug_seed=u_g_i; have_history=.true.
+          Jmat=DFduj(alpha_i,rho_l_i,rho_g_i,u_l_i,u_g_i,Cl,Cg,theta_node,D,AREA,EPS,G,MUL,MUG,sigma, &
+                     w_u,w_rho,w_P,tol,status=code,closure_id=cid)
+          if (code/=0) then
+            if (present(status)) status=100+code
+            return
+          end if
+          partial=partial+len_k*wi(j)/(bb-aa)*Jmat
+        end do
+      end do
+      if (.not. all(ieee_is_finite(partial))) return
+      RoeA=partial
+      if (present(status)) status=0
+      return
+    endif
     do j=1,num_points
       t=(xi(j)-aa)/(bb-aa)
       Ux=U_i+t*(U_ip1-U_i)
@@ -135,6 +218,34 @@ contains
     RoeA=partial
     if (present(status)) status=0
   contains
+    subroutine indicators(tt,e)
+      !! Signed distances to the switches of the stratified closure at path parameter tt:
+      !! [Re_g-2000, Re_g-2300, Re_l-2000, Re_l-2200, Re_l-2300] (same definition as the T1
+      !! PIECEWISE curve, t1s_regime). Sets the host status 'code'; the history seeds of the
+      !! node loop are not touched.
+      real(wp),intent(in)::tt
+      real(wp),intent(out)::e(5)
+      real(wp)::gam,gi,dg,dl,reg,rel
+      integer::ic
+      e=0.0_wp
+      Ux=U_i+tt*(U_ip1-U_i)
+      theta_node=theta+tt*(theta_end-theta)
+      if(present(ul_prev))then
+        call recover_at_node(ul_prev,ug_prev)
+      else
+        call recover_at_node()
+      endif
+      if(code/=0)return
+      gam=alpha2gamma(alpha_i,1e-13_wp,ic)
+      if(ic/=0)then
+        code=50+ic;return
+      endif
+      gi=sin(acos(-1.0_wp)*gam)/acos(-1.0_wp)
+      dg=alpha_i*D/(1.0_wp-gam+gi);dl=(1.0_wp-alpha_i)*D/gam
+      reg=rho_g_i*w_rho*abs(u_g_i)*w_u*dg/MUG
+      rel=rho_l_i*w_rho*abs(u_l_i)*w_u*dl/MUL
+      e=[reg-2000.0_wp,reg-2300.0_wp,rel-2000.0_wp,rel-2200.0_wp,rel-2300.0_wp]
+    end subroutine indicators
     subroutine recover_at_node(liquid_history,gas_history)
       real(wp),optional,intent(in)::liquid_history,gas_history
       call compute_primitive_variables(Ux(1),Ux(2),Ux(3),theta_node,Cg,Cl,rho_l0,P_l0,D,AREA,EPS,G, &

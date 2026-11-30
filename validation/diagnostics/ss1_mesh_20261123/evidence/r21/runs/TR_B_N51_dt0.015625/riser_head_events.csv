@@ -1,0 +1,2 @@
+step,time_s,head_event,head_cell_from_junction,head_liquid_fraction,head_position_m,head_speed_m_s,head_alpha_B
+1567,  2.4321817129447734E+01,1,1,  9.9003769918538453E-01,  2.4507756152315823E-03,  9.5690500198070960E-01,  1.0000000000000001E-01

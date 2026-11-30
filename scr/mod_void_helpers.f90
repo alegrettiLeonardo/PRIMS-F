@@ -6,6 +6,19 @@ module mod_void_helpers
   private
   public :: clamp, safe_div, calcular_fatrito, ffan, Dffan, fvgamma, alpha2gamma
   real(wp), parameter :: PI=acos(-1.0_wp)
+  ! Round 13 (P1.2, closure_geometry_cache): the wetted-angle inversion alpha -> gamma is the
+  ! hottest leaf of the solver (one 43-step bisection per stratified closure evaluation, and
+  ! the slip root-finding repeats it with the SAME alpha).
+  !   0 OFF (legacy): bisection at every call.
+  !   1 MEMO: the last (alpha, tol) -> gamma is reused when both keys are bitwise equal;
+  !     otherwise the same bisection. Results are bitwise identical to OFF.
+  !   2 NEWTON: MEMO plus a bracketed Newton iteration converged to 4 ulp (bisection is used
+  !     whenever a Newton step leaves the bracket). gamma differs from OFF by at most the
+  !     bisection tolerance (1e-13).
+  ! The code has no OpenMP region; the cache is module state of the single thread.
+  integer, save, public :: alpha2gamma_mode=0
+  integer(kind=8), save, public :: alpha2gamma_calls=0, alpha2gamma_hits=0
+  real(wp), save :: memo_alpha=-1.0_wp, memo_tol=-1.0_wp, memo_gamma=0.0_wp
 contains
   pure real(wp) function clamp(x,lo,hi) result(y)
     real(wp),intent(in)::x,lo,hi
@@ -105,15 +118,56 @@ contains
     real(wp),intent(in)::alpha,tol
     integer,intent(out),optional::status
     real(wp)::lo,hi,mid,f,xtol
+    real(wp)::g,df,gn,s
     integer::k
     gamma=ieee_value(0.0_wp,ieee_quiet_nan)
     if(present(status))status=10
     if(.not.all(ieee_is_finite([alpha,tol])))return
     if(alpha<0.0_wp.or.alpha>1.0_wp.or.tol<=0.0_wp)return
+    if(alpha2gamma_mode>0)then
+      alpha2gamma_calls=alpha2gamma_calls+1
+      if(alpha==memo_alpha.and.tol==memo_tol)then
+        gamma=memo_gamma;alpha2gamma_hits=alpha2gamma_hits+1
+        if(present(status))status=0
+        return
+      endif
+    endif
     if(alpha==0.0_wp)then
       gamma=1.0_wp
     else if(alpha==1.0_wp)then
       gamma=0.0_wp
+    else if(alpha2gamma_mode==2)then
+      ! bracketed Newton on f(gamma) = alpha - 1 + gamma - sin(2 pi gamma)/(2 pi), increasing,
+      ! f' = 1 - cos(2 pi gamma) (zero at both ends: cubic roots there, hence the starters)
+      lo=0.0_wp;hi=1.0_wp;s=1.0_wp-alpha
+      if(s<0.05_wp)then
+        g=(3.0_wp*s/(2.0_wp*PI*PI))**(1.0_wp/3.0_wp)
+      else if(alpha<0.05_wp)then
+        g=1.0_wp-(3.0_wp*alpha/(2.0_wp*PI*PI))**(1.0_wp/3.0_wp)
+      else
+        g=s
+      endif
+      g=min(max(g,0.0_wp),1.0_wp)
+      do k=1,200
+        f=fvgamma(alpha,g)
+        if(f>0.0_wp)then
+          hi=g
+        else
+          lo=g
+        endif
+        if(f==0.0_wp.or.hi-lo<=4.0_wp*epsilon(1.0_wp))exit
+        df=1.0_wp-cos(2.0_wp*PI*g)
+        gn=0.5_wp*(lo+hi)
+        if(df>0.0_wp)then
+          mid=g-f/df
+          if(mid>lo.and.mid<hi)gn=mid
+        endif
+        if(abs(gn-g)<=4.0_wp*epsilon(1.0_wp))then
+          g=gn;exit
+        endif
+        g=gn
+      enddo
+      gamma=g
     else
       lo=0.0_wp;hi=1.0_wp
       xtol=max(4.0_wp*epsilon(1.0_wp),min(tol,1e-12_wp))
@@ -128,6 +182,9 @@ contains
         if(hi-lo<=xtol)exit
       enddo
       gamma=0.5_wp*(lo+hi)
+    endif
+    if(alpha2gamma_mode>0)then
+      memo_alpha=alpha;memo_tol=tol;memo_gamma=gamma
     endif
     if(present(status))status=0
   end function

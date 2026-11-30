@@ -1,0 +1,157 @@
+{
+ "deck": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/decks/ASM_N51_dt0.125.nml",
+ "binary": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r11_campaign",
+ "limits": {
+  "max_wall_s": 43200.0,
+  "window_s": 1800.0,
+  "min_advance_s": 0.001
+ },
+ "wall_s": 900.0317636450054,
+ "wall_clock_incl_suspension_s": 900.0317640304565,
+ "last_monitor_time_s": 64.49395969469116,
+ "returncode": 3,
+ "verdict": "FAIL:NEWTON_GLOBALIZATION_FAILURE",
+ "solver_status": {
+  "status": "6000",
+  "reached_time_s": "6.4493959694691156E+01",
+  "requested_time_s": "1.3000000000000000E+02",
+  "accepted_steps": "568",
+  "rejected_steps": "37",
+  "last_rejection_status": "6000",
+  "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+  "cpu_seconds": "7.5128442200000006E+02",
+  "wall_seconds": "8.8964104764199999E+02",
+  "newton_iterations_total": "1842",
+  "jacobian_evaluations_total": "1842",
+  "residual_evaluations_total": "6292",
+  "linear_solves_total": "1842",
+  "backtrack_trials_total": "4450",
+  "junction_face_solves_total": "6319",
+  "junction_face_cpu_s": "7.143454E+02",
+  "junction_face_implicit_jacobians_total": "1842",
+  "junction_seal_map_evaluations_total": "457101",
+  "prepare_calls_total": "605"
+ },
+ "history_monotonic_s_sim_time_s": [
+  [
+   30.006,
+   1.9318527598372963
+  ],
+  [
+   60.007,
+   5.931852759837297
+  ],
+  [
+   90.007,
+   11.306852759837268
+  ],
+  [
+   120.011,
+   14.181852759837254
+  ],
+  [
+   150.011,
+   18.30685275983723
+  ],
+  [
+   180.015,
+   20.80685275983722
+  ],
+  [
+   210.015,
+   23.056852759837206
+  ],
+  [
+   240.019,
+   25.056852759837223
+  ],
+  [
+   270.019,
+   27.056852759837255
+  ],
+  [
+   300.02,
+   30.556852759837312
+  ],
+  [
+   330.02,
+   32.39235275983734
+  ],
+  [
+   360.02,
+   33.21085275983735
+  ],
+  [
+   390.021,
+   33.43585275983735
+  ],
+  [
+   420.021,
+   34.06942310735735
+  ],
+  [
+   450.021,
+   34.22567310735735
+  ],
+  [
+   480.022,
+   34.46585310735735
+  ],
+  [
+   510.022,
+   34.85755150249334
+  ],
+  [
+   540.022,
+   39.03732332684407
+  ],
+  [
+   570.022,
+   43.78732332684414
+  ],
+  [
+   600.023,
+   48.412323326844216
+  ],
+  [
+   630.023,
+   51.03732332684425
+  ],
+  [
+   660.023,
+   52.91232332684428
+  ],
+  [
+   690.023,
+   55.53732332684432
+  ],
+  [
+   720.024,
+   58.91232332684438
+  ],
+  [
+   750.027,
+   62.78732332684444
+  ],
+  [
+   780.027,
+   63.78732332684446
+  ],
+  [
+   810.028,
+   64.47482332684447
+  ],
+  [
+   840.028,
+   64.49392488934446
+  ],
+  [
+   870.031,
+   64.49395946331907
+  ],
+  [
+   900.031,
+   64.49395969469116
+  ]
+ ]
+}

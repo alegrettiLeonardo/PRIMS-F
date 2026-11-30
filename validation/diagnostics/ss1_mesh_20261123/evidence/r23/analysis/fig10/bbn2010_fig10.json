@@ -1,0 +1,153 @@
+{
+ "source": "Balino, Burr & Nemoto (2010), Int. J. Multiphase Flow 36, 643-660, Fig. 10 (p. 654), raster bbn_p654_im0.png",
+ "method": "Round 23 (P3.2): digitization of Balino, Burr & Nemoto (2010), Fig. 10 (SS1, case 2 of Table 3): experimental\ninlet standard volumetric flow rates Q_l0, Q_g0 (L/s) and pressures P_b (riser base), P_s (separator) (bar abs),\n1200-1500 s, from the raster image embedded in the PDF (no vector data exists).\n\nMethod (reproducible, no hand tracing):\n - axis frames: the long dark horizontal and vertical lines of each panel; the frame corners carry the tick\n   values printed on the figure (1200 and 1500 s; 0 and 1.5 L/s; 1.5 and 3.5 bar), checked against the inner\n   grid lines (50 s, 0.5 L/s, 0.5 bar);\n - curve pixels by colour: blue (R<120, B>150) and red (R>120, G<90, B<90); black text and grey grid are excluded;\n - per pixel column, the median row of the curve pixels (the line is 3-6 px thick); uncertainty = half the\n   vertical extent of the curve pixels in that column + 1 px of axis calibration, converted to the units;\n - columns without curve pixels (covered by labels) are left empty (no interpolation).",
+ "series": {
+  "Q_l0_L_s": {
+   "panel": "a",
+   "points": 472,
+   "coverage_fraction": 1.0,
+   "mean": 1.1445826935569596,
+   "min": 1.1210801393728222,
+   "max": 1.1811846689895469,
+   "peak_to_peak": 0.06010452961672463,
+   "median_uncertainty": 0.01829268292682927,
+   "calibration": {
+    "frame_px": [
+     6,
+     293,
+     37,
+     512
+    ],
+    "vertical_grid_px": [
+     116.0,
+     195.5,
+     274.5,
+     353.5,
+     432.5
+    ],
+    "horizontal_grid_px": [
+     76.5,
+     103.0,
+     198.0,
+     248.0
+    ],
+    "max_grid_deviation_px": 1.3333333333333286
+   }
+  },
+  "Q_g0_L_s": {
+   "panel": "a",
+   "points": 472,
+   "coverage_fraction": 1.0,
+   "mean": 0.24629790940766552,
+   "min": 0.20121951219512196,
+   "max": 0.34756097560975613,
+   "peak_to_peak": 0.14634146341463417,
+   "median_uncertainty": 0.023519163763066203,
+   "calibration": {
+    "frame_px": [
+     6,
+     293,
+     37,
+     512
+    ],
+    "vertical_grid_px": [
+     116.0,
+     195.5,
+     274.5,
+     353.5,
+     432.5
+    ],
+    "horizontal_grid_px": [
+     76.5,
+     103.0,
+     198.0,
+     248.0
+    ],
+    "max_grid_deviation_px": 1.3333333333333286
+   }
+  },
+  "P_b_bar": {
+   "panel": "b",
+   "points": 472,
+   "coverage_fraction": 1.0,
+   "mean": 2.9991732120711037,
+   "min": 2.6010452961672472,
+   "max": 3.1341463414634143,
+   "peak_to_peak": 0.5331010452961671,
+   "median_uncertainty": 0.03484320557491289,
+   "calibration": {
+    "frame_px": [
+     6,
+     293,
+     610,
+     1085
+    ],
+    "vertical_grid_px": [
+     689.0,
+     768.5,
+     847.5,
+     926.5,
+     1005.5
+    ],
+    "horizontal_grid_px": [
+     61.5,
+     78.0,
+     149.5,
+     210.5,
+     222.0
+    ],
+    "max_grid_deviation_px": 0.75
+   },
+   "period_autocorrelation_s": 82.5,
+   "period_fft_s": 74.375,
+   "fft_resolution_Hz": 0.0033613445378151263,
+   "period_published_fft_s": 85.6,
+   "mean_of_cycle_minima": null,
+   "cycle_minima_t_s": [
+    1227.7894736842106,
+    1308.0,
+    1392.0,
+    1475.3684210526317
+   ],
+   "cycle_minima_bar": [
+    2.642857142857143,
+    2.6393728222996513,
+    2.6010452961672472,
+    2.677700348432056
+   ]
+  },
+  "P_s_bar": {
+   "panel": "b",
+   "points": 472,
+   "coverage_fraction": 1.0,
+   "mean": 2.0741525423728815,
+   "min": 2.019163763066202,
+   "max": 2.1306620209059233,
+   "peak_to_peak": 0.11149825783972123,
+   "median_uncertainty": 0.024390243902439025,
+   "calibration": {
+    "frame_px": [
+     6,
+     293,
+     610,
+     1085
+    ],
+    "vertical_grid_px": [
+     689.0,
+     768.5,
+     847.5,
+     926.5,
+     1005.5
+    ],
+    "horizontal_grid_px": [
+     61.5,
+     78.0,
+     149.5,
+     210.5,
+     222.0
+    ],
+    "max_grid_deviation_px": 0.75
+   }
+  }
+ }
+}

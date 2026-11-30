@@ -1,0 +1,10 @@
+variant,flags,exit_status,rows,rows_with_nan,max_abs_diff_jg_vs_printed_zero_m_s,max_abs_diff_jg_vs_initialized_m_s
+NEMOTO_PRINTED,"-O0",0,720,0,0.000e+00,5.833e+00
+NEMOTO_PRINTED,"-O2",0,720,0,0.000e+00,5.833e+00
+NEMOTO_PRINTED,"-O0 -finit-real=zero",0,720,0,0.000e+00,5.833e+00
+NEMOTO_PRINTED,"-O0 -finit-local-zero",0,720,0,0.000e+00,5.833e+00
+NEMOTO_PRINTED,"-O0 -fno-automatic",0,720,0,0.000e+00,5.833e+00
+NEMOTO_PRINTED,"-O2 -fno-automatic",0,720,0,0.000e+00,5.833e+00
+NEMOTO_PRINTED,"-O0 -finit-real=snan",0,720,0,1.625e-01,5.981e+00
+NEMOTO_PRINTED,"-O0 -finit-real=snan -ffpe-trap=invalid",136,0,0,nan,nan
+NEMOTO_PRINTED,"-O0 -finit-real=inf",0,720,0,7.905e-01,5.981e+00

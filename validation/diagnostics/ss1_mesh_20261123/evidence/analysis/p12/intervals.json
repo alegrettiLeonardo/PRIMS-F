@@ -1,0 +1,102 @@
+{
+ "P250_N51": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/P250_N51",
+  "t_end_s": 53.97736380642508,
+  "seals_s": [
+   28.806852759837284
+  ],
+  "intervals": []
+ },
+ "P250_N101": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/runs/P250_N101",
+  "t_end_s": 65.01182522439312,
+  "seals_s": [
+   28.431852759837277,
+   64.67610144234231
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 28.431852759837277,
+    "t_next_seal_s": 64.67610144234231,
+    "T_s": 36.24424868250504,
+    "dp_riser_base_Pa": 40417.03569191357,
+    "dp_inlet_Pa": 40172.146588437725,
+    "p_riser_base_max_Pa": 304068.2556533572,
+    "p_riser_base_min_Pa": 263651.2199614436
+   }
+  ]
+ },
+ "leg_N51_dt0.5": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/t1_seal_jac_20261122/evidence/p1_campaign/ss1_C16ij",
+  "t_end_s": 92.19794887052097,
+  "seals_s": [
+   53.44834114577106,
+   91.92630129239598
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 53.44834114577106,
+    "t_next_seal_s": 91.92630129239598,
+    "T_s": 38.477960146624916,
+    "dp_riser_base_Pa": 38066.66634552437,
+    "dp_inlet_Pa": 37704.028251646174,
+    "p_riser_base_max_Pa": 304538.30887721665,
+    "p_riser_base_min_Pa": 266471.6425316923
+   }
+  ]
+ },
+ "leg_N51_dt0.25": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/t1_seal_jac_20261122/evidence/p13_convergence/T95_dt0.25",
+  "t_end_s": 93.29611865578258,
+  "seals_s": [
+   53.419257882798526,
+   93.20213088928662
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 53.419257882798526,
+    "t_next_seal_s": 93.20213088928662,
+    "T_s": 39.782873006488096,
+    "dp_riser_base_Pa": 41136.2317456358,
+    "dp_inlet_Pa": 40836.20930013069,
+    "p_riser_base_max_Pa": 304828.2103573257,
+    "p_riser_base_min_Pa": 263691.9786116899
+   }
+  ]
+ },
+ "leg_N51_dt0.125": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/t1_seal_jac_20261122/evidence/p13_convergence/T95_dt0.125_j2",
+  "t_end_s": 93.95274759409371,
+  "seals_s": [
+   53.18185275983767,
+   93.83122539491322
+  ],
+  "intervals": [
+   {
+    "t_seal_s": 53.18185275983767,
+    "t_next_seal_s": 93.83122539491322,
+    "T_s": 40.64937263507555,
+    "dp_riser_base_Pa": 42605.53479435283,
+    "dp_inlet_Pa": 42339.39825219472,
+    "p_riser_base_max_Pa": 304936.53829760844,
+    "p_riser_base_min_Pa": 262331.0035032556
+   }
+  ]
+ },
+ "leg_N101": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/t1_seal_jac_20261122/evidence/p13_convergence/N101_dt0.125",
+  "t_end_s": 94.9093669080633,
+  "seals_s": [
+   94.43185275983832
+  ],
+  "intervals": []
+ },
+ "leg_N201": {
+  "run": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-20261123/validation/diagnostics/t1_seal_jac_20261122/evidence/p13_convergence/N201_dt0.125_T130",
+  "t_end_s": 97.97293758894313,
+  "seals_s": [
+   96.55685275983834
+  ],
+  "intervals": []
+ }
+}

@@ -1,0 +1,6 @@
+t(s)=    122.6387 step=1980 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    126.3887 step=2040 dt(s)=  6.250E-02 Newton=3 rejects=0
+t(s)=    127.9512 step=2065 dt(s)=  6.250E-02 Newton=4 rejects=0
+t(s)=    129.0762 step=2083 dt(s)=  6.250E-02 Newton=7 rejects=0
+t(s)=    130.0000 step=2098 dt(s)=  4.876E-02 Newton=5 rejects=0
+Done. Wrote /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r22/runs/XF_BE_130/results_XF_BE_130.dat

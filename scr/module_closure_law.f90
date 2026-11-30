@@ -25,6 +25,20 @@ module module_closure_law
   public :: CdUd_swananda, DCdUd_swananda, drift_flux_swananda_ndim, Ddrift_flux_swananda_ndim
   public :: RelEquilLocalPipe_comp, DRelEquiLocal_pipe_comp
   public :: lei_fechamento_or_ndim_simp, Dlei_fechamento_or_ndim_simp
+  ! Round 20261124 (opt-in, set from the namelist key chexal_derivative='COMPLEX_STEP'):
+  ! derivatives of the Chexal residual by complex step on the cocurrent branch with
+  ! non-negative fluxes (exact derivative of the same function; no step-size consistency
+  ! test, which fails intermittently as alpha -> 0). Exact kinks are still refused; other
+  ! branches keep the finite-difference method. Default .false.: unchanged behaviour.
+  logical, public :: chexal_derivative_complex_step = .false.
+  ! Round 26 (opt-in, namelist key bendiksen_transition='LINEAR'): Bendiksen C0 and Vgj interpolated linearly in
+  ! Fr_j between 3.495 and 3.505, as routine CDUD_DRIFT of the original code of the published model (listing of
+  ! Nemoto 2008, App. B). The printed Balino, Burr & Nemoto (2010) eqs. 32-36 switch abruptly at Fr_j = 3.5 (default
+  ! 'STEP', unchanged); with the abrupt switch the recovery H(j) jumps up by alpha (rho_l - rho_g) sqrt(gD)
+  ! [0.54 cos(th) - 0.525 (1 - sin(th))] >= 0, a band of mixture momentum with NO conservative recovery.
+  logical, public :: bendiksen_linear_transition = .false.
+  real(wp), parameter, public :: BEND_FR_LO = 3.495_wp, BEND_FR_HI = 3.505_wp
+  public :: chexal_derivatives_si   ! round 11: exposed for the branch qualification driver
 contains
   pure logical function is_chexal(model)
     integer,intent(in)::model
@@ -298,7 +312,7 @@ contains
     integer,intent(in)::model
     real(wp),intent(out)::Cd,Ud
     integer,intent(out)::status
-    real(wp)::vref,fr,j
+    real(wp)::vref,fr,j,wfr
     Cd=invalid_real();Ud=Cd;status=CLOSURE_INVALID
     if(.not.all(ieee_is_finite([alpha,rhol,rhog,ul,ug,theta,D,G])))return
     if(alpha<=0.0_wp.or.alpha>=1.0_wp.or.rhol<=0.0_wp.or.rhog<=0.0_wp.or.D<=0.0_wp.or.G<0.0_wp)return
@@ -318,7 +332,11 @@ contains
     if(model==BENDIKSEN)then
       j=(1.0_wp-alpha)*ul+alpha*ug
       fr=abs(j)/vref
-      if(fr<3.5_wp)then
+      if(bendiksen_linear_transition.and.fr>BEND_FR_LO.and.fr<BEND_FR_HI)then
+        wfr=(fr-BEND_FR_LO)/(BEND_FR_HI-BEND_FR_LO)
+        Cd=(1.0_wp-wfr)*(1.05_wp+0.15_wp*sin(theta))+wfr*1.2_wp
+        Ud=(1.0_wp-wfr)*vref*(0.35_wp*sin(theta)+0.54_wp*cos(theta))+wfr*0.35_wp*vref*sin(theta)
+      else if(fr<3.5_wp)then
         Cd=1.05_wp+0.15_wp*sin(theta)
         Ud=vref*(0.35_wp*sin(theta)+0.54_wp*cos(theta))
       else
@@ -422,8 +440,9 @@ contains
     real(wp),intent(out)::dfda,dfdrhog,dfdrhol,dfdug,dfdul
     integer,intent(in),optional::closure_id
     integer,intent(out),optional::status
-    real(wp)::der(5),f0,cd,ud,fr,den,j,dcd(5),dud(5),dj(5),rsi(5)
+    real(wp)::der(5),f0,cd,ud,fr,den,j,dcd(5),dud(5),dj(5),rsi(5),kbl,cl_,ul_
     integer::model,ierr
+    logical::blend
     dfda=invalid_real();dfdrhog=dfda;dfdrhol=dfda;dfdug=dfda;dfdul=dfda
     if(present(status))status=CLOSURE_INVALID
     model=BENDIKSEN
@@ -463,6 +482,7 @@ contains
     endif
     if(model==BENDIKSEN.or.model==MONTGOMERY)then
       call drift_coefficients_si(alpha,rhol*w_rho,rhog*w_rho,ul*w_u,ug*w_u,theta,DH,G,model,cd,ud,ierr)
+      blend=.false.
       if(G>0.0_wp)then
         den=sqrt(G*DH)
         j=(1.0_wp-alpha)*ul+alpha*ug
@@ -471,7 +491,14 @@ contains
         else
           fr=abs((1.0_wp-alpha)*ul*w_u)/den
         endif
-        if(abs(fr-3.5_wp)<1e-10_wp)then
+        if(model==BENDIKSEN.and.bendiksen_linear_transition)then
+          ! kinks of the interpolated coefficients: one-sided derivatives only
+          if(abs(fr-BEND_FR_LO)<1e-10_wp.or.abs(fr-BEND_FR_HI)<1e-10_wp)then
+            if(present(status))status=CLOSURE_DERIVATIVE
+            return
+          endif
+          blend=fr>BEND_FR_LO.and.fr<BEND_FR_HI
+        else if(abs(fr-3.5_wp)<1e-10_wp)then
           if(present(status))status=CLOSURE_DERIVATIVE
           return
         endif
@@ -483,6 +510,16 @@ contains
       dfdrhog=0.0_wp;dfdrhol=0.0_wp
       dfdug=-alpha+alpha*alpha*cd
       dfdul=alpha*cd*(1.0_wp-alpha)
+      if(blend)then
+        ! d/dq of alpha (Cd(j) j + Ud(j)/w_u), Cd and Ud linear in Fr = |j w_u|/sqrt(gD) inside the band
+        cl_=1.05_wp+0.15_wp*sin(theta)
+        ul_=den*(0.35_wp*sin(theta)+0.54_wp*cos(theta))
+        kbl=alpha*sign(1.0_wp,j)*w_u/(den*(BEND_FR_HI-BEND_FR_LO))* &
+          ((1.2_wp-cl_)*j+(0.35_wp*den*sin(theta)-ul_)/w_u)
+        dfda=dfda+kbl*(ug-ul)
+        dfdul=dfdul+kbl*(1.0_wp-alpha)
+        dfdug=dfdug+kbl*alpha
+      endif
       if(present(status))status=CLOSURE_OK
       return
     endif
@@ -617,6 +654,42 @@ contains
     call eval(x,f0,code,sig0)
     if(code/=0)then
       status=code;return
+    endif
+    if(chexal_derivative_complex_step)then
+      block
+        use module_chexal_1992, only: chexal_residual_cocurrent_cs
+        complex(wp)::xc(5),fc
+        real(wp)::hc,xg(5),fg_
+        integer::cs,csig,gk,gn,gcode,gsig
+        logical::kink
+        xc=cmplx(x,0.0_wp,wp)
+        call chexal_residual_cocurrent_cs(xc,theta,D,G,mul,mug,sigma,fc,cs,csig)
+        if(cs==0.and.abs(real(fc)-f0)<=1e-12_wp*max(abs(f0),abs(x(1)*x(5)),tiny(1.0_wp)))then
+          ! exact-kink guard: the branch signature must be the same just around x
+          kink=.false.
+          do gk=1,5
+            do gn=-1,1,2
+              xg=x;xg(gk)=x(gk)*(1.0_wp+gn*1e-10_wp)
+              if(xg(gk)==x(gk))cycle
+              call eval(xg,fg_,gcode,gsig)
+              if(gcode/=0.or.gsig/=sig0)kink=.true.
+            enddo
+          enddo
+          if(kink)return            ! CLOSURE_DERIVATIVE, as the finite-difference path
+          do gk=1,5
+            hc=1e-30_wp*max(abs(x(gk)),1e-300_wp)
+            xc=cmplx(x,0.0_wp,wp);xc(gk)=cmplx(x(gk),hc,wp)
+            call chexal_residual_cocurrent_cs(xc,theta,D,G,mul,mug,sigma,fc,cs,csig)
+            if(cs/=0)return
+            der(gk)=aimag(fc)/hc
+          enddo
+          if(.not.all(ieee_is_finite(der)))then
+            der=invalid_real();return
+          endif
+          status=CLOSURE_OK;return
+        endif
+        ! outside the supported branch: the finite-difference method below is used
+      end block
     endif
     do k=1,5
       scale=max(abs(x(k)),1.0_wp)
