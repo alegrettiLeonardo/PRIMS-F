@@ -1,3 +1,25 @@
+## Atualização: R27.2 — limite gasoso do fechamento, contorno do topo com estado externo físico, 30/11/2026
+
+Auditoria: [audits/r27_2_boundary_phase_limit_consolidation/EXECUTIVE_SUMMARY.md](../audits/r27_2_boundary_phase_limit_consolidation/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`; `ABLATION_MATRIX.csv` com 92 corridas; `R26_R27_R271_R272_COMPARISON.csv`).
+
+- **Branch** `feature/r27-2-boundary-phase-limit-consolidation` de `9bbcc56`. Código `357d8c5`, `abdea30`, `3b9d23d`;
+  testes `78617a2`. Sem push, sem merge. Baseline R26 congelada; campanha dos 41 casos não iniciada.
+- **Fechamento** (opt-in, `closure_riser=2`): `drift_gas_limit='SHI_PROFILE'` (adaptação de Shi 2005 sobre Bendiksen — a
+  construção da R27.1 não é Shi 2005 e altera a deriva também para α ≤ B) e `drift_relation='SHI2005'` (fiel). Limite
+  gasoso demonstrado; hiperbólico em 419 040 estados/configuração; 8011 resolvido no nível do estado. SHI2005 falha na
+  junção perto da horizontal (`m(θ)` → 0). BBN + `ABS` + limite gasoso: raízes múltiplas — não usar.
+- **Contorno**: `outlet_backflow='GAS_RESERVOIR'|'LIQUID_RESERVOIR'` (Godunov da onda cinemática com α_R = 1/0). 3132 de
+  T4C06 atravessado. **A convergência das variantes da R27.1 dependia do líquido injetado pelo topo**: conexão exposta ao
+  gás 0/10 janelas (o topo esvazia de líquido e o solver para), conexão submersa 10/10.
+- **Restart**: formato 4 com registro do fechamento; mudança de lei só com `restart_closure_change='REPLAY'`.
+- **Desde t = 0**: referência SS1 (T3C02) SS1 com conexão exposta, T 79,5 s, 7 ciclos, sem líquido pelo topo; T3C11/T3C12
+  (SS3) saem SS2/SS1 e T4C06/T3C03 sem ciclo estabelecido, todos com 44–91 kg de líquido externo (conexão submersa).
+- **Pendências**: desaparecimento da fase líquida numa célula (peças parciais em `3b9d23d`); geometria do separador
+  (CALtec CR 6820, não localizado); H9 da junção; Jacobiano quádruplo com as relações novas.
+- Vereditos: SS1/SS2/SS3 NOT_READY; CAMPAIGN_41_CASES BLOCKED; LEGACY_REGRESSION_GATE PASS (46/46 testes, pytest
+  150 + 22); CATENARY_V1_RC NO_GO.
+
 ## Atualização: R27.1 — qualificação constitutiva de Bendiksen, hiperbolicidade, junção e contorno do topo, 30/11/2026
 
 Auditoria: [audits/r27_1_mathematical_consolidation/EXECUTIVE_SUMMARY.md](../audits/r27_1_mathematical_consolidation/EXECUTIVE_SUMMARY.md)
