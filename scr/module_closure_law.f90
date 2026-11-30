@@ -38,6 +38,33 @@ module module_closure_law
   ! [0.54 cos(th) - 0.525 (1 - sin(th))] >= 0, a band of mixture momentum with NO conservative recovery.
   logical, public :: bendiksen_linear_transition = .false.
   real(wp), parameter, public :: BEND_FR_LO = 3.495_wp, BEND_FR_HI = 3.505_wp
+  ! Round 27.1 (opt-in, EXPERIMENTAL; defaults = printed BBN 2010, bit for bit): Bendiksen-family variants of the
+  ! long-bubble relation u_g = g(j) = C0 j + Ud, low branch (C0L, UdL), high branch (C0H, UdH), Fr = |j|/sqrt(gD).
+  !   bendiksen_form_id   0 'BBN'      C0L = 1.05 + 0.15 sin(t), UdL = sqrt(gD)(0.35 sin t + 0.54 cos t), C0H = 1.2,
+  !                                    UdH = 0.35 sqrt(gD) sin t (Balino, Burr & Nemoto 2010, eqs. 32-36)
+  !                       1 'BBN_SIN2' same numbers with sin^2(t) in C0L only (angular form of Bendiksen 1984, Fig. 11;
+  !                                    NOT a reproduction of Bendiksen: the coefficients stay those of BBN)
+  !                       2 'B1984'    C0L = c0h + (c0v - c0h) sin^2 t (Fig. 11), UdL = sqrt(gD)(v0v sin t + v0h cos t)
+  !                                    (eq. 10), C0H = c0v, UdH = sqrt(gD) v0v sin t (eq. 5). c0h, v0h depend on the
+  !                                    tube (Table 1: D = 5.00 cm -> C0 = 1.00, v0 = 0.33 m/s = 0.471 sqrt(gD)); c0v =
+  !                                    1.20 (1.19-1.20), v0v = 0.35 (eq. 11; eq. 12 lowers it < 1 % at Sigma ~ 0.01)
+  !   bendiksen_blend_id  0 legacy     abrupt switch (or the 3.495-3.505 band when bendiksen_linear_transition); the
+  !                                    switch is at Fr = 3.5, except form B1984: 2.3 for t <= 30 deg, 3.5 above (the
+  !                                    literal recommendation of Bendiksen 1984, p. 476)
+  !                       1 'WLINEAR'  C0 and Ud linear in Fr over the interval [Fa, Fb]  (C0, kinks at Fa and Fb)
+  !                       2 'SMOOTH'   weight w = 3 x^2 - 2 x^3, x = (Fr - Fa)/(Fb - Fa)        (g is C1)
+  !                       3 'VBHERM'   cubic Hermite of the bubble velocity v_B(Fr) between (Fa, v_B,L) and (Fb, v_B,H)
+  !                                    with the end slopes C0L and C0H                             (g is C1)
+  !   bendiksen_interval_id 0 'B1984'  Fa = 2.3 for t <= 30 deg, linear in t up to 3.3 at 45 deg, 3.3 above; Fb = 3.5
+  !                                    (Table 1 velocity intervals and p. 476 of Bendiksen 1984, D = 1.92/2.42 cm)
+  !                         1 'FIXED'  [bendiksen_fr_a, bendiksen_fr_b] given in the namelist (sensitivity studies)
+  !   bendiksen_downflow_id 0 'ABS'    j < 0 uses Fr = |j| and the same coefficients (extension of round 26)
+  !                         1 'B1984'  j < 0 (liquid down-flow below the bubble turning velocity): C0 = c0_down = 0.98,
+  !                                    Ud = UdL, no transition (Table 1 and p. 476; measured for -30 deg < t < 0 only)
+  integer, public :: bendiksen_form_id = 0, bendiksen_blend_id = 0, bendiksen_interval_id = 0, bendiksen_downflow_id = 0
+  real(wp), public :: bendiksen_c0h = 1.00_wp, bendiksen_c0v = 1.20_wp, bendiksen_v0h = 0.471_wp, bendiksen_v0v = 0.35_wp
+  real(wp), public :: bendiksen_c0_down = 0.98_wp, bendiksen_fr_a = -1.0_wp, bendiksen_fr_b = -1.0_wp
+  public :: bendiksen_variant_active, bendiksen_family_si, bendiksen_interval
   public :: chexal_derivatives_si   ! round 11: exposed for the branch qualification driver
 contains
   pure logical function is_chexal(model)
@@ -53,6 +80,100 @@ contains
   pure real(wp) function invalid_real() result(x)
     x=ieee_value(0.0_wp,ieee_quiet_nan)
   end function
+  pure logical function bendiksen_variant_active()
+    !! .false. = printed BBN 2010 form with the legacy transition: the pre-round-27.1 code path, bit for bit.
+    bendiksen_variant_active=bendiksen_form_id/=0.or.bendiksen_blend_id/=0.or.bendiksen_downflow_id/=0
+  end function
+  pure subroutine bendiksen_interval(theta,fa,fb)
+    !! Transition interval [Fa, Fb] in Fr = |j|/sqrt(gD) of the continuous variants (round 27.1).
+    real(wp),intent(in)::theta
+    real(wp),intent(out)::fa,fb
+    real(wp),parameter::T30=PI/6.0_wp,T45=PI/4.0_wp
+    if(bendiksen_interval_id==1)then
+      fa=bendiksen_fr_a;fb=bendiksen_fr_b;return
+    endif
+    fb=3.5_wp
+    if(theta<=T30)then
+      fa=2.3_wp
+    else if(theta>=T45)then
+      fa=3.3_wp
+    else
+      fa=2.3_wp+(theta-T30)/(T45-T30)
+    endif
+  end subroutine
+  pure subroutine bendiksen_family_si(j,theta,D,G,Cd,Ud,dgdj,kink)
+    !! Round 27.1: coefficients of u_g = g(j) = Cd j + Ud (SI, j signed), the derivative dg/dj of the SAME function
+    !! and kink = .true. where that derivative does not exist (abrupt switch, corners of a piecewise-linear weight).
+    !! At j = 0 with the B1984 down-flow branch the slope of the j >= 0 piece is returned (active piece of a
+    !! piecewise-C1 function, an element of its generalized Jacobian); g itself is continuous there.
+    real(wp),intent(in)::j,theta,D,G
+    real(wp),intent(out)::Cd,Ud,dgdj
+    logical,intent(out)::kink
+    real(wp)::vref,s,c,cl,ul,ch,uh,fr,fa,fb,x,w,dw,sg,dcd,dud,fs,vl,vh,sl,sh,h,t,v,dv,h00,h10,h01,h11,d00,d10,d01,d11
+    real(wp),parameter::KT=1e-10_wp
+    kink=.false.
+    vref=sqrt(G*D);s=sin(theta);c=cos(theta)
+    select case(bendiksen_form_id)
+    case(1)
+      cl=1.05_wp+0.15_wp*s*s;ul=vref*(0.35_wp*s+0.54_wp*c);ch=1.2_wp;uh=0.35_wp*vref*s
+    case(2)
+      cl=bendiksen_c0h+(bendiksen_c0v-bendiksen_c0h)*s*s;ul=vref*(bendiksen_v0v*s+bendiksen_v0h*c)
+      ch=bendiksen_c0v;uh=vref*bendiksen_v0v*s
+    case default
+      cl=1.05_wp+0.15_wp*s;ul=vref*(0.35_wp*s+0.54_wp*c);ch=1.2_wp;uh=0.35_wp*vref*s
+    end select
+    if(bendiksen_downflow_id==1.and.j<0.0_wp)then
+      Cd=bendiksen_c0_down;Ud=ul;dgdj=Cd;return
+    endif
+    fr=abs(j)/vref;sg=sign(1.0_wp,j)
+    dcd=0.0_wp;dud=0.0_wp
+    if(bendiksen_blend_id==0)then
+      if(bendiksen_linear_transition)then
+        fa=BEND_FR_LO;fb=BEND_FR_HI
+      else
+        fs=3.5_wp
+        if(bendiksen_form_id==2.and.theta<=PI/6.0_wp)fs=2.3_wp
+        if(abs(fr-fs)<KT)kink=.true.
+        if(fr<fs)then
+          Cd=cl;Ud=ul
+        else
+          Cd=ch;Ud=uh
+        endif
+        dgdj=Cd;return
+      endif
+    else
+      call bendiksen_interval(theta,fa,fb)
+    endif
+    if(fr<=fa)then
+      Cd=cl;Ud=ul
+    else if(fr>=fb)then
+      Cd=ch;Ud=uh
+    else
+      x=(fr-fa)/(fb-fa)
+      if(bendiksen_blend_id<=1)then
+        w=x;dw=1.0_wp
+      else
+        w=x*x*(3.0_wp-2.0_wp*x);dw=6.0_wp*x*(1.0_wp-x)
+      endif
+      dw=dw/(fb-fa)
+      Cd=cl+w*(ch-cl);dcd=dw*(ch-cl)
+      if(bendiksen_blend_id==3)then
+        ! cubic Hermite of v_B(Fr) on [Fa, Fb]; Ud := v_B - Cd Fr vref keeps u_g = Cd j + Ud for j > 0
+        h=fb-fa;t=x
+        vl=cl*fa*vref+ul;vh=ch*fb*vref+uh;sl=cl*vref;sh=ch*vref
+        h00=(1.0_wp+2.0_wp*t)*(1.0_wp-t)**2;h10=t*(1.0_wp-t)**2;h01=t*t*(3.0_wp-2.0_wp*t);h11=t*t*(t-1.0_wp)
+        d00=6.0_wp*t*(t-1.0_wp);d10=(1.0_wp-t)*(1.0_wp-3.0_wp*t);d01=6.0_wp*t*(1.0_wp-t);d11=t*(3.0_wp*t-2.0_wp)
+        v=h00*vl+h10*h*sl+h01*vh+h11*h*sh
+        dv=(d00*vl+d01*vh)/h+d10*sl+d11*sh
+        Ud=v-Cd*fr*vref;dud=dv-dcd*fr*vref-Cd*vref
+      else
+        Ud=ul+w*(uh-ul);dud=dw*(uh-ul)
+      endif
+    endif
+    if(bendiksen_blend_id<=1.and.(abs(fr-fa)<KT.or.abs(fr-fb)<KT))kink=.true.
+    ! g = sg Cd(Fr) Fr vref + Ud(Fr), dFr/dj = sg/vref
+    dgdj=Cd+fr*dcd+sg*dud/vref
+  end subroutine
   real(wp) function fanning_wall_shear(rho,vel,diam,mu,rough,status) result(tau)
     real(wp),intent(in)::rho,vel,diam,mu,rough
     integer,intent(out)::status
@@ -313,6 +434,7 @@ contains
     real(wp),intent(out)::Cd,Ud
     integer,intent(out)::status
     real(wp)::vref,fr,j,wfr
+    logical::vkink
     Cd=invalid_real();Ud=Cd;status=CLOSURE_INVALID
     if(.not.all(ieee_is_finite([alpha,rhol,rhog,ul,ug,theta,D,G])))return
     if(alpha<=0.0_wp.or.alpha>=1.0_wp.or.rhol<=0.0_wp.or.rhog<=0.0_wp.or.D<=0.0_wp.or.G<0.0_wp)return
@@ -329,7 +451,10 @@ contains
       Cd=1.2_wp;Ud=0.0_wp;status=0;return
     endif
     vref=sqrt(G*D)
-    if(model==BENDIKSEN)then
+    if(model==BENDIKSEN.and.bendiksen_variant_active())then
+      j=(1.0_wp-alpha)*ul+alpha*ug
+      call bendiksen_family_si(j,theta,D,G,Cd,Ud,wfr,vkink)
+    else if(model==BENDIKSEN)then
       j=(1.0_wp-alpha)*ul+alpha*ug
       fr=abs(j)/vref
       if(bendiksen_linear_transition.and.fr>BEND_FR_LO.and.fr<BEND_FR_HI)then
@@ -442,7 +567,7 @@ contains
     integer,intent(out),optional::status
     real(wp)::der(5),f0,cd,ud,fr,den,j,dcd(5),dud(5),dj(5),rsi(5),kbl,cl_,ul_
     integer::model,ierr
-    logical::blend
+    logical::blend,vkink
     dfda=invalid_real();dfdrhog=dfda;dfdrhol=dfda;dfdug=dfda;dfdul=dfda
     if(present(status))status=CLOSURE_INVALID
     model=BENDIKSEN
@@ -483,6 +608,22 @@ contains
     if(model==BENDIKSEN.or.model==MONTGOMERY)then
       call drift_coefficients_si(alpha,rhol*w_rho,rhog*w_rho,ul*w_u,ug*w_u,theta,DH,G,model,cd,ud,ierr)
       blend=.false.
+      if(model==BENDIKSEN.and.bendiksen_variant_active().and.G>0.0_wp)then
+        ! round 27.1: f = -alpha ug + alpha g(j)/w_u with g of bendiksen_family_si; dg/dj is the exact derivative of
+        ! the same function (it replaces the constant Cd of the legacy branches); kinks are refused as before
+        j=(1.0_wp-alpha)*ul+alpha*ug
+        call bendiksen_family_si(j*w_u,theta,DH,G,cd,ud,kbl,vkink)
+        if(vkink)then
+          if(present(status))status=CLOSURE_DERIVATIVE
+          return
+        endif
+        dfda=-ug+cd*j+ud/w_u+alpha*kbl*(ug-ul)
+        dfdrhog=0.0_wp;dfdrhol=0.0_wp
+        dfdug=-alpha+alpha*alpha*kbl
+        dfdul=alpha*kbl*(1.0_wp-alpha)
+        if(present(status))status=CLOSURE_OK
+        return
+      endif
       if(G>0.0_wp)then
         den=sqrt(G*DH)
         j=(1.0_wp-alpha)*ul+alpha*ug

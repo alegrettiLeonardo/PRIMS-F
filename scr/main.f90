@@ -15,7 +15,9 @@ program main
   use module_simulate_pipe_riser, only: pipeline_riser_simulator_t, piecewise_log_unit, piecewise_log_all, &
     piecewise_log_on, full_residual_log_on, full_residual_log_unit, picard_trace_on, picard_trace_unit, &
     seal_lax_log_on, seal_lax_log_unit
-  use module_closure_law, only: chexal_derivative_complex_step, bendiksen_linear_transition
+  use module_closure_law, only: chexal_derivative_complex_step, bendiksen_linear_transition, &
+    bendiksen_form_id, bendiksen_blend_id, bendiksen_interval_id, bendiksen_downflow_id, bendiksen_c0h, &
+    bendiksen_c0v, bendiksen_v0h, bendiksen_v0v, bendiksen_c0_down, bendiksen_fr_a, bendiksen_fr_b
   use mod_void_helpers, only: alpha2gamma_mode
   use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
@@ -62,6 +64,13 @@ program main
   character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
   character(len=16) :: newton_jacobian
   character(len=16) :: bendiksen_transition   ! round 26: 'STEP' (printed BBN 2010) | 'LINEAR' (original code, opt-in)
+  ! round 27.1 (opt-in, EXPERIMENTAL; see module_closure_law): Bendiksen-family variants
+  character(len=16) :: bendiksen_form        ! 'BBN' (default) | 'BBN_SIN2' | 'B1984'
+  character(len=16) :: bendiksen_blend       ! 'LEGACY' (default: bendiksen_transition) | 'WLINEAR' | 'SMOOTH' | 'VBHERM'
+  character(len=16) :: bendiksen_interval    ! 'B1984' (default) | 'FIXED' (bendiksen_fr_lo, bendiksen_fr_hi)
+  character(len=16) :: bendiksen_downflow    ! 'ABS' (default) | 'B1984'
+  real(wp) :: bendiksen_fr_lo, bendiksen_fr_hi, bendiksen_b1984_c0h, bendiksen_b1984_c0v, bendiksen_b1984_v0h, &
+    bendiksen_b1984_v0v, bendiksen_b1984_c0_down
   character(len=16) :: junction_seal_flux_scale   ! round 27: 'FLUX' (default) | 'ACOUSTIC' (opt-in, liquid-left seal)
   character(len=8) :: domain_monitor              ! round 27: 'OFF' (default) | 'WARN' | 'STOP' (run-time domain monitor)
   character(len=16) :: recovery_root_test         ! round 27: 'RESIDUAL' (default) | 'BRACKET' (recovery search termination)
@@ -162,7 +171,9 @@ program main
                     cran_level_sp, cran_lc_kp, cran_lc_ti_s, cran_lc_td_s, cran_lc_tf_s, cran_lc_tt_s, cran_lv_tau_s, &
                     cran_lv_open_eq, cran_ret_dz_m, cran_gasline_dp_Pa, cran_s101_gas_m3, cran_pc_kc_perbar, cran_pc_ti_s, &
                     cran_pc_tt_s, cran_pc_tau_s, cran_pc_open_eq, bendiksen_transition, junction_seal_flux_scale, &
-                    domain_monitor, recovery_root_test
+                    domain_monitor, recovery_root_test, bendiksen_form, bendiksen_blend, bendiksen_interval, &
+                    bendiksen_downflow, bendiksen_fr_lo, bendiksen_fr_hi, bendiksen_b1984_c0h, bendiksen_b1984_c0v, &
+                    bendiksen_b1984_v0h, bendiksen_b1984_v0v, bendiksen_b1984_c0_down
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -318,6 +329,10 @@ program main
   junction_seal_alpha0_threshold = 1e-10_wp
   chexal_derivative = 'FD'
   bendiksen_transition = 'STEP'
+  bendiksen_form = 'BBN'; bendiksen_blend = 'LEGACY'; bendiksen_interval = 'B1984'; bendiksen_downflow = 'ABS'
+  bendiksen_fr_lo = -1.0_wp; bendiksen_fr_hi = -1.0_wp
+  bendiksen_b1984_c0h = 1.00_wp; bendiksen_b1984_c0v = 1.20_wp; bendiksen_b1984_v0h = 0.471_wp
+  bendiksen_b1984_v0v = 0.35_wp; bendiksen_b1984_c0_down = 0.98_wp
   newton_jacobian = 'UPGRADE_FD'
   junction_t1_acoustic_substeps = 1
   u1_storage = 'DOUBLE'
@@ -516,6 +531,39 @@ program main
   if(trim(bendiksen_transition)/='STEP'.and.trim(bendiksen_transition)/='LINEAR') &
     error stop 'Unknown bendiksen_transition: use STEP (default, printed BBN 2010) or LINEAR (original code, Fr 3.495-3.505)'
   bendiksen_linear_transition = trim(bendiksen_transition)=='LINEAR'
+  select case(trim(bendiksen_form))
+  case('BBN'); bendiksen_form_id = 0
+  case('BBN_SIN2'); bendiksen_form_id = 1
+  case('B1984'); bendiksen_form_id = 2
+  case default; error stop 'Unknown bendiksen_form: use BBN (default), BBN_SIN2 or B1984 (experimental, round 27.1)'
+  end select
+  select case(trim(bendiksen_blend))
+  case('LEGACY'); bendiksen_blend_id = 0
+  case('WLINEAR'); bendiksen_blend_id = 1
+  case('SMOOTH'); bendiksen_blend_id = 2
+  case('VBHERM'); bendiksen_blend_id = 3
+  case default; error stop 'Unknown bendiksen_blend: use LEGACY (default), WLINEAR, SMOOTH or VBHERM (experimental)'
+  end select
+  if(bendiksen_blend_id/=0.and.bendiksen_linear_transition) &
+    error stop 'bendiksen_blend other than LEGACY requires bendiksen_transition=STEP (the blend replaces the transition)'
+  select case(trim(bendiksen_interval))
+  case('B1984'); bendiksen_interval_id = 0
+  case('FIXED'); bendiksen_interval_id = 1
+    if(.not.(bendiksen_fr_lo>0.0_wp.and.bendiksen_fr_hi>bendiksen_fr_lo)) &
+      error stop 'bendiksen_interval=FIXED requires 0 < bendiksen_fr_lo < bendiksen_fr_hi'
+  case default; error stop 'Unknown bendiksen_interval: use B1984 (default) or FIXED'
+  end select
+  bendiksen_fr_a = bendiksen_fr_lo; bendiksen_fr_b = bendiksen_fr_hi
+  select case(trim(bendiksen_downflow))
+  case('ABS'); bendiksen_downflow_id = 0
+  case('B1984'); bendiksen_downflow_id = 1
+  case default; error stop 'Unknown bendiksen_downflow: use ABS (default) or B1984 (experimental)'
+  end select
+  if(.not.(bendiksen_b1984_c0h>0.0_wp.and.bendiksen_b1984_c0v>0.0_wp.and.bendiksen_b1984_v0h>=0.0_wp.and. &
+      bendiksen_b1984_v0v>=0.0_wp.and.bendiksen_b1984_c0_down>0.0_wp)) &
+    error stop 'bendiksen_b1984_* coefficients must be positive'
+  bendiksen_c0h = bendiksen_b1984_c0h; bendiksen_c0v = bendiksen_b1984_c0v; bendiksen_v0h = bendiksen_b1984_v0h
+  bendiksen_v0v = bendiksen_b1984_v0v; bendiksen_c0_down = bendiksen_b1984_c0_down
   if(trim(recovery_root_test)/='RESIDUAL'.and.trim(recovery_root_test)/='BRACKET') &
     error stop 'Unknown recovery_root_test: use RESIDUAL (default) or BRACKET (round 27)'
   recovery_bracket_refine = trim(recovery_root_test)=='BRACKET'
@@ -1113,6 +1161,15 @@ program main
   ! Round 20261124 option: written only when active (earlier contracts unchanged).
   if(trim(chexal_derivative)/='FD')write(contract_unit,'(2a)')'chexal_derivative=',trim(chexal_derivative)
   if(trim(bendiksen_transition)/='STEP')write(contract_unit,'(2a)')'bendiksen_transition=',trim(bendiksen_transition)
+  if(trim(bendiksen_form)/='BBN')write(contract_unit,'(2a)')'bendiksen_form=',trim(bendiksen_form)
+  if(trim(bendiksen_form)=='B1984')write(contract_unit,'(a,5(1x,es12.5))')'bendiksen_b1984_c0h_c0v_v0h_v0v_c0down=', &
+    bendiksen_c0h,bendiksen_c0v,bendiksen_v0h,bendiksen_v0v,bendiksen_c0_down
+  if(trim(bendiksen_blend)/='LEGACY')then
+    write(contract_unit,'(2a)')'bendiksen_blend=',trim(bendiksen_blend)
+    write(contract_unit,'(2a)')'bendiksen_interval=',trim(bendiksen_interval)
+    if(trim(bendiksen_interval)=='FIXED')write(contract_unit,'(a,2(1x,es12.5))')'bendiksen_fr_lo_hi=',bendiksen_fr_lo,bendiksen_fr_hi
+  endif
+  if(trim(bendiksen_downflow)/='ABS')write(contract_unit,'(2a)')'bendiksen_downflow=',trim(bendiksen_downflow)
   if(trim(junction_t1_acoustic_curve)/='LINEAR')write(contract_unit,'(2a)')'junction_t1_acoustic_curve=',trim(junction_t1_acoustic_curve)
   if(trim(newton_jacobian)/='UPGRADE_FD')write(contract_unit,'(2a)')'newton_jacobian=',trim(newton_jacobian)
   if(junction_t1_acoustic_substeps/=1)write(contract_unit,'(a,i0)')'junction_t1_acoustic_substeps=',junction_t1_acoustic_substeps

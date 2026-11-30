@@ -6,7 +6,8 @@ module module_simulate_pipe_riser
   use mod_kinds, only: wp,i4
   use module_config, only: sim_config_t,first_physical_cell,last_physical_cell
   use module_find, only: compute_primitive_variables,pressure_fun_uj
-  use module_closure_law, only: CdUd_bhagwat
+  use module_closure_law, only: CdUd_bhagwat, bendiksen_variant_active, bendiksen_family_si, bendiksen_interval, &
+    bendiksen_blend_id
   use module_single_phase,only:global_single_phase,single_phase_assemble,single_phase_face,single_phase_boundary,PHASE_TRANSITION_REQUIRED,PHASE_INVALID
   use module_active_set, only: active_set_direction
   use module_flow_regime, only: burr15_result_t,burr15_stability,BURR15_NOT_EVALUATED,stratified_stability_margin
@@ -5903,9 +5904,9 @@ contains
     subroutine domain_monitor_step()
       !! Round 27 (P4.5, opt-in domain_monitor): domain events of the ACCEPTED state, see module_config. Start and
       !! end of each event are written with the worst cell; nothing is corrected.
-      real(wp)::v(6),f(3),s(3),aj(3,3),sj(3,3),wv(5),lim(5),jj,fr,c0,vref,ac,jt,jstar,thb,val
+      real(wp)::v(6),f(3),s(3),aj(3,3),sj(3,3),wv(5),lim(5),jj,fr,c0,vref,ac,jt,jstar,thb,val,vcd,vud,vdg,vfa,vfb
       integer::ii,cc,cid,k,wc(5),ib_
-      logical::now(5)
+      logical::now(5),vkink
       character(len=24),parameter::nm(5)=[character(len=24)::'FR_TRANSITION','OUTLET_REVERSAL','ALPHA_CRITICAL', &
         'JUNCTION_REFLUX_MARGIN','RISER_COUNTERCURRENT']
       character(len=8),parameter::var(5)=[character(len=8)::'Fr_j','j_out','alpha','j_trace','u_l']
@@ -5919,13 +5920,34 @@ contains
         if(cc/=0)cycle
         if(cid==2.and.v(1)>0.0_wp)then
           jj=(v(1)*v(6)+(1-v(1))*v(5))*this%cfg%omega_u;fr=abs(jj)/vref
+          if(bendiksen_variant_active())then
+            ! round 27.1: events of the active variant. FR_TRANSITION = inside the transition interval of a blend
+            ! (or within 0.05 of the abrupt switch); ALPHA_CRITICAL from the slope dg/dj of the same closure
+            ! (dU3/dj = rho_l - alpha (rho_l - rho_g) dg/dj; no critical void where dg/dj <= 0)
+            call bendiksen_family_si(jj,thetav(ii),this%cfg%D_H,this%cfg%G,vcd,vud,vdg,vkink)
+            if(bendiksen_blend_id/=0)then
+              call bendiksen_interval(thetav(ii),vfa,vfb)
+              if(fr>vfa.and.fr<vfb.and..not.now(1))then
+                now(1)=.true.;wv(1)=fr;wc(1)=ii;lim(1)=vfa
+              endif
+            else if(vkink.or.abs(fr-3.5_wp)<0.05_wp.or.abs(fr-2.3_wp)<0.05_wp)then
+              call bendiksen_family_si((fr-0.06_wp)*vref,thetav(ii),this%cfg%D_H,this%cfg%G,vcd,vud,c0,vkink)
+              call bendiksen_family_si((fr+0.06_wp)*vref,thetav(ii),this%cfg%D_H,this%cfg%G,vfa,vfb,ac,vkink)
+              if(vcd/=vfa.and..not.now(1))then
+                now(1)=.true.;wv(1)=fr;wc(1)=ii;lim(1)=fr
+              endif
+            endif
+            c0=vdg
+          else
           if(abs(fr-3.5_wp)<0.05_wp)then
             if(.not.now(1).or.abs(fr-3.5_wp)<abs(wv(1)-3.5_wp))then
               now(1)=.true.;wv(1)=fr;wc(1)=ii;lim(1)=3.5_wp
             endif
           endif
           c0=merge(1.05_wp+0.15_wp*sin(thetav(ii)),1.2_wp,fr<3.5_wp)
-          ac=1.0_wp/c0
+          endif
+          ac=huge(1.0_wp)
+          if(c0>0.0_wp)ac=1.0_wp/c0
           if(v(1)>ac-0.02_wp.and.v(1)>wv(3))then
             now(3)=.true.;wv(3)=v(1);wc(3)=ii;lim(3)=ac
           endif
@@ -5944,6 +5966,11 @@ contains
         ! liquid-left seal admissibility (R27 JUNCTION_WAVE_CURVES): lambda2 = C0 j + Vgj > 0 at the riser trace
         thb=thetav(ib_+1)
         jstar=-vref*(0.35_wp*sin(thb)+0.54_wp*cos(thb))/(1.05_wp+0.15_wp*sin(thb))
+        if(bendiksen_variant_active())then
+          ! bubble stagnation g(j*) = 0 on the low (down-flow) branch of the active variant
+          call bendiksen_family_si(-1e-6_wp*vref,thb,this%cfg%D_H,this%cfg%G,vcd,vud,vdg,vkink)
+          jstar=-vud/vcd
+        endif
         jt=accepted_base(1,2)/this%cfg%nrho_l0*this%cfg%omega_u
         if(jt<0.5_wp*jstar)then
           now(4)=.true.;wv(4)=jt;wc(4)=ib_;lim(4)=jstar
