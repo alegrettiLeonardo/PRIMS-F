@@ -1,0 +1,9 @@
+14:59:49 TB_T4C06_R27_R050 t0=95.7263: status=6000 reached_time_s= 9.5726286605333001E+01 last_rejection_status=6000 termination_reason=NEWTON_GLOBALIZATION_FAILURE outlet_reservoir_evaluations=9 
+15:11:29 TB_T4C06_R27_R080 t0=95.7263: status=6000 reached_time_s= 9.5726286605333001E+01 last_rejection_status=6000 termination_reason=NEWTON_GLOBALIZATION_FAILURE outlet_reservoir_evaluations=160 
+15:14:59 TB_T4C06_R27_R095 t0=95.7263: status=6000 reached_time_s= 9.5726286605333001E+01 last_rejection_status=6000 termination_reason=NEWTON_GLOBALIZATION_FAILURE outlet_reservoir_evaluations=0 
+15:22:16 TB_T4C06_V4_R050 t0=95.7263: status=0 reached_time_s= 1.1572600000000000E+02 last_rejection_status=6000 termination_reason=COMPLETED outlet_reservoir_evaluations=0 
+15:23:36 TB_T4C06_V4_R080 t0=95.7263: status=0 reached_time_s= 1.1572600000000000E+02 last_rejection_status=6000 termination_reason=COMPLETED outlet_reservoir_evaluations=0 
+15:30:18 TB_T4C06_V4_R095 t0=95.7263: status=0 reached_time_s= 1.1572600000000000E+02 last_rejection_status=6000 termination_reason=COMPLETED outlet_reservoir_evaluations=0 
+15:31:38 TB_T4C06_V5_R050 t0=95.7263: status=0 reached_time_s= 1.1572600000000000E+02 last_rejection_status=6000 termination_reason=COMPLETED outlet_reservoir_evaluations=1397 
+15:32:29 TB_T4C06_V5_R080 t0=95.7263: status=6000 reached_time_s= 9.6086857945233362E+01 last_rejection_status=6000 termination_reason=NEWTON_GLOBALIZATION_FAILURE outlet_reservoir_evaluations=3230 
+15:35:50 TB_T4C06_V5_R095 t0=95.7263: status=3133 reached_time_s= 9.5726286605333001E+01 last_rejection_status=3133 termination_reason=ASSEMBLY outlet_reservoir_evaluations=0 
