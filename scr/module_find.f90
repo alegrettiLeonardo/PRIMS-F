@@ -18,6 +18,16 @@ module module_find
   integer(i4), parameter :: PRIMITIVE_NO_PHYSICAL_ROOT=7, PRIMITIVE_INADMISSIBLE_ROOT=8
   integer(i4), parameter :: PRIMITIVE_UNSUPPORTED_SWITCH=6
   logical, save :: requested_unqualified_switch=.false.
+  ! Round 27 (opt-in, namelist recovery_root_test='BRACKET'): termination of the bracketed scalar search of the
+  ! velocity recovery. Legacy ('RESIDUAL', .false.): when the sign-change bracket shrinks below xtol the root is
+  ! accepted only if |f| <= ftol, otherwise ROOT_SEARCH_FAILURE. Where the residual is steep (the Bendiksen LINEAR
+  ! transition band is 20-30x steeper than the branches) and the root sits at a corner of the band, the Newton
+  ! derivative straddles the corner, the bracket collapses to xtol with |f| ~ 1e-12 > ftol ~ 1e-12..1e-13 although
+  ! |f| ~ 1e-15 is reached at the representable root (round 27, family A, 18 of 18 recorded failures). 'BRACKET':
+  ! after 30 iterations the bracket must halve every two iterations (bisection otherwise) and, at xtol, bisection continues
+  ! until |f| <= ftol or the bracket ends are adjacent floating-point numbers; the end with the smaller |f| is then
+  ! the best representable root. Never less precise than the legacy test. Same equations, same root.
+  logical, public, save :: recovery_bracket_refine=.false.
 contains
   subroutine set_stability_params(si_on_in,si_off_in,enable_hysteresis,enable_switch)
     !! Retained source compatibility. The reference model fixes the pipe
@@ -90,7 +100,7 @@ contains
     integer(i4), intent(in), optional :: idx_prev,fixed_regime,closure_id
     real(wp), intent(in), optional :: ul_prev,ug_prev
     integer(i4), intent(out), optional :: status
-    real(wp) :: nan,x,fx,xlo,xhi,flo,fhi,width,h,fp,fm,deriv,xnew,dx,xtol,ftol,scale
+    real(wp) :: nan,x,fx,xlo,xhi,flo,fhi,width,h,fp,fm,deriv,xnew,dx,xtol,ftol,scale,wb1,wb2,lmac
     real(wp) :: c0,ud,det,ds,ul_try,ug_try,fr,vol,ul_seed,ug_seed,velocity_upper,hplus,hminus,endpoint_tol
     integer(i4) :: cid,code,it,expansion
     logical :: solve_gas,bracketed
@@ -283,7 +293,9 @@ contains
     end if
     scale=max(abs(flo),abs(fhi),tiny(1.0_wp))
     ftol=max(128.0_wp*epsilon(1.0_wp),min(abs(tol),1.0e-11_wp))*scale
-    do it=1,min(maxit,100_i4)
+    wb1=huge(1.0_wp); wb2=huge(1.0_wp)
+    lmac=abs(fhi-flo)/max(xhi-xlo,tiny(1.0_wp))   ! mean slope of the initial bracket (round 27, BRACKET only)
+    do it=1,min(maxit,100_i4)*merge(2_i4,1_i4,recovery_bracket_refine)
       if (fx==0.0_wp) then
         call accept_velocity(x)
         return
@@ -319,6 +331,17 @@ contains
         end if
         if (x-dx>xlo .and. x-dx<xhi) xnew=x-dx
       end if
+      if (recovery_bracket_refine) then
+        ! round 27 (opt-in): the bracket halves at least every two iterations; at xtol without |f| <= ftol the
+        ! search continues by bisection to the representable root instead of failing
+        ! (only after 30 iterations: a recovery that converges normally follows the legacy path bit for bit)
+        if (it>30 .and. xhi-xlo>0.5_wp*wb2) xnew=0.5_wp*(xlo+xhi)
+        wb2=wb1; wb1=xhi-xlo
+        if (xhi-xlo<=xtol .and. abs(fx)>ftol) then
+          call refine_bracket()
+          return
+        end if
+      end if
       if (xhi-xlo<=xtol) then
         if (abs(fx)<=ftol) call accept_velocity(x)
         return
@@ -328,6 +351,41 @@ contains
       if (code/=0) return
     end do
   contains
+    subroutine refine_bracket()
+      !! Round 27 (recovery_root_test='BRACKET'): bisection of the sign-change bracket [xlo, xhi] until |f| <= ftol
+      !! or until its ends are adjacent floating-point numbers; then the end with the smaller |f| is the best
+      !! representable root (the sign change proves a root between them) PROVIDED the residual is continuous across
+      !! that last interval: |f(xlo) - f(xhi)| <= max(16 ftol, 1e4 lmac (xhi - xlo), 1024 eps max(1,|x|)), i.e. a
+      !! slope up to 1e4 times the mean slope of the initial bracket (lmac), or a change of at most 1024 ulp of the
+      !! velocity scale between adjacent numbers (slopes up to ~1e3; the LINEAR band is 20-120). A jump of the
+      !! residual (printed STEP form at Fr_j = 3.5, size sqrt(gD)|0.525(1 - sin t) - 0.54 cos t| >= 0.1 sqrt(gD) for
+      !! t < 85 deg: no root) stays ~1e11 times above that bound and the status stays ROOT_SEARCH_FAILURE: no root
+      !! is invented. Also a failure if a residual cannot be evaluated.
+      real(wp) :: xm, fmid
+      integer(i4) :: k, cd
+      do k=1,200
+        xm=0.5_wp*(xlo+xhi)
+        if (xm<=xlo .or. xm>=xhi) exit
+        call residual(xm,fmid,cd)
+        if (cd/=0) return
+        if (fmid==0.0_wp .or. abs(fmid)<=ftol) then
+          call accept_velocity(xm)
+          return
+        end if
+        if (sign(1.0_wp,fmid)==sign(1.0_wp,flo)) then
+          xlo=xm; flo=fmid
+        else
+          xhi=xm; fhi=fmid
+        end if
+      end do
+      if (abs(flo-fhi)>max(16.0_wp*ftol,1.0e4_wp*lmac*(xhi-xlo),1024.0_wp*epsilon(1.0_wp)*max(1.0_wp,abs(xlo),abs(xhi)))) &
+        return   ! a jump, not a root: ROOT_SEARCH_FAILURE is kept
+      if (abs(flo)<=abs(fhi)) then
+        call accept_velocity(xlo)
+      else
+        call accept_velocity(xhi)
+      end if
+    end subroutine refine_bracket
     logical function bhagwat_positive_interval() result(excluded)
       !! Sufficient lower bound for Phi/alpha on the entire co-current
       !! momentum interval of the uphill Bhagwat (Azevedo 2015) branch.

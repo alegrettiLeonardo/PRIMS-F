@@ -11,7 +11,7 @@ program main
   use module_catenary,         only: solve_A
   use module_steady_state,     only: EstadoEstacionario_ndim_simp,PHASE_AUTO,PHASE_LIQUID_ONLY,PHASE_GAS_ONLY
   use module_boundary_conditions, only: apply_ghost_cells
-  use module_find,             only: compute_primitive_variables, set_stability_params
+  use module_find,             only: compute_primitive_variables, set_stability_params, recovery_bracket_refine
   use module_simulate_pipe_riser, only: pipeline_riser_simulator_t, piecewise_log_unit, piecewise_log_all, &
     piecewise_log_on, full_residual_log_on, full_residual_log_unit, picard_trace_on, picard_trace_unit, &
     seal_lax_log_on, seal_lax_log_unit
@@ -62,6 +62,8 @@ program main
   character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
   character(len=16) :: newton_jacobian
   character(len=16) :: bendiksen_transition   ! round 26: 'STEP' (printed BBN 2010) | 'LINEAR' (original code, opt-in)
+  character(len=16) :: junction_seal_flux_scale   ! round 27: 'FLUX' (default) | 'ACOUSTIC' (opt-in, liquid-left seal)
+  character(len=16) :: recovery_root_test         ! round 27: 'RESIDUAL' (default) | 'BRACKET' (recovery search termination)
   integer :: junction_t1_acoustic_substeps
   character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation, bdf2_admissibility
   character(len=8) :: time_scheme, closure_geometry_cache
@@ -158,7 +160,8 @@ program main
                     cran_s104_diameter_m, cran_s104_height_m, cran_s104_head_m, cran_level_zero_m, cran_level_span_m, &
                     cran_level_sp, cran_lc_kp, cran_lc_ti_s, cran_lc_td_s, cran_lc_tf_s, cran_lc_tt_s, cran_lv_tau_s, &
                     cran_lv_open_eq, cran_ret_dz_m, cran_gasline_dp_Pa, cran_s101_gas_m3, cran_pc_kc_perbar, cran_pc_ti_s, &
-                    cran_pc_tt_s, cran_pc_tau_s, cran_pc_open_eq, bendiksen_transition
+                    cran_pc_tt_s, cran_pc_tau_s, cran_pc_open_eq, bendiksen_transition, junction_seal_flux_scale, &
+                    recovery_root_test
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -318,6 +321,8 @@ program main
   junction_t1_acoustic_substeps = 1
   u1_storage = 'DOUBLE'
   junction_seal_ijac_u2 = 'RELATIVE'
+  junction_seal_flux_scale = 'FLUX'
+  recovery_root_test = 'RESIDUAL'
   roe_path_quadrature = 'GAUSS'
   time_scheme = 'BE'
   bdf2_dissipation = 'EXTRAPOLATED'
@@ -509,6 +514,9 @@ program main
   if(trim(bendiksen_transition)/='STEP'.and.trim(bendiksen_transition)/='LINEAR') &
     error stop 'Unknown bendiksen_transition: use STEP (default, printed BBN 2010) or LINEAR (original code, Fr 3.495-3.505)'
   bendiksen_linear_transition = trim(bendiksen_transition)=='LINEAR'
+  if(trim(recovery_root_test)/='RESIDUAL'.and.trim(recovery_root_test)/='BRACKET') &
+    error stop 'Unknown recovery_root_test: use RESIDUAL (default) or BRACKET (round 27)'
+  recovery_bracket_refine = trim(recovery_root_test)=='BRACKET'
   if(trim(junction_t1_acoustic_curve)/='LINEAR'.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
     error stop 'Unknown junction_t1_acoustic_curve: use LINEAR (default) or PIECEWISE (experimental)'
   if(trim(junction_t1_acoustic_curve)=='PIECEWISE'.and.trim(junction_transmission)/='T1') &
@@ -519,6 +527,8 @@ program main
     error stop 'junction_t1_acoustic_substeps/=1 requires junction_t1_acoustic_curve=PIECEWISE'
   if(trim(junction_seal_ijac_u2)/='RELATIVE'.and.trim(junction_seal_ijac_u2)/='PRESSURE') &
     error stop 'Unknown junction_seal_ijac_u2: use RELATIVE (default) or PRESSURE (experimental)'
+  if(trim(junction_seal_flux_scale)/='FLUX'.and.trim(junction_seal_flux_scale)/='ACOUSTIC') &
+    error stop 'Unknown junction_seal_flux_scale: use FLUX (default) or ACOUSTIC (round 27, liquid-left seal)'
   if(trim(u1_storage)/='DOUBLE'.and.trim(u1_storage)/='DELTA') &
     error stop 'Unknown u1_storage: use DOUBLE (default) or DELTA (experimental)'
   if(trim(u1_storage)=='DELTA'.and.trim(newton_globalization)/='LINE_SEARCH') &
@@ -838,6 +848,7 @@ program main
   cfg%junction_t1_acoustic_substeps = junction_t1_acoustic_substeps
   cfg%u1_storage = u1_storage
   cfg%junction_seal_ijac_u2 = junction_seal_ijac_u2
+  cfg%junction_seal_flux_scale = junction_seal_flux_scale
   cfg%roe_path_quadrature = roe_path_quadrature
   cfg%bdf2_admissibility = bdf2_admissibility
   cfg%time_scheme = time_scheme
@@ -1102,6 +1113,8 @@ program main
   if(junction_t1_acoustic_substeps/=1)write(contract_unit,'(a,i0)')'junction_t1_acoustic_substeps=',junction_t1_acoustic_substeps
   if(trim(u1_storage)/='DOUBLE')write(contract_unit,'(2a)')'u1_storage=',trim(u1_storage)
   if(trim(junction_seal_ijac_u2)/='RELATIVE')write(contract_unit,'(2a)')'junction_seal_ijac_u2=',trim(junction_seal_ijac_u2)
+  if(trim(junction_seal_flux_scale)/='FLUX')write(contract_unit,'(2a)')'junction_seal_flux_scale=',trim(junction_seal_flux_scale)
+  if(trim(recovery_root_test)/='RESIDUAL')write(contract_unit,'(2a)')'recovery_root_test=',trim(recovery_root_test)
   if(trim(roe_path_quadrature)/='GAUSS')write(contract_unit,'(2a)')'roe_path_quadrature=',trim(roe_path_quadrature)
   if(trim(closure_geometry_cache)/='OFF')write(contract_unit,'(2a)')'closure_geometry_cache=',trim(closure_geometry_cache)
   if(trim(junction_front)/='AT_FACE')write(contract_unit,'(2a)')'junction_front=',trim(junction_front)

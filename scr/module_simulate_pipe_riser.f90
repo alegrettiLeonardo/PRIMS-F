@@ -1968,6 +1968,11 @@ contains
       call t1s_res(cfgn,z,x,y,thl_,thr_,q,rr,o,ust,code)
       if(code/=0)return
       sc2=[max(abs(o(1)),1e-8_wp),this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)*q(1)]
+      if(cfgn==8.and.trim(this%cfg%junction_seal_flux_scale)=='ACOUSTIC')then
+        ! Round 27 (opt-in, see module_config): liquid-left seal, r1 on the pressure-equivalent scale P/c_l of
+        ! the liquid acoustic wave (c_l = sqrt(pi_P) nCl in these units), the round-off floor of F1 at reversal
+        sc2(1)=max(sc2(1),sc2(2)/(sqrt(this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2))*this%cfg%nCl))
+      endif
       rprev=huge(1.0_wp)
       do it=1,40
         rnow=maxval(abs(rr)/sc2)

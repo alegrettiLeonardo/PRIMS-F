@@ -127,6 +127,16 @@ module module_config
     ! Round 12 (experimental): gas-mass step of the implicit seal Jacobian. 'RELATIVE' (legacy)
     ! or 'PRESSURE' (at least a pressure change eps*p; one-sided when U2 - h is inadmissible).
     character(len=16) :: junction_seal_ijac_u2 = 'RELATIVE'
+    ! Round 27 (opt-in): scale of the liquid mass-flux condition r1 = F1_L - F1_R of the inner seal Newton in the
+    ! LIQUID-LEFT configuration (tracked pipe front, single-phase liquid pipe trace). 'FLUX' (default, legacy):
+    ! |r1| is measured against max(|F1|, 1e-8); when the junction liquid flux passes through zero (riser liquid
+    ! falling back) the test asks for an absolute accuracy below the round-off floor of F1, about
+    ! c_l * ulp(rho_l) (the liquid wave carries m = U3 + (u - c_l)(rho_l(p) - rho)), and the face fails with
+    ! 1623/1624 although its root exists and is well conditioned (round 27, family B). 'ACOUSTIC': |r1| is
+    ! measured against max(|F1|, P/c_l), P = the pressure scale of the momentum condition r2: through the liquid
+    ! acoustic wave a pressure error dp gives dF1 = dp/c_l and dF3 = dp, so both conditions are tested to the
+    ! same relative accuracy in pressure (junction_seal_face_tol unchanged). Other configurations unchanged.
+    character(len=16) :: junction_seal_flux_scale = 'FLUX'
     ! Round 13 (experimental): quadrature of the Roe path matrix int_0^1 dF/dU ds. 'GAUSS'
     ! (legacy): fixed Gauss-Legendre nodes; the matrix JUMPS when a node crosses a regime switch
     ! of the C0 stratified closure. 'SPLIT': the switches (Fanning Re 2000/2300 of either phase,
