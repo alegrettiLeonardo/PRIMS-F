@@ -62,6 +62,14 @@ Interpretação física: além desse limite as bolhas da base do riser são arra
 frente rastreada. É uma **MODEL_LIMITATION** do conjunto de configurações da junção, não de estado físico inadmissível.
 Nas campanhas da R26/R27 a família B fica longe desse limite (|j| na junção ≤ 0,26 m/s; T4C06: −0,256 m/s).
 
+Corroboração experimental (adendo pós-rodada, Bendiksen 1984, Tabela 1, p. 472): com líquido descendo em D = 5,00 cm e
+θ = −5°, C₀ = 0,98 ± 0,02 e v₀ = −0,41 ± 0,03 m/s; a bolha longa fica parada em v_L0 = −v₀/C₀ = 0,418 m/s (1σ:
+0,380–0,458). A forma de BBN estendida com |j| no mesmo D e ângulo dá j* = 0,3745 m/s (−10,5 %; v₀ equivalente
+−0,398 m/s, dentro de 0,4σ; C₀ 8 % acima). O limite λ₂ = 0 corresponde, portanto, a um fenômeno medido — a bolha deixa de
+subir — e a magnitude concorda em ~10 %. Acima da velocidade crítica de virada (Fig. 13, ~1–3 m/s) a bolha vira e desce
+com o líquido; essa região é a da configuração H9 (§ 5). Os dados do original são de bolhas longas isoladas
+(−30° < θ < 0); não fornecem o fechamento de bolhas dispersas que a H9 exigiria no traço do oleoduto.
+
 ## 5. Configuração candidata além do limite (P1.4) — analisada, não implementada
 
 Quando λ₂(U_M) < 0 o gás da base do riser é arrastado para a junção. Uma configuração conservativa "arraste para baixo"

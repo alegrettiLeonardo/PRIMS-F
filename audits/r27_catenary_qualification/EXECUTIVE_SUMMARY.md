@@ -25,6 +25,12 @@ do sistema (fora do WSL), interromperam a campanha.
    com perda de 54–65 % do líquido do riser por ciclo; fora do domínio qualificado (refluxo no topo) e não convergidos.
 6. **Regressão de código**: caminho padrão e opções R13–R26 bit a bit; 43/43 testes Fortran; 150 + 22 pytest; casos válidos
    da R26 reexecutados com o conjunto R27 dão resultados idênticos bit a bit (T3C21, T4C15; T3C02 nos 912 s executados).
+7. **Bendiksen (1984) conferido no original** (adendo pós-rodada, PDF fornecido pelo usuário): a forma de BBN 2010 usada
+   no código coincide com o original na relação de deriva, no Fr, no limiar 3,5 e nos U_d; diverge na forma angular de C₀
+   (original sen²θ) e na transição, que o autor declara **contínua em v_B** — a lacuna sem solução da forma `STEP` é
+   artefato da correlação, não física. Ramo alto e transição só foram medidos em D ≤ 2,42 cm (extrapolação em 52,5 mm).
+   Os dados de escoamento descendente corroboram o limite da junção j* em ~10 %. Sem mudança de código (decisão de modelo
+   fica para o usuário, `FAMILY_A_BENDIKSEN.md` § 1.5).
 
 ## Vereditos
 

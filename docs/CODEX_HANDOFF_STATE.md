@@ -20,6 +20,10 @@ Auditoria: [audits/r27_catenary_qualification/EXECUTIVE_SUMMARY.md](../audits/r2
 - **Regressão de código PASS** (padrão e opções R13–R26 bit a bit, 43/43 Fortran, 150 + 22 pytest).
 - **Vereditos**: R26_BASELINE FROZEN; R27_NUMERICAL_QUALIFICATION PARTIAL; FAMILY_A/B PARTIAL; SS2/SS3 NOT_QUALIFIED;
   REGRESSION_GATE INCOMPLETE; **CATENARY_V1_RC NO_GO**.
+- **Adendo — Bendiksen (1984) original conferido** (P2.1 PASS; `FAMILY_A_BENDIKSEN.md` § 1): o original usa **sen²θ** em
+  C₀ (Fig. 11), não sen θ como BBN 2010; declara v_B **contínuo** na transição (p. 477) e recomenda a troca em Fr ≈ 2,3
+  para θ ≤ 30° (p. 476); ramo alto e transição só medidos em D ≤ 2,42 cm. Dados de escoamento descendente (D = 5 cm,
+  −5°) corroboram j* em ~10 %. `closure_riser=2` mantido (reprodução de BBN); mudança de forma = decisão do usuário.
 
 ## Atualização: qualificação Catenary V1.0 — contracorrente, GAS, convergência espaço–tempo e mapa-piloto, 28/11/2026 (rodada 26)
 

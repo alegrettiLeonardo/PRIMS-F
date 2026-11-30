@@ -30,7 +30,7 @@ preventivas de disco causadas pela expansão do pagefile do Windows (pressão de
 | P1.5 | qualificar 1623/3623 | PASS | `ACOUSTIC`, fixtures 5/5 | 4e2db53 | — |
 | P1.6 | RESERVOIR/3621 | BLOCKED | `FAMILY_B_SEAL_REFLUX.md` § 4 | — | dado do separador (gás, α → 1) |
 | P1.7 | campanha B | PARTIAL | `R26_R27_COMPARISON.md` | — | recurso |
-| P2.1 | Bendiksen original | PARTIAL | BBN 2010 conferido | — | original inacessível (HTTP 403) |
+| P2.1 | Bendiksen original | PASS (conferido após o fechamento; 3 divergências documentadas, sem mudança de código) | `FAMILY_A_BENDIKSEN.md` § 1, `evidence/bendiksen1984/` | docs | — |
 | P2.2 | auditar LINEAR | PASS | 18 despejos | — | — |
 | P2.3 | semissuave | PARTIAL (critério do localizador corrigido; Newton semissuave externo não implementado) | `FAMILY_A_BENDIKSEN.md` | 4e2db53 | — |
 | P2.4 | hiperbolicidade | PASS (perda acima de α_c) | `HYPERBOLICITY_ANALYSIS.md` | — | — |
@@ -56,6 +56,17 @@ preventivas de disco causadas pela expansão do pagefile do Windows (pressão de
    `R27_T3C13`, `R27_T3C18`, `R27_T4C08` (retomar com `resume27.sh`).
 2. Convergência de um SS2 da caixa (T4C03) e de um caso a ~2,7 bar.
 3. Contorno de topo para refluxo (dado do separador) antes de ampliar o domínio para vazões baixas.
+4. Decisão do usuário sobre a forma de Bendiksen (`FAMILY_A_BENDIKSEN.md` § 1.5): manter a forma impressa de BBN 2010
+   como referência de reprodução, ou criar uma variante opt-in com a forma do original (sen²θ, transição contínua no
+   intervalo medido), qualificada à parte.
+
+## Adendo pós-rodada (2026-11-30)
+
+O usuário forneceu o artigo original de Bendiksen (1984). P2.1 passou de PARTIAL a PASS: a forma de BBN coincide com o
+original na relação de deriva, no Fr, no limiar 3,5, no ramo alto e no U_d do ramo baixo; diverge na forma angular de C₀
+(original: sen²θ) e na natureza da transição (original: v_B contínuo; troca em Fr ≈ 2,3 para θ ≤ 30°); o ramo alto e a
+transição não foram medidos em D ≈ 5 cm. Os dados de escoamento descendente corroboram em ~10 % o limite de
+admissibilidade da junção (j* = 0,376 m/s × 0,418 m/s medido em D = 5 cm, θ = −5°). Vereditos inalterados.
 
 ## Recursos ao final
 

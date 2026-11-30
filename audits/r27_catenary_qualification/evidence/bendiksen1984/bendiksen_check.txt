@@ -1,0 +1,32 @@
+(1) v_B jump at Fr = 3.5, riser D = 52.54 mm, sqrt(gD) = 0.7179 m/s
+  theta | BBN sin: jump/sqrt(gD)  % of v_B | original sin^2: jump/sqrt(gD)  % of v_B
+   2.33 | -0.0359  -0.85 % | -0.0154  -0.37 %
+  10.00 | -0.0980  -2.30 % | -0.0226  -0.53 %
+  30.00 | -0.2052  -4.69 % | -0.0739  -1.69 %
+  45.00 | -0.2281  -5.13 % | -0.1193  -2.68 %
+  60.00 | -0.1997  -4.43 % | -0.1388  -3.08 %
+  75.00 | -0.1219  -2.69 % | -0.1046  -2.30 %
+  90.00 | -0.0000  -0.00 % | -0.0000  -0.00 %
+  measurement uncertainty quoted by Bendiksen (p. 471): 2-4 % on v_B
+  Fr where the two branches give the same v_B (continuity point): BBN 3.6 cos/(1 - sin); sin^2 form 3.6/cos
+   theta  0.00: BBN 3.600  sin^2 3.600
+   theta  2.33: BBN 3.749  sin^2 3.603
+   theta 10.00: BBN 4.290  sin^2 3.656
+   theta 30.00: BBN 6.235  sin^2 4.157
+  switch at Fr = 2.3 (Bendiksen p. 476 recommendation for theta in [0, 30]), theta = 0:
+   BBN coefficients (v0h = 0.54 sqrt(gD)): jump -0.1950 sqrt(gD) = -7.07 % of v_B
+   measured D = 2.42 cm coefficients (C0 1.009/1.188, v0 0.181/0.0 m/s): jump +0.0402 sqrt(gD) = +1.47 % of v_B
+
+(2) D = 5.00 cm data: vL <= 1.15 m/s -> Fr <= 1.64; transition (Fig. 12) measured only for D = 1.92, 2.42 cm
+
+(3) BBN printed form at D = 5.00 cm vs Table 1 (no scaling)
+  theta +0: C0 BBN 1.0500 vs 1.00+-0.04 (+1.3 sigma); Ud BBN 0.3782 m/s vs v0 0.33+-0.02 (+14.6 %, +2.4 sigma)
+
+(4) liquid down-flow (Bendiksen theta < 0 = liquid flowing down): stagnation v_L0 = -v0/C0
+  D 1.92 cm theta   -5: C0 0.984 v0 -0.114 m/s -> v_L0 0.116 m/s
+  D 2.42 cm theta   -2: C0 0.985 v0 -0.190 m/s -> v_L0 0.193 m/s
+  D 2.42 cm theta   -5: C0 0.976 v0 -0.193 m/s -> v_L0 0.198 m/s
+  D 2.42 cm theta  -15: C0 0.983 v0 -0.246 m/s -> v_L0 0.250 m/s
+  D 2.42 cm theta  -30: C0 0.944 v0 -0.256 m/s -> v_L0 0.271 m/s
+  D 5.00 cm theta   -5: C0 0.980 v0 -0.410 m/s -> v_L0 0.418 m/s [1-sigma box 0.380-0.458]; BBN extended: C0 1.0631, v0_eq = -Vgj = -0.3981 m/s, j* = 0.3745 m/s (-10.5 %)
+  PRIMS-F riser base (D 52.54 mm, theta 2.334): C0 1.0561 Vgj 0.3976 j* = -0.37647 m/s
