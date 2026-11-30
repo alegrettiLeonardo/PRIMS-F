@@ -3736,6 +3736,13 @@ contains
       write(unitactive,'(a)') 'time_s,dt_s,iteration,constraint_kind,extended_index,margin_status,'// &
         'margin_before,linear_predicted_margin,active,accepted,lambda,proposal_norm,margin_after,direction_objective'
     endif
+    ! Round 27 (P0.2): the step-0 checkpoint below writes the restart file BEFORE the time-scheme memory is
+    ! initialised further down; without this line restart_step0.dat carried uninitialised stack bytes in
+    ! have_hist, have_cfg, retry_be, inc_out and inc_base (non-deterministic file; a restart from step 0 restored
+    ! them). Same values as the initialisation below, which is kept unchanged. bdf_reason (BDF2 runs) is the reason
+    ! the first step will carry anyway (START at step 0).
+    have_hist=.false.;use_hist=.false.;have_cfg=.false.;dt_prev=0.0_wp;gam_h=0.0_wp;retry_be=.false.
+    inc_in=0.0_wp;inc_out=0.0_wp;inc_base=0.0_wp;cfg_now=0.0_wp;cfg_prev=0.0_wp;bdf_reason='START'
     ! Initial fluxes are diagnostic only and do not contribute to an integral.
     ! An unavailable diagnostic must not alter the solver's acceptance path.
     if(global_single_phase(U,this%cfg)>0)then
@@ -3765,7 +3772,7 @@ contains
     if(.not.restarted)then
     call write_mass_record(0.0_wp,0.0_wp,initial_flux_status)
     call write_boundary_record(0._wp)
-    call write_checkpoint()
+    ! round 27 (P0.2): the step-0 checkpoint is written below, once the whole time-scheme state exists
     endif
     if(trim(this%cfg%u1_storage)=='DELTA')then
       allocate(ulo(size(U,1)),ulo_old(size(U,1)),ulo_trial(size(U,1)),ulo_work(size(U,1)))
@@ -3803,6 +3810,11 @@ contains
       eqb_inc=[inc_in(1),inc_in(2),inc_out(1),inc_out(2)]
       if(restarted)write(*,'(a)')'[RESTART] file without lumped-equipment state: equipment started at equilibrium'
     endif
+    ! Round 27 (P0.2): step-0 checkpoint/restart after the DELTA words, the BDF2 history, the initial tracked front and
+    ! the lumped equipment exist. Written before them (as up to R26), restart_step0.dat had no DELTA words and was
+    ! refused by the very run that wrote it ('DELTA storage differs from this run'), and it missed the initial front.
+    ! checkpoint.dat and restart.dat of step 0 are overwritten later, so no final output of a run changes.
+    if(.not.restarted)call write_checkpoint()
     if(muscl_on)call initial_residual_report()
     do while(tcur<T.and.step<maxsteps.and.finstatus==0)
       remaining=T-tcur;dt=min(dt,remaining,this%max_dt)
@@ -5814,6 +5826,9 @@ contains
           blocking_active=blocked,junction_trace=trace,left_cell=ib,junction_seal_info=sealinfo,force_ids=dgf)
       endif
       t1status=cc
+      ! Round 27 (P0.2): a failed diagnostic evaluation leaves baseplus undefined; its F3 column was written to
+      ! junction_transmission.csv as uninitialised memory (non-deterministic record). Failed record = NaN.
+      if(cc/=0)baseplus=ieee_value(0._wp,ieee_quiet_nan)
       if(step==0)then
         if(cc==0)then
           accepted_base(:,1)=baseflux(:2);accepted_base(:,2)=baseplus(:2)
