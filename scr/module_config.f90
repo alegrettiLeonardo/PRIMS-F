@@ -137,6 +137,16 @@ module module_config
     ! acoustic wave a pressure error dp gives dF1 = dp/c_l and dF3 = dp, so both conditions are tested to the
     ! same relative accuracy in pressure (junction_seal_face_tol unchanged). Other configurations unchanged.
     character(len=16) :: junction_seal_flux_scale = 'FLUX'
+    ! Round 27 (opt-in, P4.5): run-time domain monitor on ACCEPTED states (trial states of the integrator are never
+    ! judged). 'OFF' (default, nothing written) | 'WARN' (domain_events.csv: start/end of every event with the
+    ! worst cell, variable, value and limit; counters in run_status) | 'STOP' (as WARN, and the run ends with status
+    ! 9950+code, termination OUTSIDE_QUALIFIED_DOMAIN, at the first stop-eligible event). Events: 1 Bendiksen
+    ! cell within 0.05 of Fr_j = 3.5 (family A, transition not qualified) [stop]; 2 outlet flow reversal (separator
+    ! backflow, not representable) [stop]; 3 Bendiksen cell with alpha > 1/C0 - 0.02 (critical void of the
+    ! long-bubble form) [stop]; 4 junction liquid trace velocity below half of the admissibility limit -Vgj/C0 of
+    ! the liquid-left seal [warn]; 5 riser cell with u_l < 0 and alpha > 0.01 (countercurrent without inclined
+    ! data) [warn]. Nothing is corrected.
+    character(len=8) :: domain_monitor = 'OFF'
     ! Round 13 (experimental): quadrature of the Roe path matrix int_0^1 dF/dU ds. 'GAUSS'
     ! (legacy): fixed Gauss-Legendre nodes; the matrix JUMPS when a node crosses a regime switch
     ! of the C0 stratified closure. 'SPLIT': the switches (Fanning Re 2000/2300 of either phase,

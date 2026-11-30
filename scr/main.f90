@@ -63,6 +63,7 @@ program main
   character(len=16) :: newton_jacobian
   character(len=16) :: bendiksen_transition   ! round 26: 'STEP' (printed BBN 2010) | 'LINEAR' (original code, opt-in)
   character(len=16) :: junction_seal_flux_scale   ! round 27: 'FLUX' (default) | 'ACOUSTIC' (opt-in, liquid-left seal)
+  character(len=8) :: domain_monitor              ! round 27: 'OFF' (default) | 'WARN' | 'STOP' (run-time domain monitor)
   character(len=16) :: recovery_root_test         ! round 27: 'RESIDUAL' (default) | 'BRACKET' (recovery search termination)
   integer :: junction_t1_acoustic_substeps
   character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation, bdf2_admissibility
@@ -161,7 +162,7 @@ program main
                     cran_level_sp, cran_lc_kp, cran_lc_ti_s, cran_lc_td_s, cran_lc_tf_s, cran_lc_tt_s, cran_lv_tau_s, &
                     cran_lv_open_eq, cran_ret_dz_m, cran_gasline_dp_Pa, cran_s101_gas_m3, cran_pc_kc_perbar, cran_pc_ti_s, &
                     cran_pc_tt_s, cran_pc_tau_s, cran_pc_open_eq, bendiksen_transition, junction_seal_flux_scale, &
-                    recovery_root_test
+                    domain_monitor, recovery_root_test
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -322,6 +323,7 @@ program main
   u1_storage = 'DOUBLE'
   junction_seal_ijac_u2 = 'RELATIVE'
   junction_seal_flux_scale = 'FLUX'
+  domain_monitor = 'OFF'
   recovery_root_test = 'RESIDUAL'
   roe_path_quadrature = 'GAUSS'
   time_scheme = 'BE'
@@ -529,6 +531,8 @@ program main
     error stop 'Unknown junction_seal_ijac_u2: use RELATIVE (default) or PRESSURE (experimental)'
   if(trim(junction_seal_flux_scale)/='FLUX'.and.trim(junction_seal_flux_scale)/='ACOUSTIC') &
     error stop 'Unknown junction_seal_flux_scale: use FLUX (default) or ACOUSTIC (round 27, liquid-left seal)'
+  if(trim(domain_monitor)/='OFF'.and.trim(domain_monitor)/='WARN'.and.trim(domain_monitor)/='STOP') &
+    error stop 'Unknown domain_monitor: use OFF (default), WARN or STOP (round 27)'
   if(trim(u1_storage)/='DOUBLE'.and.trim(u1_storage)/='DELTA') &
     error stop 'Unknown u1_storage: use DOUBLE (default) or DELTA (experimental)'
   if(trim(u1_storage)=='DELTA'.and.trim(newton_globalization)/='LINE_SEARCH') &
@@ -849,6 +853,7 @@ program main
   cfg%u1_storage = u1_storage
   cfg%junction_seal_ijac_u2 = junction_seal_ijac_u2
   cfg%junction_seal_flux_scale = junction_seal_flux_scale
+  cfg%domain_monitor = domain_monitor
   cfg%roe_path_quadrature = roe_path_quadrature
   cfg%bdf2_admissibility = bdf2_admissibility
   cfg%time_scheme = time_scheme
@@ -1114,6 +1119,7 @@ program main
   if(trim(u1_storage)/='DOUBLE')write(contract_unit,'(2a)')'u1_storage=',trim(u1_storage)
   if(trim(junction_seal_ijac_u2)/='RELATIVE')write(contract_unit,'(2a)')'junction_seal_ijac_u2=',trim(junction_seal_ijac_u2)
   if(trim(junction_seal_flux_scale)/='FLUX')write(contract_unit,'(2a)')'junction_seal_flux_scale=',trim(junction_seal_flux_scale)
+  if(trim(domain_monitor)/='OFF')write(contract_unit,'(2a)')'domain_monitor=',trim(domain_monitor)
   if(trim(recovery_root_test)/='RESIDUAL')write(contract_unit,'(2a)')'recovery_root_test=',trim(recovery_root_test)
   if(trim(roe_path_quadrature)/='GAUSS')write(contract_unit,'(2a)')'roe_path_quadrature=',trim(roe_path_quadrature)
   if(trim(closure_geometry_cache)/='OFF')write(contract_unit,'(2a)')'closure_geometry_cache=',trim(closure_geometry_cache)

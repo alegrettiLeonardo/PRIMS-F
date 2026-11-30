@@ -3517,6 +3517,9 @@ contains
     real(wp)::last_lambda,proposal_norm
     logical::linearized_fd
     character(len=32)::termination_reason
+    ! round 27 (domain_monitor, opt-in): run-time domain events of accepted states
+    logical::dommon_on,dommon_stop,dom_active(5)
+    integer::unitdom,dom_steps(5),dom_starts(5),dommon_stop_code
     character(len=16)::last_trial_stage
     integer::jacobian_evaluations,residual_evaluations,linear_solves,backtrack_trials,newton_iterations,prepare_calls
     integer(int64)::clock_start,clock_now,clock_rate
@@ -3792,6 +3795,12 @@ contains
     endif
     have_hist=.false.;use_hist=.false.;have_cfg=.false.;dt_prev=0.0_wp;gam_h=0.0_wp;dte=dt;retry_be=.false.
     inc_in=0.0_wp;inc_out=0.0_wp;inc_base=0.0_wp;cfg_now=0.0_wp;cfg_prev=0.0_wp
+    dommon_on=trim(this%cfg%domain_monitor)/='OFF';dommon_stop=trim(this%cfg%domain_monitor)=='STOP'
+    dom_active=.false.;dom_steps=0;dom_starts=0;dommon_stop_code=0
+    if(dommon_on)then
+      open(newunit=unitdom,file=trim(this%cfg%out_dir)//'/domain_events.csv',status='replace')
+      write(unitdom,'(a)')'step,time_s,code,event,transition,cell,variable,value,limit,category,stop_eligible'
+    endif
     if(bdf2_on)then
       ! Round 14 (write-only, BDF2 runs only): method of every accepted step and why.
       open(newunit=unitbdf,file=trim(this%cfg%out_dir)//'/bdf2_steps.csv',status='replace')
@@ -4349,6 +4358,12 @@ contains
         call write_checkpoint()
         next_checkpoint_s=tcur*this%cfg%omega_t+this%cfg%checkpoint_interval_s
       endif
+      if(dommon_on.and.finstatus==0)then
+        call domain_monitor_step()
+        if(dommon_stop_code>0)then
+          finstatus=9950+dommon_stop_code;termination_reason='OUTSIDE_QUALIFIED_DOMAIN'
+        endif
+      endif
     enddo
     if(tcur<T.and.finstatus==0)then
       finstatus=7000
@@ -4372,6 +4387,7 @@ contains
     if(head_exit_on)close(unithx)
     if(bdf2_on)close(unitbdf)
     if(trim(this%cfg%junction_transmission)=='T1')close(unitt1)
+    if(dommon_on)close(unitdom)
     if(trim(this%cfg%newton_globalization)=='ACTIVE_SET')close(unitactive)
     if(diagnose_burr15)close(unitburr15)
     if(dynamic_on)close(unitregime)
@@ -4392,6 +4408,11 @@ contains
     write(unitstat,'(a,i0)') 'rejected_steps=',rej
     write(unitstat,'(a,i0)') 'last_rejection_status=',lastcode
     write(unitstat,'(a,a)') 'termination_reason=',trim(termination_reason)
+    if(dommon_on)then
+      write(unitstat,'(a,a)') 'domain_monitor=',trim(this%cfg%domain_monitor)
+      write(unitstat,'(a,5(1x,i0))') 'domain_event_active_steps=',dom_steps
+      write(unitstat,'(a,5(1x,i0))') 'domain_event_starts=',dom_starts
+    endif
     call cpu_time(wall1)
     write(unitstat,'(a,es24.16)') 'cpu_seconds=',wall1-wall0
     call system_clock(clock_now)
@@ -5879,6 +5900,67 @@ contains
       endif
       next_output=tcur*this%cfg%omega_t+this%cfg%output_interval_s
     end subroutine
+    subroutine domain_monitor_step()
+      !! Round 27 (P4.5, opt-in domain_monitor): domain events of the ACCEPTED state, see module_config. Start and
+      !! end of each event are written with the worst cell; nothing is corrected.
+      real(wp)::v(6),f(3),s(3),aj(3,3),sj(3,3),wv(5),lim(5),jj,fr,c0,vref,ac,jt,jstar,thb,val
+      integer::ii,cc,cid,k,wc(5),ib_
+      logical::now(5)
+      character(len=24),parameter::nm(5)=[character(len=24)::'FR_TRANSITION','OUTLET_REVERSAL','ALPHA_CRITICAL', &
+        'JUNCTION_REFLUX_MARGIN','RISER_COUNTERCURRENT']
+      character(len=8),parameter::var(5)=[character(len=8)::'Fr_j','j_out','alpha','j_trace','u_l']
+      logical,parameter::stoppable(5)=[.true.,.true.,.true.,.false.,.false.]
+      now=.false.;wv=0;lim=0;wc=0
+      vref=sqrt(this%cfg%G*this%cfg%D_H)
+      ib_=lo+this%cfg%N_pipe-1
+      do ii=ib_+1,hi
+        cid=cell_closure(this,thetav(ii),ii)
+        call this%point_state(U(ii,:),thetav(ii),v,f,s,aj,sj,cc,.false.,cid)
+        if(cc/=0)cycle
+        if(cid==2.and.v(1)>0.0_wp)then
+          jj=(v(1)*v(6)+(1-v(1))*v(5))*this%cfg%omega_u;fr=abs(jj)/vref
+          if(abs(fr-3.5_wp)<0.05_wp)then
+            if(.not.now(1).or.abs(fr-3.5_wp)<abs(wv(1)-3.5_wp))then
+              now(1)=.true.;wv(1)=fr;wc(1)=ii;lim(1)=3.5_wp
+            endif
+          endif
+          c0=merge(1.05_wp+0.15_wp*sin(thetav(ii)),1.2_wp,fr<3.5_wp)
+          ac=1.0_wp/c0
+          if(v(1)>ac-0.02_wp.and.v(1)>wv(3))then
+            now(3)=.true.;wv(3)=v(1);wc(3)=ii;lim(3)=ac
+          endif
+        endif
+        if(v(5)<0.0_wp.and.v(1)>0.01_wp)then
+          val=v(5)*this%cfg%omega_u
+          if(.not.now(5).or.val<wv(5))then
+            now(5)=.true.;wv(5)=val;wc(5)=ii;lim(5)=0.0_wp
+          endif
+        endif
+      enddo
+      if(accepted_out(1)<0.0_wp.or.accepted_out(2)<0.0_wp)then
+        now(2)=.true.;wv(2)=min(accepted_out(1),accepted_out(2))*this%cfg%omega_u;wc(2)=hi;lim(2)=0.0_wp
+      endif
+      if(cell_closure(this,thetav(ib_+1),ib_+1)==2)then
+        ! liquid-left seal admissibility (R27 JUNCTION_WAVE_CURVES): lambda2 = C0 j + Vgj > 0 at the riser trace
+        thb=thetav(ib_+1)
+        jstar=-vref*(0.35_wp*sin(thb)+0.54_wp*cos(thb))/(1.05_wp+0.15_wp*sin(thb))
+        jt=accepted_base(1,2)/this%cfg%nrho_l0*this%cfg%omega_u
+        if(jt<0.5_wp*jstar)then
+          now(4)=.true.;wv(4)=jt;wc(4)=ib_;lim(4)=jstar
+        endif
+      endif
+      do k=1,5
+        if(now(k))dom_steps(k)=dom_steps(k)+1
+        if(now(k).neqv.dom_active(k))then
+          if(now(k))dom_starts(k)=dom_starts(k)+1
+          write(unitdom,'(i0,",",es24.16,",",i0,",",a,",",a,",",i0,",",a,2(",",es24.16),",",a,",",l1)')step, &
+            tcur*this%cfg%omega_t,k,trim(nm(k)),trim(merge('START','END  ',now(k))),wc(k),trim(var(k)),wv(k),lim(k), &
+            trim(merge('MODEL_LIMITATION        ','OUTSIDE_QUALIFIED_DOMAIN',k==4)),stoppable(k)
+          if(now(k).and.dommon_stop.and.stoppable(k).and.dommon_stop_code==0)dommon_stop_code=k
+        endif
+      enddo
+      dom_active=now
+    end subroutine domain_monitor_step
     subroutine write_field()
       real(wp)::v(6),f(3),s(3),aj(3,3),sj(3,3),nan
       type(burr15_result_t)::criterion
