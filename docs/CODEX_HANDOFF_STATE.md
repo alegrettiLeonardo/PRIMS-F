@@ -1,3 +1,30 @@
+## Atualização: R27.1 — qualificação constitutiva de Bendiksen, hiperbolicidade, junção e contorno do topo, 30/11/2026
+
+Auditoria: [audits/r27_1_mathematical_consolidation/EXECUTIVE_SUMMARY.md](../audits/r27_1_mathematical_consolidation/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`; matriz `CLOSURE_ABLATION.csv`, 148 corridas).
+
+- **Branch** `feature/r27-1-mathematical-consolidation` a partir de `c0344b1`. Código: `df07ecc` (variantes opt-in);
+  demais commits são documentação/evidência. Sem push, sem merge. Baseline R26 intacta; campanha dos 41 casos não iniciada.
+- **Variantes (experimentais, nenhuma promovida)**: `bendiksen_form` BBN | BBN_SIN2 | B1984; `bendiksen_blend`
+  WLINEAR | SMOOTH | VBHERM; `bendiksen_downflow` ABS | B1984. Padrão idêntico bit a bit (regressão 58 linhas, 44/44
+  testes). A forma B1984 representa a Tabela 1 de Bendiksen com RMS 1,4 % contra 7,0 % de BBN.
+- **Hiperbolicidade**: `det M = E·ε`, `ε = ∂U₃/∂j`; `α C0 > 1` é a aproximação de `ε < 0`. Nenhuma variante é
+  hiperbólica em `α > α_c ≈ 0,84` com `j > 0`; os dois 8011 foram reproduzidos com uma célula aceita acima de `α_c`.
+  O limite de gás (`α → 1`) não existe; a extensão tipo Shi (2005) foi só analisada em Python (**decisão de modelo**).
+- **Junção**: `ACOUSTIC` resolve as 9623; `BRACKET` resolve as 9214 e é desnecessário com transição contínua;
+  `B1984/SMOOTH` falha na face (3623) com a base do riser no intervalo `[2,3; 3,5]`, `VBHERM` não.
+- **Contorno do topo = bloqueio principal**: (i) com `λ₂ > 0` e `u_l < 0` o contorno injeta líquido sem dado de
+  separador — 64 de 64 janelas concluídas da ablação, as duas corridas longas da R27 e 5 das 19 corridas concluídas da
+  baseline R26 (T4C16, T4C03, T4C07_R, T3C15, T3C18); (ii) o 3132 de T4C06 é o cruzamento `λ₂ = 0` na saída
+  (`j/j* = 0,999998`); `RESERVOIR` não resolve.
+- A configuração `B1984` + `VBHERM` + regra descendente conclui os 11 fixtures, mas **não está qualificada** (é a que
+  mais recebe líquido do contorno).
+- **Pendências**: geometria/inventário do topo da bancada (dado); limite de gás (decisão); contorno conservativo e
+  troca em `λ₂ = 0`; H9 da junção; variantes desde `t = 0`; chaves do fechamento na assinatura do restart;
+  quádrupla com variantes (`NOT_RUN`); depuração × release diverge com variantes (init A/B PASS, causa não demonstrada).
+- Vereditos: `CLOSURE_VARIANTS`, `CONTINUOUS_TRANSITION`, `HYPERBOLICITY`, `MONOPHASIC_LIMITS`, `JUNCTION` = PARTIAL;
+  `TOP_BOUNDARY` = FAIL; `SS1/SS2/SS3_READINESS` = NOT_READY; `REGRESSION_GATE` = PASS; `CATENARY_V1_RC` = NO_GO.
+
 ## Atualização: R27 — famílias A/B, restart determinístico, guardas de domínio, Catenary V1 RC, 30/11/2026 (rodada 27)
 
 Auditoria: [audits/r27_catenary_qualification/EXECUTIVE_SUMMARY.md](../audits/r27_catenary_qualification/EXECUTIVE_SUMMARY.md)
