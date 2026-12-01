@@ -153,6 +153,12 @@ module module_simulate_pipe_riser
   ! when the gas of the riser trace moves down, u_g(U_M) < 0; counters of face solutions in that configuration
   logical,save,public :: jrev_on=.false.
   integer(8),save,public :: jrev_solves=0,jrev_gap_seals=0
+  ! Round 27.4 (junction_gas_reversal='MIRROR_H7R'): liquid bridge with reverse gas penetration (configuration 10);
+  ! h7r_fail = [solve, eigen-structure, wave configuration, lambda2(U_A) > 0 accepted-but-reported]
+  logical,save,public :: h7r_on=.false.
+  integer(8),save,public :: h7r_tries=0,h7r_solves=0,h7r_fail(4)=0
+  ! Round 27.4: H4 Illinois iterations whose inner solve stalled and were moved inside the bracket
+  integer(8),save,public :: h4_retries=0,h4_full_solves=0
   integer(8),save,public :: liqpos_faces=0
   ! round 27.3: active branch (+1 / -1 / 0) and beta of the liquid bound of the last face_pair call with a Jacobian
   integer,save :: liqpos_act_out=0
@@ -1371,7 +1377,7 @@ contains
       real(wp),intent(out),optional::trace(6),info(3)
       real(wp)::lamx(3),rx(3,3),lamy(3),ry(3,3),gpx(3),gax(3),gpy(3),gay(3),vx(6),vy(6)
       real(wp)::q(2),qs(2),o(12),ust(3,3),g0,zlo,zhi,glo,ghi,zm,gm,sfront,l1(3),l2(3),l3(3),rr(3,3),v1(6),v2(6),v3(6)
-      real(wp)::fstar(3),vstar(6),sclg,qg0(2),za,ga
+      real(wp)::fstar(3),vstar(6),sclg,qg0(2),za,ga,vh4(3)
       integer::code,k,side
       flux=ieee_value(0.0_wp,ieee_quiet_nan);spd=flux(1);istat=1625
       if(present(info))info=flux
@@ -1540,6 +1546,36 @@ contains
           zm=(zlo*ghi-zhi*glo)/(ghi-glo)
           if(.not.(zm>zlo.and.zm<zhi))zm=0.5_wp*(zlo+zhi)
           call t1s_solve2r(zm,q,qg0,x,y,thl_,thr_,qs,o,ust,istat)
+          if(istat/=0.and.h7r_on)then
+            ! Round 27.4 (junction_gas_reversal='MIRROR_H7R'): the inner (p_L*, p_M) solve can stall where a Reynolds
+            ! branch of the stratified pipe closure (friction factor 16/Re | 2000-2300 | turbulent: continuous, with
+            ! kinks) lies inside the fan; g(z) stays continuous (T3C11, t = 102.165 s: inner failure only at
+            ! z = 0.4650, solved at 0.4640 and 0.4660). The bracket is kept; the Illinois point is moved to the
+            ! quarter points of the bracket. Same equations, same tolerances; a root is still accepted only if
+            ! |g| <= junction_seal_face_tol at a solved point.
+            block
+              integer::kr
+              real(wp),parameter::zfr(4)=[0.25_wp,0.75_wp,0.125_wp,0.875_wp]
+              do kr=1,4
+                zm=zlo+zfr(kr)*(zhi-zlo)
+                call t1s_solve2r(zm,q,qg0,x,y,thl_,thr_,qs,o,ust,istat)
+                if(istat==0)exit
+              enddo
+              h4_retries=h4_retries+1
+              if(istat/=0)then
+                ! the inner map (p_L*, p_M) -> (F1, F3) folds inside the bracket (inner Jacobian condition ~1e4 at
+                ! the stall, ~30 elsewhere): the fixed-z parametrization cannot pass the fold, the complete H4 system
+                ! in (p_L*, z, p_M) can. Started from the solved bracket end zlo (warm start q).
+                vh4=[q(1),zlo,q(2)]
+                call h4_full_solve(x,y,thl_,thr_,vh4,zlo,zhi,o,ust,istat)
+                if(istat==0)then
+                  h4_full_solves=h4_full_solves+1
+                  zm=vh4(2);gm=o(2)-o(5);q=[vh4(1),vh4(3)]
+                  goto 650
+                endif
+              endif
+            end block
+          endif
           if(istat/=0)return
           gm=o(2)-o(5)
           if(gm>0.0_wp)then
@@ -1598,6 +1634,11 @@ contains
       if(code==0)call t1_eig(ust(:,3),thr_,id_right,l3,rr,v3,gpy,gay,code)
       if(code/=0)then
         istat=merge(1620,1625,code==-7);return
+      endif
+      if(h7r_on.and.l1(1)<0.0_wp.and.l1(2)>sfront.and.l3(3)>0.0_wp.and.v3(6)<0.0_wp)then
+        ! round 27.4: the bridge exists but the gas of the riser trace moves down -> H7R (liquid bridge aerated by
+        ! reverse gas penetration); no other branch of H7 changes
+        call t1s_h7r(x,y,thl_,thr_,q,sfront,ust,v3,flux,istat,spd,trace,info);return
       endif
       if(.not.(l1(1)<0.0_wp.and.l1(2)>sfront.and.seal_riser_ok(l3,v3).and.l3(3)>0.0_wp))then
         junction_seal_wave_last=[3.0_wp,sfront,l1,l3,v1(1),v1(6)]
@@ -1749,7 +1790,10 @@ contains
       !! reverse configuration. For a relation linear in alpha (lambda2 = u_g) the two tests coincide.
       real(wp),intent(in)::l3_(3),v3_(6)
       ok=l3_(2)>0.0_wp
-      if(.not.ok.and.jrev_on)then
+      ! round 27.4: the shock argument needs f(alpha) = alpha u_g concave at fixed j. Sampled (r274_concavity.f90,
+      ! 16.2 million points, 1-5.5 bar a): concave for the Bendiksen family with SHI_PROFILE, NOT concave for SHI2005
+      ! (21.7 % of the points). For SHI2005 the legacy test is kept.
+      if(.not.ok.and.jrev_on.and.drift_relation_id==0)then
         ok=v3_(6)>=0.0_wp
         if(ok)jrev_gap_seals=jrev_gap_seals+1
       endif
@@ -1933,6 +1977,291 @@ contains
       endif
       zs=zm;q=qs;fst=[o(4),o(5),o(7)];istat=0
     end subroutine rev_solve
+    subroutine t1s_h7r(x,y,thl_,thr_,q7,s7,u7,v3m,flux,istat,spd,trace,info)
+      !! Round 27.4 (junction_gas_reversal='MIRROR_H7R'): liquid bridge with REVERSE gas penetration (H7R).
+      !! Entered from H7 when the bridge exists (front speed s <= 0, lambda1(U_L1) < 0, lambda2(U_L1) > s, lambda3(U_M) > 0)
+      !! but the gas of the riser trace moves down, u_g(U_M) < 0: the sealed riser side (pure-liquid trace joined to U_M by
+      !! a right-going kinematic wave) has no admissible solution, and the gas of the riser enters the bridge.
+      !! Waves:  U_L --1-wave--> U_L1 (pipe closure) --front s--> U_A (aerated bridge, mirrored Bendiksen) | junction |
+      !!         U_M <--3-wave-- U_R.  The kinematic wave of the riser does not exist (it would travel into the pipe).
+      !! Six unknowns v = (p_L1, p_M, s, U_A), six conditions (all three phase/mixture balances):
+      !!   front:     s (U_A - U_L1) = F(U_A) - F(U_L1)     (Rankine-Hugoniot of liquid, gas and mixture momentum)
+      !!   junction:  F(U_A) = F(U_M)                         (stationary face, no geometric source of zero length)
+      !! At Fg(U_M) -> 0 (u_g(U_M) -> 0-) U_A -> pure liquid and H7R reduces to the H7 equations with U* = U_A.
+      !! Admissibility: s <= 0, lambda1(U_L1) < s < lambda2(U_L1), lambda1(U_A) < 0, lambda3(U_M) > 0, Fg(U_A) < 0,
+      !! U1_A > 0, U2_A > 0. info = [10, s, Fg*]. Status as t1s_face (1621 configuration violated, 1623/1624 solve).
+      real(wp),intent(in)::x(3),y(3),thl_,thr_,q7(2),s7,u7(3,3),v3m(6)
+      real(wp),intent(out)::flux(3),spd
+      integer,intent(out)::istat
+      real(wp),intent(out),optional::trace(6),info(3)
+      real(wp)::vv(6),fst(3),uls(3,3),la(3),l1(3),l3(3),rr(3,3),va(6),v1(6),v3(6),g1(3),g2(3),fm0(3),vm0(6)
+      real(wp)::xx(3),yy(3),h,vq(6),fp(3),fm(3),f2(3),ua(3),ul1(3),um(3)
+      real(wp)::lamx(3),rx(3,3),vx(6),gpx(3),gax(3),lamy(3),ry(3,3),vy(6),gpy(3),gay(3),aa,ug
+      integer::code,k,cp,cm,c2
+      logical::fwd
+      istat=1625;flux=ieee_value(0.0_wp,ieee_quiet_nan);spd=0
+      h7r_tries=h7r_tries+1
+      ! start: the H7 solution, with the gas of the riser trace carried into the bridge at the riser gas velocity
+      call t1_flux(u7(:,3),thr_,id_right,fm0,vm0,code)
+      if(code/=0)return
+      ug=min(v3m(6),-1e-6_wp)
+      aa=min(max(fm0(2)/(ug*v3m(3)),1e-6_wp),0.9_wp)
+      ua=[u7(1,2)*(1.0_wp-aa),aa*v3m(3),0.0_wp]
+      ua(3)=ua(1)*u7(3,2)/u7(1,2)+ua(2)*ug
+      vv=[q7(1),q7(2),s7,ua]
+      call h7r_solve(x,y,thl_,thr_,vv,fst,uls,istat)
+      if(istat/=0)then
+        h7r_fail(1)=h7r_fail(1)+1;return
+      endif
+      ul1=uls(:,1);ua=uls(:,2);um=uls(:,3)
+      call t1_eig(ul1,thl_,id_left,l1,rr,v1,g1,g2,code)
+      if(code==0)call t1_eig(ua,thl_,BENDIKSEN_MIRROR,la,rr,va,g1,g2,code)
+      if(code==0)call t1_eig(um,thr_,id_right,l3,rr,v3,g1,g2,code)
+      if(code/=0)then
+        h7r_fail(2)=h7r_fail(2)+1
+        istat=merge(1620,1625,code==-7);return
+      endif
+      if(.not.(vv(3)<=0.0_wp.and.l1(1)<vv(3).and.l1(2)>vv(3).and.la(1)<0.0_wp.and.l3(3)>0.0_wp.and.fst(2)<0.0_wp &
+               .and.ua(1)>0.0_wp.and.ua(2)>0.0_wp))then
+        junction_seal_wave_last=[10.0_wp,vv(3),l1(1),l1(2),la(1),la(2),l3(3),fst(2),va(1),v3(6)]
+        h7r_fail(3)=h7r_fail(3)+1
+        istat=1621;return
+      endif
+      if(la(2)>0.0_wp)h7r_fail(4)=h7r_fail(4)+1   ! lambda2(U_A) > 0: bridge characteristics reach the junction (reported)
+      flux=fst;istat=0;h7r_solves=h7r_solves+1
+      call t1_eig(x,thl_,id_left,lamx,rx,vx,gpx,gax,code)
+      call t1_eig(y,thr_,id_right,lamy,ry,vy,gpy,gay,code)
+      spd=max(maxval(abs(l1)),maxval(abs(la)),maxval(abs(l3)),maxval(abs(lamy)))
+      if(present(info))info=[10.0_wp,vv(3),fst(2)]
+      if(present(trace))trace=[vv(1),flux(1),flux(2),va(1),v3(1),v3(4)]
+      junction_seal_front=[vv(3),ul1,ua,v1(4),va(4)]
+      junction_seal_lax_last=[l1(2)-vv(3),v1(1),v1(6)]
+      junction_rstar_last=va(1)
+      if(.not.sjac_req)return
+      ! dF*/d(U_L, U_R) by central differences of the complete solve (start: the converged unknowns)
+      sjac_stat=1625;sjac=0.0_wp
+      do k=1,6
+        xx=x;yy=y;fwd=.false.
+        if(k<=3)then
+          if(k==1)then
+            h=this%cfg%junction_seal_ijac_eps*min(abs(x(1)),abs(vx(4))/max(abs(gpx(1)),tiny(1.0_wp)))
+          else if(k==2)then
+            h=this%cfg%junction_seal_ijac_eps*max(abs(x(2)),abs(vx(4))/max(abs(gpx(2)),tiny(1.0_wp)))
+            fwd=x(2)<=h
+          else
+            h=this%cfg%junction_seal_ijac_eps*max(abs(x(3)),1e-2_wp)
+          endif
+        else
+          if(k==4)then
+            h=this%cfg%junction_seal_ijac_eps*min(abs(y(1)),abs(vy(4))/max(abs(gpy(1)),tiny(1.0_wp)))
+          else if(k==5)then
+            h=this%cfg%junction_seal_ijac_eps*max(abs(y(2)),abs(vy(4))/max(abs(gpy(2)),tiny(1.0_wp)))
+            fwd=y(2)<=h
+          else
+            h=this%cfg%junction_seal_ijac_eps*max(abs(y(3)),1e-2_wp)
+          endif
+        endif
+        if(.not.(h>0.0_wp))return
+        if(k<=3)then
+          xx(k)=x(k)+h
+        else
+          yy(k-3)=y(k-3)+h
+        endif
+        vq=vv;call h7r_solve(xx,yy,thl_,thr_,vq,fp,uls,cp)
+        if(cp/=0)return
+        if(fwd)then
+          if(k<=3)then
+            xx(k)=x(k)+2*h
+          else
+            yy(k-3)=y(k-3)+2*h
+          endif
+          vq=vv;call h7r_solve(xx,yy,thl_,thr_,vq,f2,uls,c2)
+          if(c2/=0)return
+          sjac(:,k)=(-3*fst+4*fp-f2)/(2*h)
+        else
+          if(k<=3)then
+            xx(k)=x(k)-h
+          else
+            yy(k-3)=y(k-3)-h
+          endif
+          vq=vv;call h7r_solve(xx,yy,thl_,thr_,vq,fm,uls,cm)
+          if(cm/=0)return
+          sjac(:,k)=(fp-fm)/(2*h)
+        endif
+      enddo
+      sjac_stat=merge(0,1625,all(ieee_is_finite(sjac)))
+    end subroutine t1s_h7r
+    subroutine h7r_res(xx,yy,thl_,thr_,vv,r,sc,fa,uls,code)
+      !! H7R residual: r(1:3) = s (U_A - U_L1) - (F(U_A) - F(U_L1)), r(4:6) = F(U_A) - F(U_M); sc = component scales.
+      real(wp),intent(in)::xx(3),yy(3),thl_,thr_,vv(6)
+      real(wp),intent(out)::r(6),sc(6),fa(3),uls(3,3)
+      integer,intent(out)::code
+      real(wp)::ul1(3),um(3),ua(3),fl1(3),fm(3),v(6),pip
+      r=huge(1.0_wp);sc=1;fa=0;uls=0
+      code=-9
+      if(.not.(vv(4)>0.0_wp.and.vv(5)>0.0_wp))return
+      call t1s_curvep(xx,thl_,id_left,1,vv(1),ul1,code);if(code/=0)return
+      call t1_flux(ul1,thl_,id_left,fl1,v,code);if(code/=0)return
+      call t1s_curvep(yy,thr_,id_right,3,vv(2),um,code);if(code/=0)return
+      call t1_flux(um,thr_,id_right,fm,v,code);if(code/=0)return
+      ua=vv(4:6)
+      call t1_flux(ua,thl_,BENDIKSEN_MIRROR,fa,v,code);if(code/=0)return
+      r(1:3)=vv(3)*(ua-ul1)-(fa-fl1)
+      r(4:6)=fa-fm
+      pip=this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)
+      sc(1)=max(abs(fm(1)),abs(fl1(1)),1e-8_wp);sc(2)=max(abs(fm(2)),abs(fl1(2)),1e-12_wp);sc(3)=pip*max(abs(vv(2)),1.0_wp)
+      sc(4:6)=sc(1:3)
+      uls(:,1)=ul1;uls(:,2)=ua;uls(:,3)=um
+    end subroutine h7r_res
+    subroutine h7r_solve(xx,yy,thl_,thr_,vv,fa,uls,istat)
+      !! Damped Newton on the six H7R unknowns (difference Jacobian, partial pivoting). Converged when the scaled
+      !! residual is below 1e-13, or stagnates below junction_seal_face_tol (round-off floor of the closures).
+      real(wp),intent(in)::xx(3),yy(3),thl_,thr_
+      real(wp),intent(inout)::vv(6)
+      real(wp),intent(out)::fa(3),uls(3,3)
+      integer,intent(out)::istat
+      real(wp)::r(6),sc(6),rn(6),scn(6),fan(3),un(3,3),jm(6,6),b(6),vn(6),hh,lam,rnow,rprev,typ(6)
+      integer::it,j,k,code
+      logical::okg
+      istat=1625
+      call h7r_res(xx,yy,thl_,thr_,vv,r,sc,fa,uls,code)
+      if(code/=0)return
+      typ=[1.0_wp,1.0_wp,1e-3_wp,abs(vv(4)),abs(vv(5)),max(abs(vv(6)),1e-3_wp)]
+      rprev=huge(1.0_wp)
+      do it=1,60
+        rnow=maxval(abs(r)/sc)
+        if(rnow<1e-13_wp.or.(rnow<this%cfg%junction_seal_face_tol.and.rnow>0.5_wp*rprev))then
+          istat=0;return
+        endif
+        do j=1,6
+          vn=vv;hh=1e-7_wp*max(abs(vv(j)),typ(j));vn(j)=vv(j)+hh
+          call h7r_res(xx,yy,thl_,thr_,vn,rn,scn,fan,un,code)
+          if(code/=0)then
+            vn(j)=vv(j)-hh
+            call h7r_res(xx,yy,thl_,thr_,vn,rn,scn,fan,un,code)
+            if(code/=0)then
+              istat=1625;return
+            endif
+            jm(:,j)=(r-rn)/hh/sc
+          else
+            jm(:,j)=(rn-r)/hh/sc
+          endif
+        enddo
+        b=-r/sc
+        call small_gauss(6,jm,b,okg)
+        if(.not.okg)then
+          istat=1622;return
+        endif
+        lam=1.0_wp
+        do k=1,40
+          vn=vv+lam*b
+          call h7r_res(xx,yy,thl_,thr_,vn,rn,scn,fan,un,code)
+          if(code==0)then
+            if(maxval(abs(rn)/scn)<rnow)exit
+          endif
+          lam=0.5_wp*lam
+        enddo
+        if(k>40)then
+          if(rnow<this%cfg%junction_seal_face_tol)then
+            istat=0;return
+          endif
+          istat=1623;return
+        endif
+        rprev=rnow;vv=vn;r=rn;sc=scn;fa=fan;uls=un
+      enddo
+      istat=1624
+    end subroutine h7r_solve
+    subroutine small_gauss(n,a,b,ok)
+      !! Round 27.4: dense solve a x = b (n <= 6), Gaussian elimination with partial pivoting; b is overwritten by x.
+      integer,intent(in)::n
+      real(wp),intent(inout)::a(n,n),b(n)
+      logical,intent(out)::ok
+      real(wp)::tmp(n),t,piv
+      integer::k,m,i
+      ok=.false.
+      do k=1,n
+        m=k-1+maxloc(abs(a(k:n,k)),1)
+        if(.not.(abs(a(m,k))>0.0_wp))return
+        if(m/=k)then
+          tmp=a(k,:);a(k,:)=a(m,:);a(m,:)=tmp;t=b(k);b(k)=b(m);b(m)=t
+        endif
+        do i=k+1,n
+          piv=a(i,k)/a(k,k);a(i,k:n)=a(i,k:n)-piv*a(k,k:n);b(i)=b(i)-piv*b(k)
+        enddo
+      enddo
+      do k=n,1,-1
+        b(k)=(b(k)-sum(a(k,k+1:n)*b(k+1:n)))/a(k,k)
+      enddo
+      ok=all(ieee_is_finite(b))
+    end subroutine small_gauss
+    subroutine h4_full_res(xx,yy,thl_,thr_,v,r,o,ust,code)
+      !! Round 27.4: the complete H4 system in v = (p_L*, z, p_M): r = [F1_L*-F1_R*, F3_L*-F3_R*, Fg_L*-Fg_R*], scaled
+      !! as in t1s_solve2 (liquid flux, pressure) and as the face tolerance (max(|Fg|,|F1|)).
+      real(wp),intent(in)::xx(3),yy(3),thl_,thr_,v(3)
+      real(wp),intent(out)::r(3),o(12),ust(3,3)
+      integer,intent(out)::code
+      real(wp)::rr(2),pip
+      r=huge(1.0_wp)
+      code=-9
+      if(.not.(v(2)>0.0_wp.and.v(2)<1.0_wp))return
+      call t1s_res(4,v(2),xx,yy,thl_,thr_,[v(1),v(3)],rr,o,ust,code)
+      if(code/=0)return
+      pip=this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)
+      r=[rr(1)/max(abs(o(1)),1e-8_wp),rr(2)/(pip*v(1)),(o(2)-o(5))/max(abs(o(2)),abs(o(1)))]
+    end subroutine h4_full_res
+    subroutine h4_full_solve(xx,yy,thl_,thr_,v,zl,zh,o,ust,istat)
+      !! Round 27.4: damped Newton on the complete H4 system (difference Jacobian) with z kept inside the bracket
+      !! [zl, zh] of the Illinois search. Converged when max|r| < junction_seal_face_tol (the acceptance test of the
+      !! face is applied again by the caller); zsol/qsol are set for the implicit face Jacobian.
+      real(wp),intent(in)::xx(3),yy(3),thl_,thr_,zl,zh
+      real(wp),intent(inout)::v(3)
+      real(wp),intent(out)::o(12),ust(3,3)
+      integer,intent(out)::istat
+      real(wp)::r(3),rn(3),on(12),un(3,3),jm(3,3),b(3),vn(3),hh,lam,rnow
+      integer::it,j,k,code
+      logical::ok
+      istat=1625
+      call h4_full_res(xx,yy,thl_,thr_,v,r,o,ust,code)
+      if(code/=0)return
+      do it=1,40
+        rnow=maxval(abs(r))
+        if(rnow<this%cfg%junction_seal_face_tol)then
+          zsol=v(2);qsol=[v(1),v(3)];istat=0;return
+        endif
+        do j=1,3
+          vn=v;hh=1e-7_wp*max(abs(v(j)),merge(1e-3_wp,1.0_wp,j==2));vn(j)=v(j)+hh
+          call h4_full_res(xx,yy,thl_,thr_,vn,rn,on,un,code)
+          if(code/=0)then
+            vn(j)=v(j)-hh
+            call h4_full_res(xx,yy,thl_,thr_,vn,rn,on,un,code)
+            if(code/=0)return
+            jm(:,j)=(r-rn)/hh
+          else
+            jm(:,j)=(rn-r)/hh
+          endif
+        enddo
+        b=-r
+        call small_gauss(3,jm,b,ok)
+        if(.not.ok)then
+          istat=1622;return
+        endif
+        lam=1.0_wp
+        do k=1,40
+          vn=v+lam*b
+          vn(2)=min(max(vn(2),zl),zh)
+          call h4_full_res(xx,yy,thl_,thr_,vn,rn,on,un,code)
+          if(code==0)then
+            if(maxval(abs(rn))<rnow)exit
+          endif
+          lam=0.5_wp*lam
+        enddo
+        if(k>40)then
+          istat=1623;return
+        endif
+        v=vn;r=rn;o=on;ust=un
+      enddo
+      istat=1624
+    end subroutine h4_full_solve
     subroutine t1s_side(side,w,qv,z,thl_,thr_,u,f,code)
       !! Elementary explicit maps of the seal face (no iteration):
       !!  side 1: (U_L, p) -> U = 1-wave(U_L; p) [linearized], F = F_pipe(U)
@@ -4062,7 +4391,9 @@ contains
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED')gaspos_mode=2
     liqpos_on=trim(this%cfg%liquid_flux_positivity)=='LIMITED'.or.trim(this%cfg%liquid_flux_positivity)=='BOUND'
     liqpos_jac=trim(this%cfg%liquid_flux_positivity)=='BOUND';liqpos_faces=0
-    jrev_on=trim(this%cfg%junction_gas_reversal)=='MIRROR_SLUG';jrev_solves=0;jrev_gap_seals=0
+    jrev_on=trim(this%cfg%junction_gas_reversal)=='MIRROR_SLUG'.or.trim(this%cfg%junction_gas_reversal)=='MIRROR_H7R'
+    jrev_solves=0;jrev_gap_seals=0
+    h7r_on=trim(this%cfg%junction_gas_reversal)=='MIRROR_H7R';h7r_tries=0;h7r_solves=0;h7r_fail=0;h4_retries=0;h4_full_solves=0
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED_UP')gaspos_mode=3
     bound_gas_speed=trim(this%cfg%gas_flux_bound_speed)=='GAS'
     gscale_frz_on=trim(this%cfg%gas_residual_scale)=='FLUX_FROZEN'
@@ -4377,9 +4708,16 @@ contains
               ! round 18: a decreasing gas mass is updated multiplicatively (positive for any step;
               ! same first-order change). The reduction per iteration is at most exp(-30). The cell
               ! that holds the tracked front keeps the linear update (its gas mass may cross zero).
+              ! round 27.4: the quotient may overflow for an evanescent gas mass (1e-145 observed); the release result
+              ! was already exp(-30) (IEEE -inf -> max), but the overflow flag stops a trapping build. Same value.
               if(dx(2,i-lo+1)<0.0_wp.and.trial(i,2)>0.0_wp.and.i/=head_cell.and. &
-                 .not.(front_cell>0.and.i>=front_cell.and.i<=lo+this%cfg%N_pipe-1)) &
-                work(i,2)=trial(i,2)*exp(max(lambda*dx(2,i-lo+1)/trial(i,2),-30.0_wp))
+                 .not.(front_cell>0.and.i>=front_cell.and.i<=lo+this%cfg%N_pipe-1))then
+                if(abs(lambda*dx(2,i-lo+1))>=1e30_wp*trial(i,2))then
+                  work(i,2)=trial(i,2)*exp(-30.0_wp)
+                else
+                  work(i,2)=trial(i,2)*exp(max(lambda*dx(2,i-lo+1)/trial(i,2),-30.0_wp))
+                endif
+              endif
               if(dx(2,i-lo+1)<0.0_wp.and.trial(i,2)>0.0_wp)diag_exp_updates=diag_exp_updates+1
             endif
           enddo
@@ -4878,6 +5216,9 @@ contains
     if(liq_zero)write(unitstat,'(a,i0)') 'newton_liquid_zero_bound_holds=',diag_liq_zero_holds
     if(drift_factored_active())write(unitstat,'(a)') 'gas_limit_recovery=FACTORED'
     if(jrev_on)write(unitstat,'(a,i0,1x,i0)') 'junction_reverse_face_solutions_and_gap_seals=',jrev_solves,jrev_gap_seals
+    if(h7r_on)write(unitstat,'(a,6(1x,i0))') 'junction_h7r_tries_solutions_fail_solve_eig_wave_lambda2pos=',h7r_tries, &
+      h7r_solves,h7r_fail
+    if(h7r_on)write(unitstat,'(a,i0,1x,i0)') 'junction_h4_illinois_retries_and_full_solves=',h4_retries,h4_full_solves
     if(liqpos_on)write(unitstat,'(a,i0)') 'liquid_flux_limited_face_evaluations=',liqpos_faces
     if(trim(this%cfg%boundary_jacobian_u2)/='CENTERED')write(unitstat,'(a,i0)') 'boundary_jacobian_forward_evaluations=',boundary_forward_total
     if(riser_on)then

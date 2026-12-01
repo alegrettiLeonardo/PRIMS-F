@@ -77,7 +77,7 @@ program main
   character(len=16) :: drift_relation         ! 'BENDIKSEN' (default) | 'SHI2005'
   character(len=16) :: drift_gas_limit        ! 'NONE' (default) | 'SHI_PROFILE'
   character(len=12) :: gas_limit_recovery     ! round 27.3: 'DIRECT' (default) | 'FACTORED'
-  character(len=12) :: junction_gas_reversal  ! round 27.3: 'OFF' (default) | 'MIRROR_SLUG'
+  character(len=12) :: junction_gas_reversal  ! round 27.3: 'OFF' (default) | 'MIRROR_SLUG'; r27.4: 'MIRROR_H7R'
   integer :: evanescent_liquid_ablation       ! round 27.3 diagnostic bit mask (0 default)
   real(wp) :: drift_gas_limit_b, shi2005_a, shi2005_b, shi2005_fv, shi2005_a1, shi2005_a2, shi2005_m0, shi2005_n1, &
     shi2005_n2, shi2005_ku
@@ -1034,8 +1034,9 @@ program main
      trim(liquid_flux_positivity)/='BOUND') &
     error stop 'Unknown liquid_flux_positivity: use OFF (default), LIMITED (round 27.2) or BOUND (round 27.3)'
   cfg%liquid_flux_positivity = liquid_flux_positivity
-  if(trim(junction_gas_reversal)/='OFF'.and.trim(junction_gas_reversal)/='MIRROR_SLUG') &
-    error stop 'Unknown junction_gas_reversal: use OFF (default) or MIRROR_SLUG (round 27.3)'
+  if(trim(junction_gas_reversal)/='OFF'.and.trim(junction_gas_reversal)/='MIRROR_SLUG'.and. &
+     trim(junction_gas_reversal)/='MIRROR_H7R') &
+    error stop 'Unknown junction_gas_reversal: use OFF (default), MIRROR_SLUG (round 27.3) or MIRROR_H7R (round 27.4)'
   if(trim(junction_gas_reversal)/='OFF'.and.(drift_factored_id==0.or.trim(junction_transmission)/='T1'.or. &
      trim(junction_seal)=='OFF'.or.trim(junction_front)/='SUBCELL')) &
     error stop 'junction_gas_reversal needs gas_limit_recovery=FACTORED, junction_transmission=T1, a junction seal and junction_front=SUBCELL'
