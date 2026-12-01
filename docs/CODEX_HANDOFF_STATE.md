@@ -1,3 +1,23 @@
+## Atualização: R27.4 — H7R (ponte aerada por gás reverso) e consolidação da junção reversa, 01/12/2026
+
+Auditoria: [audits/r27_4_aerated_slug_reverse_junction/EXECUTIVE_SUMMARY.md](../audits/r27_4_aerated_slug_reverse_junction/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`; `CRITICAL_WINDOWS_COMPARISON.csv`; `SS1_SS2_SS3_COMPARISON.csv`).
+
+- **Branch** `feature/r27-4-aerated-slug-reverse-junction` de `8b476c4`. Código `a79869d`; diagnósticos `95cef32`;
+  documentos no commit seguinte. Sem push, sem merge. Bundle `r274_commits.bundle` (precisa de `8b476c4`).
+- **H7R** (`junction_gas_reversal='MIRROR_H7R'`): onda 1 + frente estratificado→ponte aerada (três saltos de RH) +
+  continuidade dos três fluxos na junção; entra quando H7 é admissível no oleoduto mas `u_g(U_M) < 0`. Janelas
+  críticas com topo gasoso **10/10**; só T3C05 muda de trajetória (as demais idênticas bit a bit à R27.3).
+- **Critério selado** `u_g(U_M) ≥ 0` = velocidade de choque de fluxo côncavo: válido para `SHI_PROFILE` (côncavo em
+  16,2 M pontos), não para `SHI2005` (21,7 % não côncavo) → restrito. Bendiksen espelhado = mesma correlação refletida.
+- **FACTORED** aprovado contra real128 (≤ 5e-15 até `e = 0`; DIRECT perde 1/e dígitos).
+- **T3C11 desde t = 0**: passa 102,06 s (H7R) e para em 102,165 s em H4 — a curva acústica do oleoduto atravessa um
+  comutador C⁰ de Reynolds do fechamento estratificado (salto de `U₃(U_L*)` 2,4e-3 em Δp = 2,2e-7). Estratégia C não
+  necessária nesta evidência. BDF2 + H7R: T3C05 falha (Newton de seis incógnitas).
+- **Ambiente**: Windows não reiniciado; C: 5,68 GiB; *pagefile* 29,7 GB → convergência, N401 e corridas longas NOT_RUN.
+- Vereditos: T3C02 PRESERVED (bit a bit); SS2/SS3 não demonstrados; LEGACY_REGRESSION_GATE PASS (47/47; pytest 134 +
+  3 módulos pré-existentes não coletáveis); CAMPAIGN_41_CASES BLOCKED; CATENARY_V1_RC NO_GO.
+
 ## Atualização: R27.3 — desaparecimento conservativo da fase líquida e junção com λ₂ ≤ 0, 01/12/2026
 
 Auditoria: [audits/r27_3_conservative_phase_disappearance_junction/EXECUTIVE_SUMMARY.md](../audits/r27_3_conservative_phase_disappearance_junction/EXECUTIVE_SUMMARY.md)
