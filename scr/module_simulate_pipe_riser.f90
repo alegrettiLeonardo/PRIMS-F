@@ -7,7 +7,8 @@ module module_simulate_pipe_riser
   use module_config, only: sim_config_t,first_physical_cell,last_physical_cell
   use module_find, only: compute_primitive_variables,pressure_fun_uj
   use module_closure_law, only: CdUd_bhagwat, bendiksen_variant_active, bendiksen_family_si, bendiksen_interval, &
-    bendiksen_blend_id, drift_g_si, drift_extension_active, drift_relation_id, closure_record
+    bendiksen_blend_id, drift_g_si, drift_extension_active, drift_relation_id, closure_record, drift_factored_active, &
+    evanescent_liquid_ablation
   use module_single_phase,only:global_single_phase,single_phase_assemble,single_phase_face,single_phase_boundary,PHASE_TRANSITION_REQUIRED,PHASE_INVALID
   use module_active_set, only: active_set_direction
   use module_flow_regime, only: burr15_result_t,burr15_stability,BURR15_NOT_EVALUATED,stratified_stability_margin
@@ -147,7 +148,7 @@ module module_simulate_pipe_riser
   ! the face with the smallest Roe weight psi (nondimensional).
   integer,save,public :: gaspos_mode=0, gaspos_count=0, gaspos_face=0
   ! Round 27.2 (liquid_flux_positivity='LIMITED'): donor-cell bound of the liquid flux (evanescent liquid)
-  logical,save,public :: liqpos_on=.false.
+  logical,save,public :: liqpos_on=.false.,liqpos_jac=.false.
   integer(8),save,public :: liqpos_faces=0
   ! round 24 (gas_flux_bound_speed='GAS'): speed of the positivity bound = largest gas velocity of the face states
   logical,save,public :: bound_gas_speed=.false.
@@ -796,9 +797,9 @@ contains
     logical,intent(in),optional::need_jac
     integer,intent(in),optional::closure_id
     real(wp)::alpha,rl,rg,p,ul,ug,rhom,j,mu,re,ff,fr,fe,pip,grav,drag
-    real(wp)::da(3),dp(3),dul(3),dug(3),dj(3),dr(3),dre(3),dm(3),den
+    real(wp)::da(3),dp(3),dul(3),dug(3),dj(3),dr(3),dre(3),dm(3),den,hold,jrec
     integer::cid,idx,code
-    logical::want,liquid_cell
+    logical::want,liquid_cell,fac
     v=ieee_value(0.0_wp,ieee_quiet_nan);F=v(:3);S=F;A=0;dS=0
     status=1;want=.true.;if(present(need_jac))want=need_jac
     cid=cell_closure(this,theta)
@@ -816,7 +817,8 @@ contains
     call compute_primitive_variables(U(1),U(2),U(3),theta,this%cfg%nCg,this%cfg%nCl, &
        this%cfg%nrho_l0,this%cfg%nP_l0,this%cfg%D_H,this%cfg%AREA,this%cfg%eps,this%cfg%G, &
        this%cfg%mu_l,this%cfg%mu_g,this%cfg%sigma,this%cfg%njl,this%cfg%omega_u,this%cfg%omega_rho, &
-       this%cfg%tol,this%cfg%tola,this%maxit_root,alpha,rl,rg,p,ul,ug,idx,status=code,closure_id=cid,u1_lo=u1_lo)
+       this%cfg%tol,this%cfg%tola,this%maxit_root,alpha,rl,rg,p,ul,ug,idx,status=code,closure_id=cid,u1_lo=u1_lo, &
+       holdup=hold,jmix=jrec)
     if(code/=0)then
       status=10+code;return
     endif
@@ -825,6 +827,11 @@ contains
     F=[U(1)*ul,U(2)*ug,U(1)*ul**2+U(2)*ug**2+pip*p]
     rhom=U(1)+U(2);j=(1-alpha)*ul+alpha*ug
     mu=this%cfg%mu_l*(1-alpha)+this%cfg%mu_g*alpha
+    ! Round 27.3 (gas_limit_recovery='FACTORED'): holdup e = U1/rho_l instead of 1 - alpha (exact near the gas limit)
+    fac=cid==2.and..not.liquid_cell.and.U(2)>0.0_wp.and.drift_factored_active()
+    if(fac)then
+      j=jrec;mu=this%cfg%mu_l*hold+this%cfg%mu_g*alpha
+    endif
     re=rhom*this%cfg%omega_rho*abs(j)*this%cfg%omega_u*this%cfg%D_H/mu
     grav=this%cfg%G*this%cfg%Lr/this%cfg%omega_u**2
     drag=2*this%cfg%Lr/this%cfg%D_H
@@ -843,6 +850,18 @@ contains
       ! F = (U3, 0, U3^2/U1 + pi_P p(U1)), dp/dU1 = c_l^2: acoustic pair u -+ c, no gas equation
       A=0;A(1,3)=1.0_wp;A(3,1)=pip*this%cfg%nCl**2-ul**2;A(3,3)=2*ul
       dj=[-ul/U(1),0.0_wp,1.0_wp/U(1)];dr=[1.0_wp,0.0_wp,0.0_wp];dm=0.0_wp
+    else if(want.and.fac)then
+      ! Round 27.3: dF/dU and the gradients of the velocities from the factored relation; no division by a phase mass
+      A=DFduj(alpha,rl,rg,ul,ug,this%cfg%nCl,this%cfg%nCg,theta,this%cfg%D_H,this%cfg%AREA, &
+           this%cfg%eps,this%cfg%G,this%cfg%mu_l,this%cfg%mu_g,this%cfg%sigma,this%cfg%omega_u, &
+           this%cfg%omega_rho,this%cfg%omega_P,this%cfg%tol,status=code,closure_id=cid,holdup=hold, &
+           dul_dU=dul,dug_dU=dug,dj_dU=dj)
+      if(code/=0)then
+        status=30+code;return
+      endif
+      den=rl*alpha/this%cfg%nCg**2+rg*hold/this%cfg%nCl**2
+      da=[-alpha/this%cfg%nCg**2,hold/this%cfg%nCl**2,0.0_wp]/den
+      dr=[1.0_wp,1.0_wp,0.0_wp];dm=(this%cfg%mu_g-this%cfg%mu_l)*da
     else if(want)then
       A=DFduj(alpha,rl,rg,ul,ug,this%cfg%nCl,this%cfg%nCg,theta,this%cfg%D_H,this%cfg%AREA, &
            this%cfg%eps,this%cfg%G,this%cfg%mu_l,this%cfg%mu_g,this%cfg%sigma,this%cfg%omega_u, &
@@ -922,6 +941,9 @@ contains
     ! Round 18 (gas_flux_positivity): Roe weight, Roe and upwind gas fluxes, bound and beta of the
     ! last flux formed by basic, and their copies for the base states.
     real(wp)::gp_last(10),gp_base(10),gfl2,gfr2
+    ! Round 27.3 (liquid_flux_positivity='BOUND'): Roe weight, branch and bound speed of the liquid flux of the last
+    ! evaluation of basic, and their copy for the base states
+    real(wp)::lp_last(3),lp_base(3)
     if(present(used_dissipation))used_dissipation=ieee_value(0.0_wp,ieee_quiet_nan)
     if(present(dissipation_matrix))then
       ! The caller may freeze numerical viscosity at the beginning of a time
@@ -973,10 +995,10 @@ contains
     nz_frozen=0;nz_last=0;zsol=0;qsol=0;sjac=ieee_value(0.0_wp,ieee_quiet_nan);sjac_stat=-1
     sjac_req=jac.and.match.and.t1.and.trim(this%cfg%junction_seal)/='OFF'.and. &
       trim(this%cfg%junction_seal_jacobian)=='IMPLICIT'
-    du_last=0.0_wp;gp_last=0.0_wp;gp_last(1)=1.0_wp
+    du_last=0.0_wp;gp_last=0.0_wp;gp_last(1)=1.0_wp;lp_last=[1.0_wp,0.0_wp,0.0_wp]
     call basic(UL,UR,FM,FP,status,al,ar,ab,amax,base_blocked,base_trace,base_seal)
     sjac_req=.false.
-    du_base=du_last;gp_base=gp_last;gfl2=fl(2);gfr2=fr(2)
+    du_base=du_last;gp_base=gp_last;gfl2=fl(2);gfr2=fr(2);lp_base=lp_last
     if(gaspos_mode>0.and.status==0.and.gp_base(1)<1.0_wp.and..not.present(used_dissipation))then
       gaspos_count=gaspos_count+1
       gaspos_dflux=gaspos_dflux+(1.0_wp-gp_base(1))*abs(gp_base(2)-gp_base(3))
@@ -1024,6 +1046,18 @@ contains
         endif
         lk=lj;rk=rj
       end block
+    endif
+    if(liqpos_jac.and.lp_base(1)<1.0_wp.and..not.match)then
+      ! Round 27.3: exact derivative of the active liquid bound F1 = beta U1_L (upper) or -beta U1_R (lower). With the
+      ! frozen dissipation beta is the frozen wave speed (it bounds |u_l| of both states: lambda_2 lies between the
+      ! phase velocities); in the rare case that a phase velocity is the argument of beta its gradient is not carried.
+      lj(1,:)=0.0_wp;rj(1,:)=0.0_wp
+      if(lp_base(2)>0.0_wp)then
+        lj(1,1)=lp_base(3)
+      else
+        rj(1,1)=-lp_base(3)
+      endif
+      lk=lj;rk=rj
     endif
     if(match.and.t1.and.trim(this%cfg%junction_seal)/='OFF'.and.trim(this%cfg%junction_seal_jacobian)=='IMPLICIT')then
       ! dF*/dW of the converged H4/H7 equations (implicit function theorem); the SAME
@@ -2663,7 +2697,10 @@ contains
           else if(fm_(1)<-betal*mapped(1))then
             bndl=-betal*mapped(1);psil=(bndl-fpl)/(fm_(1)-fpl)
           endif
+          lp_last=[1.0_wp,0.0_wp,betal]
           if(psil<1.0_wp)then
+            ! round 27.3: branch of the active bound (+1: beta U1_L, -1: -beta U1_R) for its exact derivative
+            lp_last(1)=psil;lp_last(2)=merge(1.0_wp,-1.0_wp,fm_(1)>betal*x(1))
             fm_(1)=fpl+psil*(fm_(1)-fpl)
             liqpos_faces=liqpos_faces+1
           endif
@@ -3285,7 +3322,7 @@ contains
             boundary_forward_total=boundary_forward_total+1
             cycle
           endif
-          if(k==1.and.U(i,1)<1e-12_wp.and.drift_extension_active())then
+          if(k==1.and.U(i,1)<1e-12_wp.and.drift_extension_active().and.iand(evanescent_liquid_ablation,1)==0)then
             ! round 27.2: evanescent LIQUID at a boundary cell, reachable only with a gas limit of the drift relation
             ! (the analogue of the round-18 rule for evanescent gas): the centred step (<= 0.2 U1) is below round-off;
             ! the derivative is taken on the admissible side, towards more liquid
@@ -3514,8 +3551,8 @@ contains
     real(wp)::diag_gas_relres,diag_gas_absres_max,diag_gas_absres_sum,diag_gas_min
     real(wp)::diag_mompre_max(2),diag_mompre_summax,diag_bin_rel(8),diag_bin_abs(8),diag_remap_defect(3)
     integer::diag_bin_n(8)
-    logical::gas_exp,riser_on,liq_exp
-    integer::diag_liq_exp_updates
+    logical::gas_exp,riser_on,liq_exp,liq_zero
+    integer::diag_liq_exp_updates,diag_liq_zero_holds
     integer::unitriser,head_event,riser_counts(4)
     real(wp)::hg_fm(3),hg_fp(3),hg_cand(6),hg_keep(2)
     integer::hg_k
@@ -3551,7 +3588,8 @@ contains
     real(wp)::exit_out_corr(2)
     logical::exit_remap_event
     integer::diag_head_nojump
-    character(len=512)::jac_audit_path,jac_audit_base
+    character(len=512)::jac_audit_path,jac_audit_base,ntrace_path
+    logical::ntrace_on
     integer::jac_audit_stat
     logical::jac_audit_done
     ! Round 21 (diagnostic): audits at given physical times (PRIMS_JAC_AUDIT_TIMES)
@@ -3625,6 +3663,9 @@ contains
     call get_environment_variable('PRIMS_JAC_AUDIT_OUT',jac_audit_path,status=jac_audit_stat)
     jac_audit_done=.not.(jac_audit_stat==0.and.len_trim(jac_audit_path)>0)
     jac_audit_base=jac_audit_path;jac_audit_ntimes=0;jac_audit_next=1
+    ! round 27.3: write-only Newton trace (looked up once; the per-iteration call is a no-op without it)
+    call get_environment_variable('PRIMS_NEWTON_TRACE_OUT',ntrace_path,status=jac_audit_stat)
+    ntrace_on=jac_audit_stat==0.and.len_trim(ntrace_path)>0
     if(.not.jac_audit_done)call jac_audit_read_times()
     if(trim(this%cfg%riser_head_start)=='FIXED_POINT')then
       open(newunit=unithr,file=trim(this%cfg%out_dir)//'/riser_head_roots.csv',status='replace')
@@ -3715,7 +3756,8 @@ contains
     diag_mompre_max=0;diag_mompre_summax=0;diag_bin_rel=0;diag_bin_abs=0;diag_remap_defect=0;diag_bin_n=0
     gas_exp=trim(this%cfg%newton_gas_update)=='EXPONENTIAL'
     ! round 27.2 (opt-in): multiplicative update of a decreasing LIQUID mass (evanescent liquid, gas limit)
-    liq_exp=trim(this%cfg%newton_liquid_update)=='EXPONENTIAL';diag_liq_exp_updates=0
+    liq_exp=trim(this%cfg%newton_liquid_update)=='EXPONENTIAL'.or.trim(this%cfg%newton_liquid_update)=='ACTIVE_SET'
+    liq_zero=trim(this%cfg%newton_liquid_update)=='ACTIVE_SET';diag_liq_exp_updates=0;diag_liq_zero_holds=0
     riser_on=trim(this%cfg%riser_front)=='HEAD'.and.front_subcell_on
     head_cell=0;head_alpha=0;head_pref=0;junction_rstar_last=0
     head_event=0;riser_counts=0;head_offset=0;riser_diag=0
@@ -3727,7 +3769,8 @@ contains
     endif
     if(trim(this%cfg%gas_flux_positivity)=='PROBE')gaspos_mode=1
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED')gaspos_mode=2
-    liqpos_on=trim(this%cfg%liquid_flux_positivity)=='LIMITED';liqpos_faces=0
+    liqpos_on=trim(this%cfg%liquid_flux_positivity)=='LIMITED'.or.trim(this%cfg%liquid_flux_positivity)=='BOUND'
+    liqpos_jac=trim(this%cfg%liquid_flux_positivity)=='BOUND';liqpos_faces=0
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED_UP')gaspos_mode=3
     bound_gas_speed=trim(this%cfg%gas_flux_bound_speed)=='GAS'
     gscale_frz_on=trim(this%cfg%gas_residual_scale)=='FLUX_FROZEN'
@@ -4017,8 +4060,10 @@ contains
         call this%ti%solve_block_tridiagonal_3x3(a,b,c,-r,dx,info)
         endif
         if(info/=0)then
-          lastcode=5000+info;termination_reason='LINEAR_SOLVE';exit
+          lastcode=5000+info;termination_reason='LINEAR_SOLVE'
+          dx=0.0_wp;call write_newton_failure();exit
         endif
+        if(ntrace_on)call write_newton_trace()
         lambda=1
         do i=lo,hi
           do k=1,2
@@ -4144,6 +4189,7 @@ contains
           endif
           lastcode=NEWTON_GLOBALIZATION_FAILURE
           termination_reason='NEWTON_GLOBALIZATION_FAILURE'
+          call write_newton_failure()
           exit
         endif
         ! For an exhausted Newton budget, keep the point that generated
@@ -4537,6 +4583,8 @@ contains
     endif
     if(gas_exp)write(unitstat,'(a,i0)') 'newton_gas_exponential_updates=',diag_exp_updates
     if(liq_exp)write(unitstat,'(a,i0)') 'newton_liquid_exponential_updates=',diag_liq_exp_updates
+    if(liq_zero)write(unitstat,'(a,i0)') 'newton_liquid_zero_bound_holds=',diag_liq_zero_holds
+    if(drift_factored_active())write(unitstat,'(a)') 'gas_limit_recovery=FACTORED'
     if(liqpos_on)write(unitstat,'(a,i0)') 'liquid_flux_limited_face_evaluations=',liqpos_faces
     if(trim(this%cfg%boundary_jacobian_u2)/='CENTERED')write(unitstat,'(a,i0)') 'boundary_jacobian_forward_evaluations=',boundary_forward_total
     if(riser_on)then
@@ -5902,12 +5950,73 @@ contains
         if(front_cell>0.and.ic>=front_cell.and.ic<=lo+this%cfg%N_pipe-1)cycle
         u1t=trial(ic,1)
         if(allocated(ulo))u1t=u1t+ulo_trial(ic)
-        if(u1t<=0.0_wp)cycle
+        if(u1t<=0.0_wp)then
+          ! round 27.3 (newton_liquid_update='ACTIVE_SET'): a cell without liquid whose Newton direction asks for less
+          ! stays at the bound U1 = 0 (active constraint of the iterate; the accepted state must still satisfy the
+          ! liquid balance of the cell within the tolerance). Without it the trial state is negative and refused.
+          if(liq_zero.and.u1t==0.0_wp)then
+            work(ic,1)=0.0_wp
+            if(allocated(ulo))ulo_work(ic)=0.0_wp
+            diag_liq_zero_holds=diag_liq_zero_holds+1
+          endif
+          cycle
+        endif
         work(ic,1)=u1t*exp(max(lam*dx(1,ic-lo+1)/u1t,-30.0_wp))
         if(allocated(ulo))ulo_work(ic)=0.0_wp
         diag_liq_exp_updates=diag_liq_exp_updates+1
       enddo
     end subroutine liquid_exp_update
+    subroutine write_newton_trace()
+      !! Round 27.3 (write-only diagnostic, env PRIMS_NEWTON_TRACE_OUT): one line per Newton iteration with the
+      !! cell of the largest scaled residual: its residual, direction, state and diagonal Jacobian block.
+      character(len=512)::pth
+      integer::ju,ii,ll,ist,iw
+      real(wp)::sc(3),rn,rw
+      call get_environment_variable('PRIMS_NEWTON_TRACE_OUT',pth,status=ist)
+      if(ist/=0.or.len_trim(pth)==0)return
+      rw=-1.0_wp;iw=lo
+      do ii=lo,hi
+        ll=ii-lo+1
+        sc=[max(old(ii,1),1e-3_wp),max(old(ii,2),1e-7_wp),max(abs(old(ii,3)),1.0_wp)]
+        rn=maxval(abs(r(:,ll))/sc)
+        if(rn>rw)then
+          rw=rn;iw=ii
+        endif
+      enddo
+      ll=iw-lo+1
+      open(newunit=ju,file=trim(pth),position='append',action='write')
+      write(ju,'(es25.16e3,",",es25.16e3,",",i0,",",es25.16e3,",",i0,21(",",es25.16e3))')tcur*this%cfg%omega_t,dt*this%cfg%omega_t,it,norm,iw, &
+        r(:,ll),dx(:,ll),trial(iw,:),old(iw,:),transpose(b(:,:,ll))
+      close(ju)
+    end subroutine
+    subroutine write_newton_failure()
+      !! Round 27.3 (write-only diagnostic, env PRIMS_NEWTON_FAIL_OUT): linearisation of the iterate whose line search
+      !! found no descent — residual, Newton direction and the three Jacobian blocks of every cell whose scaled
+      !! residual is within a factor 1e3 of the norm (and of its two neighbours).
+      character(len=512)::pth
+      integer::ju,ii,ll,ist,kk
+      real(wp)::sc(3),rn
+      logical::near
+      call get_environment_variable('PRIMS_NEWTON_FAIL_OUT',pth,status=ist)
+      if(ist/=0.or.len_trim(pth)==0)return
+      open(newunit=ju,file=trim(pth),status='replace',action='write')
+      write(ju,'(a,i0,a,es25.16,a,es25.16,a,es25.16)')'# it=',it,' norm=',norm,' dt_nd=',dt,' dte_nd=',dte
+      write(ju,'(a)')'# cell,l,scaled_r(3) | r(3) | dx(3) | trial(3) | old(3) | A(3x3 row-major) | B | C'
+      do ii=lo,hi
+        ll=ii-lo+1
+        near=.false.
+        do kk=max(1,ll-1),min(hi-lo+1,ll+1)
+          sc=[max(old(kk+lo-1,1),1e-3_wp),max(old(kk+lo-1,2),1e-7_wp),max(abs(old(kk+lo-1,3)),1.0_wp)]
+          rn=maxval(abs(r(:,kk))/sc)
+          if(rn>=1e-3_wp*norm)near=.true.
+        enddo
+        if(.not.near)cycle
+        sc=[max(old(ii,1),1e-3_wp),max(old(ii,2),1e-7_wp),max(abs(old(ii,3)),1.0_wp)]
+        write(ju,'(i0,",",i0,42(",",es25.16e3))')ii,ll,r(:,ll)/sc,r(:,ll),dx(:,ll),trial(ii,:),old(ii,:), &
+          transpose(a(:,:,ll)),transpose(b(:,:,ll)),transpose(c(:,:,ll))
+      enddo
+      close(ju)
+    end subroutine
     subroutine write_rejected_state()
       integer::ju,ii
       open(newunit=ju,file=trim(this%cfg%out_dir)//'/last_rejected_state.dat',status='replace')

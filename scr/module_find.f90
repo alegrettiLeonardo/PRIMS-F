@@ -4,7 +4,7 @@ module module_find
   !! EOS: rho_g=P/Cg**2, rho_l=rho_l0+(P-P_l0)/Cl**2.
   use mod_kinds, only: wp, i4
   use module_closure_law, only: lei_fechamento_or_ndim_simp, CdUd_bendiksen,CdUd_bhagwat,is_chexal,chexal_branch_id, &
-    drift_extension_active
+    drift_extension_active, drift_factored_active, drift_q_si, evanescent_liquid_ablation
   use module_chexal_1992, only: chexal_recover_velocities
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
@@ -91,8 +91,11 @@ contains
 
   subroutine compute_primitive_variables(u1,u2,u3,theta,Cg,Cl,rho_l0,P_l0,D,AREA,EPS,G,MUL,MUG,sigma,njl_ref, &
                   w_u,w_rho,tol,tola,maxit,alpha,rhol,rhog,P,ul,ug,index,idx_prev,ul_prev,ug_prev, &
-                  status,fixed_regime,closure_id,u1_lo)
+                  status,fixed_regime,closure_id,u1_lo,holdup,jmix)
     real(wp), intent(in), optional :: u1_lo   ! round 12: low-order word of u1 (pressure only)
+    ! Round 27.3: liquid holdup e = u1/rho_l (full relative accuracy at any e; 1 - alpha loses it below ~1e-8) and
+    ! volumetric flux j = e u_l + alpha u_g of the recovered state (outputs only; nothing else changes when absent)
+    real(wp), intent(out), optional :: holdup,jmix
     real(wp), intent(in) :: u1,u2,u3,theta,Cg,Cl,rho_l0,P_l0,D,AREA,EPS,G,MUL,MUG,sigma,njl_ref
     real(wp), intent(in) :: w_u,w_rho,tol,tola
     integer(i4), intent(in) :: maxit
@@ -102,7 +105,7 @@ contains
     real(wp), intent(in), optional :: ul_prev,ug_prev
     integer(i4), intent(out), optional :: status
     real(wp) :: nan,x,fx,xlo,xhi,flo,fhi,width,h,fp,fm,deriv,xnew,dx,xtol,ftol,scale,wb1,wb2,lmac
-    real(wp) :: c0,ud,det,ds,ul_try,ug_try,fr,vol,ul_seed,ug_seed,velocity_upper,hplus,hminus,endpoint_tol
+    real(wp) :: c0,ud,det,ds,ul_try,ug_try,fr,vol,ul_seed,ug_seed,velocity_upper,hplus,hminus,endpoint_tol,efac
     integer(i4) :: cid,code,it,expansion
     logical :: solve_gas,bracketed
     nan=ieee_value(0.0_wp,ieee_quiet_nan)
@@ -144,12 +147,20 @@ contains
     rhol=rho_l0+(P-P_l0)/(Cl*Cl)
     if (.not. all(ieee_is_finite([rhog,rhol]))) return
     if (min(rhol,rhog)<=0.0_wp) return
+    if (present(holdup)) holdup=min(u1/rhol,1.0_wp)
+    if (present(jmix)) jmix=nan
     if (u2==0.0_wp) then
       alpha=0.0_wp; ul=u3/u1; ug=0.0_wp
+      if (present(jmix)) jmix=ul
       if (present(status)) status=PRIMITIVE_OK
+      return
+    else if (cid==2 .and. drift_factored_active()) then
+      ! Round 27.3 (gas_limit_recovery='FACTORED'): every state with gas, the single-phase gas state u1 = 0 included
+      call factored_recovery()
       return
     else if (u1==0.0_wp) then
       alpha=1.0_wp; ul=0.0_wp; ug=u3/u2
+      if (present(jmix)) jmix=ug
       if (present(status)) status=PRIMITIVE_OK
       return
     end if
@@ -157,8 +168,9 @@ contains
     ! Round 27.2: with a gas limit of the drift relation a cell may hold almost only gas (u1 -> 0); u2/rhog then rounds
     ! to >= 1 while the volume constraint gives alpha = 1 - u1/rhol to full relative accuracy. Applied only where the
     ! test below would refuse the state and only with a gas limit active (legacy path unchanged bit for bit).
-    if (alpha>=1.0_wp .and. u1>0.0_wp .and. drift_extension_active()) alpha=1.0_wp-u1/rhol
-    if (alpha>=1.0_wp .and. u1>0.0_wp .and. drift_extension_active()) then
+    if (alpha>=1.0_wp .and. u1>0.0_wp .and. drift_extension_active() .and. iand(evanescent_liquid_ablation,2)==0) &
+      alpha=1.0_wp-u1/rhol
+    if (alpha>=1.0_wp .and. u1>0.0_wp .and. drift_extension_active() .and. iand(evanescent_liquid_ablation,2)==0) then
       ! the liquid volume u1/rhol is below the resolution of alpha near 1: the state is the single-phase gas limit of
       ! the gas-limit closure (u_g = j, j_l = 0), the same reduced form as u1 = 0 above
       alpha=1.0_wp; ul=0.0_wp; ug=u3/u2
@@ -363,6 +375,94 @@ contains
       if (code/=0) return
     end do
   contains
+    subroutine factored_recovery()
+      !! Round 27.3: velocities from the mixture momentum and the drift relation in the factored form
+      !!   u_g = j + e Q,  u_l = j - alpha Q,  Q = Q(j, e, rho_l, rho_g) (drift_q_si),  e = u1/rho_l,  alpha = u2/rho_g
+      !!   u3 = u2 u_g + u1 u_l = (u1 + u2) j - W Q,   W = alpha e (rho_l - rho_g)
+      !! One scalar equation H(j) = (u1 + u2) j - W Q(j) - u3 = 0. dH/dj = rho_m - W Q_j = rho_l - alpha (rho_l - rho_g)
+      !! dg/dj: the quantity whose sign is the hyperbolicity of the drift-flux system (R27.1: det M = E dU3/dj); where it
+      !! is positive H is increasing and the root is unique. Safeguarded Newton inside the sign-change bracket; a jump
+      !! of H (discontinuous transition of the printed form) is reported as ROOT_SEARCH_FAILURE, never bridged.
+      !! No division by u1 or by e anywhere: e = 0 gives j = u3/u2 = u_g and the finite limit u_l = j - Q(j, 0).
+      real(wp) :: ww,rm,jx,hx,dhx,qx,jn,jlo,jhi,hlo,hhi,sc
+      logical :: have_lo,have_hi
+      integer(i4) :: itj,cdj
+      efac=u1/rhol; alpha=u2/rhog
+      if (present(status)) status=PRIMITIVE_EOS
+      if (abs(efac+alpha-1.0_wp)>1024.0_wp*epsilon(1.0_wp)) return
+      ! rounding of the two quotients only (the volume constraint holds within the test above)
+      if (alpha>1.0_wp) alpha=1.0_wp
+      if (efac>1.0_wp) efac=1.0_wp
+      if (present(status)) status=PRIMITIVE_CLOSURE
+      rm=u1+u2; ww=alpha*efac*(rhol-rhog)
+      jx=u3/rm
+      if (present(ul_prev) .and. present(ug_prev)) then
+        if (ieee_is_finite(ul_prev) .and. ieee_is_finite(ug_prev)) jx=efac*ul_prev+alpha*ug_prev
+      end if
+      have_lo=.false.; have_hi=.false.; jlo=0.0_wp; jhi=0.0_wp; hlo=0.0_wp; hhi=0.0_wp
+      do itj=1,200
+        call hval(jx,hx,dhx,qx,cdj)
+        if (cdj/=0) return
+        sc=abs(rm*jx)+abs(ww*qx)+abs(u3)
+        if (abs(hx)<=8.0_wp*epsilon(1.0_wp)*sc) exit
+        if (hx<0.0_wp) then
+          jlo=jx; hlo=hx; have_lo=.true.
+        else
+          jhi=jx; hhi=hx; have_hi=.true.
+        end if
+        if (.not.(dhx>0.0_wp)) then
+          if (present(status)) status=PRIMITIVE_SINGULAR
+          return
+        end if
+        jn=jx-hx/dhx
+        ! Newton correction below the resolution of j with dH/dj > 0: the root lies within rounding of jx
+        if (abs(jn-jx)<=2.0_wp*epsilon(1.0_wp)*abs(jx) .or. jn==jx) exit
+        if (have_lo .and. have_hi) then
+          if (.not.(jn>jlo .and. jn<jhi)) jn=0.5_wp*(jlo+jhi)
+          if (.not.(jn>jlo .and. jn<jhi)) then
+            ! adjacent floating-point numbers: the best representable root if H is continuous between them
+            if (present(status)) status=PRIMITIVE_ROOT_SEARCH_FAILURE
+            if (abs(hhi-hlo)>4096.0_wp*epsilon(1.0_wp)*sc) return
+            if (abs(hlo)<=abs(hhi)) then
+              jx=jlo
+            else
+              jx=jhi
+            end if
+            call hval(jx,hx,dhx,qx,cdj)
+            if (cdj/=0) return
+            exit
+          end if
+        end if
+        jx=jn
+      end do
+      if (itj>200) then
+        if (present(status)) status=PRIMITIVE_ROOT_SEARCH_FAILURE
+        return
+      end if
+      ul=jx-alpha*qx; ug=jx+efac*qx
+      if (present(jmix)) jmix=jx
+      if (present(status)) status=PRIMITIVE_INADMISSIBLE_ROOT
+      if (.not.all(ieee_is_finite([ul,ug]))) then
+        ul=nan; ug=nan
+        return
+      end if
+      if (present(status)) status=PRIMITIVE_OK
+    end subroutine factored_recovery
+    subroutine hval(jv,hv,dhv,qv,istat)
+      real(wp), intent(in) :: jv
+      real(wp), intent(out) :: hv,dhv,qv
+      integer(i4), intent(out) :: istat
+      real(wp) :: qsi,qj,qe,qrl,qrg
+      logical :: kk
+      call drift_q_si(jv*w_u,efac,rhol*w_rho,rhog*w_rho,theta,D,G,sigma,qsi,qj,qe,qrl,qrg,kk,istat)
+      if (istat/=0) then
+        hv=nan; dhv=nan; qv=nan
+        return
+      end if
+      qv=qsi/w_u
+      hv=(u1+u2)*jv-alpha*efac*(rhol-rhog)*qv-u3
+      dhv=(u1+u2)-alpha*efac*(rhol-rhog)*qj
+    end subroutine hval
     subroutine refine_bracket()
       !! Round 27 (recovery_root_test='BRACKET'): bisection of the sign-change bracket [xlo, xhi] until |f| <= ftol
       !! or until its ends are adjacent floating-point numbers; then the end with the smaller |f| is the best

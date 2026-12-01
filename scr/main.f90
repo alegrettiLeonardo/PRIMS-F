@@ -19,7 +19,7 @@ program main
     bendiksen_form_id, bendiksen_blend_id, bendiksen_interval_id, bendiksen_downflow_id, bendiksen_c0h, &
     bendiksen_c0v, bendiksen_v0h, bendiksen_v0v, bendiksen_c0_down, bendiksen_fr_a, bendiksen_fr_b, &
     drift_relation_id, drift_gas_limit_id, gas_limit_b, shi_a, shi_b, shi_fv, shi_a1, shi_a2, shi_m0, shi_n1, &
-    shi_n2, shi_ku
+    shi_n2, shi_ku, drift_factored_id, ablation_mask => evanescent_liquid_ablation
   use mod_void_helpers, only: alpha2gamma_mode
   use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
@@ -76,6 +76,8 @@ program main
   ! round 27.2 (opt-in, experimental): single-phase gas limit of the riser drift relation (see module_closure_law)
   character(len=16) :: drift_relation         ! 'BENDIKSEN' (default) | 'SHI2005'
   character(len=16) :: drift_gas_limit        ! 'NONE' (default) | 'SHI_PROFILE'
+  character(len=12) :: gas_limit_recovery     ! round 27.3: 'DIRECT' (default) | 'FACTORED'
+  integer :: evanescent_liquid_ablation       ! round 27.3 diagnostic bit mask (0 default)
   real(wp) :: drift_gas_limit_b, shi2005_a, shi2005_b, shi2005_fv, shi2005_a1, shi2005_a2, shi2005_m0, shi2005_n1, &
     shi2005_n2, shi2005_ku
   character(len=16) :: junction_seal_flux_scale   ! round 27: 'FLUX' (default) | 'ACOUSTIC' (opt-in, liquid-left seal)
@@ -187,7 +189,7 @@ program main
                     bendiksen_downflow, bendiksen_fr_lo, bendiksen_fr_hi, bendiksen_b1984_c0h, bendiksen_b1984_c0v, &
                     bendiksen_b1984_v0h, bendiksen_b1984_v0v, bendiksen_b1984_c0_down, drift_relation, &
                     drift_gas_limit, drift_gas_limit_b, shi2005_a, shi2005_b, shi2005_fv, shi2005_a1, shi2005_a2, &
-                    shi2005_m0, shi2005_n1, shi2005_n2, shi2005_ku
+                    shi2005_m0, shi2005_n1, shi2005_n2, shi2005_ku, gas_limit_recovery, evanescent_liquid_ablation
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -348,6 +350,7 @@ program main
   bendiksen_b1984_c0h = 1.00_wp; bendiksen_b1984_c0v = 1.20_wp; bendiksen_b1984_v0h = 0.471_wp
   bendiksen_b1984_v0v = 0.35_wp; bendiksen_b1984_c0_down = 0.98_wp
   drift_relation = 'BENDIKSEN'; drift_gas_limit = 'NONE'; drift_gas_limit_b = 0.3_wp
+  gas_limit_recovery = 'DIRECT'; evanescent_liquid_ablation = 0
   shi2005_a = 1.2_wp; shi2005_b = 0.3_wp; shi2005_fv = 1.0_wp; shi2005_a1 = 0.2_wp; shi2005_a2 = 0.4_wp
   shi2005_m0 = 1.0_wp; shi2005_n1 = 0.5_wp; shi2005_n2 = 2.0_wp; shi2005_ku = -1.0_wp
   newton_jacobian = 'UPGRADE_FD'
@@ -613,6 +616,18 @@ program main
         shi2005_a2>shi2005_a1.and.shi2005_a2<1.0_wp.and.shi2005_m0>0.0_wp)) &
       error stop 'SHI2005 parameters: 1<=A<=1.5, 0<=B<(2-A)/A, Fv>0, 0<a1<a2<1, m0>0 (Shi et al. 2005)'
   endif
+  ! Round 27.3 (opt-in): factored relative-velocity form of the gas-limit drift relation (module_closure_law)
+  select case(trim(gas_limit_recovery))
+  case('DIRECT'); drift_factored_id = 0
+  case('FACTORED'); drift_factored_id = 1
+  case default; error stop 'Unknown gas_limit_recovery: use DIRECT (default, round 27.2) or FACTORED (round 27.3)'
+  end select
+  if(drift_factored_id/=0.and.drift_relation_id==0.and.drift_gas_limit_id==0) &
+    error stop 'gas_limit_recovery=FACTORED needs a gas limit of the drift relation (drift_gas_limit or drift_relation=SHI2005)'
+  if(evanescent_liquid_ablation<0.or.evanescent_liquid_ablation>3) error stop 'evanescent_liquid_ablation: bit mask 0..3'
+  if(evanescent_liquid_ablation/=0.and.drift_factored_id/=0) &
+    error stop 'evanescent_liquid_ablation is a diagnostic of the DIRECT (round 27.2) path only'
+  ablation_mask = evanescent_liquid_ablation
   gas_limit_b = drift_gas_limit_b
   shi_a = shi2005_a; shi_b = shi2005_b; shi_fv = shi2005_fv; shi_a1 = shi2005_a1; shi_a2 = shi2005_a2
   shi_m0 = shi2005_m0; shi_n1 = shi2005_n1; shi_n2 = shi2005_n2; shi_ku = shi2005_ku
@@ -1010,11 +1025,13 @@ program main
   if(trim(restart_closure_change)=='REPLAY'.and.len_trim(restart_file)==0) &
     error stop 'restart_closure_change=REPLAY needs restart_file'
   cfg%restart_closure_change = restart_closure_change
-  if(trim(newton_liquid_update)/='LINEAR'.and.trim(newton_liquid_update)/='EXPONENTIAL') &
-    error stop 'Unknown newton_liquid_update: use LINEAR (default) or EXPONENTIAL (round 27.2)'
+  if(trim(newton_liquid_update)/='LINEAR'.and.trim(newton_liquid_update)/='EXPONENTIAL'.and. &
+     trim(newton_liquid_update)/='ACTIVE_SET') &
+    error stop 'Unknown newton_liquid_update: use LINEAR (default), EXPONENTIAL (round 27.2) or ACTIVE_SET (round 27.3)'
   cfg%newton_liquid_update = newton_liquid_update
-  if(trim(liquid_flux_positivity)/='OFF'.and.trim(liquid_flux_positivity)/='LIMITED') &
-    error stop 'Unknown liquid_flux_positivity: use OFF (default) or LIMITED (round 27.2)'
+  if(trim(liquid_flux_positivity)/='OFF'.and.trim(liquid_flux_positivity)/='LIMITED'.and. &
+     trim(liquid_flux_positivity)/='BOUND') &
+    error stop 'Unknown liquid_flux_positivity: use OFF (default), LIMITED (round 27.2) or BOUND (round 27.3)'
   cfg%liquid_flux_positivity = liquid_flux_positivity
   structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
   cfg%gas_residual_scale = gas_residual_scale
@@ -1244,6 +1261,8 @@ program main
   if(trim(liquid_flux_positivity)/='OFF')write(contract_unit,'(2a)')'liquid_flux_positivity=',trim(liquid_flux_positivity)
   if(trim(newton_liquid_update)/='LINEAR')write(contract_unit,'(2a)')'newton_liquid_update=',trim(newton_liquid_update)
   if(trim(restart_closure_change)/='REFUSE')write(contract_unit,'(2a)')'restart_closure_change=',trim(restart_closure_change)
+  if(trim(gas_limit_recovery)/='DIRECT')write(contract_unit,'(2a)')'gas_limit_recovery=',trim(gas_limit_recovery)
+  if(evanescent_liquid_ablation/=0)write(contract_unit,'(a,i0)')'evanescent_liquid_ablation=',evanescent_liquid_ablation
   if(trim(drift_gas_limit)/='NONE')write(contract_unit,'(3a,es12.5)')'drift_gas_limit=',trim(drift_gas_limit), &
     ' drift_gas_limit_b=',drift_gas_limit_b
   if(trim(drift_relation)/='BENDIKSEN')write(contract_unit,'(3a,9(1x,es12.5))')'drift_relation=',trim(drift_relation), &

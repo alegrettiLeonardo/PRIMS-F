@@ -92,6 +92,15 @@ module module_closure_law
   real(wp), public :: shi_a = 1.2_wp, shi_b = 0.3_wp, shi_fv = 1.0_wp, shi_a1 = 0.2_wp, shi_a2 = 0.4_wp
   real(wp), public :: shi_m0 = 1.0_wp, shi_n1 = 0.5_wp, shi_n2 = 2.0_wp, shi_ku = -1.0_wp
   public :: drift_g_si, drift_extension_active, shi_kutateladze, closure_record
+  ! Round 27.3 (opt-in gas_limit_recovery='FACTORED'; default 'DIRECT' = R27.2 code path bit for bit). The SAME drift
+  ! relation written with the relative velocity q = u_g - u_l and the liquid holdup e = 1 - alpha as argument:
+  !   u_g = j + e q,   u_l = j - alpha q,   q = Q(j, e, rho_l, rho_g) = [(C0 - 1) j + Ud]/e
+  ! With a gas limit both (C0 - 1) and Ud carry the factor e, which is divided out ANALYTICALLY (drift_q_si): Q and its
+  ! partial derivatives are regular on 0 <= e <= 1, the single-phase gas state e = 0 included. No velocity is obtained
+  ! from a quotient of vanishing quantities and no state is modified. evanescent_liquid_ablation (diagnostic bit mask,
+  ! DIRECT path only): 1 = without the one-sided boundary derivative, 2 = without the pure-gas recovery of round 27.2.
+  integer, public :: drift_factored_id = 0, evanescent_liquid_ablation = 0
+  public :: drift_q_si, drift_factored_active
   public :: chexal_derivatives_si   ! round 11: exposed for the branch qualification driver
 contains
   pure logical function is_chexal(model)
@@ -371,6 +380,155 @@ contains
     if(present(udo))udo=gout-real(c0c,wp)*j
     status=CLOSURE_INVALID
     if(.not.all(ieee_is_finite([gout,gj,ga,grl,grg])))return
+    status=CLOSURE_OK
+  end subroutine
+  pure logical function drift_factored_active()
+    !! Round 27.3: .true. when the factored (relative-velocity) form of the gas-limit drift relation is in use.
+    drift_factored_active=drift_factored_id/=0.and.(drift_relation_id/=0.or.drift_gas_limit_id/=0)
+  end function
+  subroutine drift_q_si(j,eps,rhol,rhog,theta,D,G,sigma,q,qj,qe,qrl,qrg,kink,status)
+    !! Round 27.3: relative velocity q = u_g - u_l = Q(j, e, rho_l, rho_g) of the active riser drift relation WITH a gas
+    !! limit (SI, j signed, e = 1 - alpha the liquid holdup) and its exact partial derivatives. Algebraically
+    !! Q = (g - j)/e with g of drift_g_si; the factor e of (C0 - 1) and of Ud is divided out analytically:
+    !!   SHI_PROFILE, e < 1 - B (gm = 1 - e/(1 - B)):
+    !!     (C0s - 1)/e = Kc = (Cd - 1)(1 + gm)/[(1 - B)(1 + (Cd - 1) gm^2)]        (same form Kt with the low-branch C0L)
+    !!     1 - alpha Ct = e N,  N = 1 - alpha Kt,   Uds/e = Ud N/(alpha Ct s + e N),  s = sqrt(rho_g/rho_l)
+    !!   e >= 1 - B (gm = 0): Kc = (Cd - 1)/e, Kt = (C0L - 1)/e (no small divisor); both forms and their first
+    !!   derivatives agree at e = 1 - B.
+    !! Q is finite on 0 <= e <= 1: e = 0 gives the single-phase gas limit u_g = j, u_l = j - Q(j, 0) (velocity of an
+    !! evanescent liquid trace = lambda_2 of the gas limit); e = 1 gives u_l = j, u_g = Cd j + Ud.
+    real(wp),intent(in)::j,eps,rhol,rhog,theta,D,G,sigma
+    real(wp),intent(out)::q,qj,qe,qrl,qrg
+    logical,intent(out)::kink
+    integer,intent(out)::status
+    real(wp)::cd,ud,dgdj,dcdj,dudj,cl,al,ob,gm,x,y,den,dent,kc,kc_x,kc_e,kt,kt_e,n,n_e,qt,qt_e,dn,dn_e,phi,phi_e,phi_s,s
+    q=invalid_real();qj=q;qe=q;qrl=q;qrg=q;kink=.false.;status=CLOSURE_INVALID
+    if(.not.all(ieee_is_finite([j,eps,rhol,rhog,theta,D,G])))return
+    if(eps<0.0_wp.or.eps>1.0_wp.or.rhol<=0.0_wp.or.rhog<=0.0_wp.or.D<=0.0_wp.or.G<=0.0_wp)return
+    if(drift_relation_id==1)then
+      call shi2005_q(j,eps,rhol,rhog,theta,D,G,sigma,q,qj,qe,qrl,qrg,kink,status)
+      return
+    endif
+    if(drift_gas_limit_id==0)return
+    call bendiksen_family_si(j,theta,D,G,cd,ud,dgdj,kink,dcdj,dudj,cl)
+    al=1.0_wp-eps;ob=1.0_wp-gas_limit_b
+    x=cd-1.0_wp;y=cl-1.0_wp
+    if(eps<ob)then
+      gm=1.0_wp-eps/ob
+      den=1.0_wp+x*gm*gm;dent=1.0_wp+y*gm*gm
+      kc=x*(1.0_wp+gm)/(ob*den);kc_x=(1.0_wp+gm)/(ob*den*den)
+      kc_e=-x*(1.0_wp-2.0_wp*x*gm-x*gm*gm)/(ob*ob*den*den)
+      kt=y*(1.0_wp+gm)/(ob*dent)
+      kt_e=-y*(1.0_wp-2.0_wp*y*gm-y*gm*gm)/(ob*ob*dent*dent)
+    else
+      kc=x/eps;kc_x=1.0_wp/eps;kc_e=-x/(eps*eps)
+      kt=y/eps;kt_e=-y/(eps*eps)
+    endif
+    s=sqrt(rhog/rhol)
+    n=1.0_wp-al*kt;n_e=kt-al*kt_e
+    qt=al*(1.0_wp+eps*kt);qt_e=-(1.0_wp+eps*kt)+al*(kt+eps*kt_e)
+    dn=qt*s+eps*n;dn_e=s*qt_e+n+eps*n_e
+    if(.not.(dn>0.0_wp))return
+    phi=n/dn;phi_e=(n_e*dn-n*dn_e)/dn**2;phi_s=-n*qt/dn**2
+    q=kc*j+ud*phi
+    qj=kc+j*kc_x*dcdj+phi*dudj
+    qe=j*kc_e+ud*phi_e
+    qrl=ud*phi_s*(-0.5_wp*s/rhol);qrg=ud*phi_s*(0.5_wp*s/rhog)
+    if(.not.all(ieee_is_finite([q,qj,qe,qrl,qrg])))return
+    status=CLOSURE_OK
+  end subroutine
+  subroutine shi_q_eval(jc,ec,rlc,rgc,theta,D,G,sigma,qc,kink,code)
+    !! Round 27.3: Q = (g - j)/e of Shi et al. (2005) in complex arithmetic (complex-step derivatives), with the factor
+    !! e divided out where it is analytic. beta = max(alpha, Fv alpha |j|/Vsgf):
+    !!   beta = alpha:  gm = 1 - e/(1 - B)  ->  (C0 - 1)/e = (A - 1)(1 + gm)/[(1 - B)(1 + (A - 1) gm^2)]
+    !!   beta = bf > alpha:  1 - beta = 1 - bf < e, (C0 - 1)/e = (A - 1)(1 - bf)(1 + gm)/[(1 - B)(1 + (A - 1) gm^2) e]
+    !!                       (the quotient (1 - bf)/e lies in (0, 1): a property of the relation, whose C0 drops from the
+    !!                       profile value to 1 across the window alpha < bf < 1 of width e in bf)
+    !!   1 - alpha C0 = e N, N = 1 - alpha (C0 - 1)/e;  Vd/e = N C0K Vc m/(alpha C0 s + e N)
+    complex(wp),intent(in)::jc,ec,rlc,rgc
+    real(wp),intent(in)::theta,D,G,sigma
+    complex(wp),intent(out)::qc
+    logical,intent(out)::kink
+    integer,intent(out)::code
+    complex(wp)::ac,vc,dhat,ku,vsgf,ja,bf,gm,w,c0k,s,qq,kc,c0c,nn
+    real(wp)::tv,m,slope,ob
+    logical::kk
+    real(wp),parameter::KT=1e-10_wp
+    kink=.false.;code=CLOSURE_OK;qc=cmplx(invalid_real(),0.0_wp,wp)
+    tv=PI/2.0_wp-theta
+    if(theta<0.0_wp.or.tv<0.0_wp.or.sigma<=0.0_wp)then
+      code=CLOSURE_DOMAIN;return
+    endif
+    ac=1.0_wp-ec;ob=1.0_wp-shi_b
+    m=shi_m0*cos(tv)**shi_n1*(1.0_wp+sin(tv))**shi_n2
+    vc=(sigma*G*(rlc-rgc)/rlc**2)**0.25_wp
+    if(shi_ku>0.0_wp)then
+      ku=cmplx(shi_ku,0.0_wp,wp)
+    else
+      dhat=sqrt(G*(rlc-rgc)/sigma)*D
+      ku=shi_kutateladze(real(dhat,wp),slope,kk)
+      ku=ku+slope*cmplx(0.0_wp,aimag(dhat),wp)
+      kink=kink.or.kk
+    endif
+    if(real(ku,wp)<=0.0_wp)then
+      code=CLOSURE_DOMAIN;return
+    endif
+    vsgf=ku*sqrt(rlc/rgc)*vc
+    ja=jc
+    if(real(jc,wp)<0.0_wp)ja=-jc
+    bf=shi_fv*ac*ja/vsgf
+    if(abs(real(bf,wp)-real(ac,wp))<=KT*real(ac,wp))kink=.true.
+    if(real(bf,wp)>real(ac,wp))then
+      gm=(bf-shi_b)/ob
+      if(abs(real(gm,wp)-1.0_wp)<=KT)kink=.true.
+      if(real(gm,wp)>=1.0_wp)then
+        kc=(0.0_wp,0.0_wp)
+      else if(real(gm,wp)<=0.0_wp)then
+        kc=(shi_a-1.0_wp)/ec
+      else
+        kc=(shi_a-1.0_wp)*((1.0_wp-bf)/ob)*(1.0_wp+gm)/(1.0_wp+(shi_a-1.0_wp)*gm**2)/ec
+      endif
+    else
+      if(real(ec,wp)>=ob)then
+        kc=(shi_a-1.0_wp)/ec
+      else
+        gm=1.0_wp-ec/ob
+        kc=(shi_a-1.0_wp)*(1.0_wp+gm)/(ob*(1.0_wp+(shi_a-1.0_wp)*gm**2))
+      endif
+    endif
+    c0c=1.0_wp+ec*kc
+    w=(ac-shi_a1)/(shi_a2-shi_a1)
+    if(abs(real(w,wp))<=KT.or.abs(real(w,wp)-1.0_wp)<=KT)kink=.true.
+    if(real(w,wp)<=0.0_wp)w=(0.0_wp,0.0_wp)
+    if(real(w,wp)>=1.0_wp)w=(1.0_wp,0.0_wp)
+    c0k=(1.0_wp-w)*1.53_wp+w*c0c*ku
+    s=sqrt(rgc/rlc);qq=ac*c0c;nn=1.0_wp-ac*kc
+    qc=kc*jc+nn*c0k*vc*m/(qq*s+ec*nn)
+  end subroutine
+  subroutine shi2005_q(j,eps,rhol,rhog,theta,D,G,sigma,q,qj,qe,qrl,qrg,kink,status)
+    real(wp),intent(in)::j,eps,rhol,rhog,theta,D,G,sigma
+    real(wp),intent(out)::q,qj,qe,qrl,qrg
+    logical,intent(out)::kink
+    integer,intent(out)::status
+    complex(wp)::x(4),qc
+    real(wp)::dv(4),h
+    integer::k,code
+    logical::kk
+    x=[cmplx(j,0.0_wp,wp),cmplx(eps,0.0_wp,wp),cmplx(rhol,0.0_wp,wp),cmplx(rhog,0.0_wp,wp)]
+    call shi_q_eval(x(1),x(2),x(3),x(4),theta,D,G,sigma,qc,kink,code)
+    status=code
+    if(code/=0)return
+    q=real(qc,wp)
+    do k=1,4
+      h=1e-100_wp*max(1.0_wp,abs(real(x(k),wp)))
+      x(k)=x(k)+cmplx(0.0_wp,h,wp)
+      call shi_q_eval(x(1),x(2),x(3),x(4),theta,D,G,sigma,qc,kk,code)
+      dv(k)=aimag(qc)/h
+      x(k)=cmplx(real(x(k),wp),0.0_wp,wp)
+    enddo
+    qj=dv(1);qe=dv(2);qrl=dv(3);qrg=dv(4)
+    status=CLOSURE_INVALID
+    if(.not.all(ieee_is_finite([q,qj,qe,qrl,qrg])))return
     status=CLOSURE_OK
   end subroutine
   real(wp) function fanning_wall_shear(rho,vel,diam,mu,rough,status) result(tau)
