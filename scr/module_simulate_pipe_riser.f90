@@ -154,6 +154,9 @@ module module_simulate_pipe_riser
   logical,save,public :: jrev_on=.false.
   integer(8),save,public :: jrev_solves=0,jrev_gap_seals=0
   integer(8),save,public :: liqpos_faces=0
+  ! round 27.3: active branch (+1 / -1 / 0) and beta of the liquid bound of the last face_pair call with a Jacobian
+  integer,save :: liqpos_act_out=0
+  real(wp),save :: liqpos_beta_out=0.0_wp
   ! round 24 (gas_flux_bound_speed='GAS'): speed of the positivity bound = largest gas velocity of the face states
   logical,save,public :: bound_gas_speed=.false.
   ! Round 23 (gas_residual_scale='FLUX_FROZEN'): gas scale of the base iterate, norm of the last assembly with it
@@ -898,7 +901,7 @@ contains
   end subroutine
 
   subroutine face_pair(this,UL,UR,thetaL,thetaR,FM,FP,status,JL,JR,KL,KR,speed,fd_one_sided,blocking_active,junction_trace,dissipation_matrix,used_dissipation,left_cell, &
-      junction_seal_info,u1_lo_pair,regime_probe,force_ids)
+      junction_seal_info,u1_lo_pair,regime_probe,force_ids,u1_donor)
     use module_lapack_small,only:dgeev_3x3
     use module_matrix_roe,only:calculate_roe_matrix
     class(pipeline_riser_simulator_t),intent(in)::this
@@ -916,6 +919,8 @@ contains
     ! Round 12 (u1_storage='DELTA'): low-order words of UL(1) and UR(1). They enter the
     ! pressure of the two BASE states and the liquid-mass increment of the dissipation term.
     real(wp),intent(in),optional::u1_lo_pair(2)
+    ! round 27.3 (MUSCL faces, liquid_flux_positivity='BOUND'): cell averages of the liquid mass of the two cells
+    real(wp),intent(in),optional::u1_donor(2)
     ! Diagnostic (round 13, write-only callers): when present, only the regime indicators of the
     ! stratified closure at UL and UR are returned (t1s_regime; NaN where it does not apply)
     ! and no flux is computed.
@@ -1054,7 +1059,9 @@ contains
         lk=lj;rk=rj
       end block
     endif
+    liqpos_act_out=0
     if(liqpos_jac.and.lp_base(1)<1.0_wp.and..not.match)then
+      liqpos_act_out=nint(lp_base(2));liqpos_beta_out=lp_base(3)
       ! Round 27.3: exact derivative of the active liquid bound F1 = beta U1_L (upper) or -beta U1_R (lower). With the
       ! frozen dissipation beta is the frozen wave speed (it bounds |u_l| of both states: lambda_2 lies between the
       ! phase velocities); in the rare case that a phase velocity is the argument of beta its gradient is not carried.
@@ -2948,6 +2955,20 @@ contains
             bndl=-betal*mapped(1);psil=(bndl-fpl)/(fm_(1)-fpl)
           endif
           lp_last=[1.0_wp,0.0_wp,betal]
+          if(liqpos_jac.and.present(u1_donor))then
+            ! Round 27.3: on a face with RECONSTRUCTED states (MUSCL) the donor-cell bound uses the CELL AVERAGES. The
+            ! positivity of backward Euler needs the flux that leaves cell i to be <= beta * (mean liquid mass of cell i);
+            ! a bound written with the face value U1_i + slope does not give it (window T4C06: the top cell could not
+            ! empty, the liquid residual had its root at U1 < 0). Same single flux per face (conservative).
+            psil=1.0_wp
+            if(fm_(1)>betal*u1_donor(1))then
+              fm_(1)=betal*u1_donor(1);lp_last(1)=0.0_wp;lp_last(2)=1.0_wp
+              liqpos_faces=liqpos_faces+1
+            else if(fm_(1)<-betal*u1_donor(2))then
+              fm_(1)=-betal*u1_donor(2);lp_last(1)=0.0_wp;lp_last(2)=-1.0_wp
+              liqpos_faces=liqpos_faces+1
+            endif
+          endif
           if(psil<1.0_wp)then
             ! round 27.3: branch of the active bound (+1: beta U1_L, -1: -beta U1_R) for its exact derivative
             lp_last(1)=psil;lp_last(2)=merge(1.0_wp,-1.0_wp,fm_(1)>betal*x(1))
@@ -3283,7 +3304,9 @@ contains
     logical::mface
     integer::off,cidl,cidr
     real(wp)::ha,hb,Pa(3,3,-1:2),Pb(3,3,-1:2),GL(3,3),GR(3,3),cLw,cRw,s2,e2
-    real(wp),allocatable::lo1,lopair(:)
+    real(wp),allocatable::lo1,lopair(:),udon(:)
+    real(wp)::lpbeta
+    integer::lpact
     integer::lo,hi,n,i,k,l,q,code,cp,cm,pure_phase,fd_attempt,c2bc,pure_one_sided
     real(wp)::pure_base(2,2)
     real(wp)::v(6),f(3),s(3),fj(3,3),sj(3,3),fm(3),fp(3),jl(3,3),jr(3,3),kl(3,3),kr(3,3)
@@ -3467,19 +3490,28 @@ contains
           endif
         endif
       endif
+      ! round 27.3: reconstructed face -> the liquid bound of the face uses the two cell averages
+      if(allocated(udon))deallocate(udon)
+      if(liqpos_jac.and.mface.and.(mside(i)>=2.or.mside(i+1)==1.or.mside(i+1)==3))then
+        allocate(udon(2));udon=[U(i,1),U(i+1,1)]
+      endif
+      lpact=0
       if(with_jac.and.allocated(this%lagged_dissipation))then
         call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr, &
-            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair,force_ids=fid)
+            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair,force_ids=fid,u1_donor=udon)
       else if(with_jac)then
-        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr,left_cell=i,u1_lo_pair=lopair,force_ids=fid)
+        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,jl,jr,kl,kr,left_cell=i,u1_lo_pair=lopair,force_ids=fid,u1_donor=udon)
       else if(allocated(this%lagged_dissipation))then
         call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code, &
-            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair,force_ids=fid)
+            dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair,force_ids=fid,u1_donor=udon)
       else
-        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,left_cell=i,u1_lo_pair=lopair,force_ids=fid)
+        call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,code,left_cell=i,u1_lo_pair=lopair,force_ids=fid,u1_donor=udon)
       endif
       if(code/=0)then
         call failure(2000+code,i,'FACE');return
+      endif
+      if(with_jac.and.allocated(udon))then
+        lpact=liqpos_act_out;lpbeta=liqpos_beta_out
       endif
       if(present(base_mass_flux))then
         if(i==lo+this%cfg%N_pipe-1)then
@@ -3515,6 +3547,15 @@ contains
         do off=-1,2
           GL=matmul(jl,Pa(:,:,off))+matmul(jr,Pb(:,:,off))
           GR=matmul(kl,Pa(:,:,off))+matmul(kr,Pb(:,:,off))
+          if(lpact/=0)then
+            ! active bound on the cell average: dF1/dU1 of the donor cell = +-beta, nothing through the reconstruction
+            GL(1,:)=0.0_wp;GR(1,:)=0.0_wp
+            if(lpact>0.and.off==0)then
+              GL(1,1)=lpbeta;GR(1,1)=lpbeta
+            else if(lpact<0.and.off==1)then
+              GL(1,1)=-lpbeta;GR(1,1)=-lpbeta
+            endif
+          endif
           if(all(GL==0.0_wp).and.all(GR==0.0_wp))cycle
           select case(off)
           case(-1)
@@ -6213,7 +6254,14 @@ contains
           endif
           cycle
         endif
-        work(ic,1)=u1t*exp(max(lam*dx(1,ic-lo+1)/u1t,-30.0_wp))
+        ! round 27.3: with an evanescent liquid mass (1e-300, subnormal) the quotient overflows before the max();
+        ! the result (exp(-30)) was right, but the IEEE overflow flag is raised (trap of the check_all build).
+        ! Same value bit for bit wherever the quotient is representable.
+        if(abs(lam*dx(1,ic-lo+1))>=1e30_wp*u1t)then
+          work(ic,1)=u1t*exp(-30.0_wp)
+        else
+          work(ic,1)=u1t*exp(max(lam*dx(1,ic-lo+1)/u1t,-30.0_wp))
+        endif
         if(allocated(ulo))ulo_work(ic)=0.0_wp
         diag_liq_exp_updates=diag_liq_exp_updates+1
       enddo
