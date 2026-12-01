@@ -8,7 +8,7 @@ module module_simulate_pipe_riser
   use module_find, only: compute_primitive_variables,pressure_fun_uj
   use module_closure_law, only: CdUd_bhagwat, bendiksen_variant_active, bendiksen_family_si, bendiksen_interval, &
     bendiksen_blend_id, drift_g_si, drift_extension_active, drift_relation_id, closure_record, drift_factored_active, &
-    evanescent_liquid_ablation
+    evanescent_liquid_ablation, BENDIKSEN_MIRROR
   use module_single_phase,only:global_single_phase,single_phase_assemble,single_phase_face,single_phase_boundary,PHASE_TRANSITION_REQUIRED,PHASE_INVALID
   use module_active_set, only: active_set_direction
   use module_flow_regime, only: burr15_result_t,burr15_stability,BURR15_NOT_EVALUATED,stratified_stability_margin
@@ -149,6 +149,10 @@ module module_simulate_pipe_riser
   integer,save,public :: gaspos_mode=0, gaspos_count=0, gaspos_face=0
   ! Round 27.2 (liquid_flux_positivity='LIMITED'): donor-cell bound of the liquid flux (evanescent liquid)
   logical,save,public :: liqpos_on=.false.,liqpos_jac=.false.
+  ! Round 27.3 (junction_gas_reversal='MIRROR_SLUG'): reverse transmission of gas through the junction (riser -> pipe)
+  ! when the gas of the riser trace moves down, u_g(U_M) < 0; counters of face solutions in that configuration
+  logical,save,public :: jrev_on=.false.
+  integer(8),save,public :: jrev_solves=0,jrev_gap_seals=0
   integer(8),save,public :: liqpos_faces=0
   ! round 24 (gas_flux_bound_speed='GAS'): speed of the positivity bound = largest gas velocity of the face states
   logical,save,public :: bound_gas_speed=.false.
@@ -828,7 +832,7 @@ contains
     rhom=U(1)+U(2);j=(1-alpha)*ul+alpha*ug
     mu=this%cfg%mu_l*(1-alpha)+this%cfg%mu_g*alpha
     ! Round 27.3 (gas_limit_recovery='FACTORED'): holdup e = U1/rho_l instead of 1 - alpha (exact near the gas limit)
-    fac=cid==2.and..not.liquid_cell.and.U(2)>0.0_wp.and.drift_factored_active()
+    fac=((cid==2.and.U(2)>0.0_wp).or.cid==BENDIKSEN_MIRROR).and..not.liquid_cell.and.drift_factored_active()
     if(fac)then
       j=jrec;mu=this%cfg%mu_l*hold+this%cfg%mu_g*alpha
     endif
@@ -944,6 +948,9 @@ contains
     ! Round 27.3 (liquid_flux_positivity='BOUND'): Roe weight, branch and bound speed of the liquid flux of the last
     ! evaluation of basic, and their copy for the base states
     real(wp)::lp_last(3),lp_base(3)
+    ! Round 27.3 (reverse transmission): closure of the pipe trace and whether the pipe state is single-phase liquid
+    logical::rev_lliq
+    integer::rev_idl
     if(present(used_dissipation))used_dissipation=ieee_value(0.0_wp,ieee_quiet_nan)
     if(present(dissipation_matrix))then
       ! The caller may freeze numerical viscosity at the beginning of a time
@@ -1473,7 +1480,7 @@ contains
             if(code/=0)then
               istat=merge(1620,1625,code==-7);return
             endif
-            if(.not.(l1(1)<0.0_wp.and.l3(2)>0.0_wp.and.l3(3)>0.0_wp))then
+            if(.not.(l1(1)<0.0_wp.and.seal_riser_ok(l3,v3).and.l3(3)>0.0_wp))then
               junction_seal_wave_last=[1.0_wp,0.0_wp,l1,l3,v1(1),v1(6)]
               istat=1621;return
             endif
@@ -1585,7 +1592,7 @@ contains
       if(code/=0)then
         istat=merge(1620,1625,code==-7);return
       endif
-      if(.not.(l1(1)<0.0_wp.and.l1(2)>sfront.and.l3(2)>0.0_wp.and.l3(3)>0.0_wp))then
+      if(.not.(l1(1)<0.0_wp.and.l1(2)>sfront.and.seal_riser_ok(l3,v3).and.l3(3)>0.0_wp))then
         junction_seal_wave_last=[3.0_wp,sfront,l1,l3,v1(1),v1(6)]
         istat=1621;return
       endif
@@ -1668,7 +1675,7 @@ contains
       if(code/=0)then
         istat=merge(1620,1625,code==-7);return
       endif
-      if(.not.(l3(2)>0.0_wp.and.l3(3)>0.0_wp))then
+      if(.not.(seal_riser_ok(l3,v3).and.l3(3)>0.0_wp))then
         junction_seal_wave_last=[4.0_wp,0.0_wp,ux-al,0.0_wp,ux+al,l3,0.0_wp,0.0_wp]
         istat=1621;return
       endif
@@ -1727,6 +1734,198 @@ contains
       enddo
       sjac_stat=merge(0,1625,all(ieee_is_finite(sjac)))
     end subroutine t1s_liquid_left
+    logical function seal_riser_ok(l3_,v3_) result(ok)
+      !! Riser side of a SEALED face (gas flux zero, riser trace alpha = 0 connected to U_M by the kinematic wave).
+      !! Legacy: lambda2(U_M) > 0. Round 27.3 (junction_gas_reversal): the wave 0 -> alpha_M of a relation whose gas
+      !! flux alpha u_g is concave in alpha is a shock of speed f(alpha_M)/alpha_M = u_g(U_M); the sealed
+      !! configuration is admissible while u_g(U_M) >= 0, and at u_g(U_M) = 0 it has the same flux (zero gas) as the
+      !! reverse configuration. For a relation linear in alpha (lambda2 = u_g) the two tests coincide.
+      real(wp),intent(in)::l3_(3),v3_(6)
+      ok=l3_(2)>0.0_wp
+      if(.not.ok.and.jrev_on)then
+        ok=v3_(6)>=0.0_wp
+        if(ok)jrev_gap_seals=jrev_gap_seals+1
+      endif
+    end function seal_riser_ok
+    subroutine t1s_reverse(x,y,thl_,thr_,flux,istat,spd,trace,info)
+      !! Round 27.3 (junction_gas_reversal='MIRROR_SLUG'): gas transmitted from the riser INTO the pipe (mirror of H4).
+      !! Entered when the standard configurations are not admissible. With the gas of the riser trace moving down,
+      !! u_g(U_M) < 0, no kinematic wave leaves the junction on the riser side: the riser trace is U_M = 3-wave(U_R; p_M)
+      !! and its gas flux Fg(U_M) < 0 enters the pipe. On the pipe side the 1-wave (acoustic) and the 2-wave (kinematic,
+      !! now left-going) connect U_L to the trace U_L*:
+      !!   F(U_L*(p_L*, z)) = F(U_M(p_M))      three conditions, unknowns (p_L*, z = sqrt(alpha_L*), p_M)
+      !! solved as the inner (p_L*, p_M) system at fixed z (t1s_solve2, configuration 9) and a bracketed root of
+      !! g(z) = Fg(U_L*) - Fg(U_M) (g(0) = -Fg(U_M) > 0). Pipe closure of the trace: the closure of the pipe state, or
+      !! the mirrored Bendiksen relation when the pipe state is single-phase liquid (liquid part of the front cell).
+      !! Wave configuration verified: lambda1, lambda2 <= 0 at U_L*, lambda3 > 0 at U_M, Fg < 0. Status as t1s_face;
+      !! 1621 when the configuration does not apply. info = [9, 0, Fg*]. Jacobian (sjac) by central differences of
+      !! the complete solve with respect to the two states.
+      real(wp),intent(in)::x(3),y(3),thl_,thr_
+      real(wp),intent(out)::flux(3),spd
+      integer,intent(out)::istat
+      real(wp),intent(out),optional::trace(6),info(3)
+      real(wp)::q(2),q0(2),zs,z0,fst(3),o(12),ust(3,3),l1(3),l3(3),rr(3,3),v1(6),v3(6),g1(3),g2(3)
+      real(wp)::lamy(3),ry(3,3),vy(6),gpy(3),gay(3),lamx(3),rx(3,3),vx(6),gpx(3),gax(3)
+      real(wp)::xx(3),yy(3),h,qq(2),zq,fp(3),fm(3),f2(3),oo(12),uu(3,3)
+      integer::code,k,cp,cm,c2
+      logical::fwd
+      istat=1625;flux=ieee_value(0.0_wp,ieee_quiet_nan);spd=0
+      rev_lliq=id_left==CLOSURE_LIQUID
+      rev_idl=id_left
+      if(rev_lliq)rev_idl=BENDIKSEN_MIRROR
+      if(rev_lliq.and.(x(2)/=0.0_wp.or..not.(x(1)>0.0_wp)))return
+      call t1_eig(y,thr_,id_right,lamy,ry,vy,gpy,gay,code)
+      if(code/=0)then
+        istat=merge(1620,1625,code==-7);return
+      endif
+      if(rev_lliq)then
+        q0=[this%cfg%nP_l0+this%cfg%nCl**2*(x(1)-this%cfg%nrho_l0),vy(4)]
+        vx=0.0_wp;vx(4)=q0(1);gpx=[this%cfg%nCl**2,0.0_wp,0.0_wp]
+      else
+        call t1_eig(x,thl_,rev_idl,lamx,rx,vx,gpx,gax,code)
+        if(code/=0)then
+          istat=merge(1620,1625,code==-7);return
+        endif
+        q0=[vx(4),vy(4)]
+      endif
+      q=q0;z0=sqrt(max(vy(1),0.0_wp))
+      call rev_solve(x,y,thl_,thr_,z0,q,zs,fst,o,ust,istat)
+      if(istat/=0)return
+      call t1_eig(ust(:,1),thl_,rev_idl,l1,rr,v1,g1,g2,code)
+      if(code==0)call t1_eig(ust(:,3),thr_,id_right,l3,rr,v3,g1,g2,code)
+      if(code/=0)then
+        istat=merge(1620,1625,code==-7);return
+      endif
+      if(.not.(l1(1)<0.0_wp.and.l1(2)<=0.0_wp.and.l3(3)>0.0_wp.and.fst(2)<0.0_wp))then
+        junction_seal_wave_last=[5.0_wp,0.0_wp,l1,l3,v1(1),v1(6)]
+        istat=1621;return
+      endif
+      flux=fst;istat=0
+      spd=max(maxval(abs(l1)),maxval(abs(l3)),maxval(abs(lamy)))
+      if(present(info))info=[9.0_wp,0.0_wp,fst(2)]
+      if(present(trace))trace=[q(1),flux(1),flux(2),v1(1),v3(1),v3(4)]
+      junction_rstar_last=v3(1)
+      jrev_solves=jrev_solves+1
+      if(.not.sjac_req)return
+      ! dF*/d(U_L, U_R): differences of the complete solve, started at the converged (p_L*, p_M) and bracketed anew
+      sjac_stat=1625;sjac=0.0_wp
+      do k=1,6
+        xx=x;yy=y;fwd=.false.
+        if(k<=3)then
+          ! the gas content of a liquid pipe state does not exist; with the left kinematic wave leaving the junction
+          ! the flux does not depend on the void fraction upstream of it
+          if(rev_lliq.and.k==2)cycle
+          if(k==1)then
+            h=this%cfg%junction_seal_ijac_eps*min(abs(x(1)),abs(vx(4))/max(abs(gpx(1)),tiny(1.0_wp)))
+          else if(k==2)then
+            h=this%cfg%junction_seal_ijac_eps*max(abs(x(2)),abs(vx(4))/max(abs(gpx(2)),tiny(1.0_wp)))
+            fwd=x(2)<=h
+          else
+            h=this%cfg%junction_seal_ijac_eps*max(abs(x(3)),1e-2_wp)
+          endif
+        else
+          if(k==4)then
+            h=this%cfg%junction_seal_ijac_eps*min(abs(y(1)),abs(vy(4))/max(abs(gpy(1)),tiny(1.0_wp)))
+          else if(k==5)then
+            h=this%cfg%junction_seal_ijac_eps*max(abs(y(2)),abs(vy(4))/max(abs(gpy(2)),tiny(1.0_wp)))
+            fwd=y(2)<=h
+          else
+            h=this%cfg%junction_seal_ijac_eps*max(abs(y(3)),1e-2_wp)
+          endif
+        endif
+        if(.not.(h>0.0_wp))return
+        if(k<=3)then
+          xx(k)=x(k)+h
+        else
+          yy(k-3)=y(k-3)+h
+        endif
+        qq=q;call rev_solve(xx,yy,thl_,thr_,zs,qq,zq,fp,oo,uu,cp)
+        if(cp/=0)return
+        if(fwd)then
+          if(k<=3)then
+            xx(k)=x(k)+2*h
+          else
+            yy(k-3)=y(k-3)+2*h
+          endif
+          qq=q;call rev_solve(xx,yy,thl_,thr_,zs,qq,zq,f2,oo,uu,c2)
+          if(c2/=0)return
+          sjac(:,k)=(-3*fst+4*fp-f2)/(2*h)
+        else
+          if(k<=3)then
+            xx(k)=x(k)-h
+          else
+            yy(k-3)=y(k-3)-h
+          endif
+          qq=q;call rev_solve(xx,yy,thl_,thr_,zs,qq,zq,fm,oo,uu,cm)
+          if(cm/=0)return
+          sjac(:,k)=(fp-fm)/(2*h)
+        endif
+      enddo
+      sjac_stat=merge(0,1625,all(ieee_is_finite(sjac)))
+    end subroutine t1s_reverse
+    subroutine rev_solve(xx,yy,thl_,thr_,zstart,q,zs,fst,o,ust,istat)
+      !! complete reverse-transmission solve for the states (xx, yy): inner start q (replaced by the solution),
+      !! first trial of the root at zstart. fst = F(U_M), the flux of the face.
+      real(wp),intent(in)::xx(3),yy(3),thl_,thr_,zstart
+      real(wp),intent(inout)::q(2)
+      real(wp),intent(out)::zs,fst(3),o(12),ust(3,3)
+      integer,intent(out)::istat
+      real(wp)::zlo,zhi,glo,ghi,zm,gm,qs(2),sclg,g0,qa(2)
+      integer::k,side
+      zs=0.0_wp;fst=ieee_value(0.0_wp,ieee_quiet_nan)
+      qs=q
+      call t1s_solve2(9,0.0_wp,xx,yy,thl_,thr_,qs,o,ust,istat)
+      if(istat/=0)return
+      g0=o(2)-o(5)
+      if(.not.(g0>0.0_wp))then
+        ! the gas of the riser trace does not move towards the pipe: this configuration does not apply
+        istat=1621;return
+      endif
+      zlo=0.0_wp;glo=g0;qa=qs
+      ! upper end of the bracket: void fraction of the riser trace, then towards 1
+      zhi=min(max(zstart,1e-12_wp),0.95_wp);ghi=g0
+      do k=1,12
+        qs=qa
+        call t1s_solve2(9,zhi,xx,yy,thl_,thr_,qs,o,ust,istat)
+        if(istat/=0)return
+        ghi=o(2)-o(5)
+        if(ghi<=0.0_wp)exit
+        zlo=zhi;glo=ghi;qa=qs
+        if(zhi>=0.999_wp)then
+          istat=1627;return
+        endif
+        zhi=min(max(2.0_wp*zhi,0.5_wp*(zhi+1.0_wp)),0.999_wp)
+        if(zhi<0.5_wp)zhi=min(2.0_wp*zlo,0.999_wp)
+      enddo
+      if(ghi>0.0_wp)then
+        istat=1627;return
+      endif
+      sclg=max(abs(o(5)),abs(o(1)))
+      side=0;zm=zhi;gm=ghi
+      do k=1,100
+        if(abs(gm)<=1e-15_wp*sclg.or.zhi-zlo<=1e-14_wp*zhi)exit
+        zm=(zlo*ghi-zhi*glo)/(ghi-glo)
+        if(.not.(zm>zlo.and.zm<zhi))zm=0.5_wp*(zlo+zhi)
+        qs=qa
+        call t1s_solve2(9,zm,xx,yy,thl_,thr_,qs,o,ust,istat)
+        if(istat/=0)return
+        gm=o(2)-o(5)
+        if(gm>0.0_wp)then
+          zlo=zm;glo=gm;qa=qs
+          if(side==-1)ghi=0.5_wp*ghi
+          side=-1
+        else
+          zhi=zm;ghi=gm
+          if(side==1)glo=0.5_wp*glo
+          side=1
+        endif
+      enddo
+      sclg=max(abs(o(5)),abs(o(1)))
+      if(abs(gm)>this%cfg%junction_seal_face_tol*sclg)then
+        istat=1624;return
+      endif
+      zs=zm;q=qs;fst=[o(4),o(5),o(7)];istat=0
+    end subroutine rev_solve
     subroutine t1s_side(side,w,qv,z,thl_,thr_,u,f,code)
       !! Elementary explicit maps of the seal face (no iteration):
       !!  side 1: (U_L, p) -> U = 1-wave(U_L; p) [linearized], F = F_pipe(U)
@@ -2006,7 +2205,7 @@ contains
       call t1s_res(cfgn,z,x,y,thl_,thr_,q,rr,o,ust,code)
       if(code/=0)return
       sc2=[max(abs(o(1)),1e-8_wp),this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)*q(1)]
-      if(cfgn==8.and.trim(this%cfg%junction_seal_flux_scale)=='ACOUSTIC')then
+      if((cfgn==8.or.(cfgn==9.and.rev_lliq)).and.trim(this%cfg%junction_seal_flux_scale)=='ACOUSTIC')then
         ! Round 27 (opt-in, see module_config): liquid-left seal, r1 on the pressure-equivalent scale P/c_l of
         ! the liquid acoustic wave (c_l = sqrt(pi_P) nCl in these units), the round-off floor of F1 at reversal
         sc2(1)=max(sc2(1),sc2(2)/(sqrt(this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2))*this%cfg%nCl))
@@ -2077,6 +2276,40 @@ contains
       real(wp)::ul1(3),um(3),urs(3),f1(3),f2(3),v(6),s_,pend
       res=huge(1.0_wp);o=0;ust=0
       junction_seal_res_calls=junction_seal_res_calls+1
+      if(cfgn==9)then
+        ! Round 27.3, reverse transmission at fixed strength z of the LEFT kinematic wave (alpha_L* = z**2):
+        !  pipe:  U_L1 = 1-wave(U_L; p_L*), U_L* = kinematic curve of the pipe closure from U_L1 to alpha = z**2;
+        !  riser: U_M = 3-wave(U_R; p_M), no kinematic wave (it would travel into the pipe).
+        ! res = [F1(U_L*) - F1(U_M), F3(U_L*) - F3(U_M)]; o(2) = Fg(U_L*), o(5) = Fg(U_M). ust = [U_L*, U_M, U_M].
+        if(rev_lliq)then
+          call liq_wave1(x,q(1),ul1,f1);code=merge(0,-9,ul1(1)>0.0_wp)
+        else
+          call t1s_curvep(x,thl_,rev_idl,1,q(1),ul1,code)
+        endif
+        if(code/=0)then
+          junction_seal_res_fail=[1.0_wp,real(code,wp),x(2)];return
+        endif
+        call t1s_curvez(ul1,thl_,rev_idl,z,urs,code,pend)
+        if(code/=0)then
+          junction_seal_res_fail=[3.0_wp,real(code,wp),ul1(2)];return
+        endif
+        call t1_flux(urs,thl_,rev_idl,f1,v,code)
+        if(code/=0)then
+          junction_seal_res_fail=[4.0_wp,real(code,wp),urs(2)];return
+        endif
+        call t1s_curvep(y,thr_,id_right,3,q(2),um,code)
+        if(code/=0)then
+          junction_seal_res_fail=[2.0_wp,real(code,wp),y(2)];return
+        endif
+        call t1_flux(um,thr_,id_right,f2,v,code)
+        if(code/=0)then
+          junction_seal_res_fail=[5.0_wp,real(code,wp),um(2)];return
+        endif
+        res=[f1(1)-f2(1),f1(3)-f2(3)]
+        o(1:3)=[f1(1),f1(2),f1(3)];o(4:5)=[f2(1),f2(2)];o(6)=0.0_wp;o(7)=f2(3);o(8)=v(4)
+        ust(:,1)=urs;ust(:,2)=um;ust(:,3)=um
+        return
+      endif
       if(cfgn==8)then
         call liq_wave1(x,q(1),ul1,f1);code=merge(0,-9,ul1(1)>0.0_wp)
       else
@@ -2561,6 +2794,23 @@ contains
           call cpu_time(c0_)
           if(trim(this%cfg%junction_seal)/='OFF')then
             call t1s_face(x,y,thl,thr,fm_,istat,sp,trace,sinfo)
+            if(istat/=0.and.istat/=1620.and.jrev_on)then
+              ! round 27.3: the standard configurations are not admissible; reverse transmission is tried where
+              ! the pipe state can receive gas (two-phase state, or the liquid part of the cell that holds the front)
+              block
+                real(wp)::frev(3),sprev
+                integer::irev
+                logical::can
+                can=id_left/=CLOSURE_LIQUID
+                if(.not.can.and.present(left_cell))can=left_cell==front_cell
+                if(can)then
+                  call t1s_reverse(x,y,thl,thr,frev,irev,sprev,trace,sinfo)
+                  if(irev==0)then
+                    fm_=frev;sp=sprev;istat=0
+                  endif
+                endif
+              end block
+            endif
           else
             call t1_face(x,y,thl,thr,fm_,istat,sp,trace)
           endif
@@ -3771,6 +4021,7 @@ contains
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED')gaspos_mode=2
     liqpos_on=trim(this%cfg%liquid_flux_positivity)=='LIMITED'.or.trim(this%cfg%liquid_flux_positivity)=='BOUND'
     liqpos_jac=trim(this%cfg%liquid_flux_positivity)=='BOUND';liqpos_faces=0
+    jrev_on=trim(this%cfg%junction_gas_reversal)=='MIRROR_SLUG';jrev_solves=0;jrev_gap_seals=0
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED_UP')gaspos_mode=3
     bound_gas_speed=trim(this%cfg%gas_flux_bound_speed)=='GAS'
     gscale_frz_on=trim(this%cfg%gas_residual_scale)=='FLUX_FROZEN'
@@ -4585,6 +4836,7 @@ contains
     if(liq_exp)write(unitstat,'(a,i0)') 'newton_liquid_exponential_updates=',diag_liq_exp_updates
     if(liq_zero)write(unitstat,'(a,i0)') 'newton_liquid_zero_bound_holds=',diag_liq_zero_holds
     if(drift_factored_active())write(unitstat,'(a)') 'gas_limit_recovery=FACTORED'
+    if(jrev_on)write(unitstat,'(a,i0,1x,i0)') 'junction_reverse_face_solutions_and_gap_seals=',jrev_solves,jrev_gap_seals
     if(liqpos_on)write(unitstat,'(a,i0)') 'liquid_flux_limited_face_evaluations=',liqpos_faces
     if(trim(this%cfg%boundary_jacobian_u2)/='CENTERED')write(unitstat,'(a,i0)') 'boundary_jacobian_forward_evaluations=',boundary_forward_total
     if(riser_on)then

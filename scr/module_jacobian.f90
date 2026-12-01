@@ -3,7 +3,7 @@ module module_jacobian
   !! determine d(alpha,P)/dU; momentum and the differential of that same
   !! closure determine d(ul,ug)/dU. No denominator clipping is applied.
   use mod_kinds, only: wp, i4
-  use module_closure_law, only: Dlei_fechamento_or_ndim_simp, drift_factored_active, drift_q_si
+  use module_closure_law, only: Dlei_fechamento_or_ndim_simp, drift_factored_active, drift_q_si, BENDIKSEN_MIRROR
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
   private
@@ -33,7 +33,7 @@ contains
     cid=2
     if (theta<0.0_wp) cid=1
     if (present(closure_id)) cid=closure_id
-    if (cid==2 .and. drift_factored_active()) then
+    if ((cid==2 .or. cid==BENDIKSEN_MIRROR) .and. drift_factored_active()) then
       call factored_jacobian()
       return
     end if
@@ -86,7 +86,7 @@ contains
       !!   du_l = dj - Q dalpha - alpha dQ,  du_g = dj + Q de + e dQ,  dQ = Q_j dj + Q_e de + Q_rl drho_l + Q_rg drho_g
       !! The only divisor that can vanish is rho_m - W Q_j = dU3/dj (loss of hyperbolicity): reported as status 2.
       !! Nothing is divided by a phase mass or by e; e = 0 and alpha = 1 are ordinary points.
-      real(wp) :: ee,aa,jv,qsi,qj,qe,qrl,qrg,qv,ww,rm,den,deos
+      real(wp) :: ee,aa,jv,qsi,qj,qe,qrl,qrg,qv,ww,rm,den,deos,ms
       real(wp) :: de(3),dal(3),dpp(3),drl(3),drg(3),dw(3),dqs(3),dj(3),dq(3),dulv(3),dugv(3),e1(3),e2(3),e3(3)
       logical :: kk
       integer(i4) :: cc
@@ -97,7 +97,9 @@ contains
       if (.not.ieee_is_finite(ee)) return
       if (aa<0.0_wp .or. aa>1.0_wp .or. ee<0.0_wp .or. ee>1.0_wp) return
       jv=ee*ul+aa*ug
-      call drift_q_si(jv*w_u,ee,rhol*w_rho,rhog*w_rho,theta,DH,G,sigma,qsi,qj,qe,qrl,qrg,kk,cc)
+      ! BENDIKSEN_MIRROR (round 27.3): Q(j, e) = -Q_riser(-j, e) at the mirrored inclination
+      ms=merge(-1.0_wp,1.0_wp,cid==BENDIKSEN_MIRROR)
+      call drift_q_si(ms*jv*w_u,ee,rhol*w_rho,rhog*w_rho,ms*theta,DH,G,sigma,qsi,qj,qe,qrl,qrg,kk,cc)
       if (cc/=0) then
         if (present(status)) status=10+cc
         return
@@ -106,7 +108,7 @@ contains
         if (present(status)) status=14
         return
       end if
-      qv=qsi/w_u; qe=qe/w_u; qrl=qrl*w_rho/w_u; qrg=qrg*w_rho/w_u
+      qv=ms*qsi/w_u; qe=ms*qe/w_u; qrl=ms*qrl*w_rho/w_u; qrg=ms*qrg*w_rho/w_u
       e1=[1.0_wp,0.0_wp,0.0_wp]; e2=[0.0_wp,1.0_wp,0.0_wp]; e3=[0.0_wp,0.0_wp,1.0_wp]
       deos=rhol*aa/(Cg*Cg)+rhog*ee/(Cl*Cl)
       if (deos<=tiny(1.0_wp)) then

@@ -17,6 +17,11 @@ module module_closure_law
   ! IDs 6/7 select the independently specified high/low void branch of 1992.
   ! ID5 never silently chooses between countercurrent branches.
   integer,parameter,public :: CHEXAL_1992=5, CHEXAL_1992_HIGH=6, CHEXAL_1992_LOW=7
+  ! Round 27.3: the riser drift relation (closure 2 with a gas limit, factored form) evaluated in the MIRRORED
+  ! coordinate s' = -s of a down-sloping pipe: u_g = -g(-j; |theta|), Q = -Q(-j, e; |theta|). Bendiksen (1984) measured
+  ! long bubbles for -30 deg < theta < 90 deg in both flow directions; in the liquid-filled part of the pipe (2 deg)
+  ! a bubble drifts up-slope, i.e. against the pipe coordinate. Used only by the junction gas-reversal option.
+  integer,parameter,public :: BENDIKSEN_MIRROR=9
   public :: is_chexal, chexal_branch_id
   integer,parameter,public :: CLOSURE_OK=0, CLOSURE_INVALID=10, CLOSURE_UNSUPPORTED=11
   integer,parameter,public :: CLOSURE_DOMAIN=12, CLOSURE_DERIVATIVE=13

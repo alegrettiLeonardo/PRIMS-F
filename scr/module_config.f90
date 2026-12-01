@@ -240,6 +240,11 @@ module module_config
     character(len=12) :: newton_liquid_update = 'LINEAR'
     ! round 27.2: 'OFF' (default) | 'LIMITED': donor-cell bound of the liquid flux at interior faces (evanescent liquid)
     character(len=8) :: liquid_flux_positivity = 'OFF'
+    ! Round 27.3 (opt-in, EXPERIMENTAL): 'OFF' (default) | 'MIRROR_SLUG'. Junction faces whose riser trace carries
+    ! gas DOWN (u_g(U_M) < 0) transmit it into the pipe (reverse of H4, t1s_reverse); the sealed configurations are
+    ! admissible while u_g(U_M) >= 0 (shock speed of the kinematic wave) instead of lambda2(U_M) > 0. A single-phase
+    ! liquid pipe state receives the gas with the mirrored Bendiksen relation (closure BENDIKSEN_MIRROR).
+    character(len=12) :: junction_gas_reversal = 'OFF'
     ! Round 22 (opt-in): CELL (default) | ROBUST. The Rankine-Hugoniot reconstruction of a tracked cell solves
     ! one scalar equation g(m_S) = 0 for the momentum of the two-phase part by secant iterations started at
     ! the momentum of the cell average. That starting value is not a state of the two-phase part: for a

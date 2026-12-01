@@ -4,7 +4,7 @@ module module_find
   !! EOS: rho_g=P/Cg**2, rho_l=rho_l0+(P-P_l0)/Cl**2.
   use mod_kinds, only: wp, i4
   use module_closure_law, only: lei_fechamento_or_ndim_simp, CdUd_bendiksen,CdUd_bhagwat,is_chexal,chexal_branch_id, &
-    drift_extension_active, drift_factored_active, drift_q_si, evanescent_liquid_ablation
+    drift_extension_active, drift_factored_active, drift_q_si, evanescent_liquid_ablation, BENDIKSEN_MIRROR
   use module_chexal_1992, only: chexal_recover_velocities
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
@@ -128,7 +128,8 @@ contains
       end select
     end if
     if (present(closure_id)) cid=closure_id
-    if (cid<1 .or. cid>7) return
+    if (cid<1 .or. (cid>7 .and. cid/=BENDIKSEN_MIRROR)) return
+    if (cid==BENDIKSEN_MIRROR .and. .not.drift_factored_active()) return
     if(is_chexal(cid))then
       if(.not.all(ieee_is_finite([D,AREA])).or.D<=0.0_wp.or.AREA<=0.0_wp)return
       if(abs(AREA-acos(-1.0_wp)*D**2/4.0_wp)>1e-6_wp*AREA)return
@@ -149,12 +150,12 @@ contains
     if (min(rhol,rhog)<=0.0_wp) return
     if (present(holdup)) holdup=min(u1/rhol,1.0_wp)
     if (present(jmix)) jmix=nan
-    if (u2==0.0_wp) then
+    if (u2==0.0_wp .and. cid/=BENDIKSEN_MIRROR) then
       alpha=0.0_wp; ul=u3/u1; ug=0.0_wp
       if (present(jmix)) jmix=ul
       if (present(status)) status=PRIMITIVE_OK
       return
-    else if (cid==2 .and. drift_factored_active()) then
+    else if ((cid==2 .or. cid==BENDIKSEN_MIRROR) .and. drift_factored_active()) then
       ! Round 27.3 (gas_limit_recovery='FACTORED'): every state with gas, the single-phase gas state u1 = 0 included
       call factored_recovery()
       return
@@ -452,14 +453,16 @@ contains
       real(wp), intent(in) :: jv
       real(wp), intent(out) :: hv,dhv,qv
       integer(i4), intent(out) :: istat
-      real(wp) :: qsi,qj,qe,qrl,qrg
+      real(wp) :: qsi,qj,qe,qrl,qrg,ms
       logical :: kk
-      call drift_q_si(jv*w_u,efac,rhol*w_rho,rhog*w_rho,theta,D,G,sigma,qsi,qj,qe,qrl,qrg,kk,istat)
+      ! BENDIKSEN_MIRROR: Q(j) = -Q_riser(-j) at the mirrored inclination (dQ/dj keeps its sign)
+      ms=merge(-1.0_wp,1.0_wp,cid==BENDIKSEN_MIRROR)
+      call drift_q_si(ms*jv*w_u,efac,rhol*w_rho,rhog*w_rho,ms*theta,D,G,sigma,qsi,qj,qe,qrl,qrg,kk,istat)
       if (istat/=0) then
         hv=nan; dhv=nan; qv=nan
         return
       end if
-      qv=qsi/w_u
+      qv=ms*qsi/w_u
       hv=(u1+u2)*jv-alpha*efac*(rhol-rhog)*qv-u3
       dhv=(u1+u2)-alpha*efac*(rhol-rhog)*qj
     end subroutine hval
