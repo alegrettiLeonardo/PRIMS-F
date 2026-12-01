@@ -1,0 +1,4 @@
+XN_T4C06_GFR: status=0 reached_time_s= 1.1572600000000000E+02 accepted_steps=2414 rejected_steps=139 termination_reason=COMPLETED newton_iterations_total=12978 
+XD_T4C06_GFR: status=0 reached_time_s= 1.1572600000000000E+02 accepted_steps=2437 rejected_steps=152 termination_reason=COMPLETED newton_iterations_total=13147 
+XN_T4C06_GFR vs X_T4C06_GFR (binary c, release): IDENTICAL
+XD_T4C06_GFR vs X_T4C06_GFR (binary c, release): DIFFERS: monitor.csv fields.csv conservation.csv junction_transmission.csv front.csv rejected_proposals.csv

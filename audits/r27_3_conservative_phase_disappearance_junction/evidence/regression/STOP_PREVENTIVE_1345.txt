@@ -1,0 +1,1 @@
+2026-12-01T13:45:43-03:00 C_avail 5681 MB rate 21 MB/s predicted 4421 MB killed: 

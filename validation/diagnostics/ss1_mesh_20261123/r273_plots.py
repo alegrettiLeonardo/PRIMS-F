@@ -199,7 +199,7 @@ def f_conv():
         raise RuntimeError('refinement runs not available')
     ax.set_xlabel('time (s)')
     ax.set_ylabel('pressure at the riser base (bar a)')
-    ax.set_title('T3C02 from t = 0: time-step and mesh refinement', loc='left', fontsize=9)
+    ax.set_title('T3C02 from t = 0: time-step refinement (mesh refinement N101 not run)', loc='left', fontsize=9)
     ax.legend(loc='lower right')
 
 

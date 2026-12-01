@@ -1,0 +1,252 @@
+{
+ "Z_T3C02_SG": {
+  "t_end": 900.0,
+  "n_seal_events_monitor": 12,
+  "cycles": [
+   {
+    "t0": 44.07623686334674,
+    "T": 40.730250000001554,
+    "pmin_bar": 2.8491113055683837,
+    "pmax_bar": 3.056771055559719,
+    "pp_bar": 0.20765974999133555,
+    "blocked_s": 20.355250000000623
+   },
+   {
+    "t0": 84.8064868633483,
+    "T": 79.33874999999212,
+    "pmin_bar": 2.8487717572179827,
+    "pmax_bar": 3.0571095538908843,
+    "pp_bar": 0.20833779667290162,
+    "blocked_s": 58.96374999999463
+   },
+   {
+    "t0": 164.14523686334041,
+    "T": 79.47025000000815,
+    "pmin_bar": 2.8487224004152627,
+    "pmax_bar": 3.0571122531543184,
+    "pp_bar": 0.20838985273905564,
+    "blocked_s": 59.17750000000382
+   },
+   {
+    "t0": 243.61548686334856,
+    "T": 79.49000000001678,
+    "pmin_bar": 2.8488380761691405,
+    "pmax_bar": 3.057114654914622,
+    "pp_bar": 0.20827657874548167,
+    "blocked_s": 59.1150000000124
+   },
+   {
+    "t0": 323.10548686336534,
+    "T": 79.5492500000168,
+    "pmin_bar": 2.848709056176585,
+    "pmax_bar": 3.0571145001765974,
+    "pp_bar": 0.20840544400001235,
+    "blocked_s": 59.17425000001242
+   },
+   {
+    "t0": 402.65473686338214,
+    "T": 79.40450000001715,
+    "pmin_bar": 2.8488631558266406,
+    "pmax_bar": 3.057112615271175,
+    "pp_bar": 0.20824945944453474,
+    "blocked_s": 59.029500000012774
+   },
+   {
+    "t0": 482.0592368633993,
+    "T": 79.4867500000172,
+    "pmin_bar": 2.84868806362885,
+    "pmax_bar": 3.057115645949305,
+    "pp_bar": 0.2084275823204551,
+    "blocked_s": 59.11175000001282
+   },
+   {
+    "t0": 561.5459868634165,
+    "T": 79.52950000001715,
+    "pmin_bar": 2.848867354910998,
+    "pmax_bar": 3.0571159110214445,
+    "pp_bar": 0.20824855611044624,
+    "blocked_s": 59.15450000001272
+   },
+   {
+    "t0": 641.0754868634336,
+    "T": 79.3847500000171,
+    "pmin_bar": 2.8488743365330045,
+    "pmax_bar": 3.057114072124555,
+    "pp_bar": 0.2082397355915507,
+    "blocked_s": 59.00975000001279
+   },
+   {
+    "t0": 720.4602368634507,
+    "T": 79.4472500000171,
+    "pmin_bar": 2.8488719184547784,
+    "pmax_bar": 3.057113141903063,
+    "pp_bar": 0.20824122344828444,
+    "blocked_s": 59.07225000001273
+   },
+   {
+    "t0": 799.9074868634679,
+    "T": 79.50975000001722,
+    "pmin_bar": 2.848870809367893,
+    "pmax_bar": 3.0571121908259253,
+    "pp_bar": 0.20824138145803242,
+    "blocked_s": 59.13475000001279
+   }
+  ],
+  "top_liquid_min_mdot_kg_s": 0.4669278523272616,
+  "top_liquid_inflow_integral_kg": -0.0,
+  "sha256": {
+   "GUARD_STATUS.json": "4448dcb0c6286d86f45b9986776a10f63da7edab3f2df469b493894593babed8",
+   "MANIFEST.json": "3d34d5818eea29cbd6c709d3238143aad1bf732e9ec80c3c12b7a9ebcebabb0a",
+   "boundary_conditions.csv": "0a8c54e8a1407fa489fb5cc58b44c5613c4f675e5088d0aedf9e0238d1e5ce44",
+   "checkpoint.dat": "935d816fc14b7cd8f9cf1f89c820e2db808b388bb9a40867ea864119a2329238",
+   "closure_contract.txt": "cc8a83d8e977fe87d486c6c2ff570681ccdb19a4d0ba003da257a8978a7090bc",
+   "conservation.csv": "29fb9577decd7f72725adf927200d20292cc68e534cad2586f7451735b3b3d68",
+   "domain_events.csv": "57950b013843b3cf5f2656799370cdee007a587cec1969099d96c5a4ab1200ca",
+   "fields.csv": "8b9dcc75689c76ff248ef13d9ea6514db257faf831bd9afb7cce5759fd96c901",
+   "front.csv": "50abbfb2f83f98e838290c6c1809d2f94277a705021e86e98948672453708ab2",
+   "gas_flux_limiter.csv": "7cbbf3d455eb8e1364e544c7b4f5b70dedd3bbd885c59e4fb221b91e487b8eaa",
+   "global_balance.csv": "535eb0bf220a702bf3796371c9e702388486d2fda5d3825aaa74bfdbc7961329",
+   "inlet_contract.txt": "30ffc160bcf0ce3b5af25e54a0918f60c4c54d1784fa052873f274cf8b961321",
+   "junction_transmission.csv": "c01b59d86a4a4d20f9c2a77d73c5fc3cd15018f15716fead448420d353e15fa8",
+   "last_rejected_iteration.txt": "a3a95e16aea4d76d6bb9a94ac8dff465087819e0a8c70bc57a9c8e8803a7ff02",
+   "last_rejected_state.dat": "115607bb6d9fb92273345044f32f1cc9ac5607fbf3cbafbf4074a8af27b07538",
+   "momentum_ledger.csv": "6f94dcf52f4677f344d3ba1a2fc36a089b6a4bf51f915d0d1543d1ece5634f69",
+   "monitor.csv": "ff11ed912d9382692998d8343d854f965c58b095be9b36ccc250f96fe8ba246c",
+   "rejected_proposals.csv": "67be71a1dc097be65a64a5952638ddef7d498f1a282ffc2f58f56224981156a2",
+   "restart.dat": "4b5bbd1947ff98aca9441a00ee2586f9d5e15d882c36b93cec3a7c3cceb00069",
+   "results_Z_T3C02_SG.dat": "c38d09d10f5e04bc4f35a7818971d302d30f94b5bb0b3a633038f6f3bb33c4df",
+   "riser_front.csv": "b005d0882f16e93d7e5e811e8c271894bf36b0af2da37360b2972e02934a11c6",
+   "riser_head_exit.csv": "cf009c966a9dc9eae818ba2a9dcd4c53f3fbcc4b11e1aaac75b8a75d0d431fd9",
+   "riser_head_guess.csv": "e24fc6cede71212ccb6f9f3023fe7e2061ae53f86c5ab4501ac7bb269a4ea161",
+   "riser_head_roots.csv": "ddf9119aeca253f04146afc7cb466762a00ef9021770621c3e56d5c106168817",
+   "run_metadata.txt": "b3df8f8f6e07d7c2cf13f329fbcbbbe7ba979e2d6c33a5bae5b60d138654b2c3",
+   "run_status.txt": "d31914e4a0252cefb38695e346e7ea9f51bf8ed1ee24fe640ec72773c96d8023",
+   "steps.csv": "06888777eb981ffb6c47817524c7d3a2b9ca481be4b99fa640d78dd9cede4afa"
+  }
+ },
+ "Z_T3C02_GFR": {
+  "t_end": 900.0,
+  "n_seal_events_monitor": 12,
+  "cycles": [
+   {
+    "t0": 44.07623686334674,
+    "T": 40.690750000001536,
+    "pmin_bar": 2.849198229264769,
+    "pmax_bar": 3.0568246528871503,
+    "pp_bar": 0.2076264236223814,
+    "blocked_s": 20.273000000000614
+   },
+   {
+    "t0": 84.76698686334828,
+    "T": 79.42099999999206,
+    "pmin_bar": 2.848735570676444,
+    "pmax_bar": 3.0571101678550585,
+    "pp_bar": 0.20837459717861492,
+    "blocked_s": 59.045999999994564
+   },
+   {
+    "t0": 164.18798686334034,
+    "T": 79.46375000000825,
+    "pmin_bar": 2.848862720063555,
+    "pmax_bar": 3.0571140746334615,
+    "pp_bar": 0.20825135456990626,
+    "blocked_s": 59.08875000000387
+   },
+   {
+    "t0": 243.6517368633486,
+    "T": 79.3847500000168,
+    "pmin_bar": 2.848784344732308,
+    "pmax_bar": 3.0571141587365207,
+    "pp_bar": 0.20832981400421297,
+    "blocked_s": 59.02950000001243
+   },
+   {
+    "t0": 323.0364868633654,
+    "T": 79.51300000001675,
+    "pmin_bar": 2.848698954610513,
+    "pmax_bar": 3.057117339845446,
+    "pp_bar": 0.20841838523493264,
+    "blocked_s": 59.13800000001237
+   },
+   {
+    "t0": 402.5494868633821,
+    "T": 79.46700000001715,
+    "pmin_bar": 2.848863949206168,
+    "pmax_bar": 3.0571141790108816,
+    "pp_bar": 0.20825022980471317,
+    "blocked_s": 59.092000000012774
+   },
+   {
+    "t0": 482.0164868633993,
+    "T": 79.48350000001716,
+    "pmin_bar": 2.8487032860730985,
+    "pmax_bar": 3.057112118750303,
+    "pp_bar": 0.20840883267720461,
+    "blocked_s": 59.10850000001278
+   },
+   {
+    "t0": 561.4999868634164,
+    "T": 79.52625000001706,
+    "pmin_bar": 2.8488747857822765,
+    "pmax_bar": 3.057112690039475,
+    "pp_bar": 0.20823790425719868,
+    "blocked_s": 59.15125000001274
+   },
+   {
+    "t0": 641.0262368634335,
+    "T": 79.39925000001722,
+    "pmin_bar": 2.8488006456382577,
+    "pmax_bar": 3.05711407720682,
+    "pp_bar": 0.20831343156856194,
+    "blocked_s": 59.0242500000129
+   },
+   {
+    "t0": 720.4254868634507,
+    "T": 79.50975000001722,
+    "pmin_bar": 2.848609769321717,
+    "pmax_bar": 3.0571459198441113,
+    "pp_bar": 0.20853615052239388,
+    "blocked_s": 59.13475000001279
+   },
+   {
+    "t0": 799.9352368634679,
+    "T": 79.58350000001712,
+    "pmin_bar": 2.8486616327231493,
+    "pmax_bar": 3.057116418755075,
+    "pp_bar": 0.20845478603192547,
+    "blocked_s": 59.20850000001269
+   }
+  ],
+  "top_liquid_min_mdot_kg_s": 0.46649273423967624,
+  "top_liquid_inflow_integral_kg": -0.0,
+  "sha256": {
+   "GUARD_STATUS.json": "d6a92f678d0ae228ee4ec3f51f01f90f57eed5f3bb330cac88b3d13896872660",
+   "MANIFEST.json": "fc3e7da8f323bb448d6ec6eb0419a956b2b4bb69bc7d980188143eb6f00ea1b1",
+   "boundary_conditions.csv": "702b1aeb9602e0aa44c39dc91e22afcafd0cfc02ef23e1cb5221f3156007cf36",
+   "checkpoint.dat": "15cf8232d1c951b4575dc2c6675d9d3b2c8272614e8376e70682fdc0e7796f81",
+   "closure_contract.txt": "56e8100fb99f3c32ba3e87c1688b1227aa48c0f0e0f8653a220d1398dd1616a1",
+   "conservation.csv": "4d00641e28099886096efa62a28398e117f4aa759f77ecdc70c73eed98f15ded",
+   "domain_events.csv": "57950b013843b3cf5f2656799370cdee007a587cec1969099d96c5a4ab1200ca",
+   "fields.csv": "ab3a512b3b96bf09a8f49a1f67e1da986aaffc90b914cf10ee3018a2e050e679",
+   "front.csv": "c1acef91d23772ff56f8863689a2dfbe327a6e16ef9982d3f14678a74071ea50",
+   "gas_flux_limiter.csv": "98582424b9b0b5c5beca82f7232ff92d71e757a517b0d62e0a2b0a7410d2d670",
+   "global_balance.csv": "1f3ded1db75ea0d8c41c4666711f4e662d8560550d08cba7c1c40c3dc2b4c6d7",
+   "inlet_contract.txt": "30ffc160bcf0ce3b5af25e54a0918f60c4c54d1784fa052873f274cf8b961321",
+   "junction_transmission.csv": "82de131815c9fad02d0bd55bbec53cf7b8681e31a39b393ecb1c350c2195e24b",
+   "last_rejected_iteration.txt": "a95ca80bfe85edf5a8daa8ddd2a1880c94b2121789a50001615816b744589464",
+   "last_rejected_state.dat": "040a4659d1c467aa9c58f6641694f3d5793ef426993d6402193e112d01f56856",
+   "momentum_ledger.csv": "1c25f60480ecd3bac339702f6bd9675faa4c91e16f5027e0767a2b7d9043ef07",
+   "monitor.csv": "7fdd6e55396b5931a472686aebacaba7f452e1f6b6bb7e5dad2ed61b11998135",
+   "rejected_proposals.csv": "0674172583acf92c4fb29cdd1da4c1956d861d06727ecb006eddc0967e0bc040",
+   "restart.dat": "8e5f7886f195d9271e9105e8b69a599e8dfc5ff1d62e5598403d96f235b49b72",
+   "results_Z_T3C02_GFR.dat": "a67a97ff82468380299593eccf8a3782a2612cd7405556a92cc8b61ee05f997d",
+   "riser_front.csv": "2a500f2179bdb1ff9884561a7cb4a8e23a03bb07d78dc709e420436cc5bdcd8f",
+   "riser_head_exit.csv": "6b4512f673719f8797b90c593b84ec3a8296bfad47ddd73ecd5fea2b21530667",
+   "riser_head_guess.csv": "2a4e21bad8f00b19070833d2c256efaef829c22ad1e8b7cc1cda5dcf601b7745",
+   "riser_head_roots.csv": "6c1409deda40198b04551dd6e6ec8fee5e716f5f1d1ddd2e9351de520736c5c4",
+   "run_metadata.txt": "b503a45bad3edfed80dd64d2b0e1f5784498434e3671de2465ac98713151ee8a",
+   "run_status.txt": "dbe92a040683d27271fc070bd4bcbd5479237dd8f230c12711e154cd0668485a",
+   "steps.csv": "b2d9937994fbc6bdfd115550fcc3f273796f8cd5e4862e2e8cc0a589477aff4c"
+  }
+ }
+}

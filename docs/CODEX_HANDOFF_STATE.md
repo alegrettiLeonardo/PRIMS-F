@@ -1,3 +1,26 @@
+## Atualização: R27.3 — desaparecimento conservativo da fase líquida e junção com λ₂ ≤ 0, 01/12/2026
+
+Auditoria: [audits/r27_3_conservative_phase_disappearance_junction/EXECUTIVE_SUMMARY.md](../audits/r27_3_conservative_phase_disappearance_junction/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`; `CRITICAL_WINDOWS_ABLATION.csv`; `SS1_SS2_SS3_COMPARISON.csv`; figuras em `plots/`).
+
+- **Branch** `feature/r27-3-conservative-phase-disappearance-junction` de `b6b8896`. Código `e7d7873`, `79a4ca6`,
+  `5cd1396`; ferramentas `2abadc7`, `cd88a6e`. Sem push, sem merge. Baseline R26 congelada; campanha não iniciada.
+- **Causa (PROVEN)** das paradas no esvaziamento do topo: Jacobiano com ruído ∝ 1/U₁ (fechamento em `(α,u_l,u_g)` com
+  `1 − C₀α` cancelando). Solução: `gas_limit_recovery='FACTORED'` (holdup `e = U₁/ρ_l` + velocidade relativa fatorada),
+  `liquid_flux_positivity='BOUND'` (limite de célula doadora com Jacobiano exato; nas faces MUSCL pela média da
+  célula), `newton_liquid_update='ACTIVE_SET'`. `U₁ = 0` exato ocorre e as células voltam a encher; 0 kg pelo topo.
+- **Junção**: `junction_gas_reversal='MIRROR_SLUG'` — selada admitida por `u_g(U_M) ≥ 0`; transmissão reversa H4R com
+  Bendiksen espelhado. Janelas com topo gasoso: 0/10 → 9/10. Falta H7R (frente + reversa contra oleoduto
+  estratificado: T3C05; T3C11 desde t = 0 para aos 102 s) → estratégia C (golfada aerada atrás da frente).
+- **Qualificação**: T3C02 golden preservado (79,48 × 79,47 s); célula 64 U₃ = quádrupla em 1e-18 (restart em texto
+  `r273_text_restart.py`); hiperbolicidade 3,24 M estados até 5,5 bar a (pressão de BBN é absoluta); 47/47 testes;
+  regressão legada idêntica; *overflow* da atualização exponencial achado no build de depuração e corrigido.
+- **Não reproduzidos**: SS2 (T4C06 INDETERMINATE), SS3 (T3C11 parada). Convergência temporal 2 níveis; espacial e N401
+  NOT_RUN. Custo T4C06 com topo gasoso: 22 s CPU/s.
+- **Ambiente**: duas paradas preventivas (09:01, 13:45) por expansão do *pagefile* do Windows (16,5 → 30,3 GB); C: com
+  ~5,4 GB. Reiniciar o Windows antes de novas corridas longas.
+- Vereditos: CRITICAL_WINDOWS_GAS_TOP 9/10; SS1/SS2/SS3 NOT_READY; CAMPAIGN_41_CASES BLOCKED; CATENARY_V1_RC NO_GO.
+
 ## Atualização: R27.2 — limite gasoso do fechamento, contorno do topo com estado externo físico, 30/11/2026
 
 Auditoria: [audits/r27_2_boundary_phase_limit_consolidation/EXECUTIVE_SUMMARY.md](../audits/r27_2_boundary_phase_limit_consolidation/EXECUTIVE_SUMMARY.md)

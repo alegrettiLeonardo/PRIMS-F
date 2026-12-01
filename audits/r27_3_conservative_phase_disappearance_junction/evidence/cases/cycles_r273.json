@@ -1,0 +1,255 @@
+{
+ "Z_T3C02_GFR_dt2": {
+  "t_end": 700.0,
+  "n_seal_events_monitor": 9,
+  "cycles": [
+   {
+    "t0": 44.092239999685816,
+    "T": 40.999999999995524,
+    "pmin_bar": 2.847982352789886,
+    "pmax_bar": 3.056804794668983,
+    "pp_bar": 0.20882244187909701,
+    "blocked_s": 20.499999999998053
+   },
+   {
+    "t0": 85.09223999968134,
+    "T": 79.75000000001376,
+    "pmin_bar": 2.847644935501026,
+    "pmax_bar": 3.0573235214923757,
+    "pp_bar": 0.2096785859913501,
+    "blocked_s": 59.250000000009365
+   },
+   {
+    "t0": 164.8422399996951,
+    "T": 79.87500000001714,
+    "pmin_bar": 2.847699721622518,
+    "pmax_bar": 3.057326363466337,
+    "pp_bar": 0.20962664184381835,
+    "blocked_s": 59.37500000001276
+   },
+   {
+    "t0": 244.71723999971223,
+    "T": 79.75000000001714,
+    "pmin_bar": 2.847687432801027,
+    "pmax_bar": 3.0573262978640168,
+    "pp_bar": 0.20963886506298965,
+    "blocked_s": 59.37500000001276
+   },
+   {
+    "t0": 324.4672399997294,
+    "T": 79.87500000001711,
+    "pmin_bar": 2.847686615348434,
+    "pmax_bar": 3.057325969241357,
+    "pp_bar": 0.2096393538929231,
+    "blocked_s": 59.50000000001273
+   },
+   {
+    "t0": 404.3422399997465,
+    "T": 79.87500000001711,
+    "pmin_bar": 2.8476822787949234,
+    "pmax_bar": 3.0573241507033257,
+    "pp_bar": 0.20964187190840253,
+    "blocked_s": 59.375000000012705
+   },
+   {
+    "t0": 484.2172399997636,
+    "T": 79.87500000001717,
+    "pmin_bar": 2.8476864467471636,
+    "pmax_bar": 3.057325713091747,
+    "pp_bar": 0.2096392663445836,
+    "blocked_s": 59.37500000001273
+   },
+   {
+    "t0": 564.0922399997808,
+    "T": 79.75000000001705,
+    "pmin_bar": 2.847692753346433,
+    "pmax_bar": 3.05732635621307,
+    "pp_bar": 0.20963360286663693,
+    "blocked_s": 59.37500000001273
+   }
+  ],
+  "top_liquid_min_mdot_kg_s": 0.46350175559249696,
+  "top_liquid_inflow_integral_kg": -0.0,
+  "sha256": {
+   "GUARD_STATUS.json": "26cad9335cd3a5f8ff5a88f922d8070fa0181313398bbde280f3f1b3689be4ee",
+   "MANIFEST.json": "0fe15cdca519b5064f8de9f21aeb5af03e722727714aba99007783b264ae0285",
+   "boundary_conditions.csv": "7a764e6cfaab98bae0ce8ddbcd5fe02f935b881d35e645f1108a10f82be60f69",
+   "checkpoint.dat": "32f316c917792446fd1c9999f4988360cd1f1e09d23cf233063545abdd51af03",
+   "closure_contract.txt": "548e2553b34e406cd4d184bbe1d87cecd5dac81c3bc0a1984124eabc5dad2ecd",
+   "conservation.csv": "88d2c2bdf0f7ef8b1c793ec112092c470940d19733bd66017c24a1a8ce0bc259",
+   "domain_events.csv": "57950b013843b3cf5f2656799370cdee007a587cec1969099d96c5a4ab1200ca",
+   "fields.csv": "f20377e36a820df992c07605ec013b65fd7ff287586df7d440aaf68c51a20dfd",
+   "front.csv": "59d1e8536727b59bf8d8fe30575d0598df57a3056fa1802af79f5716d537d809",
+   "gas_flux_limiter.csv": "651e0b57bc95fcf8addd2d081cd0a8a4f82cc8509cf6dba649b51cb5ef3b2627",
+   "global_balance.csv": "96df518f4614fabcc8a402fb6c278ff5250624edc149dd7121f631b9e2ed3eb7",
+   "inlet_contract.txt": "30ffc160bcf0ce3b5af25e54a0918f60c4c54d1784fa052873f274cf8b961321",
+   "junction_transmission.csv": "a6c103a2eaf9e2cf0cac68b6f2a5eb1c77030b2b8cf569c4bfb0717d2c3b1e84",
+   "momentum_ledger.csv": "f23d1b8747a051036650d3ddaf38cb1694b21122d0aabcfb9fc5277cdd9579f3",
+   "monitor.csv": "9de728f264f248e876301c9eafd90d93baa95a58b1db8954d945e4d2920cb720",
+   "rejected_proposals.csv": "143498a5388a92fa5d6f6544b5e0f40203aec3a9b2ea4c5cb2a7ba3b2a0ce606",
+   "restart.dat": "258574b9f3bd877ecb2605025240cfc76edb6b8dc9a5e9294139cadfa94cd210",
+   "results_Z_T3C02_GFR_dt2.dat": "1583e76b59692c2c5c22c4d8933ed261f31982bf41df7a78df74587111cea254",
+   "riser_front.csv": "efe27fb72d8c9aed36366c9d6c9d58e22374ac5aa33a0f6b9924968571203438",
+   "riser_head_exit.csv": "f2a9cee5879c9c7ef97d6f811328974e3186007c6ae9c44283bf4c102cf9a19f",
+   "riser_head_guess.csv": "2d797618093c52ef8158cf4643650a21e7f207eef928b462f3d3311078369b65",
+   "riser_head_roots.csv": "a30746f137dcfcca63b65d8309327f04ffd63e366e72d71ec780a4473d0f88ff",
+   "run_metadata.txt": "27820d214b0215af9e6f2d0f6976339d1810bfcbc7c519cf500d0d71c979b5b3",
+   "run_status.txt": "3af9ac9213b3ddad5b67c083dd8c2e7882a5e2431cfff5c998657ebd662d54da",
+   "steps.csv": "af5a1e6b68bd616e48b8e5ce7b0db19788749243e8a74c06c708ee7247d8eb08"
+  }
+ },
+ "Z_T4C06_GFR": {
+  "t_end": 600.0,
+  "n_seal_events_monitor": 9,
+  "cycles": [
+   {
+    "t0": 28.076236863347543,
+    "T": 44.60048281648521,
+    "pmin_bar": 2.9287965966888856,
+    "pmax_bar": 3.604689194438716,
+    "pp_bar": 0.6758925977498305,
+    "blocked_s": 19.355660826926943
+   },
+   {
+    "t0": 72.67671967983276,
+    "T": 3.053435352551247,
+    "pmin_bar": 2.881203470584256,
+    "pmax_bar": 2.9387038310500357,
+    "pp_bar": 0.057500360465779665,
+    "blocked_s": 2.2296937318494585
+   },
+   {
+    "t0": 75.730155032384,
+    "T": 0.44414416403624557,
+    "pmin_bar": 2.9151412812792046,
+    "pmax_bar": 2.927911586647161,
+    "pp_bar": 0.012770305367956753,
+    "blocked_s": 0.33553639372227906
+   },
+   {
+    "t0": 76.17429919642025,
+    "T": 3.8157060917845627,
+    "pmin_bar": 2.743690402250974,
+    "pmax_bar": 2.928863226282264,
+    "pp_bar": 0.1851728240312898,
+    "blocked_s": 3.0479905500940205
+   },
+   {
+    "t0": 79.99000528820481,
+    "T": 308.283977561043,
+    "pmin_bar": 2.830173789027441,
+    "pmax_bar": 3.6122802089074324,
+    "pp_bar": 0.7821064198799914,
+    "blocked_s": 284.9119792793122
+   },
+   {
+    "t0": 388.27398284924783,
+    "T": 3.0402211884987196,
+    "pmin_bar": 2.593943370866069,
+    "pmax_bar": 2.9323224900297964,
+    "pp_bar": 0.33837911916372776,
+    "blocked_s": 2.10578998287761
+   },
+   {
+    "t0": 391.31420403774655,
+    "T": 3.926645410077583,
+    "pmin_bar": 2.559533754443361,
+    "pmax_bar": 2.9232899366548186,
+    "pp_bar": 0.3637561822114576,
+    "blocked_s": 3.3523148889584036
+   },
+   {
+    "t0": 395.24084944782413,
+    "T": 0.30554846977400985,
+    "pmin_bar": 2.9065561180792296,
+    "pmax_bar": 2.9101569870486714,
+    "pp_bar": 0.00360086896944209,
+    "blocked_s": 0.1025379019974082
+   }
+  ],
+  "top_liquid_min_mdot_kg_s": 0.0,
+  "top_liquid_inflow_integral_kg": -0.0,
+  "sha256": {
+   "GUARD_STATUS.json": "7de8150e3d640b93ef923b32c7d9a507d2f5c38ac6c94f9f207190aac89b2402",
+   "MANIFEST.json": "c956dd1cc27e96b325fd8b1c8650028be7ed29cc94095860cf93e293ce1effad",
+   "boundary_conditions.csv": "075d1bf6ccdc57010d763ce4f0438b44a645fa397ce491042ecf168aa96f4fe0",
+   "checkpoint.dat": "e365e4116a65f61e48105f6a67670632955ae877fbfd6df0345a9af63ca406fe",
+   "closure_contract.txt": "c219255b6f8d5511d3d280237773f574320441603933cf3047189c266cde0c18",
+   "conservation.csv": "e664b689d407bd835411560dff4f0b69113436715d7c43b2ac086140a4e7f474",
+   "domain_events.csv": "0efa3bb7a45c35658becbaafd1430ebe2db04dfd87f3f773d245ac787ba71e21",
+   "fields.csv": "e0f7ec20310312b6d5abdf5c97c450fdee7ad87167c17b02751a93a03b417698",
+   "front.csv": "2dd91172c255d0a3537677dd60ce8559ce7ac1313cb2d7ec5547b8f5be2fd4d3",
+   "gas_flux_limiter.csv": "622dbc7344fa375c00c28c616934719f6a0583fe2b2d858dc0f7c4b24474d0f5",
+   "global_balance.csv": "6e4830fc0d8952ad6f19d192bd30d8c6bb9ad5578661961e633abe90d404bab8",
+   "inlet_contract.txt": "1cd2f473cb228a4a44abb383112462d0f3df43d95dba5466f4f6aea6dd963114",
+   "junction_transmission.csv": "04077cf1b52eb1f6be50b68c5c4e1e6b1f0fecfd32bf57ce26dfd37a3dceb9b1",
+   "last_rejected_iteration.txt": "cca45d0ba7ce35a38b14dada6e97dc47ff7986cb3fed15f85c61430cbf9c8125",
+   "last_rejected_state.dat": "a37069c74de6e647be05817fb6fc1481f86be8277a9fc8b77ee232bf46191dc6",
+   "momentum_ledger.csv": "4f92596e98d7e127bac6a66a1343d22be8f45b9baea28f699f05ec1a7f8bcebc",
+   "monitor.csv": "814127a54036bc5dac126b37892b9b4bc0eaf08690e0f5c59f426d253265bcb2",
+   "rejected_proposals.csv": "2420844e8b4890d1ae796f2f0abd90443d5285d5566b7af2858f0d84658c3ee7",
+   "restart.dat": "3670ded87d7632fb2de664dd75821f8ebab0b9352cc9d453d00ca46e848c7232",
+   "results_Z_T4C06_GFR.dat": "70cb7edadcfdf944893cb9a227e91534d1f930e982de8a8c4a703aabdc0cfd4a",
+   "riser_front.csv": "1301d144b88c05fe7e10fb6ac241765da280dfcd7927bf961a60248cc13ff92c",
+   "riser_head_exit.csv": "290c68997312356417bd81b46400ca0f0fadf527812cc43815d55cbe5fba6e6e",
+   "riser_head_guess.csv": "646bf344fa3a2d279bc3081fc17bdcd450938cbfbf33e191987842951f992cbb",
+   "riser_head_roots.csv": "dea2921346f8f74d73b5c1e29e85dbe7077f43f6453bb3802bedc04215b28851",
+   "run_metadata.txt": "3044a98d8ae27fecefff14d72701a09a46816f23dd0b07728fc80c60524497d6",
+   "run_status.txt": "02461050c85d7939fce0d672dbb8fc1a5f4fac81ebe06922c4026fb8e46f9614",
+   "steps.csv": "bb8294e09c2512021760dd0369aeeaee02fccf9ada24ecdf6b167908ff1c5d47"
+  }
+ },
+ "Z_T3C03_GFR": {
+  "t_end": 600.0,
+  "n_seal_events_monitor": 3,
+  "cycles": [
+   {
+    "t0": 20.076236863347404,
+    "T": 43.897477557793145,
+    "pmin_bar": 2.4382933905913236,
+    "pmax_bar": 3.0096269877314556,
+    "pp_bar": 0.571333597140132,
+    "blocked_s": 18.92020795779328
+   },
+   {
+    "t0": 63.97371442114055,
+    "T": 364.42299771301896,
+    "pmin_bar": 2.437310098001477,
+    "pmax_bar": 3.018039188797538,
+    "pp_bar": 0.5807290907960612,
+    "blocked_s": 339.82538647381483
+   }
+  ],
+  "top_liquid_min_mdot_kg_s": 0.0,
+  "top_liquid_inflow_integral_kg": -0.0,
+  "sha256": {
+   "GUARD_STATUS.json": "ce8c124c9fc52197f6e3e3ff2824afc1cf89533f5165f0beb9fefcf607a55b7c",
+   "MANIFEST.json": "43606f762c6a5cc1c7aa2c3e0cfce75241af373f12d769c34f47d99220229bf4",
+   "boundary_conditions.csv": "1d024c7b1c116d471482557e3e9f0b77c00cba2d1f5d671040db384509478711",
+   "checkpoint.dat": "6c166d2ae662c2bdaee89e6bd9950245680c14a530788059aeeca6049bd24e6b",
+   "closure_contract.txt": "d9a2d5fbc3bcabf945788f130b0a3c674820f5c3f636fe03da9e494aa9c5ff00",
+   "conservation.csv": "2a950fc134318a7436144ca6791344f9f30c11a62d806aae086fcbc16f671b1f",
+   "domain_events.csv": "b92be27a2ec35b14318b7a0cefc652b18d422c0bde322b8f5951bcb11fce7f5b",
+   "fields.csv": "ef8b9021f914bbc43487b242eb97167e13453dbb72cbd4088f95c2db0dde4cf9",
+   "front.csv": "2f21cf029ac04d3caf53bea1c2e7d64d7a9a122cd4f188b17f61d840e5d5c337",
+   "gas_flux_limiter.csv": "b929d3f12e4a51fc237910caaecd6d7d8e55f92683153b7f428de334541e159b",
+   "global_balance.csv": "ed25cd856996814eef11a0932a31e28519cd97ca8832b74e4c307ad9f0a3b028",
+   "inlet_contract.txt": "910418927be5b563b95c9f46a9602bcc30fcb9ac3433de2f9c0b9c8fef888e11",
+   "junction_transmission.csv": "6d31f7f5271c3e841e563bef976dbd53d5094349c8c62ca48510d4914763be1f",
+   "last_rejected_iteration.txt": "608315fcef814d391c951fd89d715817d4e72b05eb284ed508f19586a0ea0186",
+   "last_rejected_state.dat": "4fe678bc31be7ae3aa7df88626aa02f5b9366bd6c19e5e288af0a028c422bcd0",
+   "momentum_ledger.csv": "6a4c05c023cec350ba3c1e8ae0ed58980e980f89fc9f5f650f36a5608005ae47",
+   "monitor.csv": "7f5fc157471806b663dab6749876a814938a76671c1d63581a97912da8ff47ae",
+   "rejected_proposals.csv": "ff231d51f97ad55ad398a15829b4a32c876f27c4168b0916ff72839e6f56dba5",
+   "restart.dat": "1ba5af7475657696345429c9eed38fd607e873401a4a23a5144a7dac9471e1e0",
+   "results_Z_T3C03_GFR.dat": "96b19071a322955f1f00fac9be116890b5ec0e8cb6ae48faee83721c36b3f661",
+   "riser_front.csv": "2f747aa03d1afc49da93921e362befa70261d9367d9e6427bb1f1da2ecd9dd93",
+   "riser_head_exit.csv": "fe64373abcac3259da5f62dbefe2a8fc3d9a37859647942adda3c0f8753ab11c",
+   "riser_head_guess.csv": "0b3706b9420d40f503f55ebeab12dc819a5972365542145f76419c2583508637",
+   "riser_head_roots.csv": "c52a7f354f2cfe6b1db0b676da764abbffffa4d467f973ec0419468515505614",
+   "run_metadata.txt": "4aea57bc5e719d5b594c6b485144a3803cb5cc0f764cb44b8c619ee2dbec6ce8",
+   "run_status.txt": "c5a654e68178890e2a97bbebab1fcf97ac5f69d1a5913ff4fd4364d6eaa1cf69",
+   "steps.csv": "257e0d5ba9c35474f4e94946e5ab45f97c740171dacb4a297da55a0755acd056"
+  }
+ }
+}

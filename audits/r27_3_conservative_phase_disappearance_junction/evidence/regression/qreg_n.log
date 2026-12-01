@@ -1,0 +1,5 @@
+10:01:01 QR_n_STEP60 vs r271/runs/R7q_STEP: IDENTICAL [status=0 reached_time_s= 6.0000000000000000E+01 ]
+10:07:56 QR_n_R27 vs r271/runs/AB_T3C11_R27: IDENTICAL [status=0 reached_time_s= 1.2941700000000000E+02 ]
+10:12:09 QR_n_C110SL vs r272/runs/X_T4C06_C110SL: IDENTICAL [status=0 reached_time_s= 1.1572600000000000E+02 ]
+10:12:39 QR_n_C110S vs r272/runs/X_T4C06_C110S: DIFFERS: rejected_proposals.csv run_status(non-timing) [status=6000 reached_time_s= 9.6313803341811465E+01 ]
+10:19:10 QR_n_LQ vs r272/runs/Y_T4C05_C110S_LQ: IDENTICAL [status=6000 reached_time_s= 1.7005699177984033E+02 ]
