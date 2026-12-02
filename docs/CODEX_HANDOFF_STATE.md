@@ -1,3 +1,31 @@
+## Atualização: R27.6 — estabilidade do estratificado e transição intermitente, 02/12/2026
+
+Auditoria: [audits/r27_6_stratified_stability_intermittent_transition/EXECUTIVE_SUMMARY.md](../audits/r27_6_stratified_stability_intermittent_transition/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`).
+
+- **Branch** `feature/r27-6-stratified-stability-intermittent-transition` de `8c6bccf`; ferramentas `5271b27`, solver +
+  testes `485ac47`, diagnósticos `38abd24`, documentos nos commits seguintes. Publicada no GitHub com PR **Draft**
+  para `main` (sem merge). Bundle `r276_commits.bundle` (precisa de `8c6bccf`).
+- **Causa da perda de hiperbolicidade — PROVEN**: faixa linear da velocidade interfacial 2000 < Re_l < 2200
+  (∂u_i/∂u_l ≈ −6…−7). Primeiro estado não hiperbólico = intermediário da curva integral da onda 1 do oleoduto;
+  nenhum estado aceito/iterado é não hiperbólico; Hugoniot viola Lax (não resolve); atrito C⁰ 2000–2300 inocente.
+- **`stratified_stability='BARNEA1991'`** (diagnóstico): margens IKH/VKH (B&T 1992), X de Taitel–Dukler, C_V, C_IV,
+  ∂F/∂R_L por candidato de junção com espectro complexo; λ₂ do PRIMS-F = C_V de B&T.
+- **`interfacial_velocity_transition='MONOTONE'`** (opt-in experimental, sem parâmetro livre): u_i = 1,8 u_2000 em
+  2000 < Re_l < 3600. Elimina o artefato (varredura 0/936; candidatos complexos 45 271 → 1 420 em T3C11, 112 232 → 2 em
+  T3C05) **mas não muda nenhum desfecho**; 3,8× mais lenta em T3C11. Não promovida — decisão do usuário.
+- **Correção da R27.5**: a "parada de T3C11 em 102,404 s" vinha de corridas **interrompidas** com binários
+  intermediários; com f6309fa (e com 485ac47) a janela completa 130 s (bloqueio da base do riser, pressão 2,26 → 2,73 bar).
+- **Bloqueio real**: T3C05 para em 41,084 s (BE) e 44,703 s (BDF2, 9624) com LINEAR e MONOTONE; a junção H4 explora
+  estados do oleoduto com IKH ≪ 0 e X_TD ≈ 600 → **fechamento intermitente na junção necessário** (não implementado;
+  `DYNAMIC_BURR` incompatível com `junction_front='SUBCELL'`). Estratégia C desnecessária (U já conservativo).
+- **Regressão**: 8/8 com f6309fa e com 485ac47 (GFH_T3C05: referência R27.4 de binário intermediário, 1adae47 = f6309fa
+  provado); T3C02 900 s idêntico; unitários 49/49; Python 150/150 + 22/22; identidade binária 485ac47 = `c9ed6ae0…`.
+- **Ambiente**: C: ≈ 13 GiB (alvo 20 GiB não atingido; consumo do lado Windows com VHDX/pagefile constantes).
+- Vereditos: FIRST_NON_HYPERBOLIC_STATE PROVEN; HUGONIOT_RESOLVES NO; STRATEGY_C NOT_NEEDED;
+  INTERMITTENT_JUNCTION_CLOSURE NOT_IMPLEMENTED; T3C05_WINDOW FAIL; SS2/SS3 NOT_DEMONSTRATED; CAMPAIGN_41_CASES
+  NOT_READY; MERGE NOT_PERFORMED; CATENARY_V1_RC NO_GO.
+
 ## Atualização: R27.5 — fechamento estratificado e curvas acústicas, 02/12/2026
 
 Auditoria: [audits/r27_5_stratified_closure_acoustic_wave/EXECUTIVE_SUMMARY.md](../audits/r27_5_stratified_closure_acoustic_wave/EXECUTIVE_SUMMARY.md)
