@@ -245,6 +245,8 @@ module module_config
     ! admissible while u_g(U_M) >= 0 (shock speed of the kinematic wave) instead of lambda2(U_M) > 0. A single-phase
     ! liquid pipe state receives the gas with the mirrored Bendiksen relation (closure BENDIKSEN_MIRROR).
     character(len=12) :: junction_gas_reversal = 'OFF'
+    ! Round 27.5: scale of the gas rows of the H7R solve. 'GAS' (default): max(|Fg|); 'MIXTURE': max(|Fg|, |F1|)
+    character(len=8) :: junction_h7r_scale = 'GAS'
     ! Round 22 (opt-in): CELL (default) | ROBUST. The Rankine-Hugoniot reconstruction of a tracked cell solves
     ! one scalar equation g(m_S) = 0 for the momentum of the two-phase part by secant iterations started at
     ! the momentum of the cell average. That starting value is not a state of the two-phase part: for a

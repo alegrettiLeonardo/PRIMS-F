@@ -155,10 +155,23 @@ module module_simulate_pipe_riser
   integer(8),save,public :: jrev_solves=0,jrev_gap_seals=0
   ! Round 27.4 (junction_gas_reversal='MIRROR_H7R'): liquid bridge with reverse gas penetration (configuration 10);
   ! h7r_fail = [solve, eigen-structure, wave configuration, lambda2(U_A) > 0 accepted-but-reported]
-  logical,save,public :: h7r_on=.false.
+  logical,save,public :: h7r_on=.false.,h7r_mix_scale=.false.
   integer(8),save,public :: h7r_tries=0,h7r_solves=0,h7r_fail(4)=0
   ! Round 27.4: H4 Illinois iterations whose inner solve stalled and were moved inside the bracket
   integer(8),save,public :: h4_retries=0,h4_full_solves=0
+  ! Round 27.5 (junction_t1_acoustic_curve='INTEGRAL'): integral-curve evaluations and located regime switches
+  integer(8),save,public :: curve_int_calls=0,curve_int_events=0,curve_int_g0_rescues=0
+  logical,save,public :: curve_int_on=.false.
+  ! Round 27.5: CPU time and count of the junction face solves by resulting configuration (0 = refused,
+  ! 4 H4, 7 H7 / common limit, 8 liquid-left seal, 9 H4R, 10 H7R); diagnostic only
+  integer,save :: junction_cfg_now=0
+  real(wp),save,public :: jface_cpu(0:10)=0
+  integer(8),save,public :: jface_cnt(0:10)=0
+  ! Round 27.5: reverse-face Jacobian columns that needed a one-sided stencil (no admissible central sample)
+  integer(8),save,public :: face_fd_onesided=0
+  ! Round 27.5: the one-sided fallback of the reverse-face Jacobian belongs to the R27.5 opt-ins (INTEGRAL curve or
+  ! MIXTURE H7R scale); with neither, the R27.4 stencils are used unchanged.
+  logical,save,public :: face_fd_fallback=.false.
   integer(8),save,public :: liqpos_faces=0
   ! round 27.3: active branch (+1 / -1 / 0) and beta of the liquid bound of the last face_pair call with a Jacobian
   integer,save :: liqpos_act_out=0
@@ -1440,6 +1453,25 @@ contains
         if(istat/=0)istat=code
         junction_h4_expand_count=junction_h4_expand_count+1
       endif
+      if(istat/=0.and.curve_int_on)then
+        ! Round 27.5 (junction_t1_acoustic_curve='INTEGRAL'): the integral curve of the pipe 1-wave can leave the
+        ! hyperbolic domain of the stratified closure (complex spectrum along the wave, code -7) at the riser-cell z
+        ! although the closed limit z = 0 is solvable (T3C05, t = 40.879 s: z = 0.60-0.65 unsolvable, z = 0 ... 0.55
+        ! solvable with g < 0). The configuration is then decided by stage G0 exactly as when g(z_c) < 0: g0 <= 0 gives
+        ! the bridge (H7 / H7R), which does not use z_c; g0 > 0 keeps the failure (a bracket would need g(z_c)).
+        q=qg0
+        call t1s_solve2r(0.0_wp,q,q,x,y,thl_,thr_,qs,o,ust,code)
+        if(code==0)then
+          g0=o(2);qg0=qs
+          if(g0<0.0_wp.and.trim(this%cfg%junction_seal)/='H4_ONLY'.and. &
+             abs(g0)>this%cfg%junction_seal_face_tol*max(abs(o(1)),abs(g0)))then
+            if(present(info))info=[4.0_wp,0.0_wp,g0]
+            curve_int_g0_rescues=curve_int_g0_rescues+1
+            q=qg0;istat=0
+            goto 700
+          endif
+        endif
+      endif
       if(istat/=0)return
       ghi=o(2)-o(5);q=qs
       if(abs(ghi)<=this%cfg%junction_seal_face_tol*max(abs(o(2)),abs(o(1))))then
@@ -1505,7 +1537,7 @@ contains
             if(code/=0)then
               istat=1625;return
             endif
-            istat=0
+            istat=0;junction_cfg_now=7
             if(present(trace))trace=[v1(4),flux(1),flux(2),v1(1),0.0_wp,v2(4)]
             ! common limit H4(z=0) = H7(s=0): the H7 one-sided derivative (J-) is used
             if(sjac_req)call t1s_ijac(7,0.0_wp,qg0,x,y,thl_,thr_,sjac,sjac_stat)
@@ -1616,7 +1648,7 @@ contains
         if(code/=0)then
           istat=1625;return
         endif
-        istat=0
+        istat=0;junction_cfg_now=4
         if(present(trace))trace=[v1(4),flux(1),flux(2),v1(1),v2(1),v2(4)]
         junction_rstar_last=v2(1)
         if(sjac_req)call t1s_ijac(4,zsol,qsol,x,y,thl_,thr_,sjac,sjac_stat)
@@ -1652,7 +1684,7 @@ contains
       if(code/=0)then
         istat=1625;return
       endif
-      flux=fstar;istat=0
+      flux=fstar;istat=0;junction_cfg_now=7
       junction_seal_front=[sfront,ust(:,1),ust(:,2),v1(4),vstar(4)]
       junction_seal_lax_last=[l1(2)-sfront,v1(1),v1(6)]
       if(present(trace))trace=[v1(4),flux(1),flux(2),0.0_wp,0.0_wp,vstar(4)]
@@ -1735,7 +1767,7 @@ contains
       if(code/=0)then
         istat=1625;return
       endif
-      flux=fstar;istat=0
+      flux=fstar;istat=0;junction_cfg_now=8
       if(present(info))info=[7.0_wp,0.0_wp,0.0_wp]
       junction_seal_front=[0.0_wp,ust(:,1),ust(:,2),q(1),vstar(4)]
       junction_seal_lax_last=[0.0_wp,0.0_wp,ux]
@@ -1851,7 +1883,7 @@ contains
         junction_seal_wave_last=[5.0_wp,0.0_wp,l1,l3,v1(1),v1(6)]
         istat=1621;return
       endif
-      flux=fst;istat=0
+      flux=fst;istat=0;junction_cfg_now=9
       spd=max(maxval(abs(l1)),maxval(abs(l3)),maxval(abs(lamy)))
       if(present(info))info=[9.0_wp,0.0_wp,fst(2)]
       if(present(trace))trace=[q(1),flux(1),flux(2),v1(1),v3(1),v3(4)]
@@ -1885,32 +1917,10 @@ contains
           endif
         endif
         if(.not.(h>0.0_wp))return
-        if(k<=3)then
-          xx(k)=x(k)+h
-        else
-          yy(k-3)=y(k-3)+h
-        endif
-        qq=q;call rev_solve(xx,yy,thl_,thr_,zs,qq,zq,fp,oo,uu,cp)
+        ! round 27.5: central difference as before; where a sample has no admissible solve, the second-order one-sided
+        ! stencil on the solvable side and the steps h/4, 4h (as t1s_col). Same values where the central stencil exists.
+        call face_fd_col(9,k,x,y,thl_,thr_,[q(1),q(2),0.0_wp,0.0_wp,0.0_wp,0.0_wp],zs,fst,h,fwd,sjac(:,k),cp)
         if(cp/=0)return
-        if(fwd)then
-          if(k<=3)then
-            xx(k)=x(k)+2*h
-          else
-            yy(k-3)=y(k-3)+2*h
-          endif
-          qq=q;call rev_solve(xx,yy,thl_,thr_,zs,qq,zq,f2,oo,uu,c2)
-          if(c2/=0)return
-          sjac(:,k)=(-3*fst+4*fp-f2)/(2*h)
-        else
-          if(k<=3)then
-            xx(k)=x(k)-h
-          else
-            yy(k-3)=y(k-3)-h
-          endif
-          qq=q;call rev_solve(xx,yy,thl_,thr_,zs,qq,zq,fm,oo,uu,cm)
-          if(cm/=0)return
-          sjac(:,k)=(fp-fm)/(2*h)
-        endif
       enddo
       sjac_stat=merge(0,1625,all(ieee_is_finite(sjac)))
     end subroutine t1s_reverse
@@ -2028,7 +2038,7 @@ contains
         istat=1621;return
       endif
       if(la(2)>0.0_wp)h7r_fail(4)=h7r_fail(4)+1   ! lambda2(U_A) > 0: bridge characteristics reach the junction (reported)
-      flux=fst;istat=0;h7r_solves=h7r_solves+1
+      flux=fst;istat=0;h7r_solves=h7r_solves+1;junction_cfg_now=10
       call t1_eig(x,thl_,id_left,lamx,rx,vx,gpx,gax,code)
       call t1_eig(y,thr_,id_right,lamy,ry,vy,gpy,gay,code)
       spd=max(maxval(abs(l1)),maxval(abs(la)),maxval(abs(l3)),maxval(abs(lamy)))
@@ -2062,32 +2072,8 @@ contains
           endif
         endif
         if(.not.(h>0.0_wp))return
-        if(k<=3)then
-          xx(k)=x(k)+h
-        else
-          yy(k-3)=y(k-3)+h
-        endif
-        vq=vv;call h7r_solve(xx,yy,thl_,thr_,vq,fp,uls,cp)
+        call face_fd_col(10,k,x,y,thl_,thr_,vv,0.0_wp,fst,h,fwd,sjac(:,k),cp)
         if(cp/=0)return
-        if(fwd)then
-          if(k<=3)then
-            xx(k)=x(k)+2*h
-          else
-            yy(k-3)=y(k-3)+2*h
-          endif
-          vq=vv;call h7r_solve(xx,yy,thl_,thr_,vq,f2,uls,c2)
-          if(c2/=0)return
-          sjac(:,k)=(-3*fst+4*fp-f2)/(2*h)
-        else
-          if(k<=3)then
-            xx(k)=x(k)-h
-          else
-            yy(k-3)=y(k-3)-h
-          endif
-          vq=vv;call h7r_solve(xx,yy,thl_,thr_,vq,fm,uls,cm)
-          if(cm/=0)return
-          sjac(:,k)=(fp-fm)/(2*h)
-        endif
       enddo
       sjac_stat=merge(0,1625,all(ieee_is_finite(sjac)))
     end subroutine t1s_h7r
@@ -2110,6 +2096,11 @@ contains
       r(4:6)=fa-fm
       pip=this%cfg%omega_P/(this%cfg%omega_rho*this%cfg%omega_u**2)
       sc(1)=max(abs(fm(1)),abs(fl1(1)),1e-8_wp);sc(2)=max(abs(fm(2)),abs(fl1(2)),1e-12_wp);sc(3)=pip*max(abs(vv(2)),1.0_wp)
+      ! round 27.5 (h7r_gas_scale): the gas flux recovered by the closures carries round-off relative to the MIXTURE
+      ! flux (velocities come from the mixture momentum) - the same scale as the H4 face test max(|Fg|, |F1|). With a
+      ! nearly gas-free bridge (U2_A ~ 4e-7, BDF2 window T3C05) the gas-only scale demanded 1e-13 of a flux that is
+      ! known only to ~1e-16 of the liquid flux: 1624 after 60 iterations at 3e-5.
+      if(h7r_mix_scale)sc(2)=max(sc(2),sc(1))
       sc(4:6)=sc(1:3)
       uls(:,1)=ul1;uls(:,2)=ua;uls(:,3)=um
     end subroutine h7r_res
@@ -2171,6 +2162,78 @@ contains
       enddo
       istat=1624
     end subroutine h7r_solve
+    subroutine face_fd_col(mode,k,x,y,thl_,thr_,st,zst,fst,h0,fwd,d,c)
+      !! Round 27.5: column k of dF*/d(U_L, U_R) of a reverse face (mode 9: H4R, mode 10: H7R) by differences of the
+      !! complete solve. Order of stencils: central h0 (or, with fwd, forward one-sided), then the second-order
+      !! one-sided stencil on the solvable side, then the same at h0/4 and 4 h0. A sample without an admissible solve
+      !! is never replaced by an invented state.
+      integer,intent(in)::mode,k
+      real(wp),intent(in)::x(3),y(3),thl_,thr_,st(6),zst,fst(3),h0
+      logical,intent(in)::fwd
+      real(wp),intent(out)::d(3)
+      integer,intent(out)::c
+      real(wp)::fp(3),fm(3),f2(3),hh
+      real(wp),parameter::fac(3)=[1.0_wp,0.25_wp,4.0_wp]
+      integer::m,cp,cm,c2
+      c=1;d=0
+      if(.not.face_fd_fallback)then
+        ! legacy stencils of R27.4 (same calls in the same order, so counters stay bit-identical): forward one-sided
+        ! with fwd, otherwise central; any failed sample fails the column.
+        call face_fd_ev(mode,k,x,y,thl_,thr_,st,zst,h0,fp,cp)
+        if(cp/=0)return
+        if(fwd)then
+          call face_fd_ev(mode,k,x,y,thl_,thr_,st,zst,2*h0,f2,c2)
+          if(c2/=0)return
+          d=(-3*fst+4*fp-f2)/(2*h0)
+        else
+          call face_fd_ev(mode,k,x,y,thl_,thr_,st,zst,-h0,fm,cm)
+          if(cm/=0)return
+          d=(fp-fm)/(2*h0)
+        endif
+        c=0;return
+      endif
+      do m=1,3
+        hh=h0*fac(m)
+        call face_fd_ev(mode,k,x,y,thl_,thr_,st,zst,hh,fp,cp)
+        cm=1
+        if(.not.fwd)then
+          call face_fd_ev(mode,k,x,y,thl_,thr_,st,zst,-hh,fm,cm)
+          if(cp==0.and.cm==0)then
+            d=(fp-fm)/(2*hh);c=0;return
+          endif
+        endif
+        if(cp==0)then
+          call face_fd_ev(mode,k,x,y,thl_,thr_,st,zst,2*hh,f2,c2)
+          if(c2==0)then
+            d=(-3*fst+4*fp-f2)/(2*hh);c=0;face_fd_onesided=face_fd_onesided+merge(0,1,fwd.and.m==1);return
+          endif
+        endif
+        if(cm==0)then
+          call face_fd_ev(mode,k,x,y,thl_,thr_,st,zst,-2*hh,f2,c2)
+          if(c2==0)then
+            d=(3*fst-4*fm+f2)/(2*hh);c=0;face_fd_onesided=face_fd_onesided+1;return
+          endif
+        endif
+      enddo
+    end subroutine face_fd_col
+    subroutine face_fd_ev(mode,k,x,y,thl_,thr_,st,zst,dh,f,c)
+      integer,intent(in)::mode,k
+      real(wp),intent(in)::x(3),y(3),thl_,thr_,st(6),zst,dh
+      real(wp),intent(out)::f(3)
+      integer,intent(out)::c
+      real(wp)::xx(3),yy(3),qq(2),zq,oo(12),uu(3,3),vq(6)
+      xx=x;yy=y
+      if(k<=3)then
+        xx(k)=x(k)+dh
+      else
+        yy(k-3)=y(k-3)+dh
+      endif
+      if(mode==9)then
+        qq=st(1:2);call rev_solve(xx,yy,thl_,thr_,zst,qq,zq,f,oo,uu,c)
+      else
+        vq=st;call h7r_solve(xx,yy,thl_,thr_,vq,f,uu,c)
+      endif
+    end subroutine face_fd_ev
     subroutine small_gauss(n,a,b,ok)
       !! Round 27.4: dense solve a x = b (n <= 6), Gaussian elimination with partial pivoting; b is overwritten by x.
       integer,intent(in)::n
@@ -2711,6 +2774,9 @@ contains
       real(wp)::v(6),f(3),ua(3),p0,dp_,r1(3),r2(3),r3(3),r4(3)
       integer::m,ns
       ns=this%cfg%junction_t1_acoustic_substeps
+      if(trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL'.and.cid==1)then
+        call t1s_curve_int(u0,th,cid,fam,p1,u1,code);return
+      endif
       if(ns==1.or.trim(this%cfg%junction_t1_acoustic_curve)/='PIECEWISE')then
         call t1s_curvep1(u0,th,cid,fam,p1,u1,code);return
       endif
@@ -2742,6 +2808,122 @@ contains
         ua=u1
       enddo
     end subroutine t1s_curvep
+    subroutine t1s_curve_int(u0,th,cid,fam,p1,u1,code)
+      !! Round 27.5 (junction_t1_acoustic_curve='INTEGRAL', stratified pipe closure): INTEGRAL CURVE of the acoustic field
+      !! du/dp = r_fam/(grad p . r_fam) from u0 (pressure p0) to p1, classical RK4 in M equal pressure steps
+      !! (M = junction_t1_acoustic_substeps if > 1, else 2; fixed, so the map p1 -> u1 is continuous; RK4 error at the
+      !! T3C11 state against 4000 steps: 3.8e-4 (M=1), 2.5e-6 (4), 1.7e-7 (8); the PIECEWISE linearization: 1.6e-2).
+      !! The closure is only C0 at its Reynolds switches (Re_g = 2000/2300, Re_l = 2000/2200/2300; t1s_regime), so the
+      !! field jumps there. Event location: a sub-step whose end state (or half-step state) lies across a switch is split
+      !! at the first crossing (bisection of the RK4 step fraction on the regime indicators); each part uses the field of
+      !! its own side. Replaces the single linearization along r(u0) of PIECEWISE, which (i) is not accurate when the
+      !! wave is not weak and the closure is strongly nonlinear, and (ii) is discontinuous in p1 when the linear path
+      !! crosses a switch an EVEN number of times (|u_g| through zero: Re_g has a V; the start/end sign test misses it),
+      !! T3C11 at t = 102.165 s (R27.5, T3C11_102165_ROOT_CAUSE.md). Same closure, same field: no constitutive change.
+      real(wp),intent(in)::u0(3),th,p1
+      integer,intent(in)::cid,fam
+      real(wp),intent(out)::u1(3)
+      integer,intent(out)::code
+      real(wp)::v(6),f(3),p0,h,ua(3),ub(3),uh(3),ea(5),eb(5),em(5),es(5),slo,shi,smid,sleft
+      real(wp)::elo(5),ehi(5),gl,gh,best,wlo,whi
+      integer::m,ns,it,npart,kc,k5,side
+      logical::cross
+      u1=u0
+      call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
+      p0=v(4)
+      if(p1==p0)return
+      ns=this%cfg%junction_t1_acoustic_substeps
+      if(ns<=1)ns=2
+      h=(p1-p0)/real(ns,wp)
+      ua=u0
+      curve_int_calls=curve_int_calls+1
+      call t1s_regime(ua,th,cid,ea,code);if(code/=0)return
+      do m=1,ns
+        sleft=1.0_wp
+        do npart=1,8
+          call t1s_rk4p(ua,sleft*h,th,cid,fam,ub,code,uh);if(code/=0)return
+          call t1s_regime(ub,th,cid,eb,code);if(code/=0)return
+          cross=any(ea*eb<0.0_wp)
+          shi=1.0_wp
+          if(.not.cross)then
+            ! double crossing inside the sub-step (V of |u| through zero): screened at the Euler half-step state of the
+            ! RK4 stage (no extra field evaluation); only then the RK4 half step is computed and tested
+            call t1s_regime(uh,th,cid,em,code);if(code/=0)return
+            if(any(ea*em<0.0_wp))then
+              call t1s_rk4p(ua,0.5_wp*sleft*h,th,cid,fam,uh,code);if(code/=0)return
+              call t1s_regime(uh,th,cid,em,code);if(code/=0)return
+              if(any(ea*em<0.0_wp))then
+                cross=.true.;shi=0.5_wp
+              endif
+            endif
+          endif
+          if(.not.cross)exit
+          curve_int_events=curve_int_events+1
+          ! first crossing in (0, shi]: Illinois (regula falsi) on the indicator of the component that crosses first,
+          ! with the bracket kept on the predicate "some indicator has changed sign" (the bracket always holds the
+          ! first crossing; the component is re-chosen at every iteration).
+          slo=0.0_wp;elo=ea
+          if(shi<1.0_wp)then
+            ehi=em
+          else
+            ehi=eb
+          endif
+          side=0;wlo=1.0_wp;whi=1.0_wp
+          do it=1,80
+            kc=0;best=2.0_wp
+            do k5=1,5
+              if(elo(k5)*ehi(k5)<0.0_wp)then
+                smid=slo+(shi-slo)*elo(k5)/(elo(k5)-ehi(k5))
+                if(smid<best)then
+                  best=smid;kc=k5
+                endif
+              endif
+            enddo
+            if(kc==0)exit
+            gl=elo(kc)*wlo;gh=ehi(kc)*whi
+            smid=slo+(shi-slo)*gl/(gl-gh)
+            if(.not.(smid>slo.and.smid<shi))smid=0.5_wp*(slo+shi)
+            call t1s_rk4p(ua,smid*sleft*h,th,cid,fam,uh,code);if(code/=0)return
+            call t1s_regime(uh,th,cid,es,code);if(code/=0)return
+            if(any(ea*es<0.0_wp))then
+              shi=smid;ehi=es;whi=1.0_wp
+              if(side==1)wlo=0.5_wp*wlo   ! the same end replaced twice: Illinois weight on the retained end
+              side=1
+            else
+              slo=smid;elo=es;wlo=1.0_wp
+              if(side==-1)whi=0.5_wp*whi
+              side=-1
+            endif
+            if(shi-slo<=8*epsilon(1.0_wp)*shi)exit
+          enddo
+          ! to just beyond the first crossing with the field of the side left; the rest of the sub-step continues
+          call t1s_rk4p(ua,shi*sleft*h,th,cid,fam,uh,code);if(code/=0)return
+          ua=uh;sleft=(1.0_wp-shi)*sleft;ub=ua
+          call t1s_regime(ua,th,cid,ea,code);if(code/=0)return
+          eb=ea
+          if(.not.(sleft>0.0_wp))exit
+        enddo
+        ua=ub;ea=eb
+      enddo
+      u1=ua
+    end subroutine t1s_curve_int
+    subroutine t1s_rk4p(uu,dp,th,cid,fam,un,c,umid)
+      !! one classical RK4 step of the acoustic field du/dp of family fam; umid = Euler half-step state (stage 2 point)
+        real(wp),intent(in)::uu(3),dp,th
+        integer,intent(in)::cid,fam
+        real(wp),intent(out)::un(3)
+        integer,intent(out)::c
+        real(wp),intent(out),optional::umid(3)
+        real(wp)::k1(3),k2(3),k3(3),k4(3)
+        un=uu
+        if(present(umid))umid=uu
+        call t1s_fieldp(uu,th,cid,fam,k1,c);if(c/=0)return
+        if(present(umid))umid=uu+0.5_wp*dp*k1
+        call t1s_fieldp(uu+0.5_wp*dp*k1,th,cid,fam,k2,c);if(c/=0)return
+        call t1s_fieldp(uu+0.5_wp*dp*k2,th,cid,fam,k3,c);if(c/=0)return
+        call t1s_fieldp(uu+dp*k3,th,cid,fam,k4,c);if(c/=0)return
+        un=uu+dp*(k1+2*k2+2*k3+k4)/6.0_wp
+      end subroutine t1s_rk4p
     subroutine t1s_curvep1(u0,th,cid,fam,p1,u1,code)
       !! Acoustic family fam LINEARIZED along r_fam(u0), parametrized by p (as T1).
       !! The acoustic waves are weak (dp/p <= ~3e-3): second-order error, and the map
@@ -3128,6 +3310,7 @@ contains
         block
           real(wp)::c0_,c1_
           call cpu_time(c0_)
+          junction_cfg_now=0
           if(trim(this%cfg%junction_seal)/='OFF')then
             call t1s_face(x,y,thl,thr,fm_,istat,sp,trace,sinfo)
             if(istat/=0.and.istat/=1620.and.jrev_on)then
@@ -3152,6 +3335,8 @@ contains
           endif
           call cpu_time(c1_)
           junction_face_solves=junction_face_solves+1;junction_face_cpu=junction_face_cpu+(c1_-c0_)
+          if(istat/=0)junction_cfg_now=0
+          jface_cpu(junction_cfg_now)=jface_cpu(junction_cfg_now)+(c1_-c0_);jface_cnt(junction_cfg_now)=jface_cnt(junction_cfg_now)+1
         end block
         if(istat/=0)return
         fp_=fm_
@@ -4393,6 +4578,9 @@ contains
     liqpos_jac=trim(this%cfg%liquid_flux_positivity)=='BOUND';liqpos_faces=0
     jrev_on=trim(this%cfg%junction_gas_reversal)=='MIRROR_SLUG'.or.trim(this%cfg%junction_gas_reversal)=='MIRROR_H7R'
     jrev_solves=0;jrev_gap_seals=0
+    h7r_mix_scale=trim(this%cfg%junction_h7r_scale)=='MIXTURE'
+    curve_int_on=trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL';curve_int_calls=0;curve_int_events=0;curve_int_g0_rescues=0
+    face_fd_fallback=curve_int_on.or.h7r_mix_scale
     h7r_on=trim(this%cfg%junction_gas_reversal)=='MIRROR_H7R';h7r_tries=0;h7r_solves=0;h7r_fail=0;h4_retries=0;h4_full_solves=0
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED_UP')gaspos_mode=3
     bound_gas_speed=trim(this%cfg%gas_flux_bound_speed)=='GAS'
@@ -5219,6 +5407,14 @@ contains
     if(h7r_on)write(unitstat,'(a,6(1x,i0))') 'junction_h7r_tries_solutions_fail_solve_eig_wave_lambda2pos=',h7r_tries, &
       h7r_solves,h7r_fail
     if(h7r_on)write(unitstat,'(a,i0,1x,i0)') 'junction_h4_illinois_retries_and_full_solves=',h4_retries,h4_full_solves
+    if(trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL')write(unitstat,'(a,i0,1x,i0)') &
+      'acoustic_integral_curves_and_located_switches=',curve_int_calls,curve_int_events
+    if(curve_int_on)write(unitstat,'(a,i0)') 'junction_g0_decisions_after_unsolvable_zc=',curve_int_g0_rescues
+    write(unitstat,'(a,6(1x,i0))') 'junction_face_solves_refused_H4_H7_liqleft_H4R_H7R=',jface_cnt(0),jface_cnt(4), &
+      jface_cnt(7),jface_cnt(8),jface_cnt(9),jface_cnt(10)
+    write(unitstat,'(a,6(1x,es11.4))') 'junction_face_cpu_s_refused_H4_H7_liqleft_H4R_H7R=',jface_cpu(0),jface_cpu(4), &
+      jface_cpu(7),jface_cpu(8),jface_cpu(9),jface_cpu(10)
+    if(jrev_on)write(unitstat,'(a,i0)') 'reverse_face_jacobian_onesided_columns=',face_fd_onesided
     if(liqpos_on)write(unitstat,'(a,i0)') 'liquid_flux_limited_face_evaluations=',liqpos_faces
     if(trim(this%cfg%boundary_jacobian_u2)/='CENTERED')write(unitstat,'(a,i0)') 'boundary_jacobian_forward_evaluations=',boundary_forward_total
     if(riser_on)then

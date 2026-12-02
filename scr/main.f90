@@ -78,6 +78,7 @@ program main
   character(len=16) :: drift_gas_limit        ! 'NONE' (default) | 'SHI_PROFILE'
   character(len=12) :: gas_limit_recovery     ! round 27.3: 'DIRECT' (default) | 'FACTORED'
   character(len=12) :: junction_gas_reversal  ! round 27.3: 'OFF' (default) | 'MIRROR_SLUG'; r27.4: 'MIRROR_H7R'
+  character(len=8) :: junction_h7r_scale     ! round 27.5: 'GAS' (default, R27.4) | 'MIXTURE'
   integer :: evanescent_liquid_ablation       ! round 27.3 diagnostic bit mask (0 default)
   real(wp) :: drift_gas_limit_b, shi2005_a, shi2005_b, shi2005_fv, shi2005_a1, shi2005_a2, shi2005_m0, shi2005_n1, &
     shi2005_n2, shi2005_ku
@@ -190,7 +191,7 @@ program main
                     bendiksen_downflow, bendiksen_fr_lo, bendiksen_fr_hi, bendiksen_b1984_c0h, bendiksen_b1984_c0v, &
                     bendiksen_b1984_v0h, bendiksen_b1984_v0v, bendiksen_b1984_c0_down, drift_relation, &
                     drift_gas_limit, drift_gas_limit_b, shi2005_a, shi2005_b, shi2005_fv, shi2005_a1, shi2005_a2, &
-                    shi2005_m0, shi2005_n1, shi2005_n2, shi2005_ku, gas_limit_recovery, evanescent_liquid_ablation, junction_gas_reversal
+                    shi2005_m0, shi2005_n1, shi2005_n2, shi2005_ku, gas_limit_recovery, evanescent_liquid_ablation, junction_h7r_scale, junction_gas_reversal
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -351,7 +352,7 @@ program main
   bendiksen_b1984_c0h = 1.00_wp; bendiksen_b1984_c0v = 1.20_wp; bendiksen_b1984_v0h = 0.471_wp
   bendiksen_b1984_v0v = 0.35_wp; bendiksen_b1984_c0_down = 0.98_wp
   drift_relation = 'BENDIKSEN'; drift_gas_limit = 'NONE'; drift_gas_limit_b = 0.3_wp
-  gas_limit_recovery = 'DIRECT'; evanescent_liquid_ablation = 0; junction_gas_reversal = 'OFF'
+  gas_limit_recovery = 'DIRECT'; evanescent_liquid_ablation = 0; junction_gas_reversal = 'OFF'; junction_h7r_scale = 'GAS'
   shi2005_a = 1.2_wp; shi2005_b = 0.3_wp; shi2005_fv = 1.0_wp; shi2005_a1 = 0.2_wp; shi2005_a2 = 0.4_wp
   shi2005_m0 = 1.0_wp; shi2005_n1 = 0.5_wp; shi2005_n2 = 2.0_wp; shi2005_ku = -1.0_wp
   newton_jacobian = 'UPGRADE_FD'
@@ -635,8 +636,9 @@ program main
   if(trim(recovery_root_test)/='RESIDUAL'.and.trim(recovery_root_test)/='BRACKET') &
     error stop 'Unknown recovery_root_test: use RESIDUAL (default) or BRACKET (round 27)'
   recovery_bracket_refine = trim(recovery_root_test)=='BRACKET'
-  if(trim(junction_t1_acoustic_curve)/='LINEAR'.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
-    error stop 'Unknown junction_t1_acoustic_curve: use LINEAR (default) or PIECEWISE (experimental)'
+  if(trim(junction_t1_acoustic_curve)/='LINEAR'.and.trim(junction_t1_acoustic_curve)/='PIECEWISE'.and. &
+     trim(junction_t1_acoustic_curve)/='INTEGRAL') &
+    error stop 'Unknown junction_t1_acoustic_curve: use LINEAR (default), PIECEWISE or INTEGRAL (round 27.5, experimental)'
   if(trim(junction_t1_acoustic_curve)=='PIECEWISE'.and.trim(junction_transmission)/='T1') &
     error stop 'junction_t1_acoustic_curve=PIECEWISE requires junction_transmission=T1'
   if(junction_t1_acoustic_substeps==0.or.abs(junction_t1_acoustic_substeps)>16384) &
@@ -1041,6 +1043,11 @@ program main
      trim(junction_seal)=='OFF'.or.trim(junction_front)/='SUBCELL')) &
     error stop 'junction_gas_reversal needs gas_limit_recovery=FACTORED, junction_transmission=T1, a junction seal and junction_front=SUBCELL'
   cfg%junction_gas_reversal = junction_gas_reversal
+  if(trim(junction_h7r_scale)/='GAS'.and.trim(junction_h7r_scale)/='MIXTURE') &
+    error stop 'Unknown junction_h7r_scale: use GAS (default) or MIXTURE (round 27.5)'
+  if(trim(junction_h7r_scale)/='GAS'.and.trim(junction_gas_reversal)/='MIRROR_H7R') &
+    error stop 'junction_h7r_scale needs junction_gas_reversal=MIRROR_H7R'
+  cfg%junction_h7r_scale = junction_h7r_scale
   structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
   cfg%gas_residual_scale = gas_residual_scale
   cfg%spatial_reconstruction = spatial_reconstruction
@@ -1271,6 +1278,7 @@ program main
   if(trim(restart_closure_change)/='REFUSE')write(contract_unit,'(2a)')'restart_closure_change=',trim(restart_closure_change)
   if(trim(gas_limit_recovery)/='DIRECT')write(contract_unit,'(2a)')'gas_limit_recovery=',trim(gas_limit_recovery)
   if(trim(junction_gas_reversal)/='OFF')write(contract_unit,'(2a)')'junction_gas_reversal=',trim(junction_gas_reversal)
+  if(trim(junction_h7r_scale)/='GAS')write(contract_unit,'(2a)')'junction_h7r_scale=',trim(junction_h7r_scale)
   if(evanescent_liquid_ablation/=0)write(contract_unit,'(a,i0)')'evanescent_liquid_ablation=',evanescent_liquid_ablation
   if(trim(drift_gas_limit)/='NONE')write(contract_unit,'(3a,es12.5)')'drift_gas_limit=',trim(drift_gas_limit), &
     ' drift_gas_limit_b=',drift_gas_limit_b
