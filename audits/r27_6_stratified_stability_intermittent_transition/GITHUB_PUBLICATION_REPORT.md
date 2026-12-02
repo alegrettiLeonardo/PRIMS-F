@@ -7,11 +7,21 @@
 | branch publicada | `feature/r27-6-stratified-stability-intermittent-transition` (com upstream, sem force) |
 | commits acima de `main` | R27 → R27.6 (as branches R27.1–R27.5 nunca foram publicadas; vão nesta branch) |
 | verificação pré-push | `git diff --check` limpo; sem PDFs, executáveis, objetos de compilação, credenciais ou e-mails no diff; binários = figuras PNG e evidências `.gz` pequenas |
-| SHA local = remoto | ver seção abaixo |
-| PR | ver seção abaixo (Draft: campanha e fechamento intermitente pendentes) |
-| CI | ver seção abaixo |
+| SHA local = remoto | sim, a cada push (ver abaixo) |
+| PR | https://github.com/alegrettiLeonardo/PRIMS-F/pull/7 — Draft, base `main`, MERGEABLE |
+| CI | 756d259: FAIL (TIMEOUT de teste, abaixo); 7366ee8: **PASS** |
 | merge | **NÃO REALIZADO** |
 
 ## Resultado
 
-PUBLICATION_RESULT
+1. **Primeiro push** (`756d259`, local = remoto = `756d2599c6f9ac15bd990cc00a68f0ec01ce991f`), PR Draft #7 aberto
+   para `main`. CI (runs 46920726662 push e 46920800546 pull_request): **48/49** — `test_kinematic_reservoir` com
+   TIMEOUT. O teste (870 339 verificações, ≈ 270 s locais) existe desde a R27.2 e excede o orçamento padrão de
+   180 s do `run_unit_tests.py` no runner. Esta é a primeira publicação das rodadas R27.1–R27.6 no CI.
+2. **Correção** (`7366ee8`): `make test` passa `--timeout 600`, o mesmo orçamento das qualificações locais. É um
+   orçamento de parede; nenhuma tolerância numérica muda. Push sem force (local = remoto =
+   `7366ee8cd7ac8db359208a647c4c4cf9d18c2b20`). CI run 46922470318: **PASS** (49/49 com verificações de execução,
+   123 testes de salvaguardas OK).
+3. **Fechamento da rodada** (commit seguinte: janela estendida T3C11, detector de fases, documentos, manifesto): push
+   sem force. O SHA final e o estado do CI estão no relatório da sessão e em `docs/CODEX_HANDOFF_STATE.md`.
+4. **Merge: não realizado** (proibido sem autorização; PR permanece Draft).

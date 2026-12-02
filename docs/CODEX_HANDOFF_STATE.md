@@ -4,8 +4,11 @@ Auditoria: [audits/r27_6_stratified_stability_intermittent_transition/EXECUTIVE_
 (continuidade em `STATUS.md`).
 
 - **Branch** `feature/r27-6-stratified-stability-intermittent-transition` de `8c6bccf`; ferramentas `5271b27`, solver +
-  testes `485ac47`, diagnósticos `38abd24`, documentos nos commits seguintes. Publicada no GitHub com PR **Draft**
-  para `main` (sem merge). Bundle `r276_commits.bundle` (precisa de `8c6bccf`).
+  testes `485ac47`, diagnósticos `38abd24`, auditoria `47d07c1`, handoff `756d259`, orçamento de tempo do CI `7366ee8`,
+  janela estendida no commit seguinte. Publicada no GitHub com PR **Draft #7** para `main`
+  (https://github.com/alegrettiLeonardo/PRIMS-F/pull/7, sem merge); CI PASS 49/49 a partir de `7366ee8`
+  (`make test --timeout 600`: `test_kinematic_reservoir` ≈ 270 s excedia os 180 s padrão). Bundle
+  `r276_commits.bundle` (precisa de `8c6bccf`).
 - **Causa da perda de hiperbolicidade — PROVEN**: faixa linear da velocidade interfacial 2000 < Re_l < 2200
   (∂u_i/∂u_l ≈ −6…−7). Primeiro estado não hiperbólico = intermediário da curva integral da onda 1 do oleoduto;
   nenhum estado aceito/iterado é não hiperbólico; Hugoniot viola Lax (não resolve); atrito C⁰ 2000–2300 inocente.
@@ -16,6 +19,11 @@ Auditoria: [audits/r27_6_stratified_stability_intermittent_transition/EXECUTIVE_
   T3C05) **mas não muda nenhum desfecho**; 3,8× mais lenta em T3C11. Não promovida — decisão do usuário.
 - **Correção da R27.5**: a "parada de T3C11 em 102,404 s" vinha de corridas **interrompidas** com binários
   intermediários; com f6309fa (e com 485ac47) a janela completa 130 s (bloqueio da base do riser, pressão 2,26 → 2,73 bar).
+- **Janela estendida T3C11 (`D_T3C11_330`, padrão)**: **dois ciclos SS1 completos** (bloqueio → riser cheio →
+  penetração → blowout; intervalo 78,21 s; p_rb máx. 2,996 bar), balanço ≤ 5,9e-12 kg. Para em 258,570 s (9621) na
+  reabertura da base após o 2º blowout: Fr_j 2,92, refluxo na junção j_trace −1,12 m/s (família A da R26), com
+  0 candidatos na faixa de u_i. O experimento é **SS3**: regime divergente (o modelo superestima a severidade; ressalvas:
+  reinício R27.4, sem malha/passo). Detector `r276_cycle_phases.py` validado em T3C02 (79,40–79,53 s).
 - **Bloqueio real**: T3C05 para em 41,084 s (BE) e 44,703 s (BDF2, 9624) com LINEAR e MONOTONE; a junção H4 explora
   estados do oleoduto com IKH ≪ 0 e X_TD ≈ 600 → **fechamento intermitente na junção necessário** (não implementado;
   `DYNAMIC_BURR` incompatível com `junction_front='SUBCELL'`). Estratégia C desnecessária (U já conservativo).
@@ -23,7 +31,8 @@ Auditoria: [audits/r27_6_stratified_stability_intermittent_transition/EXECUTIVE_
   provado); T3C02 900 s idêntico; unitários 49/49; Python 150/150 + 22/22; identidade binária 485ac47 = `c9ed6ae0…`.
 - **Ambiente**: C: ≈ 13 GiB (alvo 20 GiB não atingido; consumo do lado Windows com VHDX/pagefile constantes).
 - Vereditos: FIRST_NON_HYPERBOLIC_STATE PROVEN; HUGONIOT_RESOLVES NO; STRATEGY_C NOT_NEEDED;
-  INTERMITTENT_JUNCTION_CLOSURE NOT_IMPLEMENTED; T3C05_WINDOW FAIL; SS2/SS3 NOT_DEMONSTRATED; CAMPAIGN_41_CASES
+  INTERMITTENT_JUNCTION_CLOSURE NOT_IMPLEMENTED; T3C05_WINDOW FAIL; T3C11_REGIME_VS_EXPERIMENT DISAGREES;
+  SS2/SS3 NOT_DEMONSTRATED; CAMPAIGN_41_CASES
   NOT_READY; MERGE NOT_PERFORMED; CATENARY_V1_RC NO_GO.
 
 ## Atualização: R27.5 — fechamento estratificado e curvas acústicas, 02/12/2026

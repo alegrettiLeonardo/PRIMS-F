@@ -1,8 +1,8 @@
 # R27.6 — Estabilidade do estratificado e transição para escoamento intermitente — Sumário executivo
 
 Branch `feature/r27-6-stratified-stability-intermittent-transition` (de 8c6bccf). Commits: 5271b27 (ferramentas),
-485ac47 (solver + testes), 38abd24 (diagnósticos), documentos e handoff nos commits seguintes. Continuidade em
-`STATUS.md`.
+485ac47 (solver + testes), 38abd24 (diagnósticos), 47d07c1 (auditoria), 756d259 (handoff), 7366ee8 (orçamento de
+tempo do CI) e o fechamento da janela estendida no commit seguinte. Continuidade em `STATUS.md`.
 
 ## Resultado em uma frase
 
@@ -11,7 +11,10 @@ velocidade interfacial (2000 < Re_l < 2200, ∂u_i/∂u_l ≈ −6…−7) — c
 livre —, mas não é ela que bloqueia as simulações: T3C11 atravessa 102,404 s com o código final (a parada da R27.5
 vinha de corridas interrompidas com binários intermediários), e T3C05 para porque a junção exige um estado do oleoduto
 **fisicamente intermitente** (IKH ≪ 0, X_TD ≈ 600), o que demonstra a necessidade de um fechamento intermitente na
-junção, ainda não implementado.
+junção, ainda não implementado. Na janela estendida (`D_T3C11_330`), o fechamento padrão produz **dois ciclos
+completos de golfada severa SS1** em T3C11 (intervalo de 78,21 s), enquanto o experimento é SS3. A corrida para na
+reabertura da base do riser após o 2º blowout, por refluxo intenso na junção (família A da R26), e não por perda de
+hiperbolicidade.
 
 ## Respostas (33)
 
@@ -50,17 +53,24 @@ junção, ainda não implementado.
 22. **Speedup:** nenhum; MONOTONE custa 3,8× em T3C11 (961 × 250 s de parede).
 23. **N401:** NOT_RUN.
 24. **T3C02:** 900 s idênticos bit a bit com o binário final (SS1 herdado, T = 79,48 s).
-25. **T3C11 desde t = 0:** NOT_RUN; janela a partir de ≈ 102,3 s completa 130 s (bloqueio da base do riser, pressão
-    2,26 → 2,73 bar); continuação a 330 s em `P3_P6_STATUS.md`.
+25. **T3C11 desde t = 0:** NOT_RUN. A janela a partir de ≈ 102,3 s completa 130 s; estendida (`D_T3C11_330`), dá
+    dois ciclos SS1 completos (bloqueio 105,08/184,00 s, penetração 164,47/242,68 s, intervalo 78,21 s, p_rb máx.
+    2,996 bar) até parar em 258,570 s (9621, refluxo na junção na reabertura da base: Fr_j 2,92,
+    j_trace −1,12 m/s). Balanço ≤ 5,9e-12 kg. Detalhes em `P3_P6_STATUS.md`.
 26. **SS2:** não demonstrado (NOT_RUN desde t = 0).
-27. **SS3:** não demonstrado (T3C11 = SS3 experimental; janela mostra bloqueio, ciclo completo pendente).
+27. **SS3:** não demonstrado. T3C11 é SS3 experimental, mas a simulação dá **SS1** (bloqueio completo e líquido no
+    topo antes da penetração, dois ciclos): com o fechamento padrão, o modelo superestima a severidade, com as ressalvas
+    de reinício, malha e capacidade a montante. Nenhum parâmetro foi ajustado.
 28. **Convergência:** NOT_RUN.
 29. **Domínio:** inalterado (Catenary V1.0 RESEARCH_ONLY); opções novas opt-in, não promovidas.
-30. **Bloqueios:** fechamento intermitente na junção (T3C05); T3C11/T3C05 desde t = 0; decisão do usuário sobre
-    MONOTONE; C: < 20 GiB.
+30. **Bloqueios:** fechamento intermitente na junção, exigido por T3C05 (41,084 s) e pela reabertura da base após o
+    blowout em T3C11 (258,570 s); divergência de regime em T3C11 (SS1 simulado × SS3 experimental); T3C11/T3C05 desde
+    t = 0; decisão do usuário sobre MONOTONE; C: < 20 GiB.
 31. **41 casos:** NOT_READY; campanha não iniciada.
-32. **Push:** ver `GITHUB_PUBLICATION_REPORT.md`.
-33. **PR:** ver `GITHUB_PUBLICATION_REPORT.md`.
+32. **Push:** branch publicada sem force; SHA local = remoto (`GITHUB_PUBLICATION_REPORT.md`). O CI falhou na
+    primeira publicação só por TIMEOUT de `test_kinematic_reservoir` (180 s padrão, teste de ≈ 270 s, existente desde a
+    R27.2). Com o orçamento de 600 s (7366ee8), o CI passa: 49/49 com verificações de execução.
+33. **PR:** https://github.com/alegrettiLeonardo/PRIMS-F/pull/7 (Draft, para `main`, **sem merge**).
 
 ## Matriz de hipóteses
 
@@ -78,6 +88,8 @@ junção, ainda não implementado.
 | H10 | estratégia C necessária | — | — | estrutura de U | §3 | REFUTED (NOT_NEEDED) | — |
 | H11 | referência GFH_T3C05 de binário intermediário | — | — | r274_d × i | `R275_REGRESSION_CONFIRMATION` | PROVEN | — |
 | H12 | λ₂ = C_V (B&T) | — | `stratified_kh_margins` | duas vias | `INTERFACIAL_STABILITY_AUDIT` | PROVEN | 485ac47 |
+| H13 | T3C11 reproduz o regime SS3 experimental | — | — | `D_T3C11_330` + `r276_cycle_phases.py` | `P3_P6_STATUS` (dois ciclos SS1) | REFUTED (fechamento padrão; a partir do reinício R27.4) | — |
+| H14 | parada de `D_T3C11_330` = perda de hiperbolicidade | refluxo na junção na reabertura da base (família A, R26) | — | eventos de domínio + classes dos candidatos | `P3_P6_STATUS` | REFUTED (0 candidatos na faixa de u_i) | — |
 
 ## Vereditos
 
@@ -97,15 +109,18 @@ INTERMITTENT_JUNCTION_CLOSURE        = NOT_IMPLEMENTED (necessidade demonstrada 
 STRATEGY_C                           = NOT_NEEDED
 CONSERVATIVE_TRANSITIONS             = PASS
 T3C11_102404                         = PASSES (código final, LINEAR e MONOTONE)
-T3C11_FULL_TRANSIENT                 = NOT_RUN
+T3C11_FULL_TRANSIENT                 = NOT_RUN (desde t = 0)
+T3C11_EXTENDED_WINDOW                = 2 CICLOS SS1 (intervalo 78,21 s); parada 9621 em 258,570 s (refluxo na junção)
+T3C11_REGIME_VS_EXPERIMENT           = DISAGREES (SS1 simulado × SS3 experimental)
 T3C05_WINDOW                         = FAIL (41,084 s BE; 44,703 s BDF2)
 SS1                                  = PASS (T3C02, herdado; bit a bit)
 SS2                                  = NOT_DEMONSTRATED
-SS3                                  = NOT_DEMONSTRATED
+SS3                                  = NOT_DEMONSTRATED (T3C11 simulado = SS1)
 UNIT_TESTS                           = PASS (49/49; Python 150/150 + 22/22)
+CI_GITHUB                            = PASS (7366ee8: 49/49 com verificações de execução; 756d259 falhou só por TIMEOUT de 180 s)
 CAMPAIGN_41_CASES                    = NOT_READY (não iniciada)
-PUSH                                 = ver GITHUB_PUBLICATION_REPORT.md
-PULL_REQUEST                         = ver GITHUB_PUBLICATION_REPORT.md (Draft)
+PUSH                                 = DONE (sem force; local = remoto)
+PULL_REQUEST                         = https://github.com/alegrettiLeonardo/PRIMS-F/pull/7 (Draft)
 MERGE                                = NOT_PERFORMED
 CATENARY_V1_RC                       = NO_GO
 ```

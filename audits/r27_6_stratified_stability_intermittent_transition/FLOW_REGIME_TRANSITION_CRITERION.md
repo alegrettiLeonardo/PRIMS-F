@@ -64,7 +64,8 @@ de adotá-la como lei constitutiva é do usuário.
 
 Figura: `plots/T3C11_window_monotone.png`. Nas duas leis, depois de 102,4 s a base do riser fecha (α → 0 em
 ≈ 104 s) e a pressão na base sobe de 2,26 a 2,73 bar até 130 s: **formação da golfada (líquido acumulado na base, gás
-bloqueado)**. A continuação até 330 s (`D_T3C11_330` padrão, `E2_T3C11_330` MONOTONE) está em `P3_P6_STATUS.md`.
+bloqueado)**. A continuação com o padrão (`D_T3C11_330`) completa **dois ciclos SS1** (intervalo de 78,21 s) e para
+em 258,570 s por refluxo na junção quando a base reabre; o experimento é SS3 (`P3_P6_STATUS.md`).
 
 ## 3. Fechamento intermitente na junção e estratégia C
 
