@@ -1,0 +1,16 @@
+ID,MODEL_ELEMENT,EQUATION,CODE,TEST_OR_EVIDENCE,R27_7_STATUS
+T01,liquid mass,d_t U1 + d_x(U1 u_l) = 0,assemble residual row 1 (module_simulate_pipe_riser.f90),conservation.csv mass_residual_l (all R27.7 runs <= 1.3e-10 kg),PASS
+T02,gas mass,d_t U2 + d_x(U2 u_g) = 0,assemble residual row 2,conservation.csv mass_residual_g (<= 3.5e-12 kg),PASS
+T03,mixture momentum (full inertia),d_t U3 + d_x(U1 u_l^2 + U2 u_g^2 + p) = -F_w - rho_m g sin(theta),assemble residual row 3; momentum_ledger.csv,run_status momentum_converged_residual (<= 1.3e-6 Pa),PASS
+T04,gas EOS,rho_g = p / c_g^2 (isothermal),nCg in point_state / jt_probe,R22 Burr isothermal reference,UNCHANGED
+T05,liquid EOS,rho_l = rho_l0 + (p - P_l0)/c_l^2,nrho_l0 nP_l0 nCl,R22,UNCHANGED
+T06,stratified closure,phase momentum equilibrium (Burr),closure id 1 / point_state,unit tests test_stratified_kh test_interfacial_transition,UNCHANGED
+T07,Burr criterion TAITEL_DUKLER,u_g^2 >= (1-h_L/D)^2 (rho_l-rho_g) g cos(theta) A alpha/(rho_g S_i),stratified_stability_margin form 1,R16 burr_criterion_geometry.py (40 digits),SELECTED
+T08,Burr criterion BURR53,"den = rho_g S_l (Eqs. 53-54)",stratified_stability_margin form 2,R16,AVAILABLE
+T09,Burr criterion PRINTED,"den = rho_l S_l (Eq. 15 as printed)",stratified_stability_margin form 3,R16,AVAILABLE (not physical: R16)
+T10,drift closure Bendiksen,u_g = C0 j + V_gj (B1984 incl. downflow),closure id 2,R26/R27.4 riser; R27.7 pipe and junction trace,SELECTED
+T11,drift closure Bhagwat (Azevedo 2015),u_g = C0 j + V_gj (j > 0),closure id 3,R15/R16; F_D111 / JC_T3C05_IM_B3 ablation,ABLATION
+T12,dynamic regime of cells,criterion on accepted state; confirmed on converged state,dynamic_regime_probe,regime.csv; regime_inconsistent_steps = 0 in all R27.7 runs,PASS
+T13,SUBCELL front two-phase part,U = phi U_L + (1-phi) U_S with closure of the cell,front_two_phase_closure / front_split / front_update,legacy regression (FIXED bit-identical); F_D111 fixtures,PASS
+T14,junction T1 traces,"U_L* = ((1-a*) rho_l(p*), a* rho_g(p*), G_l* + G_g*)",face_pair junction_trace,JC_* fixtures,PASS
+T15,junction trace regime (new),Burr TD criterion on stratified candidate of U_L*,jt_probe / jt_cid (junction_trace_regime='BURR_TD'),junction_trace_regime.csv; inconsistent_steps = 0,PASS (windows)
