@@ -1,0 +1,16 @@
+case,run,start,acoustic_curve,h7r_scale,outcome,reached_time_s,simulated_regime,experimental_comparison,note
+T3C02,r274/Z_T3C02_H (reference),t=0,PIECEWISE,GAS,COMPLETED,900,SS1 (R27.4 classifier),see R27.3 golden benchmark (period vs 85.6 s experiment),R27.4 baseline; not rerun in full in R27.5
+T3C02,r275/QR_h_T3C02_H,t=0,PIECEWISE,GAS,INTERRUPTED (emergency stop),638.21,not classified (incomplete),-,bit-identical prefix to R27.4 in all data files (CPU/wall columns excepted)
+T3C02,r275/TIM_T3C02_PIECEWISE,t=0,PIECEWISE,GAS,COMPLETED,60,-,-,cost reference 110.8 s CPU
+T3C02,r275/TIM_T3C02_INTEGRAL,t=0,INTEGRAL,GAS,COMPLETED,60,-,-,cost 251.2 s CPU (2.27x)
+T3C02,r275/Z_T3C02_I,t=0,INTEGRAL,GAS,STALLED (junction refusals 3623/3624),231.78,not classified,-,INTEGRAL exposes junction states without admissible pipe wave
+T3C11,r274/Z_T3C11_H (reference),t=0,PIECEWISE,GAS,STOP 9623,102.165,-,-,discontinuous PIECEWISE acoustic curve (root cause PROVEN)
+T3C11,r275/A_T3C11 and A2_T3C11,restart 102.165 s,INTEGRAL,GAS,STALLED,102.404,-,-,102.165 crossed; next obstruction = loss of hyperbolicity along required pipe compression wave
+T3C12,-,t=0,-,-,NOT_RUN,-,-,-,blocked by C: capacity and by the T3C11/T3C05 obstruction
+T4C06,-,t=0,-,-,NOT_RUN,-,-,-,only the critical window was run (COMPLETED with IM and H2M)
+T3C03,-,t=0,-,-,NOT_RUN,-,-,-,-
+T4C05,-,t=0,-,-,NOT_RUN,-,-,-,-
+T4C01,-,t=0,-,-,NOT_RUN,-,-,-,critical window: H2M COMPLETED; IM stopped at 115.0 s (cost stagnation; emergency stop)
+T3C05,-,t=0,-,-,NOT_RUN,-,-,-,critical window: IM stop 9623 at 41.084 s (same hyperbolicity mechanism); H2M stop 9624 at 44.703 s
+SS2 independent,-,t=0,-,-,NOT_RUN,-,SS2 not demonstrated,-,-
+SS3 independent,-,t=0,-,-,NOT_RUN,-,SS3 not demonstrated,-,-
