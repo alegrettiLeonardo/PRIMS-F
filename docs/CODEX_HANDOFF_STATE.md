@@ -1,3 +1,28 @@
+## Atualização: R27.5 — fechamento estratificado e curvas acústicas, 02/12/2026
+
+Auditoria: [audits/r27_5_stratified_closure_acoustic_wave/EXECUTIVE_SUMMARY.md](../audits/r27_5_stratified_closure_acoustic_wave/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`).
+
+- **Branch** `feature/r27-5-stratified-closure-acoustic-wave` de `1adae47`. Código `f6309fa`; documentos `95f3e43`;
+  este handoff no commit seguinte. Sem push, sem merge. Bundle `r275_commits.bundle` (precisa de `1adae47`).
+- **Causa de T3C11 em 102,165 s — PROVEN**: quadratura `PIECEWISE` da curva de onda 1 do oleoduto (uma linearização +
+  só cruzamentos de comutador em número ímpar) → mapa `p₁ → U` descontínuo e erro 1,6e-2 com sinal de `u_g` trocado.
+  Não é o C⁰ do atrito (a curva integral não cruza comutadores). C¹/Churchill não implementados (não causais).
+- **`junction_t1_acoustic_curve='INTEGRAL'`** (opt-in): RK4 em M = 2 passos fixos de pressão + Illinois nos
+  comutadores; contínua; custo 2,27× em T3C02. Atravessa 102,165 s e trava em 102,404 s.
+- **Bloqueio real**: a junção exige ondas de compressão do oleoduto fora do domínio hiperbólico do fechamento
+  estratificado (espectro complexo com gás escoando para montante; T3C11 e T3C05). Decisão de modelagem do usuário
+  (transição estratificado → intermitente junto à junção / estratégia C com critério físico, ou restringir domínio).
+- **`junction_h7r_scale='MIXTURE'`** (opt-in): falhas do Newton H7R com BDF2 167/320 → 4/86; T3C05 BDF2 ainda para
+  (9624, 44,703 s). Cronômetros por configuração: H4 = 67 % da junção (37,9 ms/solução), H4R 116 ms, H7R 27,8 ms.
+- **Regressão**: 7/8 idênticas; numa (R27.4 T3C05 H7R) uma proposta recusada mudava pelo recurso unilateral do Jacobiano
+  reverso → recurso restrito às opções R27.5 (`face_fd_fallback`); confirmação por corrida pendente. T3C02 idêntico
+  até 638 s (corrida interrompida). Unitários 47/47.
+- **Ambiente**: parada de emergência — *pagefile* 32,8 GB, C: chegou a 2,31 GB; agora 4,71 GiB (< piso 5 GiB).
+  **Reiniciar o Windows antes de qualquer corrida.** O *scratchpad* da sessão foi apagado pela limpeza do Windows.
+- Vereditos: T3C11_ROOT_CAUSE PROVEN; T3C11_FULL_TRANSIENT FAIL; SS2/SS3 FAIL; LEGACY_REGRESSION_GATE FAIL (até a
+  confirmação); CAMPAIGN_41_CASES BLOCKED; CATENARY_V1_RC NO_GO.
+
 ## Atualização: R27.4 — H7R (ponte aerada por gás reverso) e consolidação da junção reversa, 01/12/2026
 
 Auditoria: [audits/r27_4_aerated_slug_reverse_junction/EXECUTIVE_SUMMARY.md](../audits/r27_4_aerated_slug_reverse_junction/EXECUTIVE_SUMMARY.md)
