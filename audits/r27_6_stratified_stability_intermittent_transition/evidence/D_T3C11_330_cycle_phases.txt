@@ -1,0 +1,6 @@
+monitor=/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r276/runs/D_T3C11_330/monitor.csv t_start=0.0 t_end=258.570
+cycle,block_start_s,liquid_at_top_s,penetration_s,blowout_peak_s,jl_peak,jg_at_peak,p_rb_max_bar,p_rb_min_after_bar,next_block_s,class
+1,105.08,144.72,164.47,174.82,1.361,2.105,2.996,1.314,184.00,SS1
+2(open),184.00,223.26,242.68,253.05,1.393,2.073,2.996,0.095,-,SS1
+periods_between_penetrations_s=78.21
+open_phase_at_end=blowout since 184.00

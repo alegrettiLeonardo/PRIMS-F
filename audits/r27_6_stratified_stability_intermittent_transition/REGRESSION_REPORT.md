@@ -27,6 +27,7 @@ Conclusão: as opções `stratified_stability` e `interfacial_velocity_transitio
 | `PYTHONPATH=scripts python3 -m pytest -q tests` | **150/150 PASS** |
 | `validation/diagnostics/ss1_mesh_20261123` (`PRIMS_BIN` = binário final, `PRIMS_BASE` = deck X_T3C05_IM) | **22/22 PASS** (22 coletados) |
 | `git diff --check` | limpo |
+| CI GitHub (`make test`, compilação com verificações de execução) | 756d259: 48/49 — `test_kinematic_reservoir` TIMEOUT no orçamento padrão de 180 s (teste de ≈ 270 s, 870 339 verificações, existente desde a R27.2; primeira publicação destas rodadas no CI). 7366ee8 (`--timeout 600` no alvo `test`, o mesmo das qualificações locais; nenhuma tolerância numérica muda): **49/49 PASS**, 123 testes de salvaguardas OK |
 
 ## 3. Par GFH_T3C05 e binário de referência
 

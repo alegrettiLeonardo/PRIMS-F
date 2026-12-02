@@ -100,7 +100,7 @@ help:
 release: all
 
 test:
-	FC='$(FC)' LIBS='$(LIBS)' CALLBACK_FLAGS='$(CALLBACK_FLAGS)' python3 scripts/run_unit_tests.py
+	FC='$(FC)' LIBS='$(LIBS)' CALLBACK_FLAGS='$(CALLBACK_FLAGS)' python3 scripts/run_unit_tests.py --timeout 600
 
 all: $(EXE)
 
