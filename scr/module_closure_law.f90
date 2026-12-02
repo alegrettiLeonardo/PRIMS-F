@@ -22,7 +22,7 @@ module module_closure_law
   ! long bubbles for -30 deg < theta < 90 deg in both flow directions; in the liquid-filled part of the pipe (2 deg)
   ! a bubble drifts up-slope, i.e. against the pipe coordinate. Used only by the junction gas-reversal option.
   integer,parameter,public :: BENDIKSEN_MIRROR=9
-  public :: is_chexal, chexal_branch_id
+  public :: is_chexal, chexal_branch_id, ui_re_upper
   integer,parameter,public :: CLOSURE_OK=0, CLOSURE_INVALID=10, CLOSURE_UNSUPPORTED=11
   integer,parameter,public :: CLOSURE_DOMAIN=12, CLOSURE_DERIVATIVE=13
   real(wp),parameter :: PI=acos(-1.0_wp), FI_FANNING=0.0142_wp
@@ -42,6 +42,16 @@ module module_closure_law
   ! 'STEP', unchanged); with the abrupt switch the recovery H(j) jumps up by alpha (rho_l - rho_g) sqrt(gD)
   ! [0.54 cos(th) - 0.525 (1 - sin(th))] >= 0, a band of mixture momentum with NO conservative recovery.
   logical, public :: bendiksen_linear_transition = .false.
+  ! Round 27.6 (opt-in, EXPERIMENTAL; namelist key interfacial_velocity_transition): transition of the interfacial
+  ! velocity u_i = f(Re_l) u_l of the stratified closure between the laminar-film value f = 1.8 (Re_l <= 2000) and the
+  ! turbulent value f = 1 (default 'LINEAR': f linear in Re_l on 2000 < Re_l < 2200, bit for bit the previous code).
+  ! The linear band gives d u_i/d u_l = f + Re_l f' = f - 0.004 Re_l ~ -6.2...-7 < 0: the interface slows down when the
+  ! liquid accelerates, and the R27.6 audit proves that this band is exactly where the 3x3 system loses
+  ! hyperbolicity. 'MONOTONE' (ui_transition_id = 1): u_i is held at its laminar-limit value 1.8 u_2000 (u_2000 = the
+  ! liquid velocity of Re_l = 2000 at the same alpha and rho_l) until the turbulent law reaches it, i.e. f = 3600/Re_l
+  ! on 2000 < Re_l < 3600: continuous at both ends, d u_i/d u_l = 0 inside the band (u_i non-decreasing in u_l), no
+  ! free parameter (the band end 3600 = 1.8 x 2000 follows from the two published end values).
+  integer, public :: ui_transition_id = 0
   real(wp), parameter, public :: BEND_FR_LO = 3.495_wp, BEND_FR_HI = 3.505_wp
   ! Round 27.1 (opt-in, EXPERIMENTAL; defaults = printed BBN 2010, bit for bit): Bendiksen-family variants of the
   ! long-bubble relation u_g = g(j) = C0 j + Ud, low branch (C0L, UdL), high branch (C0H, UdH), Fr = |j|/sqrt(gD).
@@ -106,6 +116,7 @@ module module_closure_law
   ! DIRECT path only): 1 = without the one-sided boundary derivative, 2 = without the pure-gas recovery of round 27.2.
   integer, public :: drift_factored_id = 0, evanescent_liquid_ablation = 0
   public :: drift_q_si, drift_factored_active
+  public :: stratified_kh_margins   ! round 27.6 (diagnostic criterion)
   public :: chexal_derivatives_si   ! round 11: exposed for the branch qualification driver
 contains
   pure logical function is_chexal(model)
@@ -120,6 +131,10 @@ contains
   end function
   pure real(wp) function invalid_real() result(x)
     x=ieee_value(0.0_wp,ieee_quiet_nan)
+  end function
+  pure real(wp) function ui_re_upper()
+    !! Round 27.6: upper end in Re_l of the interfacial-velocity transition (2200 'LINEAR', 3600 'MONOTONE').
+    ui_re_upper=merge(3600.0_wp,2200.0_wp,ui_transition_id==1)
   end function
   pure logical function bendiksen_variant_active()
     !! .false. = printed BBN 2010 form with the legacy transition: the pre-round-27.1 code path, bit for bit.
@@ -618,6 +633,12 @@ contains
     re=rhol*abs(ul)*dl/mul
     if(re<=2000.0_wp)then
       fac=1.8_wp;fac_re=0.0_wp
+    else if(ui_transition_id==1)then
+      if(re>=3600.0_wp)then
+        fac=1.0_wp;fac_re=0.0_wp
+      else
+        fac=3600.0_wp/re;fac_re=-3600.0_wp/re**2
+      endif
     else if(re>=2200.0_wp)then
       fac=1.0_wp;fac_re=0.0_wp
     else
@@ -648,6 +669,49 @@ contains
     der(3)=der(3)+grav
     if(.not.all(ieee_is_finite(der)))then
       der=invalid_real();status=CLOSURE_DERIVATIVE;return
+    endif
+    status=CLOSURE_OK
+  end subroutine
+  subroutine stratified_kh_margins(alpha,rhol,rhog,ul,ug,theta,D,area,rough,G,mul,mug,res,status)
+    !! Round 27.6 (diagnostic criterion, SI). Interfacial stability of a stratified state of THIS closure (Burr eq. 8,
+    !! which is Barnea & Taitel 1992 eq. [4] multiplied by A/(pi D): same sign, same zero set).
+    !!  res(1) IKH  = (rhol-rhog) g cos(theta) A/(rho A'_L) - rhol rhog (ug-ul)^2/(rho^2 RL RG), rho = rhol/RL + rhog/RG,
+    !!              A'_L = dA_L/dh_L = S_i (> 0: inviscid KH stable; B&T 1992 eq. [12] without the viscous term)
+    !!  res(2) VKH  = IKH - (C_V - C_IV)^2 (> 0: viscous KH stable; B&T 1992 eqs. [12]-[14])
+    !!  res(3) X_TD = Taitel & Dukler (1976) eq. [25] with the superficial gas speed |U_GS| (>= 1: stratified unstable)
+    !!  res(4) hL/D;  res(5) C_V = (dF/dRL)/(dF/dUGS - dF/dULS) at constant superficial velocities;  res(6) C_IV
+    !!  res(7) F_RL = dF/dRL (B&T 1992 eq. [17]: > 0 structurally stable);  res(8) liquid Reynolds number
+    !! The derivatives are those of stratified_derivatives_si (within the Reynolds branches of the state).
+    real(wp),intent(in)::alpha,rhol,rhog,ul,ug,theta,D,area,rough,G,mul,mug
+    real(wp),intent(out)::res(8)
+    integer,intent(out)::status
+    real(wp)::der(5),gamma,hd,ai,rl_,rg_,rho,civ,dinv,frl,fuls,fugs,cv,ag,fr2
+    res=invalid_real();status=CLOSURE_INVALID
+    if(.not.all(ieee_is_finite([alpha,rhol,rhog,ul,ug,theta,D,area,rough,G,mul,mug])))return
+    if(alpha<=0.0_wp.or.alpha>=1.0_wp.or.rhog<=0.0_wp.or.rhol<=rhog.or.G<=0.0_wp.or.D<=0.0_wp)return
+    call stratified_derivatives_si(alpha,rhol,rhog,ul,ug,theta,D,area,rough,G,mul,mug,der,status)
+    if(status/=0)return
+    gamma=alpha2gamma(alpha,1e-13_wp,status)
+    if(status/=0)return
+    status=CLOSURE_DERIVATIVE
+    hd=(1.0_wp-cos(PI*gamma))/2.0_wp
+    ai=D*sin(PI*gamma)
+    if(.not.(ai>0.0_wp))return
+    rl_=1.0_wp-alpha;rg_=alpha
+    rho=rhol/rl_+rhog/rg_
+    civ=(rhol*ul*rg_+rhog*ug*rl_)/(rhol*rg_+rhog*rl_)
+    dinv=(rhol-rhog)*G*cos(theta)*area/(rho*ai)-rhol*rhog*(ug-ul)**2/(rho**2*rl_*rg_)
+    ! alpha = 1 - RL, ul = ULS/RL, ug = UGS/(1 - RL)
+    frl=-der(1)-der(4)*ul/rl_+der(5)*ug/rg_
+    fuls=der(4)/rl_;fugs=der(5)/rg_
+    if(fugs-fuls==0.0_wp)return
+    cv=frl/(fugs-fuls)
+    ag=rg_*area
+    fr2=rhog/(rhol-rhog)*(rg_*ug)**2/(D*G*cos(theta))
+    res=[dinv,dinv-(cv-civ)**2,fr2/(1.0_wp-hd)**2*(area/ag)*(ai/D)/(ag/D**2),hd,cv,civ,frl, &
+         rhol*abs(ul)*(rl_*D/gamma)/mul]
+    if(.not.all(ieee_is_finite(res)))then
+      res=invalid_real();return
     endif
     status=CLOSURE_OK
   end subroutine
@@ -873,6 +937,8 @@ contains
       rel=rhol*abs(ul)*dl/mul
       if(rel<=2000.0_wp)then
         ui=1.8_wp*ul
+      else if(ui_transition_id==1)then
+        ui=ul*merge(1.0_wp,3600.0_wp/rel,rel>=3600.0_wp)
       else if(rel>=2200.0_wp)then
         ui=ul
       else

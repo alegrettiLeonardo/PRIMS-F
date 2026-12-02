@@ -7,7 +7,7 @@ module module_steady_state
   !! traces, as specified by the reference's coupling assumption.
   use mod_kinds, only: wp,i4
   use mod_void_helpers, only: ffan
-  use module_closure_law, only: lei_fechamento_or_ndim_simp,CdUd_drift, &
+  use module_closure_law, only: lei_fechamento_or_ndim_simp,CdUd_drift,ui_re_upper, &
     STRATIFIED,BENDIKSEN,BHAGWAT,MONTGOMERY,CLOSURE_UNSUPPORTED,is_chexal,chexal_branch_id
   use module_chexal_1992, only: chexal_solve_alpha
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite,ieee_value,ieee_quiet_nan
@@ -205,7 +205,7 @@ contains
     ! for branch audits; countercurrent/low-Re states always use that scan too.
     re_l_min=nrhol*w_rho*njl*w_u*DH/mu_l_dyn
     if(id==STRATIFIED.and.njl>0.0_wp.and.njg>0.0_wp.and.theta<=0.0_wp.and. &
-      re_l_min>=2200.0_wp.and..not.present(nroots))then
+      re_l_min>=ui_re_upper().and..not.present(nroots))then
       a=1.0_wp/(1.0_wp+exp(28.0_wp));b=1.0_wp-a
       call residual(a,fa,ierr)
       if(ierr==0)then

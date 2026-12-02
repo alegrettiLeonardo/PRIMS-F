@@ -6,7 +6,7 @@ module module_simulate_pipe_riser
   use mod_kinds, only: wp,i4
   use module_config, only: sim_config_t,first_physical_cell,last_physical_cell
   use module_find, only: compute_primitive_variables,pressure_fun_uj
-  use module_closure_law, only: CdUd_bhagwat, bendiksen_variant_active, bendiksen_family_si, bendiksen_interval, &
+  use module_closure_law, only: CdUd_bhagwat, bendiksen_variant_active, bendiksen_family_si, bendiksen_interval, ui_re_upper, &
     bendiksen_blend_id, drift_g_si, drift_extension_active, drift_relation_id, closure_record, drift_factored_active, &
     evanescent_liquid_ablation, BENDIKSEN_MIRROR
   use module_single_phase,only:global_single_phase,single_phase_assemble,single_phase_face,single_phase_boundary,PHASE_TRANSITION_REQUIRED,PHASE_INVALID
@@ -162,6 +162,14 @@ module module_simulate_pipe_riser
   ! Round 27.5 (junction_t1_acoustic_curve='INTEGRAL'): integral-curve evaluations and located regime switches
   integer(8),save,public :: curve_int_calls=0,curve_int_events=0,curve_int_g0_rescues=0
   logical,save,public :: curve_int_on=.false.
+  ! Round 27.6 (stratified_stability='BARNEA1991', diagnostic): junction wave-curve states with a complex spectrum,
+  ! by class: 0 not stratified / criterion not evaluable, 1 IKH <= 0 or X_TD >= 1 (outside the stratified domain),
+  ! 2 IKH > 0 and X_TD < 1 with 2000 < Re_l < 2200 (interfacial-velocity blend band of the closure), 3 other
+  logical,save,public :: skh_on=.false.
+  integer(8),save,public :: skh_cnt(0:3)=0
+  integer,save :: skh_unit=-1
+  logical,save :: skh_open=.false.   ! newunit= returns negative unit numbers
+  real(wp),save :: skh_t=0.0_wp
   ! Round 27.5: CPU time and count of the junction face solves by resulting configuration (0 = refused,
   ! 4 H4, 7 H7 / common limit, 8 liquid-left seal, 9 H4R, 10 H7R); diagnostic only
   integer,save :: junction_cfg_now=0
@@ -918,6 +926,33 @@ contains
     if(.not.all(ieee_is_finite(F)).or..not.all(ieee_is_finite(S)))return
     status=0
   end subroutine
+
+  subroutine skh_record(cfg,cid,th,v)
+    !! Round 27.6 (diagnostic): classify a junction wave-curve state whose spectrum is complex (code -7) with the
+    !! interfacial-stability criteria of the stratified closure and append it to stratified_stability_events.csv.
+    use module_closure_law,only:stratified_kh_margins
+    type(sim_config_t),intent(in)::cfg
+    integer,intent(in)::cid
+    real(wp),intent(in)::th,v(6)
+    real(wp)::res(8)
+    integer::k,code
+    res=ieee_value(0.0_wp,ieee_quiet_nan);code=1;k=0
+    if(cid==1)call stratified_kh_margins(v(1),v(2)*cfg%omega_rho,v(3)*cfg%omega_rho,v(5)*cfg%omega_u, &
+      v(6)*cfg%omega_u,th,cfg%D_H,cfg%AREA,cfg%eps,cfg%G,cfg%mu_l,cfg%mu_g,res,code)
+    if(code==0)then
+      if(res(1)<=0.0_wp.or.res(3)>=1.0_wp)then
+        k=1
+      else if(res(8)>2000.0_wp.and.res(8)<ui_re_upper())then
+        k=2
+      else
+        k=3
+      endif
+    endif
+    skh_cnt(k)=skh_cnt(k)+1
+    if(skh_open.and.sum(skh_cnt)<=20000)write(skh_unit,'(es24.16,a,i0,12(a,es24.16),a,i0)') skh_t,',',cid,',',v(1), &
+      ',',v(4)*cfg%omega_P,',',v(5)*cfg%omega_u,',',v(6)*cfg%omega_u,',',res(8),',',res(4),',',res(1),',',res(2), &
+      ',',res(3),',',res(5),',',res(6),',',res(7),',',k
+  end subroutine skh_record
 
   subroutine face_pair(this,UL,UR,thetaL,thetaR,FM,FP,status,JL,JR,KL,KR,speed,fd_one_sided,blocking_active,junction_trace,dissipation_matrix,used_dissipation,left_cell, &
       junction_seal_info,u1_lo_pair,regime_probe,force_ids,u1_donor)
@@ -3022,7 +3057,7 @@ contains
       dg=v(1)*this%cfg%D_H/(1.0_wp-gam+gi);dl=(1.0_wp-v(1))*this%cfg%D_H/gam
       reg=v(3)*this%cfg%omega_rho*abs(v(6))*this%cfg%omega_u*dg/this%cfg%mu_g
       rel=v(2)*this%cfg%omega_rho*abs(v(5))*this%cfg%omega_u*dl/this%cfg%mu_l
-      e=[reg-2000.0_wp,reg-2300.0_wp,rel-2000.0_wp,rel-2200.0_wp,rel-2300.0_wp]
+      e=[reg-2000.0_wp,reg-2300.0_wp,rel-2000.0_wp,rel-ui_re_upper(),rel-2300.0_wp]
     end subroutine t1s_regime
     subroutine t1s_fieldp(u,th,cid,fam,du,code)
       real(wp),intent(in)::u(3),th
@@ -3177,6 +3212,7 @@ contains
       call dgeev_3x3(a1,wr,wi,vr,code)
       if(code/=0)return
       if(any(wi/=0.0_wp))then
+        if(skh_on)call skh_record(this%cfg,cid,th,v)
         code=-7;return
       endif
       idx=[1,2,3]
@@ -4580,6 +4616,13 @@ contains
     jrev_solves=0;jrev_gap_seals=0
     h7r_mix_scale=trim(this%cfg%junction_h7r_scale)=='MIXTURE'
     curve_int_on=trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL';curve_int_calls=0;curve_int_events=0;curve_int_g0_rescues=0
+    skh_on=trim(this%cfg%stratified_stability)=='BARNEA1991';skh_cnt=0;skh_t=0.0_wp;skh_unit=-1;skh_open=.false.
+    if(skh_on)then
+      open(newunit=skh_unit,file=trim(this%cfg%out_dir)//'/stratified_stability_events.csv',status='replace')
+      skh_open=.true.
+      write(skh_unit,'(a)')'time_s,closure,alpha,p_Pa,ul_m_s,ug_m_s,Re_l,hL_D,IKH_m2_s2,VKH_m2_s2,X_TD,C_V_m_s,'// &
+        'C_IV_m_s,F_RL_Pa_m,class'
+    endif
     face_fd_fallback=curve_int_on.or.h7r_mix_scale
     h7r_on=trim(this%cfg%junction_gas_reversal)=='MIRROR_H7R';h7r_tries=0;h7r_solves=0;h7r_fail=0;h4_retries=0;h4_full_solves=0
     if(trim(this%cfg%gas_flux_positivity)=='LIMITED_UP')gaspos_mode=3
@@ -4802,6 +4845,7 @@ contains
       else if(allocated(hist))then
         deallocate(hist)
       endif
+      skh_t=(tcur+dt)*this%cfg%omega_t
       if(ext_code/=0)call this%prepare_dissipation(old,code)
       if(ext_code==0)code=0
       if(code/=0)then
@@ -5410,6 +5454,11 @@ contains
     if(trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL')write(unitstat,'(a,i0,1x,i0)') &
       'acoustic_integral_curves_and_located_switches=',curve_int_calls,curve_int_events
     if(curve_int_on)write(unitstat,'(a,i0)') 'junction_g0_decisions_after_unsolvable_zc=',curve_int_g0_rescues
+    if(skh_on)write(unitstat,'(a,4(1x,i0))') &
+      'stratified_complex_spectrum_states_other_outside_band_stable=',skh_cnt(0),skh_cnt(1),skh_cnt(2),skh_cnt(3)
+    if(skh_open)then
+      close(skh_unit);skh_unit=-1;skh_open=.false.
+    endif
     write(unitstat,'(a,6(1x,i0))') 'junction_face_solves_refused_H4_H7_liqleft_H4R_H7R=',jface_cnt(0),jface_cnt(4), &
       jface_cnt(7),jface_cnt(8),jface_cnt(9),jface_cnt(10)
     write(unitstat,'(a,6(1x,es11.4))') 'junction_face_cpu_s_refused_H4_H7_liqleft_H4R_H7R=',jface_cpu(0),jface_cpu(4), &

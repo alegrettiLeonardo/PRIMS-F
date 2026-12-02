@@ -10,6 +10,7 @@ module module_matrix_roe
   use module_find, only: compute_primitive_variables
   use module_jacobian, only: DFduj
   use mod_void_helpers, only: alpha2gamma
+  use module_closure_law, only: ui_re_upper
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
   private
@@ -244,7 +245,7 @@ contains
       dg=alpha_i*D/(1.0_wp-gam+gi);dl=(1.0_wp-alpha_i)*D/gam
       reg=rho_g_i*w_rho*abs(u_g_i)*w_u*dg/MUG
       rel=rho_l_i*w_rho*abs(u_l_i)*w_u*dl/MUL
-      e=[reg-2000.0_wp,reg-2300.0_wp,rel-2000.0_wp,rel-2200.0_wp,rel-2300.0_wp]
+      e=[reg-2000.0_wp,reg-2300.0_wp,rel-2000.0_wp,rel-ui_re_upper(),rel-2300.0_wp]
     end subroutine indicators
     subroutine recover_at_node(liquid_history,gas_history)
       real(wp),optional,intent(in)::liquid_history,gas_history

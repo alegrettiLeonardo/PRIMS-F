@@ -247,6 +247,14 @@ module module_config
     character(len=12) :: junction_gas_reversal = 'OFF'
     ! Round 27.5: scale of the gas rows of the H7R solve. 'GAS' (default): max(|Fg|); 'MIXTURE': max(|Fg|, |F1|)
     character(len=8) :: junction_h7r_scale = 'GAS'
+    ! Round 27.6 (diagnostic, opt-in): 'OFF' (default) | 'BARNEA1991'. Every junction wave-curve state with a complex
+    ! spectrum (code -7) is classified with the interfacial-stability criteria of the stratified equilibrium (inviscid and
+    ! viscous Kelvin-Helmholtz, Barnea & Taitel 1992 eqs. [12]-[14]; Taitel & Dukler 1976 eq. [25]) and written to
+    ! stratified_stability_events.csv. The solution is not changed.
+    character(len=16) :: stratified_stability = 'OFF'
+    ! Round 27.6 (opt-in, EXPERIMENTAL): 'LINEAR' (default) | 'MONOTONE' interfacial-velocity transition of the
+    ! stratified closure (module_closure_law, ui_transition_id). Changes the closure: not a numerical option.
+    character(len=16) :: interfacial_velocity_transition = 'LINEAR'
     ! Round 22 (opt-in): CELL (default) | ROBUST. The Rankine-Hugoniot reconstruction of a tracked cell solves
     ! one scalar equation g(m_S) = 0 for the momentum of the two-phase part by secant iterations started at
     ! the momentum of the cell average. That starting value is not a state of the two-phase part: for a

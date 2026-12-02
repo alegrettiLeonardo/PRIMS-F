@@ -15,7 +15,7 @@ program main
   use module_simulate_pipe_riser, only: pipeline_riser_simulator_t, piecewise_log_unit, piecewise_log_all, &
     piecewise_log_on, full_residual_log_on, full_residual_log_unit, picard_trace_on, picard_trace_unit, &
     seal_lax_log_on, seal_lax_log_unit
-  use module_closure_law, only: chexal_derivative_complex_step, bendiksen_linear_transition, &
+  use module_closure_law, only: chexal_derivative_complex_step, bendiksen_linear_transition, ui_transition_id, &
     bendiksen_form_id, bendiksen_blend_id, bendiksen_interval_id, bendiksen_downflow_id, bendiksen_c0h, &
     bendiksen_c0v, bendiksen_v0h, bendiksen_v0v, bendiksen_c0_down, bendiksen_fr_a, bendiksen_fr_b, &
     drift_relation_id, drift_gas_limit_id, gas_limit_b, shi_a, shi_b, shi_fv, shi_a1, shi_a2, shi_m0, shi_n1, &
@@ -79,6 +79,8 @@ program main
   character(len=12) :: gas_limit_recovery     ! round 27.3: 'DIRECT' (default) | 'FACTORED'
   character(len=12) :: junction_gas_reversal  ! round 27.3: 'OFF' (default) | 'MIRROR_SLUG'; r27.4: 'MIRROR_H7R'
   character(len=8) :: junction_h7r_scale     ! round 27.5: 'GAS' (default, R27.4) | 'MIXTURE'
+  character(len=16) :: stratified_stability  ! round 27.6: 'OFF' (default) | 'BARNEA1991' (diagnostic)
+  character(len=16) :: interfacial_velocity_transition  ! round 27.6: 'LINEAR' (default) | 'MONOTONE' (experimental)
   integer :: evanescent_liquid_ablation       ! round 27.3 diagnostic bit mask (0 default)
   real(wp) :: drift_gas_limit_b, shi2005_a, shi2005_b, shi2005_fv, shi2005_a1, shi2005_a2, shi2005_m0, shi2005_n1, &
     shi2005_n2, shi2005_ku
@@ -191,7 +193,8 @@ program main
                     bendiksen_downflow, bendiksen_fr_lo, bendiksen_fr_hi, bendiksen_b1984_c0h, bendiksen_b1984_c0v, &
                     bendiksen_b1984_v0h, bendiksen_b1984_v0v, bendiksen_b1984_c0_down, drift_relation, &
                     drift_gas_limit, drift_gas_limit_b, shi2005_a, shi2005_b, shi2005_fv, shi2005_a1, shi2005_a2, &
-                    shi2005_m0, shi2005_n1, shi2005_n2, shi2005_ku, gas_limit_recovery, evanescent_liquid_ablation, junction_h7r_scale, junction_gas_reversal
+                    shi2005_m0, shi2005_n1, shi2005_n2, shi2005_ku, gas_limit_recovery, evanescent_liquid_ablation, junction_h7r_scale, junction_gas_reversal, &
+                    stratified_stability, interfacial_velocity_transition
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -353,6 +356,8 @@ program main
   bendiksen_b1984_v0v = 0.35_wp; bendiksen_b1984_c0_down = 0.98_wp
   drift_relation = 'BENDIKSEN'; drift_gas_limit = 'NONE'; drift_gas_limit_b = 0.3_wp
   gas_limit_recovery = 'DIRECT'; evanescent_liquid_ablation = 0; junction_gas_reversal = 'OFF'; junction_h7r_scale = 'GAS'
+  stratified_stability = 'OFF'
+  interfacial_velocity_transition = 'LINEAR'
   shi2005_a = 1.2_wp; shi2005_b = 0.3_wp; shi2005_fv = 1.0_wp; shi2005_a1 = 0.2_wp; shi2005_a2 = 0.4_wp
   shi2005_m0 = 1.0_wp; shi2005_n1 = 0.5_wp; shi2005_n2 = 2.0_wp; shi2005_ku = -1.0_wp
   newton_jacobian = 'UPGRADE_FD'
@@ -1048,6 +1053,13 @@ program main
   if(trim(junction_h7r_scale)/='GAS'.and.trim(junction_gas_reversal)/='MIRROR_H7R') &
     error stop 'junction_h7r_scale needs junction_gas_reversal=MIRROR_H7R'
   cfg%junction_h7r_scale = junction_h7r_scale
+  if(trim(stratified_stability)/='OFF'.and.trim(stratified_stability)/='BARNEA1991') &
+    error stop 'Unknown stratified_stability: use OFF (default) or BARNEA1991 (round 27.6, diagnostic)'
+  cfg%stratified_stability = stratified_stability
+  if(trim(interfacial_velocity_transition)/='LINEAR'.and.trim(interfacial_velocity_transition)/='MONOTONE') &
+    error stop 'Unknown interfacial_velocity_transition: use LINEAR (default) or MONOTONE (round 27.6, experimental)'
+  cfg%interfacial_velocity_transition = interfacial_velocity_transition
+  ui_transition_id = merge(1,0,trim(interfacial_velocity_transition)=='MONOTONE')
   structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
   cfg%gas_residual_scale = gas_residual_scale
   cfg%spatial_reconstruction = spatial_reconstruction
@@ -1279,6 +1291,9 @@ program main
   if(trim(gas_limit_recovery)/='DIRECT')write(contract_unit,'(2a)')'gas_limit_recovery=',trim(gas_limit_recovery)
   if(trim(junction_gas_reversal)/='OFF')write(contract_unit,'(2a)')'junction_gas_reversal=',trim(junction_gas_reversal)
   if(trim(junction_h7r_scale)/='GAS')write(contract_unit,'(2a)')'junction_h7r_scale=',trim(junction_h7r_scale)
+  if(trim(stratified_stability)/='OFF')write(contract_unit,'(2a)')'stratified_stability=',trim(stratified_stability)
+  if(trim(interfacial_velocity_transition)/='LINEAR')write(contract_unit,'(2a)')'interfacial_velocity_transition=', &
+    trim(interfacial_velocity_transition)
   if(evanescent_liquid_ablation/=0)write(contract_unit,'(a,i0)')'evanescent_liquid_ablation=',evanescent_liquid_ablation
   if(trim(drift_gas_limit)/='NONE')write(contract_unit,'(3a,es12.5)')'drift_gas_limit=',trim(drift_gas_limit), &
     ' drift_gas_limit_b=',drift_gas_limit_b
