@@ -1,0 +1,2 @@
+16:58:22 Z_T3C11_H: status=9623 reached_time_s= 1.0216496333540738E+02 termination_reason=PREPARE_DISSIPATION junction_reverse_face_solutions_and_gap_seals=26 0 junction_h7r_tries_solutions_fail_solve_eig_wave_lambda2pos= 339 339 0 0 0 0 seal_events=7 unseal_events=7 
+17:55:44 Z_T3C02_H: status=0 reached_time_s= 9.0000000000000000E+02 termination_reason=COMPLETED junction_reverse_face_solutions_and_gap_seals=0 0 junction_h7r_tries_solutions_fail_solve_eig_wave_lambda2pos= 0 0 0 0 0 0 seal_events=12 unseal_events=11 

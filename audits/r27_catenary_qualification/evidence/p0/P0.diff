@@ -1,0 +1,22 @@
+3738a3739,3745
+>     ! Round 27 (P0.2): the step-0 checkpoint below writes the restart file BEFORE the time-scheme memory is
+>     ! initialised further down; without this line restart_step0.dat carried uninitialised stack bytes in
+>     ! have_hist, have_cfg, retry_be, inc_out and inc_base (non-deterministic file; a restart from step 0 restored
+>     ! them). Same values as the initialisation below, which is kept unchanged. bdf_reason (BDF2 runs) is the reason
+>     ! the first step will carry anyway (START at step 0).
+>     have_hist=.false.;use_hist=.false.;have_cfg=.false.;dt_prev=0.0_wp;gam_h=0.0_wp;retry_be=.false.
+>     inc_in=0.0_wp;inc_out=0.0_wp;inc_base=0.0_wp;cfg_now=0.0_wp;cfg_prev=0.0_wp;bdf_reason='START'
+3768c3775
+<     call write_checkpoint()
+---
+>     ! round 27 (P0.2): the step-0 checkpoint is written below, once the whole time-scheme state exists
+3805a3813,3817
+>     ! Round 27 (P0.2): step-0 checkpoint/restart after the DELTA words, the BDF2 history, the initial tracked front and
+>     ! the lumped equipment exist. Written before them (as up to R26), restart_step0.dat had no DELTA words and was
+>     ! refused by the very run that wrote it ('DELTA storage differs from this run'), and it missed the initial front.
+>     ! checkpoint.dat and restart.dat of step 0 are overwritten later, so no final output of a run changes.
+>     if(.not.restarted)call write_checkpoint()
+5816a5829,5831
+>       ! Round 27 (P0.2): a failed diagnostic evaluation leaves baseplus undefined; its F3 column was written to
+>       ! junction_transmission.csv as uninitialised memory (non-deterministic record). Failed record = NaN.
+>       if(cc/=0)baseplus=ieee_value(0._wp,ieee_quiet_nan)

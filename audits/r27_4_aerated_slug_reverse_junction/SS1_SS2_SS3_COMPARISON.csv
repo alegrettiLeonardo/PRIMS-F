@@ -1,0 +1,9 @@
+case,exp_regime_BBN2010,R272_from_t0,R273_from_t0_GFR,R274_from_t0_MIRROR_H7R,R274_class_frozen_R26_classifier,R274_T_s,R274_dp_pp_bar,R274_seals_unseals,R274_H7R_solutions,R274_top_liquid_inflow_kg,R274_liquid_balance_max_kg,physical_demonstration,run_dir
+T3C02,SS1,"SS1 T 79.47 A 0.208 (golden, gas top)","SS1 T 79.48 A 0.208, 12/11","COMPLETED 900 s, bit-identical to R27.3 GFR (H7R never visited)",SS1 (7 established; L_s 28.88 m > s_t 12.5463 m),79.48,0.208,12/11,0,0,4.0e-10,"SS1 PASS: gas blocked every cycle, slug longer than the riser, blowout/blowdown; T -1.1 % vs BBN model, -7.2 % vs experiment; dp as BBN model (-59 % vs experiment)",r274/runs/Z_T3C02_H
+T3C11,SS3,"SS2 (liquid top)","9621 at 102.06 s (H7 riser side)","9623 at 102.165 s (H4: C0 Reynolds switch of the stratified pipe closure along the pipe 1-wave); 339 H7R solutions before",NUMERICAL_FAILURE,-,-,7/7,339,0,-,"NOT_ASSESSABLE: the H7R stop is removed, a different junction stop follows 0.1 s later",r274/runs/Z_T3C11_H
+T4C06,SS2,"INDETERMINATE (liquid top)","INDETERMINATE 600 s (14 seals)",NOT_RUN (storage),-,-,-,-,-,-,-,"not demonstrated",-
+T3C03,SS1,"INDETERMINATE (liquid top)","INDETERMINATE 600 s",NOT_RUN (storage),-,-,-,-,-,-,-,"not demonstrated",-
+T3C12,SS3,"SS1 (liquid top)",NOT_RUN,NOT_RUN (storage),-,-,-,-,-,-,-,"not demonstrated",-
+T4C05,SS2,-,NOT_RUN,NOT_RUN (storage),-,-,-,-,-,-,-,"not demonstrated",-
+T4C01,SS3,-,NOT_RUN,NOT_RUN (storage),-,-,-,-,-,-,-,"not demonstrated",-
+T3C05,SS1,-,"window only (9621)","window only: COMPLETED (283 H7R solutions)",-,-,-,9/8 in 30 s,283,0,4.6e-12,"window qualification only (replay of an R26 state)",r274/runs/X_T3C05_GFH

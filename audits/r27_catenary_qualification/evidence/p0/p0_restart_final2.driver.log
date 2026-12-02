@@ -1,0 +1,24 @@
+2026-11-30T10:14:25-03:00
+P0 source written 302151
+P0 diff lines: 22
+built r27p0b d56753b30c6d8f3f8d4e8dec08b9f6bf7aebc57d9eeadc701a42a9b80c8e7ed7
+built r27p0b_initA
+built r27p0b_initB
+built r27p0b_check_all
+=== NEW r27p0b BDF2
+PASS D1 BDF2 independent runs: all outputs and 15 restart files (incl. restart_step0.dat) identical
+PASS D2 BDF2 restart from restart_step0.dat: outputs after step 0 and final checkpoint identical
+PASS D3 BDF2 restart after step 104 (t = 1.0306852759837273E+01 s): outputs and final checkpoint identical
+PASS D4 BDF2 three consecutive restarts (steps 70 -> 122 -> 191): stitched outputs and final checkpoint identical
+PASS D5 BDF2 fill patterns snan/-999/true vs zero/0/false: restart_step0.dat and all outputs identical
+FAIL D6 BDF2 debug build did not complete: Fortran runtime warning: An array temporary was created for argument 'u' of procedure 'compute_conservative_variables'
+Fortran runtime warning: An array temporary was created for argument 'uinterior' of procedure 'boundary_flux'
+=== NEW r27p0b BE
+PASS D1 BE independent runs: all outputs and 16 restart files (incl. restart_step0.dat) identical
+PASS D2 BE restart from restart_step0.dat: outputs after step 0 and final checkpoint identical
+PASS D3 BE restart after step 104 (t = 1.0306852759837273E+01 s): outputs and final checkpoint identical
+PASS D4 BE three consecutive restarts (steps 70 -> 122 -> 191): stitched outputs and final checkpoint identical
+PASS D5 BE fill patterns snan/-999/true vs zero/0/false: restart_step0.dat and all outputs identical
+INFO D6 BE debug build completed without runtime-check/FPE trap; differs from release in: boundary_conditions.csv checkpoint.dat conservation.csv fields.csv junction_transmission.csv momentum_ledger.csv monitor.csv rejected_proposals.csv restart.dat restart_step104.dat restart_step121.dat restart_step138.dat restart_step155.dat restart_step172.dat restart_step189.dat restart_step206.dat restart_step222.dat restart_step238.dat restart_step254.dat restart_step262.dat restart_step38.dat restart_step54.dat restart_step70.dat restart_step87.dat steps.csv run_status.txt
+  rows 241 241 largest relative differences: balance_g_kg 1.89e+00, balance_l_kg 1.33e+00, mdot_g_unconstrained_kg_s 1.11e-10, alpha_riser_trace 1.11e-10, mdot_g_base_kg_s 1.08e-10
+2026-11-30T10:39:48-03:00

@@ -10,6 +10,7 @@ module module_matrix_roe
   use module_find, only: compute_primitive_variables
   use module_jacobian, only: DFduj
   use mod_void_helpers, only: alpha2gamma
+  use module_closure_law, only: ui_re_upper
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
   private
@@ -80,7 +81,7 @@ contains
     integer(i4) :: nb,kb,ie,itb,jb
     logical :: do_split
     real(wp) :: RoeA(3,3),aa,bb,xi(5),wi(5),t,Ux(3),partial(3,3),Jmat(3,3)
-    real(wp) :: alpha_i,rho_l_i,rho_g_i,P_i,u_l_i,u_g_i,ul_seed,ug_seed,theta_end,theta_node
+    real(wp) :: alpha_i,rho_l_i,rho_g_i,P_i,u_l_i,u_g_i,ul_seed,ug_seed,theta_end,theta_node,hold_i
     integer(i4) :: idx,j,cid,code
     logical :: have_history
     RoeA=ieee_value(0.0_wp,ieee_quiet_nan)
@@ -176,7 +177,7 @@ contains
           end if
           ul_seed=u_l_i; ug_seed=u_g_i; have_history=.true.
           Jmat=DFduj(alpha_i,rho_l_i,rho_g_i,u_l_i,u_g_i,Cl,Cg,theta_node,D,AREA,EPS,G,MUL,MUG,sigma, &
-                     w_u,w_rho,w_P,tol,status=code,closure_id=cid)
+                     w_u,w_rho,w_P,tol,status=code,closure_id=cid,holdup=hold_i)
           if (code/=0) then
             if (present(status)) status=100+code
             return
@@ -205,7 +206,7 @@ contains
       end if
       ul_seed=u_l_i; ug_seed=u_g_i; have_history=.true.
       Jmat=DFduj(alpha_i,rho_l_i,rho_g_i,u_l_i,u_g_i,Cl,Cg,theta_node,D,AREA,EPS,G,MUL,MUG,sigma, &
-                 w_u,w_rho,w_P,tol,status=code,closure_id=cid)
+                 w_u,w_rho,w_P,tol,status=code,closure_id=cid,holdup=hold_i)
       if (code/=0) then
         if (present(status)) status=100+code
         return
@@ -244,13 +245,13 @@ contains
       dg=alpha_i*D/(1.0_wp-gam+gi);dl=(1.0_wp-alpha_i)*D/gam
       reg=rho_g_i*w_rho*abs(u_g_i)*w_u*dg/MUG
       rel=rho_l_i*w_rho*abs(u_l_i)*w_u*dl/MUL
-      e=[reg-2000.0_wp,reg-2300.0_wp,rel-2000.0_wp,rel-2200.0_wp,rel-2300.0_wp]
+      e=[reg-2000.0_wp,reg-2300.0_wp,rel-2000.0_wp,rel-ui_re_upper(),rel-2300.0_wp]
     end subroutine indicators
     subroutine recover_at_node(liquid_history,gas_history)
       real(wp),optional,intent(in)::liquid_history,gas_history
       call compute_primitive_variables(Ux(1),Ux(2),Ux(3),theta_node,Cg,Cl,rho_l0,P_l0,D,AREA,EPS,G, &
             MUL,MUG,sigma,njl_ref,w_u,w_rho,tol,tola,100_i4,alpha_i,rho_l_i,rho_g_i,P_i,u_l_i,u_g_i,idx, &
-            ul_prev=liquid_history,ug_prev=gas_history,status=code,closure_id=cid)
+            ul_prev=liquid_history,ug_prev=gas_history,status=code,closure_id=cid,holdup=hold_i)
     end subroutine
   end function calculate_roe_matrix
 end module module_matrix_roe

@@ -1,0 +1,4 @@
+........................................................................ [ 53%]
+..............................................................           [100%]
+134 passed in 1.78s
+note: 3 test modules ignored: their imported modules (apparent_order, audit_boundary_series, analyze_burr15_campaign) are absent from this worktree (pre-existing collection error, test files from commit 9c8a1c86)

@@ -1,0 +1,9 @@
+case,exp_regime_BBN2010,Ps_bar_a_note,R272_from_t0_liquid_reservoir_top,R273_from_t0_gas_top_GFR,R273_class_frozen_R26_classifier,R273_T_s,R273_dp_pp_bar,R273_seals_unseals,R273_reverse_junction_solutions,R273_top_liquid_inflow_kg,R273_liquid_mass_balance_max_kg,physical_consistency,run_dir
+T3C02,SS1,"case 2 Table 3: 2.08 a",SS1 T 79.50 A 0.208 (gas top: SS1 T 79.47 A 0.208 = golden),COMPLETED 900 s,SS1 (7 established; L_s 28.88 m > s_t),79.48,0.208,12/11,0,0,4.0e-10,CONSISTENT (T -1.2 % vs BBN model; -7.2 % vs experiment; dp -59 % vs experiment as BBN model),r273/runs/Z_T3C02_GFR
+T3C02_dt/2,SS1,"same, dt_max 0.03125 s",-,COMPLETED 700 s,SS1 (4 established),79.83,0.210,9/8,0,0,2.3e-10,CONSISTENT (temporal refinement: T +0.44 %),r273/runs/Z_T3C02_GFR_dt2
+T3C03,SS1,"Table 3",INDETERMINATE (liquid top; 1 established cycle T 365 s),COMPLETED 600 s,INDETERMINATE (0 established; 3 seals),-,-,3/2,0,0,2.6e-11,INDETERMINATE (long blocked cycles 340 s; run too short for the classifier: t_cap 3600 s),r273/runs/Z_T3C03_GFR
+T4C06,SS2,"Table 4",INDETERMINATE (liquid top),COMPLETED 600 s,INDETERMINATE (0 established; 14 seals),-,-,14/13,169,0,3.5e-11,INDETERMINATE (one 308 s blocked cycle followed by short irregular cycles; not reproduced as SS2),r273/runs/Z_T4C06_GFR
+T3C11,SS3,"Table 3",SS2 (liquid top),STOP 9621 at 102.06 s,NUMERICAL_FAILURE,-,-,5/5,11,0,-,NOT_ASSESSABLE (junction bridge against stratified pipe with u_g(U_M) < 0 = configuration H7R missing),r273/runs/Z_T3C11_GFR
+T3C12,SS3,"Table 3",SS1 (liquid top),NOT_RUN (queue stopped at the C: disk floor),-,-,-,-,-,-,-,NOT_RUN,-
+T4C05,SS2,"Table 4",-,NOT_RUN,-,-,-,-,-,-,-,NOT_RUN,-
+T4C01,SS3,"Table 5",-,NOT_RUN,-,-,-,-,-,-,-,NOT_RUN,-

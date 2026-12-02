@@ -1,0 +1,2 @@
+step,time_s,code,event,transition,cell,variable,value,limit,category,stop_eligible
+574,  3.4763736863347354E+01,1,FR_TRANSITION,START,86,Fr_j,  3.4972981237749572E+00,  3.5000000000000000E+00,OUTSIDE_QUALIFIED_DOMAIN,T

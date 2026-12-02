@@ -1,0 +1,12 @@
+M26_T4C06: t = 95.72629 s, step 1585, riser two-phase cells 51
+ cells with eps < 0 (alpha > alpha_c): []
+ cells complex with eps > 0: []
+  cell 78 th 63.4 alpha 0.68693 a/ac 0.81065 Fr 0.4298 dg/dj 1.1841 eps +1.894e-01 ul -1.058 ug +0.033 lam ['-47.86', '0.03', '45.77'] im 0.000e+00 cond 8.40e+05 roots 1
+  cell 79 th 64.3 alpha 0.68620 a/ac 0.81051 Fr 0.4311 dg/dj 1.1852 eps +1.895e-01 ul -1.047 ug +0.028 lam ['-47.80', '0.03', '45.74'] im 0.000e+00 cond 8.35e+05 roots 1
+  cell 77 th 62.4 alpha 0.68738 a/ac 0.81038 Fr 0.4284 dg/dj 1.1830 eps +1.896e-01 ul -1.068 ug +0.038 lam ['-47.87', '0.04', '45.77'] im 0.000e+00 cond 8.45e+05 roots 1
+  cell 80 th 65.2 alpha 0.68522 a/ac 0.81000 Fr 0.4324 dg/dj 1.1861 eps +1.900e-01 ul -1.036 ug +0.023 lam ['-47.70', '0.02', '45.66'] im 0.000e+00 cond 8.32e+05 roots 1
+  cell 76 th 61.4 alpha 0.68753 a/ac 0.80967 Fr 0.4269 dg/dj 1.1817 eps +1.903e-01 ul -1.078 ug +0.044 lam ['-47.84', '0.04', '45.72'] im 0.000e+00 cond 8.51e+05 roots 1
+  cell 81 th 66.0 alpha 0.68400 a/ac 0.80916 Fr 0.4336 dg/dj 1.1870 eps +1.908e-01 ul -1.024 ug +0.018 lam ['-47.58', '0.02', '45.56'] im 0.000e+00 cond 8.29e+05 roots 1
+ faces with complex path matrix: []
+ faces without recovery at a node: []
+ cells with several recovery roots: []

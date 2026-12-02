@@ -1,0 +1,5 @@
+19:02:52 Z_T3C02_SL: status=0 reached_time_s= 9.0000000000000000E+02 termination_reason=COMPLETED outlet_kinematic_changed_mixture_pure= 0 0 
+19:33:22 Z_T3C11_SL: status=0 reached_time_s= 6.0000000000000000E+02 termination_reason=COMPLETED outlet_kinematic_changed_mixture_pure= 93786 0 
+19:36:50 Z_T4C06_SL: status=0 reached_time_s= 6.0000000000000000E+02 termination_reason=COMPLETED outlet_kinematic_changed_mixture_pure= 195888 0 
+19:48:33 Z_T3C12_SL: status=0 reached_time_s= 9.0000000000000011E+02 termination_reason=COMPLETED outlet_kinematic_changed_mixture_pure= 16336 0 
+19:57:10 Z_T3C03_SL: status=0 reached_time_s= 1.5000000000000000E+03 termination_reason=COMPLETED outlet_kinematic_changed_mixture_pure= 0 0 

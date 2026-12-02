@@ -3,7 +3,8 @@ module module_find
   !! failures. The regime index (0=stratified, 1=drift flux) is NOT a status.
   !! EOS: rho_g=P/Cg**2, rho_l=rho_l0+(P-P_l0)/Cl**2.
   use mod_kinds, only: wp, i4
-  use module_closure_law, only: lei_fechamento_or_ndim_simp, CdUd_bendiksen,CdUd_bhagwat,is_chexal,chexal_branch_id
+  use module_closure_law, only: lei_fechamento_or_ndim_simp, CdUd_bendiksen,CdUd_bhagwat,is_chexal,chexal_branch_id, &
+    drift_extension_active, drift_factored_active, drift_q_si, evanescent_liquid_ablation, BENDIKSEN_MIRROR
   use module_chexal_1992, only: chexal_recover_velocities
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
@@ -18,6 +19,16 @@ module module_find
   integer(i4), parameter :: PRIMITIVE_NO_PHYSICAL_ROOT=7, PRIMITIVE_INADMISSIBLE_ROOT=8
   integer(i4), parameter :: PRIMITIVE_UNSUPPORTED_SWITCH=6
   logical, save :: requested_unqualified_switch=.false.
+  ! Round 27 (opt-in, namelist recovery_root_test='BRACKET'): termination of the bracketed scalar search of the
+  ! velocity recovery. Legacy ('RESIDUAL', .false.): when the sign-change bracket shrinks below xtol the root is
+  ! accepted only if |f| <= ftol, otherwise ROOT_SEARCH_FAILURE. Where the residual is steep (the Bendiksen LINEAR
+  ! transition band is 20-30x steeper than the branches) and the root sits at a corner of the band, the Newton
+  ! derivative straddles the corner, the bracket collapses to xtol with |f| ~ 1e-12 > ftol ~ 1e-12..1e-13 although
+  ! |f| ~ 1e-15 is reached at the representable root (round 27, family A, 18 of 18 recorded failures). 'BRACKET':
+  ! after 30 iterations the bracket must halve every two iterations (bisection otherwise) and, at xtol, bisection continues
+  ! until |f| <= ftol or the bracket ends are adjacent floating-point numbers; the end with the smaller |f| is then
+  ! the best representable root. Never less precise than the legacy test. Same equations, same root.
+  logical, public, save :: recovery_bracket_refine=.false.
 contains
   subroutine set_stability_params(si_on_in,si_off_in,enable_hysteresis,enable_switch)
     !! Retained source compatibility. The reference model fixes the pipe
@@ -80,8 +91,11 @@ contains
 
   subroutine compute_primitive_variables(u1,u2,u3,theta,Cg,Cl,rho_l0,P_l0,D,AREA,EPS,G,MUL,MUG,sigma,njl_ref, &
                   w_u,w_rho,tol,tola,maxit,alpha,rhol,rhog,P,ul,ug,index,idx_prev,ul_prev,ug_prev, &
-                  status,fixed_regime,closure_id,u1_lo)
+                  status,fixed_regime,closure_id,u1_lo,holdup,jmix)
     real(wp), intent(in), optional :: u1_lo   ! round 12: low-order word of u1 (pressure only)
+    ! Round 27.3: liquid holdup e = u1/rho_l (full relative accuracy at any e; 1 - alpha loses it below ~1e-8) and
+    ! volumetric flux j = e u_l + alpha u_g of the recovered state (outputs only; nothing else changes when absent)
+    real(wp), intent(out), optional :: holdup,jmix
     real(wp), intent(in) :: u1,u2,u3,theta,Cg,Cl,rho_l0,P_l0,D,AREA,EPS,G,MUL,MUG,sigma,njl_ref
     real(wp), intent(in) :: w_u,w_rho,tol,tola
     integer(i4), intent(in) :: maxit
@@ -90,8 +104,8 @@ contains
     integer(i4), intent(in), optional :: idx_prev,fixed_regime,closure_id
     real(wp), intent(in), optional :: ul_prev,ug_prev
     integer(i4), intent(out), optional :: status
-    real(wp) :: nan,x,fx,xlo,xhi,flo,fhi,width,h,fp,fm,deriv,xnew,dx,xtol,ftol,scale
-    real(wp) :: c0,ud,det,ds,ul_try,ug_try,fr,vol,ul_seed,ug_seed,velocity_upper,hplus,hminus,endpoint_tol
+    real(wp) :: nan,x,fx,xlo,xhi,flo,fhi,width,h,fp,fm,deriv,xnew,dx,xtol,ftol,scale,wb1,wb2,lmac
+    real(wp) :: c0,ud,det,ds,ul_try,ug_try,fr,vol,ul_seed,ug_seed,velocity_upper,hplus,hminus,endpoint_tol,efac
     integer(i4) :: cid,code,it,expansion
     logical :: solve_gas,bracketed
     nan=ieee_value(0.0_wp,ieee_quiet_nan)
@@ -114,7 +128,8 @@ contains
       end select
     end if
     if (present(closure_id)) cid=closure_id
-    if (cid<1 .or. cid>7) return
+    if (cid<1 .or. (cid>7 .and. cid/=BENDIKSEN_MIRROR)) return
+    if (cid==BENDIKSEN_MIRROR .and. .not.drift_factored_active()) return
     if(is_chexal(cid))then
       if(.not.all(ieee_is_finite([D,AREA])).or.D<=0.0_wp.or.AREA<=0.0_wp)return
       if(abs(AREA-acos(-1.0_wp)*D**2/4.0_wp)>1e-6_wp*AREA)return
@@ -133,16 +148,36 @@ contains
     rhol=rho_l0+(P-P_l0)/(Cl*Cl)
     if (.not. all(ieee_is_finite([rhog,rhol]))) return
     if (min(rhol,rhog)<=0.0_wp) return
-    if (u2==0.0_wp) then
+    if (present(holdup)) holdup=min(u1/rhol,1.0_wp)
+    if (present(jmix)) jmix=nan
+    if (u2==0.0_wp .and. cid/=BENDIKSEN_MIRROR) then
       alpha=0.0_wp; ul=u3/u1; ug=0.0_wp
+      if (present(jmix)) jmix=ul
       if (present(status)) status=PRIMITIVE_OK
+      return
+    else if ((cid==2 .or. cid==BENDIKSEN_MIRROR) .and. drift_factored_active()) then
+      ! Round 27.3 (gas_limit_recovery='FACTORED'): every state with gas, the single-phase gas state u1 = 0 included
+      call factored_recovery()
       return
     else if (u1==0.0_wp) then
       alpha=1.0_wp; ul=0.0_wp; ug=u3/u2
+      if (present(jmix)) jmix=ug
       if (present(status)) status=PRIMITIVE_OK
       return
     end if
     alpha=u2/rhog
+    ! Round 27.2: with a gas limit of the drift relation a cell may hold almost only gas (u1 -> 0); u2/rhog then rounds
+    ! to >= 1 while the volume constraint gives alpha = 1 - u1/rhol to full relative accuracy. Applied only where the
+    ! test below would refuse the state and only with a gas limit active (legacy path unchanged bit for bit).
+    if (alpha>=1.0_wp .and. u1>0.0_wp .and. drift_extension_active() .and. iand(evanescent_liquid_ablation,2)==0) &
+      alpha=1.0_wp-u1/rhol
+    if (alpha>=1.0_wp .and. u1>0.0_wp .and. drift_extension_active() .and. iand(evanescent_liquid_ablation,2)==0) then
+      ! the liquid volume u1/rhol is below the resolution of alpha near 1: the state is the single-phase gas limit of
+      ! the gas-limit closure (u_g = j, j_l = 0), the same reduced form as u1 = 0 above
+      alpha=1.0_wp; ul=0.0_wp; ug=u3/u2
+      if (present(status)) status=PRIMITIVE_OK
+      return
+    end if
     vol=u1/rhol+alpha
     if (alpha<=0.0_wp .or. alpha>=1.0_wp) return
     if (abs(vol-1.0_wp)>1024.0_wp*epsilon(1.0_wp)) return
@@ -283,7 +318,9 @@ contains
     end if
     scale=max(abs(flo),abs(fhi),tiny(1.0_wp))
     ftol=max(128.0_wp*epsilon(1.0_wp),min(abs(tol),1.0e-11_wp))*scale
-    do it=1,min(maxit,100_i4)
+    wb1=huge(1.0_wp); wb2=huge(1.0_wp)
+    lmac=abs(fhi-flo)/max(xhi-xlo,tiny(1.0_wp))   ! mean slope of the initial bracket (round 27, BRACKET only)
+    do it=1,min(maxit,100_i4)*merge(2_i4,1_i4,recovery_bracket_refine)
       if (fx==0.0_wp) then
         call accept_velocity(x)
         return
@@ -319,6 +356,17 @@ contains
         end if
         if (x-dx>xlo .and. x-dx<xhi) xnew=x-dx
       end if
+      if (recovery_bracket_refine) then
+        ! round 27 (opt-in): the bracket halves at least every two iterations; at xtol without |f| <= ftol the
+        ! search continues by bisection to the representable root instead of failing
+        ! (only after 30 iterations: a recovery that converges normally follows the legacy path bit for bit)
+        if (it>30 .and. xhi-xlo>0.5_wp*wb2) xnew=0.5_wp*(xlo+xhi)
+        wb2=wb1; wb1=xhi-xlo
+        if (xhi-xlo<=xtol .and. abs(fx)>ftol) then
+          call refine_bracket()
+          return
+        end if
+      end if
       if (xhi-xlo<=xtol) then
         if (abs(fx)<=ftol) call accept_velocity(x)
         return
@@ -328,6 +376,131 @@ contains
       if (code/=0) return
     end do
   contains
+    subroutine factored_recovery()
+      !! Round 27.3: velocities from the mixture momentum and the drift relation in the factored form
+      !!   u_g = j + e Q,  u_l = j - alpha Q,  Q = Q(j, e, rho_l, rho_g) (drift_q_si),  e = u1/rho_l,  alpha = u2/rho_g
+      !!   u3 = u2 u_g + u1 u_l = (u1 + u2) j - W Q,   W = alpha e (rho_l - rho_g)
+      !! One scalar equation H(j) = (u1 + u2) j - W Q(j) - u3 = 0. dH/dj = rho_m - W Q_j = rho_l - alpha (rho_l - rho_g)
+      !! dg/dj: the quantity whose sign is the hyperbolicity of the drift-flux system (R27.1: det M = E dU3/dj); where it
+      !! is positive H is increasing and the root is unique. Safeguarded Newton inside the sign-change bracket; a jump
+      !! of H (discontinuous transition of the printed form) is reported as ROOT_SEARCH_FAILURE, never bridged.
+      !! No division by u1 or by e anywhere: e = 0 gives j = u3/u2 = u_g and the finite limit u_l = j - Q(j, 0).
+      real(wp) :: ww,rm,jx,hx,dhx,qx,jn,jlo,jhi,hlo,hhi,sc
+      logical :: have_lo,have_hi
+      integer(i4) :: itj,cdj
+      efac=u1/rhol; alpha=u2/rhog
+      if (present(status)) status=PRIMITIVE_EOS
+      if (abs(efac+alpha-1.0_wp)>1024.0_wp*epsilon(1.0_wp)) return
+      ! rounding of the two quotients only (the volume constraint holds within the test above)
+      if (alpha>1.0_wp) alpha=1.0_wp
+      if (efac>1.0_wp) efac=1.0_wp
+      if (present(status)) status=PRIMITIVE_CLOSURE
+      rm=u1+u2; ww=alpha*efac*(rhol-rhog)
+      jx=u3/rm
+      if (present(ul_prev) .and. present(ug_prev)) then
+        if (ieee_is_finite(ul_prev) .and. ieee_is_finite(ug_prev)) jx=efac*ul_prev+alpha*ug_prev
+      end if
+      have_lo=.false.; have_hi=.false.; jlo=0.0_wp; jhi=0.0_wp; hlo=0.0_wp; hhi=0.0_wp
+      do itj=1,200
+        call hval(jx,hx,dhx,qx,cdj)
+        if (cdj/=0) return
+        sc=abs(rm*jx)+abs(ww*qx)+abs(u3)
+        if (abs(hx)<=8.0_wp*epsilon(1.0_wp)*sc) exit
+        if (hx<0.0_wp) then
+          jlo=jx; hlo=hx; have_lo=.true.
+        else
+          jhi=jx; hhi=hx; have_hi=.true.
+        end if
+        if (.not.(dhx>0.0_wp)) then
+          if (present(status)) status=PRIMITIVE_SINGULAR
+          return
+        end if
+        jn=jx-hx/dhx
+        ! Newton correction below the resolution of j with dH/dj > 0: the root lies within rounding of jx
+        if (abs(jn-jx)<=2.0_wp*epsilon(1.0_wp)*abs(jx) .or. jn==jx) exit
+        if (have_lo .and. have_hi) then
+          if (.not.(jn>jlo .and. jn<jhi)) jn=0.5_wp*(jlo+jhi)
+          if (.not.(jn>jlo .and. jn<jhi)) then
+            ! adjacent floating-point numbers: the best representable root if H is continuous between them
+            if (present(status)) status=PRIMITIVE_ROOT_SEARCH_FAILURE
+            if (abs(hhi-hlo)>4096.0_wp*epsilon(1.0_wp)*sc) return
+            if (abs(hlo)<=abs(hhi)) then
+              jx=jlo
+            else
+              jx=jhi
+            end if
+            call hval(jx,hx,dhx,qx,cdj)
+            if (cdj/=0) return
+            exit
+          end if
+        end if
+        jx=jn
+      end do
+      if (itj>200) then
+        if (present(status)) status=PRIMITIVE_ROOT_SEARCH_FAILURE
+        return
+      end if
+      ul=jx-alpha*qx; ug=jx+efac*qx
+      if (present(jmix)) jmix=jx
+      if (present(status)) status=PRIMITIVE_INADMISSIBLE_ROOT
+      if (.not.all(ieee_is_finite([ul,ug]))) then
+        ul=nan; ug=nan
+        return
+      end if
+      if (present(status)) status=PRIMITIVE_OK
+    end subroutine factored_recovery
+    subroutine hval(jv,hv,dhv,qv,istat)
+      real(wp), intent(in) :: jv
+      real(wp), intent(out) :: hv,dhv,qv
+      integer(i4), intent(out) :: istat
+      real(wp) :: qsi,qj,qe,qrl,qrg,ms
+      logical :: kk
+      ! BENDIKSEN_MIRROR: Q(j) = -Q_riser(-j) at the mirrored inclination (dQ/dj keeps its sign)
+      ms=merge(-1.0_wp,1.0_wp,cid==BENDIKSEN_MIRROR)
+      call drift_q_si(ms*jv*w_u,efac,rhol*w_rho,rhog*w_rho,ms*theta,D,G,sigma,qsi,qj,qe,qrl,qrg,kk,istat)
+      if (istat/=0) then
+        hv=nan; dhv=nan; qv=nan
+        return
+      end if
+      qv=ms*qsi/w_u
+      hv=(u1+u2)*jv-alpha*efac*(rhol-rhog)*qv-u3
+      dhv=(u1+u2)-alpha*efac*(rhol-rhog)*qj
+    end subroutine hval
+    subroutine refine_bracket()
+      !! Round 27 (recovery_root_test='BRACKET'): bisection of the sign-change bracket [xlo, xhi] until |f| <= ftol
+      !! or until its ends are adjacent floating-point numbers; then the end with the smaller |f| is the best
+      !! representable root (the sign change proves a root between them) PROVIDED the residual is continuous across
+      !! that last interval: |f(xlo) - f(xhi)| <= max(16 ftol, 1e4 lmac (xhi - xlo), 1024 eps max(1,|x|)), i.e. a
+      !! slope up to 1e4 times the mean slope of the initial bracket (lmac), or a change of at most 1024 ulp of the
+      !! velocity scale between adjacent numbers (slopes up to ~1e3; the LINEAR band is 20-120). A jump of the
+      !! residual (printed STEP form at Fr_j = 3.5, size sqrt(gD)|0.525(1 - sin t) - 0.54 cos t| >= 0.1 sqrt(gD) for
+      !! t < 85 deg: no root) stays ~1e11 times above that bound and the status stays ROOT_SEARCH_FAILURE: no root
+      !! is invented. Also a failure if a residual cannot be evaluated.
+      real(wp) :: xm, fmid
+      integer(i4) :: k, cd
+      do k=1,200
+        xm=0.5_wp*(xlo+xhi)
+        if (xm<=xlo .or. xm>=xhi) exit
+        call residual(xm,fmid,cd)
+        if (cd/=0) return
+        if (fmid==0.0_wp .or. abs(fmid)<=ftol) then
+          call accept_velocity(xm)
+          return
+        end if
+        if (sign(1.0_wp,fmid)==sign(1.0_wp,flo)) then
+          xlo=xm; flo=fmid
+        else
+          xhi=xm; fhi=fmid
+        end if
+      end do
+      if (abs(flo-fhi)>max(16.0_wp*ftol,1.0e4_wp*lmac*(xhi-xlo),1024.0_wp*epsilon(1.0_wp)*max(1.0_wp,abs(xlo),abs(xhi)))) &
+        return   ! a jump, not a root: ROOT_SEARCH_FAILURE is kept
+      if (abs(flo)<=abs(fhi)) then
+        call accept_velocity(xlo)
+      else
+        call accept_velocity(xhi)
+      end if
+    end subroutine refine_bracket
     logical function bhagwat_positive_interval() result(excluded)
       !! Sufficient lower bound for Phi/alpha on the entire co-current
       !! momentum interval of the uphill Bhagwat (Azevedo 2015) branch.

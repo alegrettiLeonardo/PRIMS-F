@@ -1,0 +1,4 @@
+18:15:04 Y_T4C01_C110S_LQ: status=4900 reached_time_s= 1.1318185025833887E+02 termination_reason=LINEAR_SOLVE liquid_flux_limited_face_evaluations=22319 outlet_kinematic_changed_mixture_pure= 0 46627 
+18:23:47 Y_T4C05_C110S_LQ: status=6000 reached_time_s= 1.7005699177984033E+02 termination_reason=NEWTON_GLOBALIZATION_FAILURE liquid_flux_limited_face_evaluations=52814 outlet_kinematic_changed_mixture_pure= 0 101804 
+18:51:17 Y_T3C05_C110S_LQ: status=6000 reached_time_s= 3.9510515024773774E+01 termination_reason=NEWTON_GLOBALIZATION_FAILURE liquid_flux_limited_face_evaluations=238472 outlet_kinematic_changed_mixture_pure= 0 635697 
+18:53:28 Y_T3C08_C110S_LQ: status=6000 reached_time_s= 9.0416143569764060E+01 termination_reason=NEWTON_GLOBALIZATION_FAILURE liquid_flux_limited_face_evaluations=12502 outlet_kinematic_changed_mixture_pure= 0 32801 

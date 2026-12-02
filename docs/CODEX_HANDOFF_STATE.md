@@ -1,3 +1,175 @@
+## Atualização: R27.6 — estabilidade do estratificado e transição intermitente, 02/12/2026
+
+Auditoria: [audits/r27_6_stratified_stability_intermittent_transition/EXECUTIVE_SUMMARY.md](../audits/r27_6_stratified_stability_intermittent_transition/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`).
+
+- **Branch** `feature/r27-6-stratified-stability-intermittent-transition` de `8c6bccf`; ferramentas `5271b27`, solver +
+  testes `485ac47`, diagnósticos `38abd24`, documentos nos commits seguintes. Publicada no GitHub com PR **Draft**
+  para `main` (sem merge). Bundle `r276_commits.bundle` (precisa de `8c6bccf`).
+- **Causa da perda de hiperbolicidade — PROVEN**: faixa linear da velocidade interfacial 2000 < Re_l < 2200
+  (∂u_i/∂u_l ≈ −6…−7). Primeiro estado não hiperbólico = intermediário da curva integral da onda 1 do oleoduto;
+  nenhum estado aceito/iterado é não hiperbólico; Hugoniot viola Lax (não resolve); atrito C⁰ 2000–2300 inocente.
+- **`stratified_stability='BARNEA1991'`** (diagnóstico): margens IKH/VKH (B&T 1992), X de Taitel–Dukler, C_V, C_IV,
+  ∂F/∂R_L por candidato de junção com espectro complexo; λ₂ do PRIMS-F = C_V de B&T.
+- **`interfacial_velocity_transition='MONOTONE'`** (opt-in experimental, sem parâmetro livre): u_i = 1,8 u_2000 em
+  2000 < Re_l < 3600. Elimina o artefato (varredura 0/936; candidatos complexos 45 271 → 1 420 em T3C11, 112 232 → 2 em
+  T3C05) **mas não muda nenhum desfecho**; 3,8× mais lenta em T3C11. Não promovida — decisão do usuário.
+- **Correção da R27.5**: a "parada de T3C11 em 102,404 s" vinha de corridas **interrompidas** com binários
+  intermediários; com f6309fa (e com 485ac47) a janela completa 130 s (bloqueio da base do riser, pressão 2,26 → 2,73 bar).
+- **Bloqueio real**: T3C05 para em 41,084 s (BE) e 44,703 s (BDF2, 9624) com LINEAR e MONOTONE; a junção H4 explora
+  estados do oleoduto com IKH ≪ 0 e X_TD ≈ 600 → **fechamento intermitente na junção necessário** (não implementado;
+  `DYNAMIC_BURR` incompatível com `junction_front='SUBCELL'`). Estratégia C desnecessária (U já conservativo).
+- **Regressão**: 8/8 com f6309fa e com 485ac47 (GFH_T3C05: referência R27.4 de binário intermediário, 1adae47 = f6309fa
+  provado); T3C02 900 s idêntico; unitários 49/49; Python 150/150 + 22/22; identidade binária 485ac47 = `c9ed6ae0…`.
+- **Ambiente**: C: ≈ 13 GiB (alvo 20 GiB não atingido; consumo do lado Windows com VHDX/pagefile constantes).
+- Vereditos: FIRST_NON_HYPERBOLIC_STATE PROVEN; HUGONIOT_RESOLVES NO; STRATEGY_C NOT_NEEDED;
+  INTERMITTENT_JUNCTION_CLOSURE NOT_IMPLEMENTED; T3C05_WINDOW FAIL; SS2/SS3 NOT_DEMONSTRATED; CAMPAIGN_41_CASES
+  NOT_READY; MERGE NOT_PERFORMED; CATENARY_V1_RC NO_GO.
+
+## Atualização: R27.5 — fechamento estratificado e curvas acústicas, 02/12/2026
+
+Auditoria: [audits/r27_5_stratified_closure_acoustic_wave/EXECUTIVE_SUMMARY.md](../audits/r27_5_stratified_closure_acoustic_wave/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`).
+
+- **Branch** `feature/r27-5-stratified-closure-acoustic-wave` de `1adae47`. Código `f6309fa`; documentos `95f3e43`;
+  este handoff no commit seguinte. Sem push, sem merge. Bundle `r275_commits.bundle` (precisa de `1adae47`).
+- **Causa de T3C11 em 102,165 s — PROVEN**: quadratura `PIECEWISE` da curva de onda 1 do oleoduto (uma linearização +
+  só cruzamentos de comutador em número ímpar) → mapa `p₁ → U` descontínuo e erro 1,6e-2 com sinal de `u_g` trocado.
+  Não é o C⁰ do atrito (a curva integral não cruza comutadores). C¹/Churchill não implementados (não causais).
+- **`junction_t1_acoustic_curve='INTEGRAL'`** (opt-in): RK4 em M = 2 passos fixos de pressão + Illinois nos
+  comutadores; contínua; custo 2,27× em T3C02. Atravessa 102,165 s e trava em 102,404 s.
+- **Bloqueio real**: a junção exige ondas de compressão do oleoduto fora do domínio hiperbólico do fechamento
+  estratificado (espectro complexo com gás escoando para montante; T3C11 e T3C05). Decisão de modelagem do usuário
+  (transição estratificado → intermitente junto à junção / estratégia C com critério físico, ou restringir domínio).
+- **`junction_h7r_scale='MIXTURE'`** (opt-in): falhas do Newton H7R com BDF2 167/320 → 4/86; T3C05 BDF2 ainda para
+  (9624, 44,703 s). Cronômetros por configuração: H4 = 67 % da junção (37,9 ms/solução), H4R 116 ms, H7R 27,8 ms.
+- **Regressão**: 7/8 idênticas; numa (R27.4 T3C05 H7R) uma proposta recusada mudava pelo recurso unilateral do Jacobiano
+  reverso → recurso restrito às opções R27.5 (`face_fd_fallback`); confirmação por corrida pendente. T3C02 idêntico
+  até 638 s (corrida interrompida). Unitários 47/47.
+- **Ambiente**: parada de emergência — *pagefile* 32,8 GB, C: chegou a 2,31 GB; agora 4,71 GiB (< piso 5 GiB).
+  **Reiniciar o Windows antes de qualquer corrida.** O *scratchpad* da sessão foi apagado pela limpeza do Windows.
+- Vereditos: T3C11_ROOT_CAUSE PROVEN; T3C11_FULL_TRANSIENT FAIL; SS2/SS3 FAIL; LEGACY_REGRESSION_GATE FAIL (até a
+  confirmação); CAMPAIGN_41_CASES BLOCKED; CATENARY_V1_RC NO_GO.
+
+## Atualização: R27.4 — H7R (ponte aerada por gás reverso) e consolidação da junção reversa, 01/12/2026
+
+Auditoria: [audits/r27_4_aerated_slug_reverse_junction/EXECUTIVE_SUMMARY.md](../audits/r27_4_aerated_slug_reverse_junction/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`; `CRITICAL_WINDOWS_COMPARISON.csv`; `SS1_SS2_SS3_COMPARISON.csv`).
+
+- **Branch** `feature/r27-4-aerated-slug-reverse-junction` de `8b476c4`. Código `a79869d`; diagnósticos `95cef32`;
+  documentos no commit seguinte. Sem push, sem merge. Bundle `r274_commits.bundle` (precisa de `8b476c4`).
+- **H7R** (`junction_gas_reversal='MIRROR_H7R'`): onda 1 + frente estratificado→ponte aerada (três saltos de RH) +
+  continuidade dos três fluxos na junção; entra quando H7 é admissível no oleoduto mas `u_g(U_M) < 0`. Janelas
+  críticas com topo gasoso **10/10**; só T3C05 muda de trajetória (as demais idênticas bit a bit à R27.3).
+- **Critério selado** `u_g(U_M) ≥ 0` = velocidade de choque de fluxo côncavo: válido para `SHI_PROFILE` (côncavo em
+  16,2 M pontos), não para `SHI2005` (21,7 % não côncavo) → restrito. Bendiksen espelhado = mesma correlação refletida.
+- **FACTORED** aprovado contra real128 (≤ 5e-15 até `e = 0`; DIRECT perde 1/e dígitos).
+- **T3C11 desde t = 0**: passa 102,06 s (H7R) e para em 102,165 s em H4 — a curva acústica do oleoduto atravessa um
+  comutador C⁰ de Reynolds do fechamento estratificado (salto de `U₃(U_L*)` 2,4e-3 em Δp = 2,2e-7). Estratégia C não
+  necessária nesta evidência. BDF2 + H7R: T3C05 falha (Newton de seis incógnitas).
+- **Ambiente**: Windows não reiniciado; C: 5,68 GiB; *pagefile* 29,7 GB → convergência, N401 e corridas longas NOT_RUN.
+- Vereditos: T3C02 PRESERVED (bit a bit); SS2/SS3 não demonstrados; LEGACY_REGRESSION_GATE PASS (47/47; pytest 134 +
+  3 módulos pré-existentes não coletáveis); CAMPAIGN_41_CASES BLOCKED; CATENARY_V1_RC NO_GO.
+
+## Atualização: R27.3 — desaparecimento conservativo da fase líquida e junção com λ₂ ≤ 0, 01/12/2026
+
+Auditoria: [audits/r27_3_conservative_phase_disappearance_junction/EXECUTIVE_SUMMARY.md](../audits/r27_3_conservative_phase_disappearance_junction/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`; `CRITICAL_WINDOWS_ABLATION.csv`; `SS1_SS2_SS3_COMPARISON.csv`; figuras em `plots/`).
+
+- **Branch** `feature/r27-3-conservative-phase-disappearance-junction` de `b6b8896`. Código `e7d7873`, `79a4ca6`,
+  `5cd1396`; ferramentas `2abadc7`, `cd88a6e`. Sem push, sem merge. Baseline R26 congelada; campanha não iniciada.
+- **Causa (PROVEN)** das paradas no esvaziamento do topo: Jacobiano com ruído ∝ 1/U₁ (fechamento em `(α,u_l,u_g)` com
+  `1 − C₀α` cancelando). Solução: `gas_limit_recovery='FACTORED'` (holdup `e = U₁/ρ_l` + velocidade relativa fatorada),
+  `liquid_flux_positivity='BOUND'` (limite de célula doadora com Jacobiano exato; nas faces MUSCL pela média da
+  célula), `newton_liquid_update='ACTIVE_SET'`. `U₁ = 0` exato ocorre e as células voltam a encher; 0 kg pelo topo.
+- **Junção**: `junction_gas_reversal='MIRROR_SLUG'` — selada admitida por `u_g(U_M) ≥ 0`; transmissão reversa H4R com
+  Bendiksen espelhado. Janelas com topo gasoso: 0/10 → 9/10. Falta H7R (frente + reversa contra oleoduto
+  estratificado: T3C05; T3C11 desde t = 0 para aos 102 s) → estratégia C (golfada aerada atrás da frente).
+- **Qualificação**: T3C02 golden preservado (79,48 × 79,47 s); célula 64 U₃ = quádrupla em 1e-18 (restart em texto
+  `r273_text_restart.py`); hiperbolicidade 3,24 M estados até 5,5 bar a (pressão de BBN é absoluta); 47/47 testes;
+  regressão legada idêntica; *overflow* da atualização exponencial achado no build de depuração e corrigido.
+- **Não reproduzidos**: SS2 (T4C06 INDETERMINATE), SS3 (T3C11 parada). Convergência temporal 2 níveis; espacial e N401
+  NOT_RUN. Custo T4C06 com topo gasoso: 22 s CPU/s.
+- **Ambiente**: duas paradas preventivas (09:01, 13:45) por expansão do *pagefile* do Windows (16,5 → 30,3 GB); C: com
+  ~5,4 GB. Reiniciar o Windows antes de novas corridas longas.
+- Vereditos: CRITICAL_WINDOWS_GAS_TOP 9/10; SS1/SS2/SS3 NOT_READY; CAMPAIGN_41_CASES BLOCKED; CATENARY_V1_RC NO_GO.
+
+## Atualização: R27.2 — limite gasoso do fechamento, contorno do topo com estado externo físico, 30/11/2026
+
+Auditoria: [audits/r27_2_boundary_phase_limit_consolidation/EXECUTIVE_SUMMARY.md](../audits/r27_2_boundary_phase_limit_consolidation/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`; `ABLATION_MATRIX.csv` com 92 corridas; `R26_R27_R271_R272_COMPARISON.csv`).
+
+- **Branch** `feature/r27-2-boundary-phase-limit-consolidation` de `9bbcc56`. Código `357d8c5`, `abdea30`, `3b9d23d`;
+  testes `78617a2`. Sem push, sem merge. Baseline R26 congelada; campanha dos 41 casos não iniciada.
+- **Fechamento** (opt-in, `closure_riser=2`): `drift_gas_limit='SHI_PROFILE'` (adaptação de Shi 2005 sobre Bendiksen — a
+  construção da R27.1 não é Shi 2005 e altera a deriva também para α ≤ B) e `drift_relation='SHI2005'` (fiel). Limite
+  gasoso demonstrado; hiperbólico em 419 040 estados/configuração; 8011 resolvido no nível do estado. SHI2005 falha na
+  junção perto da horizontal (`m(θ)` → 0). BBN + `ABS` + limite gasoso: raízes múltiplas — não usar.
+- **Contorno**: `outlet_backflow='GAS_RESERVOIR'|'LIQUID_RESERVOIR'` (Godunov da onda cinemática com α_R = 1/0). 3132 de
+  T4C06 atravessado. **A convergência das variantes da R27.1 dependia do líquido injetado pelo topo**: conexão exposta ao
+  gás 0/10 janelas (o topo esvazia de líquido e o solver para), conexão submersa 10/10.
+- **Restart**: formato 4 com registro do fechamento; mudança de lei só com `restart_closure_change='REPLAY'`.
+- **Desde t = 0**: referência SS1 (T3C02) SS1 com conexão exposta, T 79,5 s, 7 ciclos, sem líquido pelo topo; T3C11/T3C12
+  (SS3) saem SS2/SS1 e T4C06/T3C03 sem ciclo estabelecido, todos com 44–91 kg de líquido externo (conexão submersa).
+- **Pendências**: desaparecimento da fase líquida numa célula (peças parciais em `3b9d23d`); geometria do separador
+  (CALtec CR 6820, não localizado); H9 da junção; Jacobiano quádruplo com as relações novas.
+- Vereditos: SS1/SS2/SS3 NOT_READY; CAMPAIGN_41_CASES BLOCKED; LEGACY_REGRESSION_GATE PASS (46/46 testes, pytest
+  150 + 22); CATENARY_V1_RC NO_GO.
+
+## Atualização: R27.1 — qualificação constitutiva de Bendiksen, hiperbolicidade, junção e contorno do topo, 30/11/2026
+
+Auditoria: [audits/r27_1_mathematical_consolidation/EXECUTIVE_SUMMARY.md](../audits/r27_1_mathematical_consolidation/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`; matriz `CLOSURE_ABLATION.csv`, 148 corridas).
+
+- **Branch** `feature/r27-1-mathematical-consolidation` a partir de `c0344b1`. Código: `df07ecc` (variantes opt-in);
+  demais commits são documentação/evidência. Sem push, sem merge. Baseline R26 intacta; campanha dos 41 casos não iniciada.
+- **Variantes (experimentais, nenhuma promovida)**: `bendiksen_form` BBN | BBN_SIN2 | B1984; `bendiksen_blend`
+  WLINEAR | SMOOTH | VBHERM; `bendiksen_downflow` ABS | B1984. Padrão idêntico bit a bit (regressão 58 linhas, 44/44
+  testes). A forma B1984 representa a Tabela 1 de Bendiksen com RMS 1,4 % contra 7,0 % de BBN.
+- **Hiperbolicidade**: `det M = E·ε`, `ε = ∂U₃/∂j`; `α C0 > 1` é a aproximação de `ε < 0`. Nenhuma variante é
+  hiperbólica em `α > α_c ≈ 0,84` com `j > 0`; os dois 8011 foram reproduzidos com uma célula aceita acima de `α_c`.
+  O limite de gás (`α → 1`) não existe; a extensão tipo Shi (2005) foi só analisada em Python (**decisão de modelo**).
+- **Junção**: `ACOUSTIC` resolve as 9623; `BRACKET` resolve as 9214 e é desnecessário com transição contínua;
+  `B1984/SMOOTH` falha na face (3623) com a base do riser no intervalo `[2,3; 3,5]`, `VBHERM` não.
+- **Contorno do topo = bloqueio principal**: (i) com `λ₂ > 0` e `u_l < 0` o contorno injeta líquido sem dado de
+  separador — 64 de 64 janelas concluídas da ablação, as duas corridas longas da R27 e 5 das 19 corridas concluídas da
+  baseline R26 (T4C16, T4C03, T4C07_R, T3C15, T3C18); (ii) o 3132 de T4C06 é o cruzamento `λ₂ = 0` na saída
+  (`j/j* = 0,999998`); `RESERVOIR` não resolve.
+- A configuração `B1984` + `VBHERM` + regra descendente conclui os 11 fixtures, mas **não está qualificada** (é a que
+  mais recebe líquido do contorno).
+- **Pendências**: geometria/inventário do topo da bancada (dado); limite de gás (decisão); contorno conservativo e
+  troca em `λ₂ = 0`; H9 da junção; variantes desde `t = 0`; chaves do fechamento na assinatura do restart;
+  quádrupla com variantes (`NOT_RUN`); depuração × release diverge com variantes (init A/B PASS, causa não demonstrada).
+- Vereditos: `CLOSURE_VARIANTS`, `CONTINUOUS_TRANSITION`, `HYPERBOLICITY`, `MONOPHASIC_LIMITS`, `JUNCTION` = PARTIAL;
+  `TOP_BOUNDARY` = FAIL; `SS1/SS2/SS3_READINESS` = NOT_READY; `REGRESSION_GATE` = PASS; `CATENARY_V1_RC` = NO_GO.
+
+## Atualização: R27 — famílias A/B, restart determinístico, guardas de domínio, Catenary V1 RC, 30/11/2026 (rodada 27)
+
+Auditoria: [audits/r27_catenary_qualification/EXECUTIVE_SUMMARY.md](../audits/r27_catenary_qualification/EXECUTIVE_SUMMARY.md)
+(e `STATUS.md`, matriz `R27_CASE_MATRIX.csv`, baseline congelado `R26_CATENARY_BASELINE.json`).
+
+- **Branch** `feature/r27-catenary-qualification-20261130` a partir de main `df7f201` (PR #6 mesclado pelo usuário).
+  Commits `cad62ce` (restart), `4e2db53` (famílias B/A), `a5953ec` (guardas) e o de documentação. Sem push, sem merge.
+- **Família B — PROVEN**: o Newton interno da face (selo com líquido à esquerda) testava r₁ relativo a |F₁|; na inversão
+  do líquido F₁ → 0 e a precisão exigida caía abaixo do arredondamento (c_l·ulp(ρ)). Raiz existente e bem condicionada.
+  Opção `junction_seal_flux_scale='ACOUSTIC'`; limite de admissibilidade λ₂ = 0 em j_traço = −0,376 m/s demonstrado.
+- **Família A**: com `LINEAR`, falha do critério de parada da recuperação nas quinas da faixa (18/18 despejos) →
+  `recovery_root_test='BRACKET'` (nunca aceita salto como raiz). Limites de modelo: **sem hiperbolicidade para
+  α > α_c = 1/C₀** (8011 = autovalores complexos de Roe) e **refluxo no topo** sem dado do separador (3132).
+- **Restart**: 3 defeitos do passo 0 corrigidos; contrato `check_restart_determinism.sh` D1–D5 bit a bit (BE e BDF2).
+- **Guardas**: `scripts/domain_guard.py` + `validation/domain/CATENARY_V1_DOMAIN.json` (v1.0-R27); `domain_monitor`
+  OFF/WARN/STOP (eventos Fr_j, refluxo no topo, α_c, margem da junção, contracorrente).
+- **Mapa R27 incompleto** (3 paradas preventivas por expansão do pagefile do Windows; usuário optou por finalizar):
+  4 completos (T3C21, T4C15 idênticos à R26; T3C03 SS1 353,5 s e T3C12 SS1 111,0 s, novos mas fora do domínio), 5
+  interrompidos com restart (T3C01, T3C02 — idêntico à R26 em 912 s —, T3C13, T3C18, T4C08), 32 não executados.
+- **Regressão de código PASS** (padrão e opções R13–R26 bit a bit, 43/43 Fortran, 150 + 22 pytest).
+- **Vereditos**: R26_BASELINE FROZEN; R27_NUMERICAL_QUALIFICATION PARTIAL; FAMILY_A/B PARTIAL; SS2/SS3 NOT_QUALIFIED;
+  REGRESSION_GATE INCOMPLETE; **CATENARY_V1_RC NO_GO**.
+- **Adendo — Bendiksen (1984) original conferido** (P2.1 PASS; `FAMILY_A_BENDIKSEN.md` § 1): o original usa **sen²θ** em
+  C₀ (Fig. 11), não sen θ como BBN 2010; declara v_B **contínuo** na transição (p. 477) e recomenda a troca em Fr ≈ 2,3
+  para θ ≤ 30° (p. 476); ramo alto e transição só medidos em D ≤ 2,42 cm. Dados de escoamento descendente (D = 5 cm,
+  −5°) corroboram j* em ~10 %. `closure_riser=2` mantido (reprodução de BBN); mudança de forma = decisão do usuário.
+
 ## Atualização: qualificação Catenary V1.0 — contracorrente, GAS, convergência espaço–tempo e mapa-piloto, 28/11/2026 (rodada 26)
 
 Relatório: [PRIMSF_R26_CATENARY_CONSTITUTIVE_NUMERICAL_STABILITY_QUALIFICATION.md](PRIMSF_R26_CATENARY_CONSTITUTIVE_NUMERICAL_STABILITY_QUALIFICATION.md).

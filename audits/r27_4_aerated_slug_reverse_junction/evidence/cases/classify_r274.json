@@ -1,0 +1,152 @@
+{
+ "criteria": {
+  "s_t_m": 12.5463,
+  "block_eps": 0.0001,
+  "block_min_frac": 0.01,
+  "block_min_s": 1.0,
+  "stable_pp_bar": 0.005,
+  "window_start_frac": 0.25,
+  "window_start_min_s": 150.0,
+  "min_prominence_frac": 0.3,
+  "min_sep_frac_Tfft": 0.4,
+  "est_dT": 0.01,
+  "est_dA": 0.02,
+  "n_established": 5,
+  "t_cap_s": 3600.0,
+  "t_cap_periods": 12,
+  "constitutive_tokens": [
+   "CLOSURE",
+   "CHEXAL",
+   "1071",
+   "CCFL",
+   "NO_ROOT",
+   "NOROOT",
+   "DOMAIN"
+  ]
+ },
+ "criteria_sha256": "abfcc8632fc7db5d6cd6bad92b8d987fbb537187e2133ee092be39093d417033",
+ "results": [
+  {
+   "run": "Z_T3C02_H",
+   "termination": "COMPLETED",
+   "crit_sha256": "abfcc8632fc7db5d6cd6bad92b8d987fbb537187e2133ee092be39093d417033",
+   "t_end_s": 900.0,
+   "pb_pp_last_quarter_bar": 0.20853615052239416,
+   "pb_pp_previous_quarter_bar": 0.2083134315685622,
+   "blocked_fraction_window": 0.7305766734656035,
+   "T_fft_s": 84.375,
+   "n_cycles": 8,
+   "n_established_tail": 7,
+   "t_cap_s": 3600.0,
+   "T_mean": 79.47545000001716,
+   "A_mean": 0.20843489363357898,
+   "pmin_mean": 2.8486853512855776,
+   "pmax_mean": 3.057120244919157,
+   "t_blocked_mean": 59.125450000012776,
+   "L_s_mean": 28.88187987215427,
+   "riser_liquid_lost_frac_mean": 0.19976555253942913,
+   "T_std_s": 0.049788741197147136,
+   "cycles": [
+    {
+     "t0": 242.65173686334836,
+     "T": 79.3847500000168,
+     "A": 0.2083298140042129,
+     "pmin": 2.848784344732308,
+     "pmax": 3.0571141587365207,
+     "t_blocked": 59.02950000001242,
+     "L_s": 28.83655181092774,
+     "riser_liquid_lost_frac": 0.19971473198255849
+    },
+    {
+     "t0": 322.03648686336516,
+     "T": 79.51300000001675,
+     "A": 0.20841838523493283,
+     "pmin": 2.848698954610513,
+     "pmax": 3.057117339845446,
+     "t_blocked": 59.13800000001237,
+     "L_s": 28.882401051363534,
+     "riser_liquid_lost_frac": 0.19979281623170017
+    },
+    {
+     "t0": 401.5494868633819,
+     "T": 79.46700000001715,
+     "A": 0.20841522440036853,
+     "pmin": 2.848698954610513,
+     "pmax": 3.0571141790108816,
+     "t_blocked": 59.0920000000128,
+     "L_s": 28.861567944734254,
+     "riser_liquid_lost_frac": 0.19964311009389193
+    },
+    {
+     "t0": 481.01648686339905,
+     "T": 79.48350000001716,
+     "A": 0.20840883267720445,
+     "pmin": 2.8487032860730985,
+     "pmax": 3.057112118750303,
+     "t_blocked": 59.108500000012725,
+     "L_s": 28.86844443749693,
+     "riser_liquid_lost_frac": 0.19978888123158697
+    },
+    {
+     "t0": 560.4999868634162,
+     "T": 79.52625000001706,
+     "A": 0.20840940396637642,
+     "pmin": 2.8487032860730985,
+     "pmax": 3.057112690039475,
+     "t_blocked": 59.151250000012794,
+     "L_s": 28.894873713083484,
+     "riser_liquid_lost_frac": 0.19963652830103448
+    },
+    {
+     "t0": 640.0262368634333,
+     "T": 79.39925000001722,
+     "A": 0.2083134315685622,
+     "pmin": 2.8488006456382577,
+     "pmax": 3.05711407720682,
+     "t_blocked": 59.0242500000129,
+     "L_s": 28.833361914605902,
+     "riser_liquid_lost_frac": 0.19970051829386481
+    },
+    {
+     "t0": 719.4254868634505,
+     "T": 79.50975000001722,
+     "A": 0.20853615052239416,
+     "pmin": 2.848609769321717,
+     "pmax": 3.0571459198441113,
+     "t_blocked": 59.13475000001279,
+     "L_s": 28.884166738036754,
+     "riser_liquid_lost_frac": 0.1998735517577821
+    },
+    {
+     "t0": 798.9352368634677,
+     "T": 79.45850000001712,
+     "A": 0.20850664943335762,
+     "pmin": 2.848609769321717,
+     "pmax": 3.057116418755075,
+     "t_blocked": 59.20850000001269,
+     "L_s": 28.928552557548276,
+     "riser_liquid_lost_frac": 0.19982828311287726
+    }
+   ],
+   "x_max_m": 2.7188736596129077,
+   "category": "SS1",
+   "reason": "blocked every cycle, L_s 28.88 m vs s_t 12.5463 m"
+  },
+  {
+   "run": "Z_T3C11_H",
+   "termination": "PREPARE_DISSIPATION",
+   "crit_sha256": "abfcc8632fc7db5d6cd6bad92b8d987fbb537187e2133ee092be39093d417033",
+   "t_end_s": 102.16496333540738,
+   "pb_pp_last_quarter_bar": NaN,
+   "pb_pp_previous_quarter_bar": NaN,
+   "blocked_fraction_window": NaN,
+   "T_fft_s": null,
+   "n_cycles": 0,
+   "n_established_tail": 0,
+   "t_cap_s": 3600.0,
+   "x_max_m": 0.0,
+   "category": "NUMERICAL_FAILURE",
+   "reason": "STATUS=9623 LAST_REJECTION_STATUS=6100 TERMINATION_REASON=PREPARE_DISSIPATION"
+  }
+ ]
+}

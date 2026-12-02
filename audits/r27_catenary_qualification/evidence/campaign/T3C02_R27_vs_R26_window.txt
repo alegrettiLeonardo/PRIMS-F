@@ -1,0 +1,6 @@
+R27_T3C02 monitor rows 7302, last t 912.576 s (run stopped by the 13:29 preventive stop)
+monitor.csv: first 7301 rows R26 991bdcb77ee8 / R27 991bdcb77ee8 IDENTICAL
+conservation.csv: first 14621 rows R26 bfb6e917497d / R27 bfb6e917497d IDENTICAL
+junction_transmission.csv: first 7297 rows R26 24fe8254e570 / R27 24fe8254e570 IDENTICAL
+front.csv: first 14614 rows R26 6884523d65ad / R27 6884523d65ad IDENTICAL
+riser_front.csv: first 14602 rows R26 6378798b7c47 / R27 6378798b7c47 IDENTICAL

@@ -1,0 +1,45 @@
+{
+ "name": "CATENARY_V1",
+ "version": "1.0-R27",
+ "status": "R27 declared domain (audits/r27_catenary_qualification/DOMAIN_OF_APPLICABILITY.md): physical box unchanged from R26 (the R27 map was interrupted by resource limits); R27 options admitted because they leave in-box results bit for bit identical; use with domain_monitor='STOP'",
+ "sources": {
+  "rig": "Balino, Burr & Nemoto (2010), Int. J. Multiphase Flow 36, 643-660, DOI 10.1016/j.ijmultiphaseflow.2010.04.003, Section 5 and Tables 3-4",
+  "r26": "docs/PRIMSF_R26_CATENARY_CONSTITUTIVE_NUMERICAL_STABILITY_QUALIFICATION.md, sections 6.4 and 8; audits/r27_catenary_qualification/R26_CATENARY_BASELINE.json"
+ },
+ "numeric": {
+  "D":       {"value": 0.05254, "rel_tol": 0.002, "required": true, "why": "only the BBN 2010 riser diameter is qualified; the drift-flux and stratified closures were not verified at other D", "ref": "BBN 2010 Sec. 5"},
+  "X":       {"value": 6.435, "rel_tol": 0.002, "required": true, "why": "catenary horizontal span of the BBN rig", "ref": "BBN 2010 Sec. 5"},
+  "Z":       {"value": 9.886, "rel_tol": 0.002, "required": true, "why": "catenary height of the BBN rig", "ref": "BBN 2010 Sec. 5"},
+  "Lp":      {"value": 57.4, "rel_tol": 0.002, "required": true, "why": "pipeline length of the BBN rig", "ref": "BBN 2010 Sec. 5"},
+  "beta_deg":{"value": 2.0, "rel_tol": 0.002, "required": true, "why": "pipeline downward inclination of the BBN rig", "ref": "BBN 2010 Sec. 5"},
+  "rho_l0":  {"value": 997.05, "rel_tol": 0.01, "required": true, "why": "water", "ref": "BBN 2010 / dissertation Table 6.2"},
+  "Cl":      {"value": 1498.0, "rel_tol": 0.01, "required": true, "why": "water sound speed of the EOS", "ref": "dissertation"},
+  "mu_l":    {"min": 0.8e-3, "max": 1.1e-3, "required": true, "why": "water at 16-22 C", "ref": "BBN 2010 Tables 3-4 temperatures"},
+  "Rg":      {"value": 287.0, "rel_tol": 0.01, "required": true, "why": "air", "ref": "BBN 2010"},
+  "Ps":      {"min": 194000.0, "max": 276000.0, "required": true, "why": "separator pressure range of the cases with a valid R26 result", "ref": "R26 baseline (19 valid results: 1.94-2.76 bar a)"},
+  "Tgas":    {"min": 289.4, "max": 295.2, "required": true, "why": "16.3-22.0 C, temperature range of the BBN tables", "ref": "BBN 2010 Tables 3-4"},
+  "nodes":   {"min": 51, "max": 101, "one_of": [51.0, 101.0], "required": true, "why": "pipe meshes of the qualified results (N51 map; N101 convergence and marginal points)", "ref": "R26 sections 5 and 6"},
+  "n_riser": {"min": 51, "max": 101, "one_of": [51.0, 101.0], "required": true, "why": "riser meshes of the qualified results", "ref": "R26 sections 5 and 6"},
+  "dt_max_s":{"min": 0.0, "max": 0.0625, "required": true, "why": "time steps of the qualified results", "ref": "R26 section 5"}
+ },
+ "options": {
+  "closure_riser":        {"one_of": [2.0], "default": 5.0, "why": "Bendiksen in the BBN 2010 printed form (Eqs. 32-36) is the only qualified riser closure (solver default when omitted: 5, Chexal)", "ref": "R26 section 3; main.f90"},
+  "gas_eos":              {"one_of": ["ISOTHERMAL"], "default": "ISOTHERMAL", "why": "Burr isothermal ideal gas (user decision R21/R22)", "ref": "R22"},
+  "junction_transmission":{"one_of": ["T1"], "default": "T2", "why": "qualified junction operator", "ref": "R18-R26"},
+  "junction_seal":        {"one_of": ["LIQUID_BRIDGE"], "default": "OFF", "why": "qualified seal solver", "ref": "R18-R26"},
+  "junction_front":       {"one_of": ["SUBCELL"], "default": "AT_FACE", "why": "tracked pipe front of the qualified cycles", "ref": "R17-R26"},
+  "riser_front":          {"one_of": ["HEAD"], "default": "OFF", "why": "tracked riser head of the qualified cycles", "ref": "R18-R26"},
+  "gas_flux_positivity":  {"one_of": ["LIMITED"], "default": "OFF", "why": "qualified positivity limiter", "ref": "R18-R26"},
+  "gas_flux_bound_speed": {"one_of": ["WAVE"], "default": "WAVE", "why": "GAS bound has an O(ds) period error (R26 4.1)", "ref": "R26 4.1"},
+  "dissipation_mode":     {"one_of": ["LAGGED"], "default": "LAGGED", "why": "qualified dissipation", "ref": "R12-R26"},
+  "bendiksen_transition": {"one_of": ["STEP", "LINEAR"], "default": "STEP", "why": "identical inside the box (Fr_j < 3.495); the CROSSING of Fr_j = 3.5 is excluded at run time by domain_monitor event 1", "ref": "R26 3.5; R27 DOMAIN_OF_APPLICABILITY"},
+  "junction_seal_flux_scale": {"one_of": ["FLUX", "ACOUSTIC"], "default": "FLUX", "why": "R27 correction of the liquid-left seal stopping test; in-box results bit for bit identical", "ref": "R27 FAMILY_B_SEAL_REFLUX"},
+  "recovery_root_test": {"one_of": ["RESIDUAL", "BRACKET"], "default": "RESIDUAL", "why": "R27 correction of the recovery stopping test; normal recoveries follow the legacy path bit for bit", "ref": "R27 FAMILY_A_BENDIKSEN"},
+  "outlet_backflow":      {"one_of": ["REFUSE"], "default": "REFUSE", "why": "outlet backflow of separator gas not representable by the qualified closure", "ref": "R27 FAMILY_B 4"}
+ },
+ "regions": [
+  {"boxes": [{"jl_min": 0.3, "jg_max": 0.7}],
+   "why": "R26 observed region (post hoc): every case with j_l0 >= 0.3 m/s and j_g0 <= 0.7 m/s that ran to the end gave a valid result (15/15); families A and B lie outside",
+   "ref": "R26 section 6.4"}
+ ]
+}

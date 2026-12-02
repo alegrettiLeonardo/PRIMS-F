@@ -1,0 +1,14 @@
+original /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r27/runs/R27_T3C12
+resumed  /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r27/runs/R27_T3C12_R
+t_resume (first monitor time of the resumed run) 800.5617728777354
+monitor.csv: 6397 rows original + 5590 rows resumed
+front.csv: 13076 rows original + 11446 rows resumed
+riser_front.csv: 13076 rows original + 11446 rows resumed
+steps.csv: 13076 rows original + 11446 rows resumed
+global_balance.csv: 13076 rows original + 11446 rows resumed
+junction_transmission.csv: 6397 rows original + 5590 rows resumed
+momentum_ledger.csv: 13076 rows original + 11446 rows resumed
+conservation.csv: 13077 rows original + 11446 rows resumed
+fields.csv: 148920 rows original + 131580 rows resumed
+gas_flux_limiter.csv: 13076 rows original + 11446 rows resumed
+boundary_conditions.csv: 13077 rows original + 11446 rows resumed

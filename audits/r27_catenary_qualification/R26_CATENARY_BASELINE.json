@@ -1,0 +1,4455 @@
+{
+ "name": "R26_CATENARY_BASELINE",
+ "frozen_utc": "2026-11-30T10:27:34.330450Z",
+ "description": "R26 Catenary V1.0 qualification map, 41 cases of Balino, Burr & Nemoto (2010) Tables 3 and 4, exactly as run and classified in round 26 (failed cases included). Immutable: later rounds compare against it, never edit it.",
+ "r26_head": "d8b8afceb91b4b028db9747aa9e57b930a6f5124",
+ "main_after_merge": "df7f2015a73028da0077423994c1cc2d6bb34e72",
+ "classifier": {
+  "tool": "r26_classify.py",
+  "criteria_sha256": "abfcc8632fc7db5d6cd6bad92b8d987fbb537187e2133ee092be39093d417033",
+  "classifier_source_sha256": "d4bd683593c44af11bf1896877a4c25d7bd7647d7994ad79dbd96504dfcfb1cb",
+  "criteria": {
+   "s_t_m": 12.5463,
+   "block_eps": 0.0001,
+   "block_min_frac": 0.01,
+   "block_min_s": 1.0,
+   "stable_pp_bar": 0.005,
+   "window_start_frac": 0.25,
+   "window_start_min_s": 150.0,
+   "min_prominence_frac": 0.3,
+   "min_sep_frac_Tfft": 0.4,
+   "est_dT": 0.01,
+   "est_dA": 0.02,
+   "n_established": 5,
+   "t_cap_s": 3600.0,
+   "t_cap_periods": 12,
+   "constitutive_tokens": [
+    "CLOSURE",
+    "CHEXAL",
+    "1071",
+    "CCFL",
+    "NO_ROOT",
+    "NOROOT",
+    "DOMAIN"
+   ]
+  },
+  "frozen_utc": "2026-11-28T11:33:58.768324Z"
+ },
+ "counts": {
+  "cases": 41,
+  "category": {
+   "NUMERICAL_FAILURE": 19,
+   "SS1": 6,
+   "STABLE": 7,
+   "SS2": 6,
+   "n\u00e3o executado": 3
+  },
+  "family": {
+   "A": 13,
+   "None": 22,
+   "B": 6
+  }
+ },
+ "cases": [
+  {
+   "case_id": "T3C01",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 1, p.653",
+   "run_id": "M26_T3C01",
+   "bc": {
+    "Ps_bar_a": 2.03,
+    "T_C": 19.6,
+    "jg0_m_s": 1.14,
+    "jl0_m_s": 0.3,
+    "deck_overrides": [
+     "Ps=203000.0",
+     "Tgas=292.75",
+     "jl=0.3",
+     "jg=1.14",
+     "mul=299.115",
+     "mug=1.372595280983145"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": 50.6,
+    "T_range_s": null,
+    "dP_bar": 0.65,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 38.1,
+    "dP_bar": 0.7,
+    "x_max_m": 0.0
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C01.nml",
+    "deck_sha256": "bdd7d572c2da24291f16d2b95f34e84351343963e97b9c7ea4ca398a64a3ca8c",
+    "manifest_sha256": "34bbf022e4cb25208b46a81789607fb6a2c025fc9a33e9da4437c1dea0762caf",
+    "run_uid": "M26_T3C01-20261128T165255Z-bdd7d572-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "9214",
+    "termination_reason": "PREPARE_DISSIPATION",
+    "reached_time_s": 123.55498686334226,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "1614",
+    "mass_balance_max_abs_liquid_kg": 1.3926637620897964e-12,
+    "mass_balance_max_abs_gas_kg": 1.7328083412593287e-12,
+    "cpu_seconds": 308.816051,
+    "wall_seconds": 313.819619845,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1996.0,
+    "cpu_total_s": 308.773222,
+    "wall_total_s": 313.776487593,
+    "newton_iterations_total": 5366.0,
+    "rejected_steps_total": 1.0
+   },
+   "monitor_window": {
+    "t_last_s": 123.55498686334226,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.05438936864371577
+   }
+  },
+  {
+   "case_id": "T3C02",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 2, p.653",
+   "run_id": "M26_T3C02",
+   "bc": {
+    "Ps_bar_a": 2.08,
+    "T_C": 19.7,
+    "jg0_m_s": 0.11,
+    "jl0_m_s": 0.528,
+    "deck_overrides": [
+     "Ps=208000.0",
+     "Tgas=292.85",
+     "jl=0.528",
+     "jg=0.11",
+     "mul=526.4424",
+     "mug=0.1324434043053912"
+    ]
+   },
+   "experiment": {
+    "regime": "SS1",
+    "T_s": 85.6,
+    "T_range_s": null,
+    "dP_bar": 0.51,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 80.4,
+    "dP_bar": 0.22,
+    "x_max_m": 2.92
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C02.nml",
+    "deck_sha256": "ce05a092fce6c180ea42a36da4bedb8bfdee1cf5493c1ec08579c31c0f01c784",
+    "manifest_sha256": "5814c4fedfc35463bd09dd1f3a12677fe0e1cb2dc16638abbc69dbe58535c2f0",
+    "run_uid": "M26_T3C02-20261128T173509Z-ce05a092-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 6.702975952066481e-10,
+    "mass_balance_max_abs_gas_kg": 6.217248937900877e-14,
+    "cpu_seconds": 1833.562726,
+    "wall_seconds": 1858.228461319,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 1833.561025,
+    "wall_total_s": 1858.224435485,
+    "newton_iterations_total": 63225.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.0152258646309438,
+    "Pb_pp_bar": 0.20560991445742316,
+    "Pb_min_bar": 2.851642890526461,
+    "Pb_max_bar": 3.057252804983884
+   },
+   "classification_r26": {
+    "category": "SS1",
+    "T": 77.8000000000167,
+    "A": 0.2056015648054573,
+    "L_s": 28.474215561797234,
+    "x_max": 2.705143357569392,
+    "n_est": 10,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": true,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.07416754870432375
+   }
+  },
+  {
+   "case_id": "T3C03",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 3, p.653",
+   "run_id": "M26_T3C03",
+   "bc": {
+    "Ps_bar_a": 2.04,
+    "T_C": 20.1,
+    "jg0_m_s": 0.07,
+    "jl0_m_s": 0.26,
+    "deck_overrides": [
+     "Ps=204000.0",
+     "Tgas=293.25",
+     "jl=0.26",
+     "jg=0.07",
+     "mul=259.233",
+     "mug=0.08428216637615807"
+    ]
+   },
+   "experiment": {
+    "regime": "SS1",
+    "T_s": 228,
+    "T_range_s": null,
+    "dP_bar": 0.74,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 397,
+    "dP_bar": 0.59,
+    "x_max_m": 8.75
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C03.nml",
+    "deck_sha256": "d7a3d86b70ef9acdb41a4c2ad64dbf38523af7f5bbee624235801f6be91753ff",
+    "manifest_sha256": "70b3f68323af0fa782ad81f8e35b61009d7534a83569f32bde7fc5b4ed47ab03",
+    "run_uid": "M26_T3C03-20261128T174758Z-d7a3d86b-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "4270.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "9624",
+    "termination_reason": "PREPARE_DISSIPATION",
+    "reached_time_s": 83.34248686334719,
+    "requested_time_s": 4270.0,
+    "last_rejection_status": "3623",
+    "mass_balance_max_abs_liquid_kg": 6.110667527536862e-13,
+    "mass_balance_max_abs_gas_kg": 6.612549049989092e-16,
+    "cpu_seconds": 246.58698,
+    "wall_seconds": 249.550083958,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1353.0,
+    "cpu_total_s": 246.443946,
+    "wall_total_s": 249.405350401,
+    "newton_iterations_total": 4523.0,
+    "rejected_steps_total": 1.0
+   },
+   "monitor_window": {
+    "t_last_s": 83.34248686334719,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "B",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.09184180218605821
+   }
+  },
+  {
+   "case_id": "T3C04",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 4, p.653",
+   "run_id": "M26_T3C04",
+   "bc": {
+    "Ps_bar_a": 1.93,
+    "T_C": 21.4,
+    "jg0_m_s": 0.07,
+    "jl0_m_s": 0.13,
+    "deck_overrides": [
+     "Ps=193000.0",
+     "Tgas=294.55",
+     "jl=0.13",
+     "jg=0.07",
+     "mul=129.6165",
+     "mug=0.08428216637615807"
+    ]
+   },
+   "experiment": {
+    "regime": "SS1",
+    "T_s": 271,
+    "T_range_s": null,
+    "dP_bar": 0.95,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 556,
+    "dP_bar": 0.79,
+    "x_max_m": 11.08
+   },
+   "provenance": {
+    "commit": "b2bbd6937d912dacf7bf14b745d40b96a97ab4d1",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C04.nml",
+    "deck_sha256": "b613641b30e84dbde0c3bb507614858f8752027775610eea9c8b7ca7966d5311",
+    "manifest_sha256": "67c70f1c0a0353feb6e528d6c3d87b4e5694eb055ae18e09e659baf6c698e329",
+    "run_uid": "M26_T3C04-20261128T121747Z-b613641b-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "5860.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "9623",
+    "termination_reason": "PREPARE_DISSIPATION",
+    "reached_time_s": 56.23248686334728,
+    "requested_time_s": 5860.0,
+    "last_rejection_status": "3623",
+    "mass_balance_max_abs_liquid_kg": 2.4868995751603507e-13,
+    "mass_balance_max_abs_gas_kg": 8.151465613615017e-15,
+    "cpu_seconds": 199.522005,
+    "wall_seconds": 205.5521207,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 918.0,
+    "cpu_total_s": 199.50768300000001,
+    "wall_total_s": 205.537729276,
+    "newton_iterations_total": 3040.0,
+    "rejected_steps_total": 1.0
+   },
+   "monitor_window": {
+    "t_last_s": 56.23248686334728,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "B",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.09584108539033351
+   }
+  },
+  {
+   "case_id": "T3C05",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 5, p.653",
+   "run_id": "M26_T3C05",
+   "bc": {
+    "Ps_bar_a": 1.69,
+    "T_C": 18.6,
+    "jg0_m_s": 0.13,
+    "jl0_m_s": 0.1,
+    "deck_overrides": [
+     "Ps=169000.0",
+     "Tgas=291.75",
+     "jl=0.1",
+     "jg=0.13",
+     "mul=99.705",
+     "mug=0.1565240232700078"
+    ]
+   },
+   "experiment": {
+    "regime": "SS1",
+    "T_s": 291,
+    "T_range_s": null,
+    "dP_bar": 0.99,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 335,
+    "dP_bar": 0.81,
+    "x_max_m": 8.09
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C05.nml",
+    "deck_sha256": "01b4e169a111702605783c7c94c5b4aca7721988ed06437e6a0b74d7508d9c71",
+    "manifest_sha256": "f29d21ef22df630eee20a81026c5f7a041ef0ddfd0938a34e0178ab90511376d",
+    "run_uid": "M26_T3C05-20261128T145843Z-01b4e169-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "3650.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "6000",
+    "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+    "reached_time_s": 33.99860215167235,
+    "requested_time_s": 3650.0,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 5.595524044110789e-14,
+    "mass_balance_max_abs_gas_kg": 3.2172181585465864e-14,
+    "cpu_seconds": 637.872,
+    "wall_seconds": 652.071195964,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 572.0,
+    "cpu_total_s": 574.441189,
+    "wall_total_s": 587.073690764,
+    "newton_iterations_total": 1846.0,
+    "rejected_steps_total": 21.0
+   },
+   "monitor_window": {
+    "t_last_s": 33.99860215167235,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": "NUMERICAL_FAILURE",
+    "linear_rerun_family": "A",
+    "linear_rerun_t_end": 34.701236863347354,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.1445936036026905
+   }
+  },
+  {
+   "case_id": "T3C06",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 6, p.653",
+   "run_id": "M26_T3C06",
+   "bc": {
+    "Ps_bar_a": 2.01,
+    "T_C": 19.7,
+    "jg0_m_s": 0.72,
+    "jl0_m_s": 0.29,
+    "deck_overrides": [
+     "Ps=201000.0",
+     "Tgas=292.85",
+     "jl=0.29",
+     "jg=0.72",
+     "mul=289.1445",
+     "mug=0.8669022827261971"
+    ]
+   },
+   "experiment": {
+    "regime": "SS3",
+    "T_s": 62.9,
+    "T_range_s": null,
+    "dP_bar": 0.9,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 52.7,
+    "dP_bar": 0.71,
+    "x_max_m": 2.14
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C06.nml",
+    "deck_sha256": "f3ba779f2c0ae0f0793a0bedf24eea83bf2e57af68ea67e829f0026fd910be52",
+    "manifest_sha256": "8c593509af696df096dea338f5fb6df73b466c4f59be8647a9f051a5ede02134",
+    "run_uid": "M26_T3C06-20261128T152030Z-f3ba779f-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "6000",
+    "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+    "reached_time_s": 79.30659053066543,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 1.1226575225009583e-12,
+    "mass_balance_max_abs_gas_kg": 1.1336154237540086e-11,
+    "cpu_seconds": 313.774476,
+    "wall_seconds": 316.837923525,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1298.0,
+    "cpu_total_s": 304.49692799999997,
+    "wall_total_s": 307.490070353,
+    "newton_iterations_total": 3350.0,
+    "rejected_steps_total": 22.0
+   },
+   "monitor_window": {
+    "t_last_s": 79.30659053066543,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": "NUMERICAL_FAILURE",
+    "linear_rerun_family": "A",
+    "linear_rerun_t_end": 128.53673686335026,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.07169738182692915
+   }
+  },
+  {
+   "case_id": "T3C07",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 7, p.653",
+   "run_id": "M26_T3C07",
+   "bc": {
+    "Ps_bar_a": 2.01,
+    "T_C": 21.7,
+    "jg0_m_s": 0.65,
+    "jl0_m_s": 0.18,
+    "deck_overrides": [
+     "Ps=201000.0",
+     "Tgas=294.85",
+     "jl=0.18",
+     "jg=0.65",
+     "mul=179.469",
+     "mug=0.7826201163500391"
+    ]
+   },
+   "experiment": {
+    "regime": "SS3",
+    "T_s": 80.4,
+    "T_range_s": null,
+    "dP_bar": 0.8,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 67.4,
+    "dP_bar": 0.79,
+    "x_max_m": 0.76
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C07.nml",
+    "deck_sha256": "f078cbb8f9725da51f7466e145eaa8f897c158a4b6ed89a4e852fb539f24da12",
+    "manifest_sha256": "79a93a8bc846bcd0c3217afa6956aef0549a535c406dd2ba60129c1d3ed264d6",
+    "run_uid": "M26_T3C07-20261128T163431Z-f078cbb8-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "1614",
+    "termination_reason": "ASSEMBLY",
+    "reached_time_s": 97.92152753086116,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "1614",
+    "mass_balance_max_abs_liquid_kg": 6.785683126508957e-13,
+    "mass_balance_max_abs_gas_kg": 3.4564018314142686e-13,
+    "cpu_seconds": 287.74379,
+    "wall_seconds": 294.664458793,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1600.0,
+    "cpu_total_s": 286.764652,
+    "wall_total_s": 293.678774622,
+    "newton_iterations_total": 4634.0,
+    "rejected_steps_total": 20.0
+   },
+   "monitor_window": {
+    "t_last_s": 97.92152753086116,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.07491102360999234
+   }
+  },
+  {
+   "case_id": "T3C08",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 8, p.653",
+   "run_id": "M26_T3C08",
+   "bc": {
+    "Ps_bar_a": 2.01,
+    "T_C": 22.0,
+    "jg0_m_s": 0.19,
+    "jl0_m_s": 0.16,
+    "deck_overrides": [
+     "Ps=201000.0",
+     "Tgas=295.15",
+     "jl=0.16",
+     "jg=0.19",
+     "mul=159.528",
+     "mug=0.2287658801638576"
+    ]
+   },
+   "experiment": {
+    "regime": "SS3",
+    "T_s": 151,
+    "T_range_s": null,
+    "dP_bar": 0.9,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 211,
+    "dP_bar": 0.79,
+    "x_max_m": 6.53
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C08.nml",
+    "deck_sha256": "a5a5b42f4d44c1972f760c526f6011b7eb273159f9ce91ef1d00ea632fa9d752",
+    "manifest_sha256": "8788255ab0f0f4083f97153d725005f5ede04398b75550f2213be8677a8d8ea3",
+    "run_uid": "M26_T3C08-20261128T165818Z-a5a5b42f-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "2410.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "6000",
+    "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+    "reached_time_s": 84.96096659496182,
+    "requested_time_s": 2410.0,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 5.044853423896711e-13,
+    "mass_balance_max_abs_gas_kg": 5.404399150421568e-12,
+    "cpu_seconds": 454.05227900000006,
+    "wall_seconds": 464.186731236,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1395.0,
+    "cpu_total_s": 440.126351,
+    "wall_total_s": 450.026153733,
+    "newton_iterations_total": 5695.0,
+    "rejected_steps_total": 27.0
+   },
+   "monitor_window": {
+    "t_last_s": 84.96096659496182,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": "NUMERICAL_FAILURE",
+    "linear_rerun_family": "A",
+    "linear_rerun_t_end": 87.9154100633488,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.08935301658565568
+   }
+  },
+  {
+   "case_id": "T3C09",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 9, p.653",
+   "run_id": "M26_T3C09",
+   "bc": {
+    "Ps_bar_a": 1.96,
+    "T_C": 17.2,
+    "jg0_m_s": 0.41,
+    "jl0_m_s": 0.1,
+    "deck_overrides": [
+     "Ps=196000.0",
+     "Tgas=290.35",
+     "jl=0.1",
+     "jg=0.41",
+     "mul=99.705",
+     "mug=0.49365268877464"
+    ]
+   },
+   "experiment": {
+    "regime": "SS3",
+    "T_s": 112,
+    "T_range_s": null,
+    "dP_bar": 0.87,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 119,
+    "dP_bar": 0.81,
+    "x_max_m": 0.08
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C09.nml",
+    "deck_sha256": "1cefe50c4ec6b6ab9fac8a413aff05e2246d766f20177b9ce76eda9524ae22b4",
+    "manifest_sha256": "8111bd1691c18ee689d57d3dcaab70b7a7476713ae195dc1fb3c8fdc18400530",
+    "run_uid": "M26_T3C09-20261128T174355Z-1cefe50c-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1490.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "9214",
+    "termination_reason": "PREPARE_DISSIPATION",
+    "reached_time_s": 77.28716006334771,
+    "requested_time_s": 1490.0,
+    "last_rejection_status": "6100",
+    "mass_balance_max_abs_liquid_kg": 4.831690603168681e-13,
+    "mass_balance_max_abs_gas_kg": 8.400918849460481e-14,
+    "cpu_seconds": 225.65111399999998,
+    "wall_seconds": 228.358873889,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1259.0,
+    "cpu_total_s": 225.417394,
+    "wall_total_s": 228.123301169,
+    "newton_iterations_total": 3967.0,
+    "rejected_steps_total": 2.0
+   },
+   "monitor_window": {
+    "t_last_s": 77.28716006334771,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.08241770911334673
+   }
+  },
+  {
+   "case_id": "T3C10",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 10, p.653",
+   "run_id": "M26_T3C10",
+   "bc": {
+    "Ps_bar_a": 1.95,
+    "T_C": 18.7,
+    "jg0_m_s": 0.41,
+    "jl0_m_s": 0.11,
+    "deck_overrides": [
+     "Ps=195000.0",
+     "Tgas=291.85",
+     "jl=0.11",
+     "jg=0.41",
+     "mul=109.6755",
+     "mug=0.49365268877464"
+    ]
+   },
+   "experiment": {
+    "regime": "SS3",
+    "T_s": 113,
+    "T_range_s": null,
+    "dP_bar": 0.78,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 119,
+    "dP_bar": 0.81,
+    "x_max_m": 0.06
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C10.nml",
+    "deck_sha256": "5909fd2f4da79775dadd2ed92efe7a6076c1f7ea36611da2b428f42b38e080e2",
+    "manifest_sha256": "6ecf5a9e546d04c47f6e1c9218d830d2cf33599d688600285c58a5b5a81a01b9",
+    "run_uid": "M26_T3C10-20261128T180548Z-5909fd2f-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1490.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "1621",
+    "termination_reason": "ASSEMBLY",
+    "reached_time_s": 75.81951917120915,
+    "requested_time_s": 1490.0,
+    "last_rejection_status": "1621",
+    "mass_balance_max_abs_liquid_kg": 1.5987211554602254e-13,
+    "mass_balance_max_abs_gas_kg": 1.093430901377701e-13,
+    "cpu_seconds": 249.092092,
+    "wall_seconds": 250.381206943,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1239.0,
+    "cpu_total_s": 248.418661,
+    "wall_total_s": 249.701380792,
+    "newton_iterations_total": 4001.0,
+    "rejected_steps_total": 19.0
+   },
+   "monitor_window": {
+    "t_last_s": 75.81951917120915,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.08316134700305075
+   }
+  },
+  {
+   "case_id": "T3C11",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 11, p.653",
+   "run_id": "M26_T3C11",
+   "bc": {
+    "Ps_bar_a": 2.01,
+    "T_C": 19.8,
+    "jg0_m_s": 0.48,
+    "jl0_m_s": 0.28,
+    "deck_overrides": [
+     "Ps=201000.0",
+     "Tgas=292.95",
+     "jl=0.28",
+     "jg=0.48",
+     "mul=279.174",
+     "mug=0.577934855150798"
+    ]
+   },
+   "experiment": {
+    "regime": "SS3",
+    "T_s": 76,
+    "T_range_s": null,
+    "dP_bar": 0.86,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 72.2,
+    "dP_bar": 0.72,
+    "x_max_m": 4.16
+   },
+   "provenance": {
+    "commit": "b2bbd6937d912dacf7bf14b745d40b96a97ab4d1",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C11.nml",
+    "deck_sha256": "18506c59c4ca5225f8639d52baede2a6a7449b612ef02fdc9c09745ad28ec483",
+    "manifest_sha256": "87f69ebcd31b4247d54f5ef989e4c82ed8fca3dc17a9a39b167d518370c80bba",
+    "run_uid": "M26_T3C11-20261128T115054Z-18506c59-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "6000",
+    "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+    "reached_time_s": 96.62242112943352,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 2.4442670110147446e-12,
+    "mass_balance_max_abs_gas_kg": 6.649680805992375e-13,
+    "cpu_seconds": 337.183135,
+    "wall_seconds": 349.603158608,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1577.0,
+    "cpu_total_s": 334.71543,
+    "wall_total_s": 347.039293099,
+    "newton_iterations_total": 5105.0,
+    "rejected_steps_total": 25.0
+   },
+   "monitor_window": {
+    "t_last_s": 96.62242112943352,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": "NUMERICAL_FAILURE",
+    "linear_rerun_family": "A",
+    "linear_rerun_t_end": 99.41694006334347,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.08022745309729604
+   }
+  },
+  {
+   "case_id": "T3C12",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 12, p.653",
+   "run_id": "M26_T3C12",
+   "bc": {
+    "Ps_bar_a": 2.01,
+    "T_C": 20.0,
+    "jg0_m_s": 0.28,
+    "jl0_m_s": 0.28,
+    "deck_overrides": [
+     "Ps=201000.0",
+     "Tgas=293.15",
+     "jl=0.28",
+     "jg=0.28",
+     "mul=279.174",
+     "mug=0.3371286655046323"
+    ]
+   },
+   "experiment": {
+    "regime": "SS3",
+    "T_s": 94.6,
+    "T_range_s": null,
+    "dP_bar": 0.83,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 120,
+    "dP_bar": 0.7,
+    "x_max_m": 6.98
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C12.nml",
+    "deck_sha256": "986dd3e8821f71b6385894bba4fbceccbff28612c200c71463651c7b89a905dc",
+    "manifest_sha256": "f5d2213268b9a3de20beeb5cd4241aea4a9c9b106d95f4a9139e6cedc557ef67",
+    "run_uid": "M26_T3C12-20261128T151323Z-986dd3e8-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1500.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "6000",
+    "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+    "reached_time_s": 140.1721486422579,
+    "requested_time_s": 1500.0,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 4.789058039023075e-12,
+    "mass_balance_max_abs_gas_kg": 2.2275792321835297e-12,
+    "cpu_seconds": 398.530118,
+    "wall_seconds": 407.19183922,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 2293.0,
+    "cpu_total_s": 386.070967,
+    "wall_total_s": 394.265264844,
+    "newton_iterations_total": 7870.0,
+    "rejected_steps_total": 33.0
+   },
+   "monitor_window": {
+    "t_last_s": 140.1721486422579,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": "NUMERICAL_FAILURE",
+    "linear_rerun_family": "B",
+    "linear_rerun_t_end": 149.56133378350856,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.08638064685766389
+   }
+  },
+  {
+   "case_id": "T3C13",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 13, p.653",
+   "run_id": "M26_T3C13",
+   "bc": {
+    "Ps_bar_a": 2.06,
+    "T_C": 20.0,
+    "jg0_m_s": 1.16,
+    "jl0_m_s": 0.547,
+    "deck_overrides": [
+     "Ps=206000.0",
+     "Tgas=293.15",
+     "jl=0.547",
+     "jg=1.16",
+     "mul=545.38635",
+     "mug=1.396675899947762"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": null,
+    "T_range_s": [
+     19.3,
+     33.8
+    ],
+    "dP_bar": 0.69,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 26.8,
+    "dP_bar": 0.63,
+    "x_max_m": 1.39
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C13.nml",
+    "deck_sha256": "5222b37a2a275047c0214497a5423f7fe023a5d29024aea0f9cb1a4646a89ab7",
+    "manifest_sha256": "cef94fc402b2f2a04d756ccc3d8e9e92e32a21fa754312534f4bf807979c7aa9",
+    "run_uid": "M26_T3C13-20261128T154119Z-5222b37a-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "9214",
+    "termination_reason": "PREPARE_DISSIPATION",
+    "reached_time_s": 196.57623686335702,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "3623",
+    "mass_balance_max_abs_liquid_kg": 1.0345502232667059e-11,
+    "mass_balance_max_abs_gas_kg": 4.023448241241567e-12,
+    "cpu_seconds": 485.897453,
+    "wall_seconds": 535.127227103,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 3163.0,
+    "cpu_total_s": 485.859174,
+    "wall_total_s": 535.086530568,
+    "newton_iterations_total": 8054.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 196.57623686335702,
+    "window_start_s": 150.0,
+    "Pb_mean_bar": 2.802552338880552,
+    "Pb_pp_bar": 0.5381090012182834,
+    "Pb_min_bar": 2.5128632966742006,
+    "Pb_max_bar": 3.050972297892484
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": 24.250000000002473,
+    "A": 0.4573966614383296,
+    "L_s": 0.0,
+    "x_max": 0.6311931958308554,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.0330967269945918
+   }
+  },
+  {
+   "case_id": "T3C14",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 14, p.653",
+   "run_id": "M26_T3C14",
+   "bc": {
+    "Ps_bar_a": 2.08,
+    "T_C": 18.7,
+    "jg0_m_s": 1.86,
+    "jl0_m_s": 0.82,
+    "deck_overrides": [
+     "Ps=208000.0",
+     "Tgas=291.85",
+     "jl=0.82",
+     "jg=1.86",
+     "mul=817.581",
+     "mug=2.239497563709343"
+    ]
+   },
+   "experiment": {
+    "regime": "SF",
+    "T_s": null,
+    "T_range_s": null,
+    "dP_bar": null,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": null,
+    "dP_bar": 0.0,
+    "x_max_m": 0.0
+   },
+   "provenance": {
+    "commit": "b2bbd6937d912dacf7bf14b745d40b96a97ab4d1",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C14.nml",
+    "deck_sha256": "cf8fc9f4f28bc77ee7474b4364336a0b6c9074672a7b95211bbfd9c7fb01512b",
+    "manifest_sha256": "037b4f7858af8c24a74e032a3aedc0c873e91994f2e25bb72e2668052cd4f350",
+    "run_uid": "M26_T3C14-20261128T115645Z-cf8fc9f4-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 4.221170456730761e-06,
+    "mass_balance_max_abs_gas_kg": 1.4008323390157784e-08,
+    "cpu_seconds": 1293.681695,
+    "wall_seconds": 1433.923390509,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 1293.679903,
+    "wall_total_s": 1433.920385773,
+    "newton_iterations_total": 20375.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 2.757220918613864,
+    "Pb_pp_bar": 0.0,
+    "Pb_min_bar": 2.757220918613864,
+    "Pb_max_bar": 2.757220918613864
+   },
+   "classification_r26": {
+    "category": "STABLE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": true,
+    "lin_n_unstable": 0,
+    "lin_max_re": -0.053255265440280135
+   }
+  },
+  {
+   "case_id": "T3C15",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 15, p.653",
+   "run_id": "M26_T3C15",
+   "bc": {
+    "Ps_bar_a": 2.07,
+    "T_C": 20.0,
+    "jg0_m_s": 0.73,
+    "jl0_m_s": 0.546,
+    "deck_overrides": [
+     "Ps=207000.0",
+     "Tgas=293.15",
+     "jl=0.546",
+     "jg=0.73",
+     "mul=544.3893",
+     "mug=0.8789425922085053"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": null,
+    "T_range_s": [
+     25.3,
+     41.9
+    ],
+    "dP_bar": 0.66,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 35.3,
+    "dP_bar": 0.57,
+    "x_max_m": 3.16
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C15.nml",
+    "deck_sha256": "6570a8bd50405f3b696f78a4cbb1666105162148c67321ce3525d37f08b10f5d",
+    "manifest_sha256": "60c8d1dd84bfac19d351730ee5da9db14cb49fbfdf16ba596751316f306f8860",
+    "run_uid": "M26_T3C15-20261128T163936Z-6570a8bd-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "1621",
+    "mass_balance_max_abs_liquid_kg": 4.617959348252043e-10,
+    "mass_balance_max_abs_gas_kg": 2.653877118063974e-12,
+    "cpu_seconds": 2554.216135,
+    "wall_seconds": 2595.317881793,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19249.0,
+    "cpu_total_s": 2554.214297,
+    "wall_total_s": 2595.314930473,
+    "newton_iterations_total": 75845.0,
+    "rejected_steps_total": 21.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 2.8643493427951796,
+    "Pb_pp_bar": 0.5293935218970877,
+    "Pb_min_bar": 2.5291030611811283,
+    "Pb_max_bar": 3.0584965830782163
+   },
+   "classification_r26": {
+    "category": "SS2",
+    "T": 34.39210000002261,
+    "A": 0.5292993171473651,
+    "L_s": 6.0121800766137765,
+    "x_max": 2.9193002297919346,
+    "n_est": 24,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": false,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.05103282735525292
+   }
+  },
+  {
+   "case_id": "T3C16",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 16, p.653",
+   "run_id": "M26_T3C16",
+   "bc": {
+    "Ps_bar_a": 1.94,
+    "T_C": 18.7,
+    "jg0_m_s": 0.114,
+    "jl0_m_s": 1.39,
+    "deck_overrides": [
+     "Ps=194000.0",
+     "Tgas=291.85",
+     "jl=1.39",
+     "jg=0.114",
+     "mul=1385.8995",
+     "mug=0.1372595280983145"
+    ]
+   },
+   "experiment": {
+    "regime": "PF",
+    "T_s": null,
+    "T_range_s": null,
+    "dP_bar": null,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": null,
+    "dP_bar": 0.0,
+    "x_max_m": 0.0
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C16.nml",
+    "deck_sha256": "c2e58c96044e8e5920be6cc5dfe070aa0f7b969668fce1b5f80c527a99207744",
+    "manifest_sha256": "c34b7478d3f9f73df369d0d9a90730776c15aaf801d66921fc41c6dccd86338f",
+    "run_uid": "M26_T3C16-20261128T175221Z-c2e58c96-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 1.5661789802834392e-06,
+    "mass_balance_max_abs_gas_kg": 5.7285994281564e-09,
+    "cpu_seconds": 709.1171820000001,
+    "wall_seconds": 722.244540004,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 709.11548,
+    "wall_total_s": 722.240633379,
+    "newton_iterations_total": 19491.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 2.936569929934657,
+    "Pb_pp_bar": 0.0,
+    "Pb_min_bar": 2.936569929934657,
+    "Pb_max_bar": 2.936569929934657
+   },
+   "classification_r26": {
+    "category": "STABLE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": true,
+    "lin_n_unstable": 0,
+    "lin_max_re": -0.17666136276056105
+   }
+  },
+  {
+   "case_id": "T3C17",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 17, p.653",
+   "run_id": "M26_T3C17",
+   "bc": {
+    "Ps_bar_a": 2.06,
+    "T_C": 18.7,
+    "jg0_m_s": 0.46,
+    "jl0_m_s": 0.84,
+    "deck_overrides": [
+     "Ps=206000.0",
+     "Tgas=291.85",
+     "jl=0.84",
+     "jg=0.46",
+     "mul=837.522",
+     "mug=0.5538542361861816"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": 21.8,
+    "T_range_s": null,
+    "dP_bar": 0.6,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 23.7,
+    "dP_bar": 0.25,
+    "x_max_m": 0.8
+   },
+   "provenance": {
+    "commit": "b2bbd6937d912dacf7bf14b745d40b96a97ab4d1",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C17.nml",
+    "deck_sha256": "f0180fb6ddfc30ca6c12eb1b72e086dcc1b91288c1913f067b636968e02a6ff7",
+    "manifest_sha256": "29112350d7a78ce2f4bf560a9b7052b2660d88314056567a35a30bcc81a90299",
+    "run_uid": "M26_T3C17-20261128T120411Z-f0180fb6-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": null,
+    "termination_reason": null,
+    "reached_time_s": null,
+    "requested_time_s": null,
+    "last_rejection_status": null,
+    "mass_balance_max_abs_liquid_kg": null,
+    "mass_balance_max_abs_gas_kg": null,
+    "cpu_seconds": null,
+    "wall_seconds": null,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 431.0,
+    "cpu_total_s": 1038.138254,
+    "wall_total_s": 1161.509150777,
+    "newton_iterations_total": 928.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 25.82623686334758,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "n\u00e3o executado",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": null,
+    "n_est": null,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.013437387322730964
+   }
+  },
+  {
+   "case_id": "T3C18",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 18, p.653",
+   "run_id": "M26_T3C18",
+   "bc": {
+    "Ps_bar_a": 2.05,
+    "T_C": 19.9,
+    "jg0_m_s": 0.45,
+    "jl0_m_s": 0.54,
+    "deck_overrides": [
+     "Ps=205000.0",
+     "Tgas=293.05",
+     "jl=0.54",
+     "jg=0.45",
+     "mul=538.407",
+     "mug=0.5418139267038732"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": 32.0,
+    "T_range_s": null,
+    "dP_bar": 0.57,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 45.7,
+    "dP_bar": 0.48,
+    "x_max_m": 4.48
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C18.nml",
+    "deck_sha256": "374cda2f2a7b32a9fcdfb7abadd00156410a59ebe74a2ce4ee7befed98ee2aa5",
+    "manifest_sha256": "f1c4416dbefcbaeb82e9d43f26b83cd8706c8b0496e782af8a6fa2fcad6eca15",
+    "run_uid": "M26_T3C18-20261128T135521Z-374cda2f-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "3623",
+    "mass_balance_max_abs_liquid_kg": 5.95719029661268e-10,
+    "mass_balance_max_abs_gas_kg": 1.9562129693895258e-13,
+    "cpu_seconds": 3021.338398,
+    "wall_seconds": 3054.321846254,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19251.0,
+    "cpu_total_s": 3021.336761,
+    "wall_total_s": 3054.318828524,
+    "newton_iterations_total": 73657.0,
+    "rejected_steps_total": 25.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 2.8952785279355395,
+    "Pb_pp_bar": 0.4598437258179666,
+    "Pb_min_bar": 2.5738845741204672,
+    "Pb_max_bar": 3.033728299938434
+   },
+   "classification_r26": {
+    "category": "SS2",
+    "T": 45.467750000031494,
+    "A": 0.45977513412132326,
+    "L_s": 11.70866415439102,
+    "x_max": 4.022076778123338,
+    "n_est": 18,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": false,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.06312384622418667
+   }
+  },
+  {
+   "case_id": "T3C19",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 19, p.653",
+   "run_id": "M26_T3C19",
+   "bc": {
+    "Ps_bar_a": 2.07,
+    "T_C": 19.8,
+    "jg0_m_s": 0.27,
+    "jl0_m_s": 0.536,
+    "deck_overrides": [
+     "Ps=207000.0",
+     "Tgas=292.95",
+     "jl=0.536",
+     "jg=0.27",
+     "mul=534.4188",
+     "mug=0.3250883560223239"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": 47.6,
+    "T_range_s": null,
+    "dP_bar": 0.62,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 59.2,
+    "dP_bar": 0.39,
+    "x_max_m": 4.43
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C19.nml",
+    "deck_sha256": "440b564ced8e6fceb163f87e576adc1e93815e14250c2d175d7147180e7f422f",
+    "manifest_sha256": "c9de6b9f4e1cbfee7083985a9331fb55b10db189f28e05380d7411a1ed998964",
+    "run_uid": "M26_T3C19-20261128T152028Z-440b564c-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": null,
+    "termination_reason": null,
+    "reached_time_s": null,
+    "requested_time_s": null,
+    "last_rejection_status": null,
+    "mass_balance_max_abs_liquid_kg": null,
+    "mass_balance_max_abs_gas_kg": null,
+    "cpu_seconds": null,
+    "wall_seconds": null,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 13025.0,
+    "cpu_total_s": 1751.247005,
+    "wall_total_s": 1900.323607073,
+    "newton_iterations_total": 45799.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 813.2012368633264,
+    "window_start_s": 203.3003092158316,
+    "Pb_mean_bar": 2.956777070566063,
+    "Pb_pp_bar": 0.36315838303831466,
+    "Pb_min_bar": 2.687341491630988,
+    "Pb_max_bar": 3.050499874669302
+   },
+   "classification_r26": {
+    "category": "SS1",
+    "T": 57.74999999992856,
+    "A": 0.3631583809853865,
+    "L_s": 18.170749855843543,
+    "x_max": 3.976552134263879,
+    "n_est": 13,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": false,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.06865903656058675
+   }
+  },
+  {
+   "case_id": "T3C20",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 20, p.653",
+   "run_id": "M26_T3C20",
+   "bc": {
+    "Ps_bar_a": 2.05,
+    "T_C": 18.5,
+    "jg0_m_s": 0.85,
+    "jl0_m_s": 0.83,
+    "deck_overrides": [
+     "Ps=205000.0",
+     "Tgas=291.65",
+     "jl=0.83",
+     "jg=0.85",
+     "mul=827.5515",
+     "mug=1.023426305996205"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": 28.7,
+    "T_range_s": null,
+    "dP_bar": 0.37,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 25.9,
+    "dP_bar": 0.15,
+    "x_max_m": 0.67
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C20.nml",
+    "deck_sha256": "e55db31c36010fc3f09a545ad1c5686f39e6399830f575f2fa21bc2d1ab5bdb2",
+    "manifest_sha256": "5fdd25ed66bf3d1f3f95645adb7ee96e40a49451b2eb96899ce174ca4c8505d8",
+    "run_uid": "M26_T3C20-20261128T163228Z-e55db31c-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 1.7689671949483454e-10,
+    "mass_balance_max_abs_gas_kg": 1.3292034140022224e-11,
+    "cpu_seconds": 2557.083138,
+    "wall_seconds": 2600.568777843,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 2557.081224,
+    "wall_total_s": 2600.564379235,
+    "newton_iterations_total": 38088.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 2.8544113628974266,
+    "Pb_pp_bar": 0.0013918001053947954,
+    "Pb_min_bar": 2.853723948815764,
+    "Pb_max_bar": 2.855115748921159
+   },
+   "classification_r26": {
+    "category": "STABLE",
+    "T": 20.950000000006092,
+    "A": 0.0005479018327718243,
+    "L_s": 0.0,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": false,
+    "type_match": false,
+    "lin_n_unstable": 2,
+    "lin_max_re": 3.3472783383177664e-05
+   }
+  },
+  {
+   "case_id": "T3C21",
+   "table": "T3",
+   "source": "Balino, Burr & Nemoto (2010) Table 3 case 21, p.653",
+   "run_id": "M26_T3C21",
+   "bc": {
+    "Ps_bar_a": 2.07,
+    "T_C": 19.8,
+    "jg0_m_s": 0.09,
+    "jl0_m_s": 0.76,
+    "deck_overrides": [
+     "Ps=207000.0",
+     "Tgas=292.95",
+     "jl=0.76",
+     "jg=0.09",
+     "mul=757.758",
+     "mug=0.1083627853407746"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": null,
+    "T_range_s": [
+     32.9,
+     65.8
+    ],
+    "dP_bar": 0.32,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 35.5,
+    "dP_bar": 0.08,
+    "x_max_m": 0.66
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T3C21.nml",
+    "deck_sha256": "4a381509d95f9aedfa5af3b844349f992d884eaba2dc5406a6f62b93ef9f1bf2",
+    "manifest_sha256": "a10186fadd6852453e804bdde1e11e25864c208e4693c23dabb252f4494c5dc1",
+    "run_uid": "M26_T3C21-20261128T164440Z-4a381509-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 8.992628863779828e-10,
+    "mass_balance_max_abs_gas_kg": 3.553962679703204e-13,
+    "cpu_seconds": 2168.1434400000003,
+    "wall_seconds": 2203.607605251,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 2168.141847,
+    "wall_total_s": 2203.604189787,
+    "newton_iterations_total": 71092.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.0275097441243886,
+    "Pb_pp_bar": 0.0774657203005912,
+    "Pb_min_bar": 2.9777275781488766,
+    "Pb_max_bar": 3.055193298449468
+   },
+   "classification_r26": {
+    "category": "SS1",
+    "T": 35.87500000001994,
+    "A": 0.07746572030057344,
+    "L_s": 13.755724750061043,
+    "x_max": 0.6168124634707309,
+    "n_est": 23,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": false,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.04442694965889921
+   }
+  },
+  {
+   "case_id": "T4C01",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 1, p.653",
+   "run_id": "M26_T4C01",
+   "bc": {
+    "Ps_bar_a": 2.62,
+    "T_C": 18.4,
+    "jg0_m_s": 0.46,
+    "jl0_m_s": 0.16,
+    "deck_overrides": [
+     "Ps=262000.0",
+     "Tgas=291.55",
+     "jl=0.16",
+     "jg=0.46",
+     "mul=159.528",
+     "mug=0.5538542361861816"
+    ]
+   },
+   "experiment": {
+    "regime": "SS3",
+    "T_s": 81.4,
+    "T_range_s": null,
+    "dP_bar": 0.83,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 92.3,
+    "dP_bar": 0.73,
+    "x_max_m": 1.84
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C01.nml",
+    "deck_sha256": "431f7ab42862b77fe6678e20f5b150cafd48a121d664ff6feaf18d5957476ccb",
+    "manifest_sha256": "663fa27a9e4a41f2803bb41e78d6eae70cd318467d53cddcc890e5830e616e7d",
+    "run_uid": "M26_T4C01-20261128T163453Z-431f7ab4-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1223.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "6000",
+    "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+    "reached_time_s": 108.20206238742664,
+    "requested_time_s": 1223.0,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 5.258016244624741e-13,
+    "mass_balance_max_abs_gas_kg": 9.83325920689282e-12,
+    "cpu_seconds": 564.6140270000001,
+    "wall_seconds": 576.907723594,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1760.0,
+    "cpu_total_s": 550.633086,
+    "wall_total_s": 562.607229327,
+    "newton_iterations_total": 5209.0,
+    "rejected_steps_total": 24.0
+   },
+   "monitor_window": {
+    "t_last_s": 108.20206238742664,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": "NUMERICAL_FAILURE",
+    "linear_rerun_family": "A",
+    "linear_rerun_t_end": 109.53673686334945,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.061074008564711915
+   }
+  },
+  {
+   "case_id": "T4C02",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 2, p.653",
+   "run_id": "M26_T4C02",
+   "bc": {
+    "Ps_bar_a": 2.62,
+    "T_C": 17.8,
+    "jg0_m_s": 0.21,
+    "jl0_m_s": 0.11,
+    "deck_overrides": [
+     "Ps=262000.0",
+     "Tgas=290.95",
+     "jl=0.11",
+     "jg=0.21",
+     "mul=109.6755",
+     "mug=0.2528464991284742"
+    ]
+   },
+   "experiment": {
+    "regime": "SS3",
+    "T_s": 119,
+    "T_range_s": null,
+    "dP_bar": 0.76,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 200,
+    "dP_bar": 0.74,
+    "x_max_m": 4.08
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C02.nml",
+    "deck_sha256": "57c558391549e06393204fc3776e398d2b7e036b83e67901f44491e60a8e9e1f",
+    "manifest_sha256": "67fef846eb43d0b71a78e50ccb92a735b1603b5b9ba2240570618b95a7a3468b",
+    "run_uid": "M26_T4C02-20261128T173912Z-57c55839-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "2300.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "9623",
+    "termination_reason": "PREPARE_DISSIPATION",
+    "reached_time_s": 94.05823686334531,
+    "requested_time_s": 2300.0,
+    "last_rejection_status": "3623",
+    "mass_balance_max_abs_liquid_kg": 1.6697754290362354e-13,
+    "mass_balance_max_abs_gas_kg": 4.829470157119431e-14,
+    "cpu_seconds": 270.268236,
+    "wall_seconds": 273.341121896,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1528.0,
+    "cpu_total_s": 270.243355,
+    "wall_total_s": 273.313908922,
+    "newton_iterations_total": 4893.0,
+    "rejected_steps_total": 2.0
+   },
+   "monitor_window": {
+    "t_last_s": 94.05823686334531,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "B",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.06755393013605909
+   }
+  },
+  {
+   "case_id": "T4C03",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 3, p.653",
+   "run_id": "M26_T4C03",
+   "bc": {
+    "Ps_bar_a": 2.69,
+    "T_C": 17.7,
+    "jg0_m_s": 0.5,
+    "jl0_m_s": 0.32,
+    "deck_overrides": [
+     "Ps=269000.0",
+     "Tgas=290.85",
+     "jl=0.32",
+     "jg=0.5",
+     "mul=319.056",
+     "mug=0.6020154741154147"
+    ]
+   },
+   "experiment": {
+    "regime": "SS2",
+    "T_s": 66.7,
+    "T_range_s": null,
+    "dP_bar": 0.92,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 58.2,
+    "dP_bar": 0.55,
+    "x_max_m": 3.07
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C03.nml",
+    "deck_sha256": "74b1b8b31b4cf5dbd6fa7ef355d02230fb96aaa25cd58f9677e84727d6b0c9b0",
+    "manifest_sha256": "bc7ebae5ceacfe6e553cf3ef317a2a513a87464b637ea89ab4407f849c798827",
+    "run_uid": "M26_T4C03-20261128T172101Z-74b1b8b3-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "6100",
+    "mass_balance_max_abs_liquid_kg": 2.446540747769177e-10,
+    "mass_balance_max_abs_gas_kg": 1.4217516053349755e-12,
+    "cpu_seconds": 2132.7514800000004,
+    "wall_seconds": 2160.628424787,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19344.0,
+    "cpu_total_s": 2132.7500170000003,
+    "wall_total_s": 2160.626754334,
+    "newton_iterations_total": 74569.0,
+    "rejected_steps_total": 60.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.512337024740457,
+    "Pb_pp_bar": 0.5380023728344554,
+    "Pb_min_bar": 3.1269333523657643,
+    "Pb_max_bar": 3.6649357252002197
+   },
+   "classification_r26": {
+    "category": "SS2",
+    "T": 56.86524298950128,
+    "A": 0.5379469981326497,
+    "L_s": 7.189647906620958,
+    "x_max": 3.8341172258693654,
+    "n_est": 13,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": true,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.05474056941633531
+   }
+  },
+  {
+   "case_id": "T4C04",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 4, p.653",
+   "run_id": "M26_T4C04",
+   "bc": {
+    "Ps_bar_a": 2.65,
+    "T_C": 18.0,
+    "jg0_m_s": 0.1,
+    "jl0_m_s": 0.13,
+    "deck_overrides": [
+     "Ps=265000.0",
+     "Tgas=291.15",
+     "jl=0.13",
+     "jg=0.1",
+     "mul=129.6165",
+     "mug=0.1204030948230829"
+    ]
+   },
+   "experiment": {
+    "regime": "SS2",
+    "T_s": 170,
+    "T_range_s": null,
+    "dP_bar": 0.87,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 322,
+    "dP_bar": 0.59,
+    "x_max_m": 6.24
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C04.nml",
+    "deck_sha256": "49f0215e1219d3e88bc2e9f4bcf9945ea4d249270e6384e14251a3ac5c187e94",
+    "manifest_sha256": "f9e8149bd38fc55092fd543056c3bf30be77e9a876d2a564f3c3e8f0df50d532",
+    "run_uid": "M26_T4C04-20261128T172304Z-49f0215e-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "3520.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "3623",
+    "termination_reason": "ASSEMBLY",
+    "reached_time_s": 97.15030779888797,
+    "requested_time_s": 3520.0000000000005,
+    "last_rejection_status": "3623",
+    "mass_balance_max_abs_liquid_kg": 2.913225216616411e-13,
+    "mass_balance_max_abs_gas_kg": 3.019112737590035e-14,
+    "cpu_seconds": 710.218195,
+    "wall_seconds": 720.601492026,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1703.0,
+    "cpu_total_s": 709.8429140000001,
+    "wall_total_s": 720.210737048,
+    "newton_iterations_total": 8718.0,
+    "rejected_steps_total": 43.0
+   },
+   "monitor_window": {
+    "t_last_s": 97.15030779888797,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "B",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.07023994521851629
+   }
+  },
+  {
+   "case_id": "T4C05",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 5, p.653",
+   "run_id": "M26_T4C05",
+   "bc": {
+    "Ps_bar_a": 2.62,
+    "T_C": 18.4,
+    "jg0_m_s": 0.26,
+    "jl0_m_s": 0.14,
+    "deck_overrides": [
+     "Ps=262000.0",
+     "Tgas=291.55",
+     "jl=0.14",
+     "jg=0.26",
+     "mul=139.587",
+     "mug=0.3130480465400157"
+    ]
+   },
+   "experiment": {
+    "regime": "SS2",
+    "T_s": 116,
+    "T_range_s": null,
+    "dP_bar": 0.83,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 145,
+    "dP_bar": 0.71,
+    "x_max_m": 3.96
+   },
+   "provenance": {
+    "commit": "b2bbd6937d912dacf7bf14b745d40b96a97ab4d1",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C05.nml",
+    "deck_sha256": "3847a46dcac787cb8bbdfa51fd667d0f6f4c7d389efb598386e2488b60529bdc",
+    "manifest_sha256": "fee35bc93120a67db7d2a518a397227d841e7121171270e8ecaa156a6cc39a9f",
+    "run_uid": "M26_T4C05-20261128T122120Z-3847a46d-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1750.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "6000",
+    "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+    "reached_time_s": 162.3768634340893,
+    "requested_time_s": 1749.9999999999998,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 2.7640112421067897e-12,
+    "mass_balance_max_abs_gas_kg": 9.970149705829101e-12,
+    "cpu_seconds": 752.301662,
+    "wall_seconds": 765.662963976,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 2679.0,
+    "cpu_total_s": 727.029602,
+    "wall_total_s": 740.298625943,
+    "newton_iterations_total": 9520.0,
+    "rejected_steps_total": 57.0
+   },
+   "monitor_window": {
+    "t_last_s": 162.3768634340893,
+    "window_start_s": 150.0,
+    "Pb_mean_bar": 3.4640212584827763,
+    "Pb_pp_bar": 0.49407436195700893,
+    "Pb_min_bar": 3.093454957950143,
+    "Pb_max_bar": 3.5875293199071523
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": "NUMERICAL_FAILURE",
+    "linear_rerun_family": "B",
+    "linear_rerun_t_end": 169.43069963150143,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.06659595521584923
+   }
+  },
+  {
+   "case_id": "T4C06",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 6, p.653",
+   "run_id": "M26_T4C06",
+   "bc": {
+    "Ps_bar_a": 2.64,
+    "T_C": 19.0,
+    "jg0_m_s": 0.12,
+    "jl0_m_s": 0.1,
+    "deck_overrides": [
+     "Ps=264000.0",
+     "Tgas=292.15",
+     "jl=0.1",
+     "jg=0.12",
+     "mul=99.705",
+     "mug=0.1444837137876995"
+    ]
+   },
+   "experiment": {
+    "regime": "SS2",
+    "T_s": 225,
+    "T_range_s": null,
+    "dP_bar": 0.93,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 334,
+    "dP_bar": 0.71,
+    "x_max_m": 5.82
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C06.nml",
+    "deck_sha256": "01e6d89263b099ad5a6d1ffc6f13f6175da3d8d1db3fcb925f0b421fe5c0645d",
+    "manifest_sha256": "6473fb3a8d3be6ea4f194f49a59f2f07ffafb5149ac3521e38de3d698a0fd0d8",
+    "run_uid": "M26_T4C06-20261128T151301Z-01e6d892-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "3640.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "6000",
+    "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+    "reached_time_s": 95.726286605333,
+    "requested_time_s": 3639.9999999999995,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 6.892264536872972e-13,
+    "mass_balance_max_abs_gas_kg": 2.295386103412511e-14,
+    "cpu_seconds": 438.249261,
+    "wall_seconds": 448.112247929,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1585.0,
+    "cpu_total_s": 435.870677,
+    "wall_total_s": 445.568525829,
+    "newton_iterations_total": 7034.0,
+    "rejected_steps_total": 29.0
+   },
+   "monitor_window": {
+    "t_last_s": 95.726286605333,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "B",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.06947248186209146
+   }
+  },
+  {
+   "case_id": "T4C07",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 7, p.653",
+   "run_id": "M26_T4C07",
+   "bc": {
+    "Ps_bar_a": 2.69,
+    "T_C": 17.6,
+    "jg0_m_s": 0.3,
+    "jl0_m_s": 0.3,
+    "deck_overrides": [
+     "Ps=269000.0",
+     "Tgas=290.75",
+     "jl=0.3",
+     "jg=0.3",
+     "mul=299.115",
+     "mug=0.3612092844692488"
+    ]
+   },
+   "experiment": {
+    "regime": "SS2",
+    "T_s": 76.1,
+    "T_range_s": null,
+    "dP_bar": 0.83,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 80.7,
+    "dP_bar": 0.47,
+    "x_max_m": 3.93
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C07.nml",
+    "deck_sha256": "ed874035db4f3a15979fca75813c7a5e380769b85e07fe45e863088734d25d54",
+    "manifest_sha256": "e73cc37cd33111377faddd3b6111781b5f03191a5133985cb160f5a03af5fe05",
+    "run_uid": "M26_T4C07-20261128T154141Z-ed874035-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": null,
+    "termination_reason": null,
+    "reached_time_s": null,
+    "requested_time_s": null,
+    "last_rejection_status": null,
+    "mass_balance_max_abs_liquid_kg": null,
+    "mass_balance_max_abs_gas_kg": null,
+    "cpu_seconds": null,
+    "wall_seconds": null,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 3677.0,
+    "cpu_total_s": 575.7092369999999,
+    "wall_total_s": 626.064444267,
+    "newton_iterations_total": 12996.0,
+    "rejected_steps_total": 25.0
+   },
+   "monitor_window": {
+    "t_last_s": 226.35609133710807,
+    "window_start_s": 150.0,
+    "Pb_mean_bar": 3.554382654229172,
+    "Pb_pp_bar": 0.4692173825783987,
+    "Pb_min_bar": 3.1931045196243333,
+    "Pb_max_bar": 3.662321902202732
+   },
+   "classification_r26": {
+    "category": "SS1",
+    "T": 80.2199053324471,
+    "A": 0.4695349690112921,
+    "L_s": 13.309456352791926,
+    "x_max": 4.3883929429744075,
+    "n_est": 9,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": false,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.061202415425772975
+   }
+  },
+  {
+   "case_id": "T4C08",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 8, p.653",
+   "run_id": "M26_T4C08",
+   "bc": {
+    "Ps_bar_a": 2.69,
+    "T_C": 17.8,
+    "jg0_m_s": 0.07,
+    "jl0_m_s": 0.29,
+    "deck_overrides": [
+     "Ps=269000.0",
+     "Tgas=290.95",
+     "jl=0.29",
+     "jg=0.07",
+     "mul=289.1445",
+     "mug=0.08428216637615807"
+    ]
+   },
+   "experiment": {
+    "regime": "SS1",
+    "T_s": 109,
+    "T_range_s": null,
+    "dP_bar": 0.68,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 137,
+    "dP_bar": 0.19,
+    "x_max_m": 2.32
+   },
+   "classification_r26": {
+    "category": "n\u00e3o executado",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": null,
+    "n_est": null,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.06783232164788318
+   }
+  },
+  {
+   "case_id": "T4C09",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 9, p.653",
+   "run_id": "M26_T4C09",
+   "bc": {
+    "Ps_bar_a": 2.64,
+    "T_C": 18.5,
+    "jg0_m_s": 0.06,
+    "jl0_m_s": 0.1,
+    "deck_overrides": [
+     "Ps=264000.0",
+     "Tgas=291.65",
+     "jl=0.1",
+     "jg=0.06",
+     "mul=99.705",
+     "mug=0.07224185689384975"
+    ]
+   },
+   "experiment": {
+    "regime": "SS1",
+    "T_s": 301,
+    "T_range_s": null,
+    "dP_bar": 0.94,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 560,
+    "dP_bar": 0.65,
+    "x_max_m": 7.06
+   },
+   "provenance": {
+    "commit": "b2bbd6937d912dacf7bf14b745d40b96a97ab4d1",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C09.nml",
+    "deck_sha256": "756b718cbcc097e29ae7c8253c8a9609f1d17acb008795e5d19867ce636bdf76",
+    "manifest_sha256": "3a7ebfa7f8144b3bcf690ab149560e35b3aa5508d10e4d10be71faafe83bbb1a",
+    "run_uid": "M26_T4C09-20261128T115533Z-756b718c-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "5900.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "9623",
+    "termination_reason": "PREPARE_DISSIPATION",
+    "reached_time_s": 104.47667447665665,
+    "requested_time_s": 5900.0,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 8.029132914089132e-13,
+    "mass_balance_max_abs_gas_kg": 1.590307746601738e-14,
+    "cpu_seconds": 463.23007900000005,
+    "wall_seconds": 482.779971734,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 1714.0,
+    "cpu_total_s": 463.20842300000004,
+    "wall_total_s": 482.758041255,
+    "newton_iterations_total": 7733.0,
+    "rejected_steps_total": 10.0
+   },
+   "monitor_window": {
+    "t_last_s": 104.47667447665665,
+    "Pb_mean_bar": null,
+    "Pb_pp_bar": null,
+    "window_start_s": 150.0
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": "B",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.07140997767016838
+   }
+  },
+  {
+   "case_id": "T4C10",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 10, p.653",
+   "run_id": "M26_T4C10",
+   "bc": {
+    "Ps_bar_a": 2.76,
+    "T_C": 16.4,
+    "jg0_m_s": 0.104,
+    "jl0_m_s": 0.57,
+    "deck_overrides": [
+     "Ps=276000.0",
+     "Tgas=289.55",
+     "jl=0.57",
+     "jg=0.104",
+     "mul=568.3185",
+     "mug=0.1252192186160062"
+    ]
+   },
+   "experiment": {
+    "regime": "SS1",
+    "T_s": 63.0,
+    "T_range_s": null,
+    "dP_bar": 0.48,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 44.5,
+    "dP_bar": 0.09,
+    "x_max_m": 0.67
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C10.nml",
+    "deck_sha256": "8ad968f6d60b57177fa0902d204d8c9d7e9a446573db3ee468a387d5043365de",
+    "manifest_sha256": "d9ebc1f5984e51121cc66cbdb7a729ab592bea9c44aa4ee176cf8f1563bc4824",
+    "run_uid": "M26_T4C10-20261128T135519Z-8ad968f6-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 3.1536728783976287e-10,
+    "mass_balance_max_abs_gas_kg": 4.206635040304718e-13,
+    "cpu_seconds": 2931.813397,
+    "wall_seconds": 2963.214553947,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 2931.811758,
+    "wall_total_s": 2963.212914304,
+    "newton_iterations_total": 73363.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.7082083227368927,
+    "Pb_pp_bar": 0.08643341313327081,
+    "Pb_min_bar": 3.651592497774779,
+    "Pb_max_bar": 3.7380259109080503
+   },
+   "classification_r26": {
+    "category": "SS1",
+    "T": 42.75000000002378,
+    "A": 0.0864334131332499,
+    "L_s": 12.838279277446967,
+    "x_max": 0.6019500643491472,
+    "n_est": 19,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": true,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.042946928930098584
+   }
+  },
+  {
+   "case_id": "T4C11",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 11, p.653",
+   "run_id": "M26_T4C11",
+   "bc": {
+    "Ps_bar_a": 2.73,
+    "T_C": 17.4,
+    "jg0_m_s": 0.1,
+    "jl0_m_s": 0.26,
+    "deck_overrides": [
+     "Ps=273000.0",
+     "Tgas=290.55",
+     "jl=0.26",
+     "jg=0.1",
+     "mul=259.233",
+     "mug=0.1204030948230829"
+    ]
+   },
+   "experiment": {
+    "regime": "SS1",
+    "T_s": 126,
+    "T_range_s": null,
+    "dP_bar": 0.71,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 143,
+    "dP_bar": 0.28,
+    "x_max_m": 3.32
+   },
+   "classification_r26": {
+    "category": "n\u00e3o executado",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": null,
+    "n_est": null,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.0666489891650255
+   }
+  },
+  {
+   "case_id": "T4C12",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 12, p.653",
+   "run_id": "M26_T4C12",
+   "bc": {
+    "Ps_bar_a": 2.7,
+    "T_C": 17.8,
+    "jg0_m_s": 0.03,
+    "jl0_m_s": 0.29,
+    "deck_overrides": [
+     "Ps=270000.0",
+     "Tgas=290.95",
+     "jl=0.29",
+     "jg=0.03",
+     "mul=289.1445",
+     "mug=0.03612092844692488"
+    ]
+   },
+   "experiment": {
+    "regime": "SS1",
+    "T_s": 136,
+    "T_range_s": null,
+    "dP_bar": 0.69,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 153,
+    "dP_bar": 0.09,
+    "x_max_m": 1.18
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C12.nml",
+    "deck_sha256": "fef0915f044034b20bcb24e9c29e1290673ca98e921f7712fdd018db0953a576",
+    "manifest_sha256": "b2c110355011fe74b40b5eddefe5ed530543928e6b641b69983e550fa99854a5",
+    "run_uid": "M26_T4C12-20261128T160524Z-fef0915f-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1830.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1830.0,
+    "requested_time_s": 1830.0,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 6.38351593806874e-10,
+    "mass_balance_max_abs_gas_kg": 5.3984594572398237e-14,
+    "cpu_seconds": 2347.257063,
+    "wall_seconds": 2440.364873855,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 29391.0,
+    "cpu_total_s": 2347.2552779999996,
+    "wall_total_s": 2440.361770061,
+    "newton_iterations_total": 99965.0,
+    "rejected_steps_total": 68.0
+   },
+   "monitor_window": {
+    "t_last_s": 1830.0,
+    "window_start_s": 457.5,
+    "Pb_mean_bar": 3.658051740489828,
+    "Pb_pp_bar": 0.09658332992284384,
+    "Pb_min_bar": 3.5734618035732275,
+    "Pb_max_bar": 3.670045133496071
+   },
+   "classification_r26": {
+    "category": "SS1",
+    "T": 158.1324999999775,
+    "A": 0.09655606553196279,
+    "L_s": 36.585711122349196,
+    "x_max": 1.2122503816890837,
+    "n_est": 6,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": true,
+    "lin_n_unstable": 4,
+    "lin_max_re": 0.06883722178659635
+   }
+  },
+  {
+   "case_id": "T4C13",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 13, p.653",
+   "run_id": "M26_T4C13",
+   "bc": {
+    "Ps_bar_a": 2.71,
+    "T_C": 16.5,
+    "jg0_m_s": 0.7,
+    "jl0_m_s": 0.84,
+    "deck_overrides": [
+     "Ps=271000.0",
+     "Tgas=289.65",
+     "jl=0.84",
+     "jg=0.7",
+     "mul=837.522",
+     "mug=0.8428216637615805"
+    ]
+   },
+   "experiment": {
+    "regime": "SLUG",
+    "T_s": null,
+    "T_range_s": null,
+    "dP_bar": null,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": null,
+    "dP_bar": 0.0,
+    "x_max_m": 0.0
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C13.nml",
+    "deck_sha256": "9b55c8834023a28a1924bcdc734f4804d4a33b0049c6c0358db3cc7a4a371851",
+    "manifest_sha256": "5c3bddb349085d5c4551ebf546cec9dc3460f6f5e62792795343e6976e6d7931",
+    "run_uid": "M26_T4C13-20261128T160518Z-9b55c883-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 8.004840310604777e-07,
+    "mass_balance_max_abs_gas_kg": 1.9993824373898406e-09,
+    "cpu_seconds": 1672.0762109999998,
+    "wall_seconds": 1749.370392793,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 1672.074117,
+    "wall_total_s": 1749.366143514,
+    "newton_iterations_total": 21665.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.570228595454031,
+    "Pb_pp_bar": 5.730743665480987e-07,
+    "Pb_min_bar": 3.570228347106002,
+    "Pb_max_bar": 3.5702289201803685
+   },
+   "classification_r26": {
+    "category": "STABLE",
+    "T": 20.624999999994884,
+    "A": 4.359260135089471e-07,
+    "L_s": 0.0,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": true,
+    "lin_n_unstable": 0,
+    "lin_max_re": -0.023660153889576884
+   }
+  },
+  {
+   "case_id": "T4C14",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 14, p.653",
+   "run_id": "M26_T4C14",
+   "bc": {
+    "Ps_bar_a": 2.66,
+    "T_C": 16.6,
+    "jg0_m_s": 0.14,
+    "jl0_m_s": 1.38,
+    "deck_overrides": [
+     "Ps=266000.0",
+     "Tgas=289.75",
+     "jl=1.38",
+     "jg=0.14",
+     "mul=1375.929",
+     "mug=0.1685643327523161"
+    ]
+   },
+   "experiment": {
+    "regime": "SLUG",
+    "T_s": null,
+    "T_range_s": null,
+    "dP_bar": null,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": null,
+    "dP_bar": 0.0,
+    "x_max_m": 0.0
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C14.nml",
+    "deck_sha256": "ed259edc450adf4812fe889387c274d39e9806a3c935bb477227d8bb264c1e5b",
+    "manifest_sha256": "5709345fc0be8b08b1c48b0fe874a21ac591b0907241d101a35cd7a0aae767b3",
+    "run_uid": "M26_T4C14-20261128T160520Z-ed259edc-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 3.8552298065042123e-07,
+    "mass_balance_max_abs_gas_kg": 1.2980475028179228e-09,
+    "cpu_seconds": 775.730796,
+    "wall_seconds": 836.646836006,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 775.728701,
+    "wall_total_s": 836.642382279,
+    "newton_iterations_total": 19477.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.6570997979465565,
+    "Pb_pp_bar": 0.0,
+    "Pb_min_bar": 3.6570997979465565,
+    "Pb_max_bar": 3.6570997979465565
+   },
+   "classification_r26": {
+    "category": "STABLE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": true,
+    "lin_n_unstable": 0,
+    "lin_max_re": -0.2171792529234031
+   }
+  },
+  {
+   "case_id": "T4C15",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 15, p.653",
+   "run_id": "M26_T4C15",
+   "bc": {
+    "Ps_bar_a": 2.72,
+    "T_C": 16.3,
+    "jg0_m_s": 0.23,
+    "jl0_m_s": 0.81,
+    "deck_overrides": [
+     "Ps=272000.0",
+     "Tgas=289.45",
+     "jl=0.81",
+     "jg=0.23",
+     "mul=807.6105",
+     "mug=0.2769271180930908"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": 29.0,
+    "T_range_s": null,
+    "dP_bar": 0.4,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 22.7,
+    "dP_bar": 0.09,
+    "x_max_m": 0.0
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C15.nml",
+    "deck_sha256": "6ac02aa570217e28a307c2d6b1901c97f071e94efd0994d5eb6b4aaadf141706",
+    "manifest_sha256": "caa170e7cd8b18f5c819e18d5696dd3df14aae3a49d3c499c26227d9e5e7355c",
+    "run_uid": "M26_T4C15-20261128T160522Z-6ac02aa5-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 5.00676833325997e-10,
+    "mass_balance_max_abs_gas_kg": 1.7182921752123548e-12,
+    "cpu_seconds": 1690.253118,
+    "wall_seconds": 1768.565977828,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 1690.251567,
+    "wall_total_s": 1768.56052095,
+    "newton_iterations_total": 38291.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.6574182454189237,
+    "Pb_pp_bar": 0.0005527740538382205,
+    "Pb_min_bar": 3.657138963651923,
+    "Pb_max_bar": 3.657691737705761
+   },
+   "classification_r26": {
+    "category": "STABLE",
+    "T": 23.69999999999561,
+    "A": 0.0002219219957422247,
+    "L_s": 0.0,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": false,
+    "type_match": false,
+    "lin_n_unstable": 0,
+    "lin_max_re": -0.0001078460079425547
+   }
+  },
+  {
+   "case_id": "T4C16",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 16, p.653",
+   "run_id": "M26_T4C16",
+   "bc": {
+    "Ps_bar_a": 2.67,
+    "T_C": 17.5,
+    "jg0_m_s": 0.67,
+    "jl0_m_s": 0.3,
+    "deck_overrides": [
+     "Ps=267000.0",
+     "Tgas=290.65",
+     "jl=0.3",
+     "jg=0.67",
+     "mul=299.115",
+     "mug=0.8067007353146557"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": 70.2,
+    "T_range_s": null,
+    "dP_bar": 0.82,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 50.3,
+    "dP_bar": 0.63,
+    "x_max_m": 1.99
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C16.nml",
+    "deck_sha256": "5d7986c4b704d670f62f14c01659e93f11a9143afb09d3840a815ffd62b9c782",
+    "manifest_sha256": "0e1606027155e5c392c41f32bdfac4044ed12d9beb5aebfe17fd60fd6b4b21a8",
+    "run_uid": "M26_T4C16-20261128T170603Z-5d7986c4-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "1621",
+    "mass_balance_max_abs_liquid_kg": 2.2851054382044822e-10,
+    "mass_balance_max_abs_gas_kg": 6.403766406037903e-13,
+    "cpu_seconds": 1950.256582,
+    "wall_seconds": 1976.011742103,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19335.0,
+    "cpu_total_s": 1950.2550669999998,
+    "wall_total_s": 1976.008375397,
+    "newton_iterations_total": 72763.0,
+    "rejected_steps_total": 49.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.445408362321345,
+    "Pb_pp_bar": 0.6031475049822679,
+    "Pb_min_bar": 3.043194735477823,
+    "Pb_max_bar": 3.6463422404600907
+   },
+   "classification_r26": {
+    "category": "SS2",
+    "T": 49.17697591479559,
+    "A": 0.60300260903697,
+    "L_s": 3.6736591880521052,
+    "x_max": 3.4258898928756163,
+    "n_est": 17,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": false,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.051157191157184485
+   }
+  },
+  {
+   "case_id": "T4C17",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 17, p.653",
+   "run_id": "M26_T4C17",
+   "bc": {
+    "Ps_bar_a": 2.67,
+    "T_C": 17.7,
+    "jg0_m_s": 1.15,
+    "jl0_m_s": 0.316,
+    "deck_overrides": [
+     "Ps=267000.0",
+     "Tgas=290.85",
+     "jl=0.316",
+     "jg=1.15",
+     "mul=315.0678",
+     "mug=1.384635590465454"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": 28.8,
+    "T_range_s": null,
+    "dP_bar": 0.7,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 37.4,
+    "dP_bar": 0.67,
+    "x_max_m": 0.0
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C17.nml",
+    "deck_sha256": "e9f2aee18ded8f4f1be56f38a12baaabcdf1bb1296bcc1eb9fa201722aeb7df7",
+    "manifest_sha256": "5cf850ffcb4b4ced77ac9a5f84a62a01be05ec648c2eed2976a49f664fcaa1c2",
+    "run_uid": "M26_T4C17-20261128T183115Z-e9f2aee1-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "6000",
+    "termination_reason": "NEWTON_GLOBALIZATION_FAILURE",
+    "reached_time_s": 179.41062438188828,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "6000",
+    "mass_balance_max_abs_liquid_kg": 5.8122395785176195e-12,
+    "mass_balance_max_abs_gas_kg": 7.429945547698935e-12,
+    "cpu_seconds": 443.96720999999997,
+    "wall_seconds": 445.620691691,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 2894.0,
+    "cpu_total_s": 440.64356999999995,
+    "wall_total_s": 442.28918496,
+    "newton_iterations_total": 7292.0,
+    "rejected_steps_total": 23.0
+   },
+   "monitor_window": {
+    "t_last_s": 179.41062438188828,
+    "window_start_s": 150.0,
+    "Pb_mean_bar": 3.3945110766912943,
+    "Pb_pp_bar": 0.4661004723754112,
+    "Pb_min_bar": 3.1568717637599937,
+    "Pb_max_bar": 3.622972236135405
+   },
+   "classification_r26": {
+    "category": "NUMERICAL_FAILURE",
+    "T": null,
+    "A": null,
+    "L_s": null,
+    "x_max": 0.15927304993662514,
+    "n_est": 0,
+    "family": "A",
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": null,
+    "type_match": null,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.03481398774412089
+   }
+  },
+  {
+   "case_id": "T4C18",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 18, p.653",
+   "run_id": "M26_T4C18",
+   "bc": {
+    "Ps_bar_a": 2.73,
+    "T_C": 16.7,
+    "jg0_m_s": 0.47,
+    "jl0_m_s": 0.65,
+    "deck_overrides": [
+     "Ps=273000.0",
+     "Tgas=289.85",
+     "jl=0.65",
+     "jg=0.47",
+     "mul=648.0825",
+     "mug=0.5658945456684897"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": 28.5,
+    "T_range_s": null,
+    "dP_bar": 0.58,
+    "dP_is_max": true
+   },
+   "bbn_model": {
+    "T_s": 28.7,
+    "dP_bar": 0.25,
+    "x_max_m": 0.88
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C18.nml",
+    "deck_sha256": "61f224b61cf26410313c6b50d08e58b531764ee409f1c386de24bb05c758bcfd",
+    "manifest_sha256": "5c540fa44c98332c5c7356301034b90790126486ae67ca82a58f1e399fac2bd3",
+    "run_uid": "M26_T4C18-20261128T181130Z-61f224b6-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 4.3314685171935707e-10,
+    "mass_balance_max_abs_gas_kg": 1.1087797346931438e-12,
+    "cpu_seconds": 3430.685832,
+    "wall_seconds": 3450.385157401,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 3430.68386,
+    "wall_total_s": 3450.38042172,
+    "newton_iterations_total": 73476.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.6064115328008115,
+    "Pb_pp_bar": 0.25344295653843146,
+    "Pb_min_bar": 3.4634270962355034,
+    "Pb_max_bar": 3.716870052773935
+   },
+   "classification_r26": {
+    "category": "SS2",
+    "T": 28.849999999986085,
+    "A": 0.2525642566998907,
+    "L_s": 6.23785096360432,
+    "x_max": 0.7698924126452288,
+    "n_est": 29,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": false,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.021670894861454227
+   }
+  },
+  {
+   "case_id": "T4C19",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 19, p.653",
+   "run_id": "M26_T4C19",
+   "bc": {
+    "Ps_bar_a": 2.74,
+    "T_C": 16.6,
+    "jg0_m_s": 0.27,
+    "jl0_m_s": 0.61,
+    "deck_overrides": [
+     "Ps=274000.0",
+     "Tgas=289.75",
+     "jl=0.61",
+     "jg=0.27",
+     "mul=608.2005",
+     "mug=0.3250883560223239"
+    ]
+   },
+   "experiment": {
+    "regime": "OSC",
+    "T_s": 38.6,
+    "T_range_s": null,
+    "dP_bar": 0.46,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": 35.3,
+    "dP_bar": 0.18,
+    "x_max_m": 1.01
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C19.nml",
+    "deck_sha256": "23a99a1752ae32c0688ab698bd74544f3f029d63ff700b2ea02a197a368ed68b",
+    "manifest_sha256": "67e86747a8ff8f98bcce7b6a456f2666b4f121c682ad3c326b46ded1fd6ed4cd",
+    "run_uid": "M26_T4C19-20261128T184008Z-23a99a17-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 4.1245584725402296e-10,
+    "mass_balance_max_abs_gas_kg": 3.3217872896784684e-13,
+    "cpu_seconds": 2990.741449,
+    "wall_seconds": 3007.501489813,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 2990.739862,
+    "wall_total_s": 3007.498041655,
+    "newton_iterations_total": 75109.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.651713900173686,
+    "Pb_pp_bar": 0.17863775683082,
+    "Pb_min_bar": 3.542397778917441,
+    "Pb_max_bar": 3.721035535748261
+   },
+   "classification_r26": {
+    "category": "SS2",
+    "T": 34.749999999959456,
+    "A": 0.17862694357930894,
+    "L_s": 9.151571291515811,
+    "x_max": 0.9080024879979067,
+    "n_est": 24,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": false,
+    "lin_n_unstable": 2,
+    "lin_max_re": 0.033529154058002504
+   }
+  },
+  {
+   "case_id": "T4C20",
+   "table": "T4",
+   "source": "Balino, Burr & Nemoto (2010) Table 4 case 20, p.653",
+   "run_id": "M26_T4C20",
+   "bc": {
+    "Ps_bar_a": 2.73,
+    "T_C": 16.7,
+    "jg0_m_s": 0.127,
+    "jl0_m_s": 0.835,
+    "deck_overrides": [
+     "Ps=273000.0",
+     "Tgas=289.85",
+     "jl=0.835",
+     "jg=0.127",
+     "mul=832.53675",
+     "mug=0.1529119304253153"
+    ]
+   },
+   "experiment": {
+    "regime": "BF",
+    "T_s": null,
+    "T_range_s": null,
+    "dP_bar": null,
+    "dP_is_max": false
+   },
+   "bbn_model": {
+    "T_s": null,
+    "dP_bar": 0.0,
+    "x_max_m": 0.0
+   },
+   "provenance": {
+    "commit": "7c8cba2800ad99c856d644a14be45de2a462a74c",
+    "branch": "implementation/ss1-mesh-muscl-countercurrent-20261123",
+    "binary_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r25_final",
+    "binary_sha256": "5dc7636c2a9e9cab2a1eb6d2989d2fbcce32d8c1fb4efb3d2972a664a4ba17c2",
+    "compiler_in_binary": [
+     "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "compiler_now": "GNU Fortran (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "build_flags": "Makefile FFLAGS_RELEASE: -std=f2018 -Wall -Wextra -Wno-unused-parameter -Wno-unused-dummy-argument -fimplicit-none -ffree-line-length-none -fopenmp -Wa,--noexecstack -O2",
+    "deck_path": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r26/decks/M26_T4C20.nml",
+    "deck_sha256": "5ef6baeec810d69fa2f24592b28f7a05f25b60138f0a696f2709155ad2770f89",
+    "manifest_sha256": "fd74269beae4841bc2528f962cc60260f3c4ee34e34ee81efa7748f0ca908e50",
+    "run_uid": "M26_T4C20-20261128T190825Z-5ef6baee-5dc7636c"
+   },
+   "configuration": {
+    "nodes": "51.0",
+    "n_riser": "51.0",
+    "time_dim": "1200.0",
+    "dt_max_s": "0.0625",
+    "dt_start_s": "0.001",
+    "tol_res": "1e-10",
+    "closure_pipe": "-1.0",
+    "closure_riser": "2.0",
+    "gas_eos": "ISOTHERMAL",
+    "time_scheme": "BE",
+    "spatial_reconstruction": "NONE",
+    "junction_transmission": "T1",
+    "junction_seal": "LIQUID_BRIDGE",
+    "junction_front": "SUBCELL",
+    "riser_front": "HEAD",
+    "gas_flux_positivity": "LIMITED",
+    "dissipation_mode": "LAGGED",
+    "newton_jacobian": "ASSEMBLED",
+    "separator_model": "CONSTANT",
+    "outlet_backflow": "REFUSE"
+   },
+   "result_r26": {
+    "status": "0",
+    "termination_reason": "COMPLETED",
+    "reached_time_s": 1200.0,
+    "requested_time_s": 1200.0,
+    "last_rejection_status": "0",
+    "mass_balance_max_abs_liquid_kg": 1.097305357689038e-09,
+    "mass_balance_max_abs_gas_kg": 2.7088331577829194e-12,
+    "cpu_seconds": 1429.712682,
+    "wall_seconds": 1437.17972601,
+    "peak_rss_MB": null,
+    "peak_rss_note": "not recorded in R26 (no RSS sampling); R27 runs record VmHWM via guard27",
+    "step": 19218.0,
+    "cpu_total_s": 1429.711073,
+    "wall_total_s": 1437.17639071,
+    "newton_iterations_total": 34555.0,
+    "rejected_steps_total": 0.0
+   },
+   "monitor_window": {
+    "t_last_s": 1200.0,
+    "window_start_s": 300.0,
+    "Pb_mean_bar": 3.6896762237388274,
+    "Pb_pp_bar": 0.00023341497813758906,
+    "Pb_min_bar": 3.689556525593713,
+    "Pb_max_bar": 3.689789940571851
+   },
+   "classification_r26": {
+    "category": "STABLE",
+    "T": 23.650000000007832,
+    "A": 0.00011526859380790455,
+    "L_s": 0.0,
+    "x_max": 0.0,
+    "n_est": 0,
+    "family": null,
+    "linear_rerun": null,
+    "linear_rerun_family": null,
+    "linear_rerun_t_end": null,
+    "stability_agree": true,
+    "type_match": true,
+    "lin_n_unstable": 0,
+    "lin_max_re": -0.002888326097223818
+   }
+  }
+ ]
+}

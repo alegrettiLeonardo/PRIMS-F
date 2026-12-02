@@ -1,0 +1,6 @@
+rows 37000 (relative deviations g, dg/dj, dg/dalpha, dg/drho_l, dg/drho_g)
+  BBN_LINEAR+SHI_PROFILE       2.22e-16 1.10e-13 6.48e-13 8.40e-16 8.62e-14
+  BBN_STEP+SHI_PROFILE         2.22e-16 2.21e-16 6.48e-13 3.54e-16 8.62e-14
+  B1984_VBHERM_DOWN+SHI_PR     2.22e-16 1.55e-15 8.84e-15 4.30e-16 1.21e-13
+  B1984_SMOOTH_DOWN+SHI_PR     2.22e-16 1.55e-15 8.84e-15 4.30e-16 1.21e-13
+  SHI2005                      7.77e-16 2.05e-16 6.24e-13 5.69e-16 2.16e-14

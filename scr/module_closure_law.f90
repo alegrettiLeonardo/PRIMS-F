@@ -17,7 +17,12 @@ module module_closure_law
   ! IDs 6/7 select the independently specified high/low void branch of 1992.
   ! ID5 never silently chooses between countercurrent branches.
   integer,parameter,public :: CHEXAL_1992=5, CHEXAL_1992_HIGH=6, CHEXAL_1992_LOW=7
-  public :: is_chexal, chexal_branch_id
+  ! Round 27.3: the riser drift relation (closure 2 with a gas limit, factored form) evaluated in the MIRRORED
+  ! coordinate s' = -s of a down-sloping pipe: u_g = -g(-j; |theta|), Q = -Q(-j, e; |theta|). Bendiksen (1984) measured
+  ! long bubbles for -30 deg < theta < 90 deg in both flow directions; in the liquid-filled part of the pipe (2 deg)
+  ! a bubble drifts up-slope, i.e. against the pipe coordinate. Used only by the junction gas-reversal option.
+  integer,parameter,public :: BENDIKSEN_MIRROR=9
+  public :: is_chexal, chexal_branch_id, ui_re_upper
   integer,parameter,public :: CLOSURE_OK=0, CLOSURE_INVALID=10, CLOSURE_UNSUPPORTED=11
   integer,parameter,public :: CLOSURE_DOMAIN=12, CLOSURE_DERIVATIVE=13
   real(wp),parameter :: PI=acos(-1.0_wp), FI_FANNING=0.0142_wp
@@ -37,7 +42,81 @@ module module_closure_law
   ! 'STEP', unchanged); with the abrupt switch the recovery H(j) jumps up by alpha (rho_l - rho_g) sqrt(gD)
   ! [0.54 cos(th) - 0.525 (1 - sin(th))] >= 0, a band of mixture momentum with NO conservative recovery.
   logical, public :: bendiksen_linear_transition = .false.
+  ! Round 27.6 (opt-in, EXPERIMENTAL; namelist key interfacial_velocity_transition): transition of the interfacial
+  ! velocity u_i = f(Re_l) u_l of the stratified closure between the laminar-film value f = 1.8 (Re_l <= 2000) and the
+  ! turbulent value f = 1 (default 'LINEAR': f linear in Re_l on 2000 < Re_l < 2200, bit for bit the previous code).
+  ! The linear band gives d u_i/d u_l = f + Re_l f' = f - 0.004 Re_l ~ -6.2...-7 < 0: the interface slows down when the
+  ! liquid accelerates, and the R27.6 audit proves that this band is exactly where the 3x3 system loses
+  ! hyperbolicity. 'MONOTONE' (ui_transition_id = 1): u_i is held at its laminar-limit value 1.8 u_2000 (u_2000 = the
+  ! liquid velocity of Re_l = 2000 at the same alpha and rho_l) until the turbulent law reaches it, i.e. f = 3600/Re_l
+  ! on 2000 < Re_l < 3600: continuous at both ends, d u_i/d u_l = 0 inside the band (u_i non-decreasing in u_l), no
+  ! free parameter (the band end 3600 = 1.8 x 2000 follows from the two published end values).
+  integer, public :: ui_transition_id = 0
   real(wp), parameter, public :: BEND_FR_LO = 3.495_wp, BEND_FR_HI = 3.505_wp
+  ! Round 27.1 (opt-in, EXPERIMENTAL; defaults = printed BBN 2010, bit for bit): Bendiksen-family variants of the
+  ! long-bubble relation u_g = g(j) = C0 j + Ud, low branch (C0L, UdL), high branch (C0H, UdH), Fr = |j|/sqrt(gD).
+  !   bendiksen_form_id   0 'BBN'      C0L = 1.05 + 0.15 sin(t), UdL = sqrt(gD)(0.35 sin t + 0.54 cos t), C0H = 1.2,
+  !                                    UdH = 0.35 sqrt(gD) sin t (Balino, Burr & Nemoto 2010, eqs. 32-36)
+  !                       1 'BBN_SIN2' same numbers with sin^2(t) in C0L only (angular form of Bendiksen 1984, Fig. 11;
+  !                                    NOT a reproduction of Bendiksen: the coefficients stay those of BBN)
+  !                       2 'B1984'    C0L = c0h + (c0v - c0h) sin^2 t (Fig. 11), UdL = sqrt(gD)(v0v sin t + v0h cos t)
+  !                                    (eq. 10), C0H = c0v, UdH = sqrt(gD) v0v sin t (eq. 5). c0h, v0h depend on the
+  !                                    tube (Table 1: D = 5.00 cm -> C0 = 1.00, v0 = 0.33 m/s = 0.471 sqrt(gD)); c0v =
+  !                                    1.20 (1.19-1.20), v0v = 0.35 (eq. 11; eq. 12 lowers it < 1 % at Sigma ~ 0.01)
+  !   bendiksen_blend_id  0 legacy     abrupt switch (or the 3.495-3.505 band when bendiksen_linear_transition); the
+  !                                    switch is at Fr = 3.5, except form B1984: 2.3 for t <= 30 deg, 3.5 above (the
+  !                                    literal recommendation of Bendiksen 1984, p. 476)
+  !                       1 'WLINEAR'  C0 and Ud linear in Fr over the interval [Fa, Fb]  (C0, kinks at Fa and Fb)
+  !                       2 'SMOOTH'   weight w = 3 x^2 - 2 x^3, x = (Fr - Fa)/(Fb - Fa)        (g is C1)
+  !                       3 'VBHERM'   cubic Hermite of the bubble velocity v_B(Fr) between (Fa, v_B,L) and (Fb, v_B,H)
+  !                                    with the end slopes C0L and C0H                             (g is C1)
+  !   bendiksen_interval_id 0 'B1984'  Fa = 2.3 for t <= 30 deg, linear in t up to 3.3 at 45 deg, 3.3 above; Fb = 3.5
+  !                                    (Table 1 velocity intervals and p. 476 of Bendiksen 1984, D = 1.92/2.42 cm)
+  !                         1 'FIXED'  [bendiksen_fr_a, bendiksen_fr_b] given in the namelist (sensitivity studies)
+  !   bendiksen_downflow_id 0 'ABS'    j < 0 uses Fr = |j| and the same coefficients (extension of round 26)
+  !                         1 'B1984'  j < 0 (liquid down-flow below the bubble turning velocity): C0 = c0_down = 0.98,
+  !                                    Ud = UdL, no transition (Table 1 and p. 476; measured for -30 deg < t < 0 only)
+  integer, public :: bendiksen_form_id = 0, bendiksen_blend_id = 0, bendiksen_interval_id = 0, bendiksen_downflow_id = 0
+  real(wp), public :: bendiksen_c0h = 1.00_wp, bendiksen_c0v = 1.20_wp, bendiksen_v0h = 0.471_wp, bendiksen_v0v = 0.35_wp
+  real(wp), public :: bendiksen_c0_down = 0.98_wp, bendiksen_fr_a = -1.0_wp, bendiksen_fr_b = -1.0_wp
+  public :: bendiksen_variant_active, bendiksen_family_si, bendiksen_interval
+  ! Round 27.2 (opt-in, EXPERIMENTAL; defaults = R27.1 code path bit for bit): single-phase GAS limit of the riser
+  ! drift relation u_g = g(j, alpha, rho_l, rho_g) (closure_riser = 2 code path; the conservation laws are unchanged).
+  !   drift_relation_id   0 'BENDIKSEN'  the Bendiksen family above
+  !                       1 'SHI2005'    Shi et al. (2005), SPE J. 10(1) 24-33, eqs. (1), (4)-(6), (9)-(11), (15), (23):
+  !                                      C0 = A/(1 + (A-1) gm^2), gm = clip((beta - B)/(1 - B), 0, 1),
+  !                                      beta = max(alpha, Fv alpha |j|/Vsgf), Vsgf = Ku sqrt(rho_l/rho_g) Vc (eq. 10),
+  !                                      Vc = (sigma g (rho_l - rho_g)/rho_l^2)^(1/4) (eq. 9), Ku = Ku(Dhat) (Fig. 3),
+  !                                      Vd = (1 - alpha C0) C0 K Vc m / (alpha C0 sqrt(rho_g/rho_l) + 1 - alpha C0),
+  !                                      C0 K = 1.53 (alpha <= a1) .. C0 Ku (alpha >= a2), linear in alpha (C0 K is the
+  !                                      interpolated product: K = 1.53/C0 at a1 is read at the current C0 - the text
+  !                                      does not say at which C0), m = m0 cos(tv)^n1 (1 + sin tv)^n2, tv = deviation from
+  !                                      vertical. Defaults = the ORIGINAL ECLIPSE parameters quoted by Shi (A 1.2, B 0.3,
+  !                                      Fv 1, a1 0.2, a2 0.4, eq. 22: m0 1, n1 0.5, n2 2), estimated on ~2-in pipes
+  !                                      (p. 30); the optimized 15.2-cm sets (eqs. 27-28) are namelist inputs.
+  !   drift_gas_limit_id  0 'NONE'
+  !                       1 'SHI_PROFILE' ADAPTATION (not Shi 2005): the coefficients (Cd, Ud) of the active Bendiksen
+  !                                      variant become C0s = Cd/(1 + (Cd-1) gm^2), gm = clip((alpha - B)/(1 - B), 0, 1)
+  !                                      (Shi eqs. 4-5 with beta = alpha) and Uds = Ud F, F = (1 - alpha Ct)/(alpha Ct
+  !                                      sqrt(rho_g/rho_l) + 1 - alpha Ct) (reduction factor of Shi eq. 15 at ALL alpha),
+  !                                      Ct = the same profile of the low-branch C0L(t): independent of the sign of j, so
+  !                                      g stays continuous at j = 0 with the B1984 down-flow rule. alpha -> 1: C0s -> 1,
+  !                                      Uds -> 0, u_g -> j, (1 - alpha) u_l -> 0, u_l bounded if B < (2 - A)/A (eq. 7).
+  integer, public :: drift_relation_id = 0, drift_gas_limit_id = 0
+  real(wp), public :: gas_limit_b = 0.3_wp
+  real(wp), public :: shi_a = 1.2_wp, shi_b = 0.3_wp, shi_fv = 1.0_wp, shi_a1 = 0.2_wp, shi_a2 = 0.4_wp
+  real(wp), public :: shi_m0 = 1.0_wp, shi_n1 = 0.5_wp, shi_n2 = 2.0_wp, shi_ku = -1.0_wp
+  public :: drift_g_si, drift_extension_active, shi_kutateladze, closure_record
+  ! Round 27.3 (opt-in gas_limit_recovery='FACTORED'; default 'DIRECT' = R27.2 code path bit for bit). The SAME drift
+  ! relation written with the relative velocity q = u_g - u_l and the liquid holdup e = 1 - alpha as argument:
+  !   u_g = j + e q,   u_l = j - alpha q,   q = Q(j, e, rho_l, rho_g) = [(C0 - 1) j + Ud]/e
+  ! With a gas limit both (C0 - 1) and Ud carry the factor e, which is divided out ANALYTICALLY (drift_q_si): Q and its
+  ! partial derivatives are regular on 0 <= e <= 1, the single-phase gas state e = 0 included. No velocity is obtained
+  ! from a quotient of vanishing quantities and no state is modified. evanescent_liquid_ablation (diagnostic bit mask,
+  ! DIRECT path only): 1 = without the one-sided boundary derivative, 2 = without the pure-gas recovery of round 27.2.
+  integer, public :: drift_factored_id = 0, evanescent_liquid_ablation = 0
+  public :: drift_q_si, drift_factored_active
+  public :: stratified_kh_margins   ! round 27.6 (diagnostic criterion)
   public :: chexal_derivatives_si   ! round 11: exposed for the branch qualification driver
 contains
   pure logical function is_chexal(model)
@@ -53,6 +132,425 @@ contains
   pure real(wp) function invalid_real() result(x)
     x=ieee_value(0.0_wp,ieee_quiet_nan)
   end function
+  pure real(wp) function ui_re_upper()
+    !! Round 27.6: upper end in Re_l of the interfacial-velocity transition (2200 'LINEAR', 3600 'MONOTONE').
+    ui_re_upper=merge(3600.0_wp,2200.0_wp,ui_transition_id==1)
+  end function
+  pure logical function bendiksen_variant_active()
+    !! .false. = printed BBN 2010 form with the legacy transition: the pre-round-27.1 code path, bit for bit.
+    bendiksen_variant_active=bendiksen_form_id/=0.or.bendiksen_blend_id/=0.or.bendiksen_downflow_id/=0.or. &
+      drift_relation_id/=0.or.drift_gas_limit_id/=0
+  end function
+  function closure_record() result(s)
+    !! Round 27.2: every key of the riser drift relation (R27.1 variants and R27.2 extensions), written in the restart
+    !! file of a run with an active variant (format 4) and compared at a restart.
+    character(len=512)::s
+    write(s,'(a,7(1x,i0),17(1x,es23.16))')'R272',bendiksen_form_id,bendiksen_blend_id,bendiksen_interval_id, &
+      bendiksen_downflow_id,merge(1,0,bendiksen_linear_transition),drift_relation_id,drift_gas_limit_id, &
+      bendiksen_c0h,bendiksen_c0v,bendiksen_v0h,bendiksen_v0v,bendiksen_c0_down,bendiksen_fr_a,bendiksen_fr_b, &
+      gas_limit_b,shi_a,shi_b,shi_fv,shi_a1,shi_a2,shi_m0,shi_n1,shi_n2,shi_ku
+  end function
+  pure logical function drift_extension_active()
+    !! Round 27.2: .true. when u_g depends on alpha and the densities (gas limit or Shi 2005).
+    drift_extension_active=drift_relation_id/=0.or.drift_gas_limit_id/=0
+  end function
+  pure subroutine bendiksen_interval(theta,fa,fb)
+    !! Transition interval [Fa, Fb] in Fr = |j|/sqrt(gD) of the continuous variants (round 27.1).
+    real(wp),intent(in)::theta
+    real(wp),intent(out)::fa,fb
+    real(wp),parameter::T30=PI/6.0_wp,T45=PI/4.0_wp
+    if(bendiksen_interval_id==1)then
+      fa=bendiksen_fr_a;fb=bendiksen_fr_b;return
+    endif
+    fb=3.5_wp
+    if(theta<=T30)then
+      fa=2.3_wp
+    else if(theta>=T45)then
+      fa=3.3_wp
+    else
+      fa=2.3_wp+(theta-T30)/(T45-T30)
+    endif
+  end subroutine
+  pure subroutine bendiksen_family_si(j,theta,D,G,Cd,Ud,dgdj,kink,dcdj,dudj,c0low)
+    !! Round 27.1: coefficients of u_g = g(j) = Cd j + Ud (SI, j signed), the derivative dg/dj of the SAME function
+    !! and kink = .true. where that derivative does not exist (abrupt switch, corners of a piecewise-linear weight).
+    !! At j = 0 with the B1984 down-flow branch the slope of the j >= 0 piece is returned (active piece of a
+    !! piecewise-C1 function, an element of its generalized Jacobian); g itself is continuous there.
+    !! Round 27.2 (optional): dCd/dj, dUd/dj separately and the low-branch C0L(t) of the active form.
+    real(wp),intent(in)::j,theta,D,G
+    real(wp),intent(out)::Cd,Ud,dgdj
+    logical,intent(out)::kink
+    real(wp),intent(out),optional::dcdj,dudj,c0low
+    real(wp)::vref,s,c,cl,ul,ch,uh,fr,fa,fb,x,w,dw,sg,dcd,dud,fs,vl,vh,sl,sh,h,t,v,dv,h00,h10,h01,h11,d00,d10,d01,d11
+    real(wp),parameter::KT=1e-10_wp
+    kink=.false.
+    vref=sqrt(G*D);s=sin(theta);c=cos(theta)
+    select case(bendiksen_form_id)
+    case(1)
+      cl=1.05_wp+0.15_wp*s*s;ul=vref*(0.35_wp*s+0.54_wp*c);ch=1.2_wp;uh=0.35_wp*vref*s
+    case(2)
+      cl=bendiksen_c0h+(bendiksen_c0v-bendiksen_c0h)*s*s;ul=vref*(bendiksen_v0v*s+bendiksen_v0h*c)
+      ch=bendiksen_c0v;uh=vref*bendiksen_v0v*s
+    case default
+      cl=1.05_wp+0.15_wp*s;ul=vref*(0.35_wp*s+0.54_wp*c);ch=1.2_wp;uh=0.35_wp*vref*s
+    end select
+    if(present(c0low))c0low=cl
+    if(present(dcdj))dcdj=0.0_wp
+    if(present(dudj))dudj=0.0_wp
+    if(bendiksen_downflow_id==1.and.j<0.0_wp)then
+      Cd=bendiksen_c0_down;Ud=ul;dgdj=Cd;return
+    endif
+    fr=abs(j)/vref;sg=sign(1.0_wp,j)
+    dcd=0.0_wp;dud=0.0_wp
+    if(bendiksen_blend_id==0)then
+      if(bendiksen_linear_transition)then
+        fa=BEND_FR_LO;fb=BEND_FR_HI
+      else
+        fs=3.5_wp
+        if(bendiksen_form_id==2.and.theta<=PI/6.0_wp)fs=2.3_wp
+        if(abs(fr-fs)<KT)kink=.true.
+        if(fr<fs)then
+          Cd=cl;Ud=ul
+        else
+          Cd=ch;Ud=uh
+        endif
+        dgdj=Cd;return
+      endif
+    else
+      call bendiksen_interval(theta,fa,fb)
+    endif
+    if(fr<=fa)then
+      Cd=cl;Ud=ul
+    else if(fr>=fb)then
+      Cd=ch;Ud=uh
+    else
+      x=(fr-fa)/(fb-fa)
+      if(bendiksen_blend_id<=1)then
+        w=x;dw=1.0_wp
+      else
+        w=x*x*(3.0_wp-2.0_wp*x);dw=6.0_wp*x*(1.0_wp-x)
+      endif
+      dw=dw/(fb-fa)
+      Cd=cl+w*(ch-cl);dcd=dw*(ch-cl)
+      if(bendiksen_blend_id==3)then
+        ! cubic Hermite of v_B(Fr) on [Fa, Fb]; Ud := v_B - Cd Fr vref keeps u_g = Cd j + Ud for j > 0
+        h=fb-fa;t=x
+        vl=cl*fa*vref+ul;vh=ch*fb*vref+uh;sl=cl*vref;sh=ch*vref
+        h00=(1.0_wp+2.0_wp*t)*(1.0_wp-t)**2;h10=t*(1.0_wp-t)**2;h01=t*t*(3.0_wp-2.0_wp*t);h11=t*t*(t-1.0_wp)
+        d00=6.0_wp*t*(t-1.0_wp);d10=(1.0_wp-t)*(1.0_wp-3.0_wp*t);d01=6.0_wp*t*(1.0_wp-t);d11=t*(3.0_wp*t-2.0_wp)
+        v=h00*vl+h10*h*sl+h01*vh+h11*h*sh
+        dv=(d00*vl+d01*vh)/h+d10*sl+d11*sh
+        Ud=v-Cd*fr*vref;dud=dv-dcd*fr*vref-Cd*vref
+      else
+        Ud=ul+w*(uh-ul);dud=dw*(uh-ul)
+      endif
+    endif
+    if(bendiksen_blend_id<=1.and.(abs(fr-fa)<KT.or.abs(fr-fb)<KT))kink=.true.
+    ! g = sg Cd(Fr) Fr vref + Ud(Fr), dFr/dj = sg/vref
+    dgdj=Cd+fr*dcd+sg*dud/vref
+    if(present(dcdj))dcdj=sg*dcd/vref
+    if(present(dudj))dudj=sg*dud/vref
+  end subroutine
+  subroutine drift_g_si(j,alpha,rhol,rhog,theta,D,G,sigma,gout,gj,ga,grl,grg,kink,status,cdo,udo)
+    !! Round 27.2: u_g = g(j, alpha, rho_l, rho_g) of the active riser drift relation (SI, j signed) with its exact
+    !! partial derivatives (of the same function) and the split g = cdo j + udo. kink = .true. where a derivative does
+    !! not exist. Without an extension (drift_extension_active() = .false.) it returns the Bendiksen family unchanged.
+    real(wp),intent(in)::j,alpha,rhol,rhog,theta,D,G,sigma
+    real(wp),intent(out)::gout,gj,ga,grl,grg
+    logical,intent(out)::kink
+    integer,intent(out)::status
+    real(wp),intent(out),optional::cdo,udo
+    real(wp)::cd,ud,dgdj,dcdj,dudj,cl,gm,dgm,s,q,den,c0s,ct,pa,pgm,pgt,f,dfq,dfs,dq
+    gout=invalid_real();gj=gout;ga=gout;grl=gout;grg=gout;kink=.false.;status=CLOSURE_INVALID
+    if(present(cdo))cdo=gout
+    if(present(udo))udo=gout
+    if(.not.all(ieee_is_finite([j,alpha,rhol,rhog,theta,D,G])))return
+    if(alpha<=0.0_wp.or.alpha>=1.0_wp.or.rhol<=0.0_wp.or.rhog<=0.0_wp.or.D<=0.0_wp.or.G<=0.0_wp)return
+    if(drift_relation_id==1)then
+      call shi2005_g(j,alpha,rhol,rhog,theta,D,G,sigma,gout,gj,ga,grl,grg,kink,status,cdo,udo)
+      return
+    endif
+    call bendiksen_family_si(j,theta,D,G,cd,ud,dgdj,kink,dcdj,dudj,cl)
+    if(drift_gas_limit_id==0)then
+      gout=cd*j+ud;gj=dgdj;ga=0.0_wp;grl=0.0_wp;grg=0.0_wp
+      if(present(cdo))cdo=cd
+      if(present(udo))udo=ud
+      status=CLOSURE_OK;return
+    endif
+    ! SHI_PROFILE: gm = clip((alpha - B)/(1 - B), 0, 1); the profile P(A, gm) = A/(1 + (A-1) gm^2) is C1 at gm = 0
+    gm=0.0_wp;dgm=0.0_wp
+    if(alpha>gas_limit_b)then
+      gm=(alpha-gas_limit_b)/(1.0_wp-gas_limit_b);dgm=1.0_wp/(1.0_wp-gas_limit_b)
+      if(gm>=1.0_wp)then
+        gm=1.0_wp;dgm=0.0_wp
+      endif
+    endif
+    den=1.0_wp+(cd-1.0_wp)*gm*gm
+    c0s=cd/den;pa=(1.0_wp-gm*gm)/den**2;pgm=-2.0_wp*cd*(cd-1.0_wp)*gm/den**2
+    den=1.0_wp+(cl-1.0_wp)*gm*gm
+    ct=cl/den;pgt=-2.0_wp*cl*(cl-1.0_wp)*gm/den**2
+    s=sqrt(rhog/rhol);q=alpha*ct;den=q*s+1.0_wp-q
+    f=(1.0_wp-q)/den;dfq=-s/den**2;dfs=-(1.0_wp-q)*q/den**2
+    dq=ct+alpha*pgt*dgm
+    gout=c0s*j+ud*f
+    gj=c0s+j*pa*dcdj+f*dudj
+    ga=j*pgm*dgm+ud*dfq*dq
+    grl=ud*dfs*(-0.5_wp*s/rhol);grg=ud*dfs*(0.5_wp*s/rhog)
+    if(present(cdo))cdo=c0s
+    if(present(udo))udo=ud*f
+    if(.not.all(ieee_is_finite([gout,gj,ga,grl,grg])))return
+    status=CLOSURE_OK
+  end subroutine
+  real(wp) function shi_kutateladze(dhat,slope,kink) result(ku)
+    !! Critical Kutateladze number Ku(Dhat) of Shi et al. (2005), Fig. 3 (Wallis & Makkenchery): piecewise-linear
+    !! interpolation of the tabulated curve 0 (Dhat <= 2), 1.0 (4), 2.1 (10), 2.5 (14), 2.8 (20), 3.0 (28), 3.2 (>= 50).
+    !! The nodes are those of the ECLIPSE description of the same curve; checked against Fig. 3 by eye only.
+    real(wp),intent(in)::dhat
+    real(wp),intent(out)::slope
+    logical,intent(out)::kink
+    real(wp),parameter::xd(7)=[2.0_wp,4.0_wp,10.0_wp,14.0_wp,20.0_wp,28.0_wp,50.0_wp]
+    real(wp),parameter::yk(7)=[0.0_wp,1.0_wp,2.1_wp,2.5_wp,2.8_wp,3.0_wp,3.2_wp]
+    integer::k
+    kink=any(abs(dhat-xd)<=1e-10_wp*xd);slope=0.0_wp
+    if(dhat<=xd(1))then
+      ku=yk(1);return
+    else if(dhat>=xd(7))then
+      ku=yk(7);return
+    endif
+    do k=1,6
+      if(dhat<=xd(k+1))exit
+    enddo
+    slope=(yk(k+1)-yk(k))/(xd(k+1)-xd(k));ku=yk(k)+slope*(dhat-xd(k))
+  end function
+  subroutine shi_eval(jc,ac,rlc,rgc,theta,D,G,sigma,gc,c0c,kink,code)
+    !! Shi et al. (2005) drift relation in complex arithmetic (complex-step derivatives): every branch decision uses the
+    !! real part, so the imaginary part carries the exact derivative of the active analytic piece.
+    complex(wp),intent(in)::jc,ac,rlc,rgc
+    real(wp),intent(in)::theta,D,G,sigma
+    complex(wp),intent(out)::gc,c0c
+    logical,intent(out)::kink
+    integer,intent(out)::code
+    complex(wp)::vc,dhat,ku,vsgf,ja,bf,beta,gm,w,c0k,s,q
+    real(wp)::tv,m,slope
+    logical::kk
+    real(wp),parameter::KT=1e-10_wp
+    kink=.false.;code=CLOSURE_OK;gc=cmplx(invalid_real(),0.0_wp,wp);c0c=gc
+    tv=PI/2.0_wp-theta
+    if(theta<0.0_wp.or.tv<0.0_wp.or.sigma<=0.0_wp)then
+      code=CLOSURE_DOMAIN;return
+    endif
+    m=shi_m0*cos(tv)**shi_n1*(1.0_wp+sin(tv))**shi_n2
+    vc=(sigma*G*(rlc-rgc)/rlc**2)**0.25_wp
+    if(shi_ku>0.0_wp)then
+      ku=cmplx(shi_ku,0.0_wp,wp)
+    else
+      dhat=sqrt(G*(rlc-rgc)/sigma)*D
+      ku=shi_kutateladze(real(dhat,wp),slope,kk)
+      ku=ku+slope*cmplx(0.0_wp,aimag(dhat),wp)
+      kink=kink.or.kk
+    endif
+    if(real(ku,wp)<=0.0_wp)then
+      code=CLOSURE_DOMAIN;return
+    endif
+    vsgf=ku*sqrt(rlc/rgc)*vc
+    ja=jc
+    if(real(jc,wp)<0.0_wp)ja=-jc
+    bf=shi_fv*ac*ja/vsgf
+    if(abs(real(bf,wp)-real(ac,wp))<=KT*real(ac,wp))kink=.true.
+    beta=ac
+    if(real(bf,wp)>real(ac,wp))beta=bf
+    gm=(beta-shi_b)/(1.0_wp-shi_b)
+    if(abs(real(gm,wp)-1.0_wp)<=KT)kink=.true.
+    if(real(gm,wp)<=0.0_wp)gm=(0.0_wp,0.0_wp)
+    if(real(gm,wp)>=1.0_wp)gm=(1.0_wp,0.0_wp)
+    c0c=shi_a/(1.0_wp+(shi_a-1.0_wp)*gm**2)
+    w=(ac-shi_a1)/(shi_a2-shi_a1)
+    if(abs(real(w,wp))<=KT.or.abs(real(w,wp)-1.0_wp)<=KT)kink=.true.
+    if(real(w,wp)<=0.0_wp)w=(0.0_wp,0.0_wp)
+    if(real(w,wp)>=1.0_wp)w=(1.0_wp,0.0_wp)
+    c0k=(1.0_wp-w)*1.53_wp+w*c0c*ku
+    s=sqrt(rgc/rlc);q=ac*c0c
+    gc=c0c*jc+(1.0_wp-q)*c0k*vc*m/(q*s+1.0_wp-q)
+  end subroutine
+  subroutine shi2005_g(j,alpha,rhol,rhog,theta,D,G,sigma,gout,gj,ga,grl,grg,kink,status,cdo,udo)
+    real(wp),intent(in)::j,alpha,rhol,rhog,theta,D,G,sigma
+    real(wp),intent(out)::gout,gj,ga,grl,grg
+    logical,intent(out)::kink
+    integer,intent(out)::status
+    real(wp),intent(out),optional::cdo,udo
+    complex(wp)::x(4),gc,c0c
+    real(wp)::dv(4),h
+    integer::k,code
+    logical::kk
+    x=[cmplx(j,0.0_wp,wp),cmplx(alpha,0.0_wp,wp),cmplx(rhol,0.0_wp,wp),cmplx(rhog,0.0_wp,wp)]
+    call shi_eval(x(1),x(2),x(3),x(4),theta,D,G,sigma,gc,c0c,kink,code)
+    status=code
+    if(code/=0)return
+    gout=real(gc,wp)
+    do k=1,4
+      h=1e-100_wp*max(1.0_wp,abs(real(x(k),wp)))
+      x(k)=x(k)+cmplx(0.0_wp,h,wp)
+      call shi_eval(x(1),x(2),x(3),x(4),theta,D,G,sigma,gc,c0c,kk,code)
+      dv(k)=aimag(gc)/h
+      x(k)=cmplx(real(x(k),wp),0.0_wp,wp)
+    enddo
+    call shi_eval(x(1),x(2),x(3),x(4),theta,D,G,sigma,gc,c0c,kk,code)
+    gj=dv(1);ga=dv(2);grl=dv(3);grg=dv(4)
+    if(present(cdo))cdo=real(c0c,wp)
+    if(present(udo))udo=gout-real(c0c,wp)*j
+    status=CLOSURE_INVALID
+    if(.not.all(ieee_is_finite([gout,gj,ga,grl,grg])))return
+    status=CLOSURE_OK
+  end subroutine
+  pure logical function drift_factored_active()
+    !! Round 27.3: .true. when the factored (relative-velocity) form of the gas-limit drift relation is in use.
+    drift_factored_active=drift_factored_id/=0.and.(drift_relation_id/=0.or.drift_gas_limit_id/=0)
+  end function
+  subroutine drift_q_si(j,eps,rhol,rhog,theta,D,G,sigma,q,qj,qe,qrl,qrg,kink,status)
+    !! Round 27.3: relative velocity q = u_g - u_l = Q(j, e, rho_l, rho_g) of the active riser drift relation WITH a gas
+    !! limit (SI, j signed, e = 1 - alpha the liquid holdup) and its exact partial derivatives. Algebraically
+    !! Q = (g - j)/e with g of drift_g_si; the factor e of (C0 - 1) and of Ud is divided out analytically:
+    !!   SHI_PROFILE, e < 1 - B (gm = 1 - e/(1 - B)):
+    !!     (C0s - 1)/e = Kc = (Cd - 1)(1 + gm)/[(1 - B)(1 + (Cd - 1) gm^2)]        (same form Kt with the low-branch C0L)
+    !!     1 - alpha Ct = e N,  N = 1 - alpha Kt,   Uds/e = Ud N/(alpha Ct s + e N),  s = sqrt(rho_g/rho_l)
+    !!   e >= 1 - B (gm = 0): Kc = (Cd - 1)/e, Kt = (C0L - 1)/e (no small divisor); both forms and their first
+    !!   derivatives agree at e = 1 - B.
+    !! Q is finite on 0 <= e <= 1: e = 0 gives the single-phase gas limit u_g = j, u_l = j - Q(j, 0) (velocity of an
+    !! evanescent liquid trace = lambda_2 of the gas limit); e = 1 gives u_l = j, u_g = Cd j + Ud.
+    real(wp),intent(in)::j,eps,rhol,rhog,theta,D,G,sigma
+    real(wp),intent(out)::q,qj,qe,qrl,qrg
+    logical,intent(out)::kink
+    integer,intent(out)::status
+    real(wp)::cd,ud,dgdj,dcdj,dudj,cl,al,ob,gm,x,y,den,dent,kc,kc_x,kc_e,kt,kt_e,n,n_e,qt,qt_e,dn,dn_e,phi,phi_e,phi_s,s
+    q=invalid_real();qj=q;qe=q;qrl=q;qrg=q;kink=.false.;status=CLOSURE_INVALID
+    if(.not.all(ieee_is_finite([j,eps,rhol,rhog,theta,D,G])))return
+    if(eps<0.0_wp.or.eps>1.0_wp.or.rhol<=0.0_wp.or.rhog<=0.0_wp.or.D<=0.0_wp.or.G<=0.0_wp)return
+    if(drift_relation_id==1)then
+      call shi2005_q(j,eps,rhol,rhog,theta,D,G,sigma,q,qj,qe,qrl,qrg,kink,status)
+      return
+    endif
+    if(drift_gas_limit_id==0)return
+    call bendiksen_family_si(j,theta,D,G,cd,ud,dgdj,kink,dcdj,dudj,cl)
+    al=1.0_wp-eps;ob=1.0_wp-gas_limit_b
+    x=cd-1.0_wp;y=cl-1.0_wp
+    if(eps<ob)then
+      gm=1.0_wp-eps/ob
+      den=1.0_wp+x*gm*gm;dent=1.0_wp+y*gm*gm
+      kc=x*(1.0_wp+gm)/(ob*den);kc_x=(1.0_wp+gm)/(ob*den*den)
+      kc_e=-x*(1.0_wp-2.0_wp*x*gm-x*gm*gm)/(ob*ob*den*den)
+      kt=y*(1.0_wp+gm)/(ob*dent)
+      kt_e=-y*(1.0_wp-2.0_wp*y*gm-y*gm*gm)/(ob*ob*dent*dent)
+    else
+      kc=x/eps;kc_x=1.0_wp/eps;kc_e=-x/(eps*eps)
+      kt=y/eps;kt_e=-y/(eps*eps)
+    endif
+    s=sqrt(rhog/rhol)
+    n=1.0_wp-al*kt;n_e=kt-al*kt_e
+    qt=al*(1.0_wp+eps*kt);qt_e=-(1.0_wp+eps*kt)+al*(kt+eps*kt_e)
+    dn=qt*s+eps*n;dn_e=s*qt_e+n+eps*n_e
+    if(.not.(dn>0.0_wp))return
+    phi=n/dn;phi_e=(n_e*dn-n*dn_e)/dn**2;phi_s=-n*qt/dn**2
+    q=kc*j+ud*phi
+    qj=kc+j*kc_x*dcdj+phi*dudj
+    qe=j*kc_e+ud*phi_e
+    qrl=ud*phi_s*(-0.5_wp*s/rhol);qrg=ud*phi_s*(0.5_wp*s/rhog)
+    if(.not.all(ieee_is_finite([q,qj,qe,qrl,qrg])))return
+    status=CLOSURE_OK
+  end subroutine
+  subroutine shi_q_eval(jc,ec,rlc,rgc,theta,D,G,sigma,qc,kink,code)
+    !! Round 27.3: Q = (g - j)/e of Shi et al. (2005) in complex arithmetic (complex-step derivatives), with the factor
+    !! e divided out where it is analytic. beta = max(alpha, Fv alpha |j|/Vsgf):
+    !!   beta = alpha:  gm = 1 - e/(1 - B)  ->  (C0 - 1)/e = (A - 1)(1 + gm)/[(1 - B)(1 + (A - 1) gm^2)]
+    !!   beta = bf > alpha:  1 - beta = 1 - bf < e, (C0 - 1)/e = (A - 1)(1 - bf)(1 + gm)/[(1 - B)(1 + (A - 1) gm^2) e]
+    !!                       (the quotient (1 - bf)/e lies in (0, 1): a property of the relation, whose C0 drops from the
+    !!                       profile value to 1 across the window alpha < bf < 1 of width e in bf)
+    !!   1 - alpha C0 = e N, N = 1 - alpha (C0 - 1)/e;  Vd/e = N C0K Vc m/(alpha C0 s + e N)
+    complex(wp),intent(in)::jc,ec,rlc,rgc
+    real(wp),intent(in)::theta,D,G,sigma
+    complex(wp),intent(out)::qc
+    logical,intent(out)::kink
+    integer,intent(out)::code
+    complex(wp)::ac,vc,dhat,ku,vsgf,ja,bf,gm,w,c0k,s,qq,kc,c0c,nn
+    real(wp)::tv,m,slope,ob
+    logical::kk
+    real(wp),parameter::KT=1e-10_wp
+    kink=.false.;code=CLOSURE_OK;qc=cmplx(invalid_real(),0.0_wp,wp)
+    tv=PI/2.0_wp-theta
+    if(theta<0.0_wp.or.tv<0.0_wp.or.sigma<=0.0_wp)then
+      code=CLOSURE_DOMAIN;return
+    endif
+    ac=1.0_wp-ec;ob=1.0_wp-shi_b
+    m=shi_m0*cos(tv)**shi_n1*(1.0_wp+sin(tv))**shi_n2
+    vc=(sigma*G*(rlc-rgc)/rlc**2)**0.25_wp
+    if(shi_ku>0.0_wp)then
+      ku=cmplx(shi_ku,0.0_wp,wp)
+    else
+      dhat=sqrt(G*(rlc-rgc)/sigma)*D
+      ku=shi_kutateladze(real(dhat,wp),slope,kk)
+      ku=ku+slope*cmplx(0.0_wp,aimag(dhat),wp)
+      kink=kink.or.kk
+    endif
+    if(real(ku,wp)<=0.0_wp)then
+      code=CLOSURE_DOMAIN;return
+    endif
+    vsgf=ku*sqrt(rlc/rgc)*vc
+    ja=jc
+    if(real(jc,wp)<0.0_wp)ja=-jc
+    bf=shi_fv*ac*ja/vsgf
+    if(abs(real(bf,wp)-real(ac,wp))<=KT*real(ac,wp))kink=.true.
+    if(real(bf,wp)>real(ac,wp))then
+      gm=(bf-shi_b)/ob
+      if(abs(real(gm,wp)-1.0_wp)<=KT)kink=.true.
+      if(real(gm,wp)>=1.0_wp)then
+        kc=(0.0_wp,0.0_wp)
+      else if(real(gm,wp)<=0.0_wp)then
+        kc=(shi_a-1.0_wp)/ec
+      else
+        kc=(shi_a-1.0_wp)*((1.0_wp-bf)/ob)*(1.0_wp+gm)/(1.0_wp+(shi_a-1.0_wp)*gm**2)/ec
+      endif
+    else
+      if(real(ec,wp)>=ob)then
+        kc=(shi_a-1.0_wp)/ec
+      else
+        gm=1.0_wp-ec/ob
+        kc=(shi_a-1.0_wp)*(1.0_wp+gm)/(ob*(1.0_wp+(shi_a-1.0_wp)*gm**2))
+      endif
+    endif
+    c0c=1.0_wp+ec*kc
+    w=(ac-shi_a1)/(shi_a2-shi_a1)
+    if(abs(real(w,wp))<=KT.or.abs(real(w,wp)-1.0_wp)<=KT)kink=.true.
+    if(real(w,wp)<=0.0_wp)w=(0.0_wp,0.0_wp)
+    if(real(w,wp)>=1.0_wp)w=(1.0_wp,0.0_wp)
+    c0k=(1.0_wp-w)*1.53_wp+w*c0c*ku
+    s=sqrt(rgc/rlc);qq=ac*c0c;nn=1.0_wp-ac*kc
+    qc=kc*jc+nn*c0k*vc*m/(qq*s+ec*nn)
+  end subroutine
+  subroutine shi2005_q(j,eps,rhol,rhog,theta,D,G,sigma,q,qj,qe,qrl,qrg,kink,status)
+    real(wp),intent(in)::j,eps,rhol,rhog,theta,D,G,sigma
+    real(wp),intent(out)::q,qj,qe,qrl,qrg
+    logical,intent(out)::kink
+    integer,intent(out)::status
+    complex(wp)::x(4),qc
+    real(wp)::dv(4),h
+    integer::k,code
+    logical::kk
+    x=[cmplx(j,0.0_wp,wp),cmplx(eps,0.0_wp,wp),cmplx(rhol,0.0_wp,wp),cmplx(rhog,0.0_wp,wp)]
+    call shi_q_eval(x(1),x(2),x(3),x(4),theta,D,G,sigma,qc,kink,code)
+    status=code
+    if(code/=0)return
+    q=real(qc,wp)
+    do k=1,4
+      h=1e-100_wp*max(1.0_wp,abs(real(x(k),wp)))
+      x(k)=x(k)+cmplx(0.0_wp,h,wp)
+      call shi_q_eval(x(1),x(2),x(3),x(4),theta,D,G,sigma,qc,kk,code)
+      dv(k)=aimag(qc)/h
+      x(k)=cmplx(real(x(k),wp),0.0_wp,wp)
+    enddo
+    qj=dv(1);qe=dv(2);qrl=dv(3);qrg=dv(4)
+    status=CLOSURE_INVALID
+    if(.not.all(ieee_is_finite([q,qj,qe,qrl,qrg])))return
+    status=CLOSURE_OK
+  end subroutine
   real(wp) function fanning_wall_shear(rho,vel,diam,mu,rough,status) result(tau)
     real(wp),intent(in)::rho,vel,diam,mu,rough
     integer,intent(out)::status
@@ -135,6 +633,12 @@ contains
     re=rhol*abs(ul)*dl/mul
     if(re<=2000.0_wp)then
       fac=1.8_wp;fac_re=0.0_wp
+    else if(ui_transition_id==1)then
+      if(re>=3600.0_wp)then
+        fac=1.0_wp;fac_re=0.0_wp
+      else
+        fac=3600.0_wp/re;fac_re=-3600.0_wp/re**2
+      endif
     else if(re>=2200.0_wp)then
       fac=1.0_wp;fac_re=0.0_wp
     else
@@ -165,6 +669,49 @@ contains
     der(3)=der(3)+grav
     if(.not.all(ieee_is_finite(der)))then
       der=invalid_real();status=CLOSURE_DERIVATIVE;return
+    endif
+    status=CLOSURE_OK
+  end subroutine
+  subroutine stratified_kh_margins(alpha,rhol,rhog,ul,ug,theta,D,area,rough,G,mul,mug,res,status)
+    !! Round 27.6 (diagnostic criterion, SI). Interfacial stability of a stratified state of THIS closure (Burr eq. 8,
+    !! which is Barnea & Taitel 1992 eq. [4] multiplied by A/(pi D): same sign, same zero set).
+    !!  res(1) IKH  = (rhol-rhog) g cos(theta) A/(rho A'_L) - rhol rhog (ug-ul)^2/(rho^2 RL RG), rho = rhol/RL + rhog/RG,
+    !!              A'_L = dA_L/dh_L = S_i (> 0: inviscid KH stable; B&T 1992 eq. [12] without the viscous term)
+    !!  res(2) VKH  = IKH - (C_V - C_IV)^2 (> 0: viscous KH stable; B&T 1992 eqs. [12]-[14])
+    !!  res(3) X_TD = Taitel & Dukler (1976) eq. [25] with the superficial gas speed |U_GS| (>= 1: stratified unstable)
+    !!  res(4) hL/D;  res(5) C_V = (dF/dRL)/(dF/dUGS - dF/dULS) at constant superficial velocities;  res(6) C_IV
+    !!  res(7) F_RL = dF/dRL (B&T 1992 eq. [17]: > 0 structurally stable);  res(8) liquid Reynolds number
+    !! The derivatives are those of stratified_derivatives_si (within the Reynolds branches of the state).
+    real(wp),intent(in)::alpha,rhol,rhog,ul,ug,theta,D,area,rough,G,mul,mug
+    real(wp),intent(out)::res(8)
+    integer,intent(out)::status
+    real(wp)::der(5),gamma,hd,ai,rl_,rg_,rho,civ,dinv,frl,fuls,fugs,cv,ag,fr2
+    res=invalid_real();status=CLOSURE_INVALID
+    if(.not.all(ieee_is_finite([alpha,rhol,rhog,ul,ug,theta,D,area,rough,G,mul,mug])))return
+    if(alpha<=0.0_wp.or.alpha>=1.0_wp.or.rhog<=0.0_wp.or.rhol<=rhog.or.G<=0.0_wp.or.D<=0.0_wp)return
+    call stratified_derivatives_si(alpha,rhol,rhog,ul,ug,theta,D,area,rough,G,mul,mug,der,status)
+    if(status/=0)return
+    gamma=alpha2gamma(alpha,1e-13_wp,status)
+    if(status/=0)return
+    status=CLOSURE_DERIVATIVE
+    hd=(1.0_wp-cos(PI*gamma))/2.0_wp
+    ai=D*sin(PI*gamma)
+    if(.not.(ai>0.0_wp))return
+    rl_=1.0_wp-alpha;rg_=alpha
+    rho=rhol/rl_+rhog/rg_
+    civ=(rhol*ul*rg_+rhog*ug*rl_)/(rhol*rg_+rhog*rl_)
+    dinv=(rhol-rhog)*G*cos(theta)*area/(rho*ai)-rhol*rhog*(ug-ul)**2/(rho**2*rl_*rg_)
+    ! alpha = 1 - RL, ul = ULS/RL, ug = UGS/(1 - RL)
+    frl=-der(1)-der(4)*ul/rl_+der(5)*ug/rg_
+    fuls=der(4)/rl_;fugs=der(5)/rg_
+    if(fugs-fuls==0.0_wp)return
+    cv=frl/(fugs-fuls)
+    ag=rg_*area
+    fr2=rhog/(rhol-rhog)*(rg_*ug)**2/(D*G*cos(theta))
+    res=[dinv,dinv-(cv-civ)**2,fr2/(1.0_wp-hd)**2*(area/ag)*(ai/D)/(ag/D**2),hd,cv,civ,frl, &
+         rhol*abs(ul)*(rl_*D/gamma)/mul]
+    if(.not.all(ieee_is_finite(res)))then
+      res=invalid_real();return
     endif
     status=CLOSURE_OK
   end subroutine
@@ -307,12 +854,14 @@ contains
     if(present(dUd))dUd=ud_der
     status=CLOSURE_OK
   end subroutine
-  subroutine drift_coefficients_si(alpha,rhol,rhog,ul,ug,theta,D,G,model,Cd,Ud,status)
+  subroutine drift_coefficients_si(alpha,rhol,rhog,ul,ug,theta,D,G,model,Cd,Ud,status,sigma)
     real(wp),intent(in)::alpha,rhol,rhog,ul,ug,theta,D,G
     integer,intent(in)::model
     real(wp),intent(out)::Cd,Ud
     integer,intent(out)::status
-    real(wp)::vref,fr,j,wfr
+    real(wp),intent(in),optional::sigma
+    real(wp)::vref,fr,j,wfr,gv,gjv,gav,grlv,grgv,sg_
+    logical::vkink
     Cd=invalid_real();Ud=Cd;status=CLOSURE_INVALID
     if(.not.all(ieee_is_finite([alpha,rhol,rhog,ul,ug,theta,D,G])))return
     if(alpha<=0.0_wp.or.alpha>=1.0_wp.or.rhol<=0.0_wp.or.rhog<=0.0_wp.or.D<=0.0_wp.or.G<0.0_wp)return
@@ -329,7 +878,17 @@ contains
       Cd=1.2_wp;Ud=0.0_wp;status=0;return
     endif
     vref=sqrt(G*D)
-    if(model==BENDIKSEN)then
+    if(model==BENDIKSEN.and.drift_extension_active())then
+      ! round 27.2: u_g = g(j, alpha, rho) = Cd j + Ud with Cd, Ud functions of (j, alpha, rho_l, rho_g)
+      j=(1.0_wp-alpha)*ul+alpha*ug
+      sg_=-1.0_wp
+      if(present(sigma))sg_=sigma
+      call drift_g_si(j,alpha,rhol,rhog,theta,D,G,sg_,gv,gjv,gav,grlv,grgv,vkink,status,Cd,Ud)
+      return
+    else if(model==BENDIKSEN.and.bendiksen_variant_active())then
+      j=(1.0_wp-alpha)*ul+alpha*ug
+      call bendiksen_family_si(j,theta,D,G,Cd,Ud,wfr,vkink)
+    else if(model==BENDIKSEN)then
       j=(1.0_wp-alpha)*ul+alpha*ug
       fr=abs(j)/vref
       if(bendiksen_linear_transition.and.fr>BEND_FR_LO.and.fr<BEND_FR_HI)then
@@ -378,6 +937,8 @@ contains
       rel=rhol*abs(ul)*dl/mul
       if(rel<=2000.0_wp)then
         ui=1.8_wp*ul
+      else if(ui_transition_id==1)then
+        ui=ul*merge(1.0_wp,3600.0_wp/rel,rel>=3600.0_wp)
       else if(rel>=2200.0_wp)then
         ui=ul
       else
@@ -400,7 +961,7 @@ contains
       else if(model==BHAGWAT)then
         call bhagwat_coefficients_si(alpha,rhol,rhog,ul,ug,theta,D,rough,G,mul,sigma,Cd,Ud,status)
       else
-        call drift_coefficients_si(alpha,rhol,rhog,ul,ug,theta,D,G,model,Cd,Ud,status)
+        call drift_coefficients_si(alpha,rhol,rhog,ul,ug,theta,D,G,model,Cd,Ud,status,sigma)
       endif
       if(status/=0)return
       value=-alpha*ug+alpha*(Cd*((1.0_wp-alpha)*ul+alpha*ug)+Ud)
@@ -442,7 +1003,7 @@ contains
     integer,intent(out),optional::status
     real(wp)::der(5),f0,cd,ud,fr,den,j,dcd(5),dud(5),dj(5),rsi(5),kbl,cl_,ul_
     integer::model,ierr
-    logical::blend
+    logical::blend,vkink
     dfda=invalid_real();dfdrhog=dfda;dfdrhol=dfda;dfdug=dfda;dfdul=dfda
     if(present(status))status=CLOSURE_INVALID
     model=BENDIKSEN
@@ -481,8 +1042,43 @@ contains
       return
     endif
     if(model==BENDIKSEN.or.model==MONTGOMERY)then
+      if(model==BENDIKSEN.and.drift_extension_active().and.G>0.0_wp)then
+        ! round 27.2: f = -alpha ug + alpha g(j, alpha, rho_l, rho_g)/w_u; exact partials of the same g
+        j=(1.0_wp-alpha)*ul+alpha*ug
+        call drift_g_si(j*w_u,alpha,rhol*w_rho,rhog*w_rho,theta,DH,G,sigma,f0,kbl,dcd(1),dcd(2),dcd(3),vkink,ierr)
+        if(ierr/=0)then
+          if(present(status))status=ierr
+          return
+        endif
+        if(vkink)then
+          if(present(status))status=CLOSURE_DERIVATIVE
+          return
+        endif
+        dfda=-ug+f0/w_u+alpha*kbl*(ug-ul)+alpha*dcd(1)/w_u
+        dfdrhol=alpha*dcd(2)*w_rho/w_u;dfdrhog=alpha*dcd(3)*w_rho/w_u
+        dfdug=-alpha+alpha*alpha*kbl
+        dfdul=alpha*kbl*(1.0_wp-alpha)
+        if(present(status))status=CLOSURE_OK
+        return
+      endif
       call drift_coefficients_si(alpha,rhol*w_rho,rhog*w_rho,ul*w_u,ug*w_u,theta,DH,G,model,cd,ud,ierr)
       blend=.false.
+      if(model==BENDIKSEN.and.bendiksen_variant_active().and.G>0.0_wp)then
+        ! round 27.1: f = -alpha ug + alpha g(j)/w_u with g of bendiksen_family_si; dg/dj is the exact derivative of
+        ! the same function (it replaces the constant Cd of the legacy branches); kinks are refused as before
+        j=(1.0_wp-alpha)*ul+alpha*ug
+        call bendiksen_family_si(j*w_u,theta,DH,G,cd,ud,kbl,vkink)
+        if(vkink)then
+          if(present(status))status=CLOSURE_DERIVATIVE
+          return
+        endif
+        dfda=-ug+cd*j+ud/w_u+alpha*kbl*(ug-ul)
+        dfdrhog=0.0_wp;dfdrhol=0.0_wp
+        dfdug=-alpha+alpha*alpha*kbl
+        dfdul=alpha*kbl*(1.0_wp-alpha)
+        if(present(status))status=CLOSURE_OK
+        return
+      endif
       if(G>0.0_wp)then
         den=sqrt(G*DH)
         j=(1.0_wp-alpha)*ul+alpha*ug
@@ -558,7 +1154,7 @@ contains
       if(abs(AREA-PI*DH**2/4.0_wp)>1e-6_wp*AREA)return
       call bhagwat_coefficients_si(alpha,rhol*w_rho,rhog*w_rho,ul*w_u,ug*w_u,theta,DH,EPS,G,MUL,sigma,Cd,Ud,ierr)
     else
-      call drift_coefficients_si(alpha,rhol*w_rho,rhog*w_rho,ul*w_u,ug*w_u,theta,DH,G,model,Cd,Ud,ierr)
+      call drift_coefficients_si(alpha,rhol*w_rho,rhog*w_rho,ul*w_u,ug*w_u,theta,DH,G,model,Cd,Ud,ierr,sigma)
     endif
     if(present(status))status=ierr
   end subroutine

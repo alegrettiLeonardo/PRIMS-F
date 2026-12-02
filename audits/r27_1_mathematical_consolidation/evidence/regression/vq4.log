@@ -1,0 +1,5 @@
+15:53:08 built prims_f_r271_initA 145ca35035632865 (HEAD df07ecc)
+15:53:19 built prims_f_r271_initB 9f0f6d7175e5ab88 (HEAD df07ecc)
+15:56:51 T3C11 V1 INIT A/B: PASS - 6 outputs and the final checkpoint identical bit for bit [A: status=0 accepted_steps=2108 rejected_steps=9 | B: status=0 accepted_steps=2108 rejected_steps=9 ]; -O2 init build vs release build checkpoint: identical [release: status=0 accepted_steps=2108 rejected_steps=9 ]
+15:58:39 T4C05 V4 INIT A/B: PASS - 6 outputs and the final checkpoint identical bit for bit [A: status=0 accepted_steps=3300 rejected_steps=55 | B: status=0 accepted_steps=3300 rejected_steps=55 ]; -O2 init build vs release build checkpoint: identical [release: status=0 accepted_steps=3300 rejected_steps=55 ]
+16:00:40 T4C01 V5 INIT A/B: PASS - 6 outputs and the final checkpoint identical bit for bit [A: status=0 accepted_steps=2268 rejected_steps=7 | B: status=0 accepted_steps=2268 rejected_steps=7 ]; -O2 init build vs release build checkpoint: identical [release: status=0 accepted_steps=2268 rejected_steps=7 ]

@@ -1,0 +1,22 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls   s/call   s/call  name    
+ 17.35     10.72    10.72 840206089     0.00     0.00  __module_closure_law_MOD_lei_fechamento_or_ndim_simp
+ 15.49     20.29     9.57 701206502     0.00     0.00  __mod_void_helpers_MOD_alpha2gamma
+ 14.86     29.47     9.18 1127864923     0.00     0.00  __mod_void_helpers_MOD_calcular_fatrito
+  8.56     34.76     5.29 112796232     0.00     0.00  __module_find_MOD_compute_primitive_variables
+  8.40     39.95     5.19 1358058094     0.00     0.00  __module_closure_law_MOD_fanning_wall_shear
+  4.57     42.77     2.82 918902114     0.00     0.00  __module_closure_law_MOD_is_chexal
+  3.77     45.10     2.33 91346659     0.00     0.00  __module_jacobian_MOD_dfduj
+  3.48     47.25     2.15                             _init
+  3.35     49.32     2.07 198368617     0.00     0.00  __module_simulate_pipe_riser_MOD_point_state
+  3.08     51.22     1.90 103536403     0.00     0.00  __mod_void_helpers_MOD_dffan
+  2.61     52.83     1.61 1127798314     0.00     0.00  __mod_void_helpers_MOD_ffan
+  2.61     54.44     1.61    13327     0.00     0.00  __module_simulate_pipe_riser_MOD_assemble
+  2.22     55.81     1.37 349715294     0.00     0.00  __module_chexal_1992_MOD_chexal_residual_si
+  1.75     56.89     1.08 90573859     0.00     0.00  __module_closure_law_MOD_dlei_fechamento_or_ndim_simp
+  1.68     57.93     1.04 21491541     0.00     0.00  __module_simulate_pipe_riser_MOD_effective_closures
+  1.54     58.88     0.95 73910845     0.00     0.00  __module_simulate_pipe_riser_MOD_admissibility_margin
+  1.20     59.62     0.74 112862052     0.00     0.00  __module_find_MOD_pressure_fun_uj

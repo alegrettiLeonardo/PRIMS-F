@@ -1,0 +1,12 @@
+case,exp_regime_BBN2010,R276_run,closure_options,start,reached_time_s,status,physical_observation,liquid_balance_max_kg,classification,run_dir
+T3C02,SS1,QR_k_T3C02_H,default (LINEAR),t=0,900,0,"bit-identical to R27.4/R27.5: SS1 cycle T 79.48 s (R27.4 analysis)",see R27.4,SS1 PASS (inherited; default options unchanged),r276/runs/QR_k_T3C02_H
+T3C11,SS3,M_T3C11_A2,MONOTONE + BARNEA1991,R27.4 restart (Z_T3C11_H) ~102.3 s,130,0,"passes 102.404 s; riser base blocked (alpha->0 at ~104 s) and riser-base pressure rising 2.26->2.73 bar to 130 s (slug formation); 1420 junction candidates with complex spectrum, all outside the stratified domain",1.3e-12,INDETERMINATE (window only; blocking observed is SS1/SS2-like - full cycle needed),r276/runs/M_T3C11_A2
+T3C11,SS3,D_T3C11_330,default + BARNEA1991,R27.4 restart ~102.3 s,D330_TIME,D330_STATUS,D330_OBS,D330_BAL,D330_CLASS,r276/runs/D_T3C11_330
+T3C11,SS3,E2_T3C11_330,MONOTONE + BARNEA1991,R27.4 restart ~102.3 s,E330_TIME,E330_STATUS,E330_OBS,E330_BAL,E330_CLASS,r276/runs/E2_T3C11_330
+T3C11,SS3,R_T3C11_A2_i (final R27.5 binary f6309fa; = K_T3C11_A2 bit for bit),default,R27.4 restart ~102.3 s,130,0,"completes the window: the R27.5 stop at 102.404 s came from terminated runs of intermediate binaries; riser base blocked, pressure rising",1.3e-12,INDETERMINATE (window only),r276/runs/R_T3C11_A2_i
+T3C05,SS1,M2_T3C05_IM,MONOTONE + BARNEA1991,R27 FA_T3C05 restart,41.0844,9623,"stops at the same step as default; H4 Newton explores pipe states far outside the stratified domain (alpha 0.08-0.17, X_TD ~600)",see run,BLOCKED (intermittent junction closure required),r276/runs/M2_T3C05_IM
+T3C05,SS1,K_T3C05_IM,default + BARNEA1991,R27 FA_T3C05 restart,41.0844,9623,"112032 of 112232 complex-spectrum junction candidates inside the u_i band (physically stratified)",see run,NUMERICAL_FAILURE (closure artifact + physical need),r276/runs/K_T3C05_IM
+T3C12,SS3,-,-,-,-,NOT_RUN,-,-,not demonstrated,-
+T4C06,SS2,QR_k_GFR_T4C06,default,window,115.726,0,regression only,-,not demonstrated (window),r276/runs/QR_k_GFR_T4C06
+T4C05,SS2,QR_k_LQ,default,window,170.057,6000,regression only (same stop as reference),-,not demonstrated,r276/runs/QR_k_LQ
+T4C01,SS3,QR_k_GFR_T4C01,default,window,139.537,0,regression only,-,not demonstrated (window),r276/runs/QR_k_GFR_T4C01

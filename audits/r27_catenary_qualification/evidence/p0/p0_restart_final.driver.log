@@ -1,0 +1,33 @@
+2026-11-30T07:48:06-03:00
+P0 source written 302037
+P0 diff lines: 21
+built r27p0 128027c2897847db4a662b1fa83ebb769df24a90464dd7043a3bb0ee209379f6
+built r27p0_initA
+built r27p0_initB
+built r27p0_check_all
+875816 /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r26_initA
+875816 /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r26_initB
+=== OLD r26_final BE
+FAIL D1 BE differs: restart_step0.dat
+FAIL D2 BE restart from step 0 differs: monitor.csv fields.csv conservation.csv boundary_conditions.csv momentum_ledger.csv junction_transmission.csv steps.csv checkpoint.dat
+PASS D3 BE restart after step 104 (t = 1.0306852759837273E+01 s): outputs and final checkpoint identical
+PASS D4 BE three consecutive restarts (steps 70 -> 122 -> 191): stitched outputs and final checkpoint identical
+FAIL D5 BE fill-pattern builds differ: restart_step0.dat (restart_step0.dat: 29 bytes)
+=== NEW r27p0 BE
+PASS D1 BE independent runs: all outputs and 16 restart files (incl. restart_step0.dat) identical
+PASS D2 BE restart from restart_step0.dat: outputs after step 0 and final checkpoint identical
+PASS D3 BE restart after step 104 (t = 1.0306852759837273E+01 s): outputs and final checkpoint identical
+PASS D4 BE three consecutive restarts (steps 70 -> 122 -> 191): stitched outputs and final checkpoint identical
+PASS D5 BE fill patterns snan/-999/true vs zero/0/false: restart_step0.dat and all outputs identical
+INFO D6 BE debug build completed without runtime-check/FPE trap; differs from release in: boundary_conditions.csv checkpoint.dat conservation.csv fields.csv junction_transmission.csv momentum_ledger.csv monitor.csv rejected_proposals.csv restart.dat restart_step104.dat restart_step121.dat restart_step138.dat restart_step155.dat restart_step172.dat restart_step189.dat restart_step206.dat restart_step222.dat restart_step238.dat restart_step254.dat restart_step262.dat restart_step38.dat restart_step54.dat restart_step70.dat restart_step87.dat steps.csv run_status.txt
+  rows 241 241 largest relative differences: balance_g_kg 1.89e+00, balance_l_kg 1.33e+00, mdot_g_unconstrained_kg_s 1.11e-10, alpha_riser_trace 1.11e-10, mdot_g_base_kg_s 1.08e-10
+=== OLD r26_final BDF2
+FAIL D1 BDF2 differs: junction_transmission.csv restart_step0.dat
+FAIL D2 BDF2 restart from step 0 differs: monitor.csv fields.csv conservation.csv boundary_conditions.csv momentum_ledger.csv junction_transmission.csv steps.csv bdf2_history.csv checkpoint.dat
+FAIL D3 BDF2 restart after step 104 differs: junction_transmission.csv
+FAIL D4 BDF2 chain differs: junction_transmission.csv
+FAIL D5 BDF2 fill-pattern builds differ: junction_transmission.csv restart_step0.dat (restart_step0.dat: 29 bytes)
+=== NEW r27p0 BDF2
+FAIL D1 BDF2 differs: restart_step0.dat
+PASS D2 BDF2 restart from restart_step0.dat: outputs after step 0 and final checkpoint identical
+PASS D3 BDF2 restart after step 104 (t = 1.0306852759837273E+01 s): outputs and final checkpoint identical

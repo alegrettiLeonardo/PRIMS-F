@@ -1,0 +1,10 @@
+  BBN      WLINEAR   recoveries 3630  failures legacy 0  BRACKET 0
+  BBN      SMOOTH    recoveries 3630  failures legacy 0  BRACKET 0
+  BBN      VBHERM    recoveries 3630  failures legacy 0  BRACKET 0
+  BBN_SIN2 WLINEAR   recoveries 3630  failures legacy 0  BRACKET 0
+  BBN_SIN2 SMOOTH    recoveries 3630  failures legacy 0  BRACKET 0
+  BBN_SIN2 VBHERM    recoveries 3630  failures legacy 0  BRACKET 0
+  B1984    WLINEAR   recoveries 3630  failures legacy 0  BRACKET 0
+  B1984    SMOOTH    recoveries 3630  failures legacy 0  BRACKET 0
+  B1984    VBHERM    recoveries 3630  failures legacy 0  BRACKET 0
+PASS 195610 checks test_bendiksen_variants

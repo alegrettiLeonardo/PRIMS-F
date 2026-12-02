@@ -11,11 +11,15 @@ program main
   use module_catenary,         only: solve_A
   use module_steady_state,     only: EstadoEstacionario_ndim_simp,PHASE_AUTO,PHASE_LIQUID_ONLY,PHASE_GAS_ONLY
   use module_boundary_conditions, only: apply_ghost_cells
-  use module_find,             only: compute_primitive_variables, set_stability_params
+  use module_find,             only: compute_primitive_variables, set_stability_params, recovery_bracket_refine
   use module_simulate_pipe_riser, only: pipeline_riser_simulator_t, piecewise_log_unit, piecewise_log_all, &
     piecewise_log_on, full_residual_log_on, full_residual_log_unit, picard_trace_on, picard_trace_unit, &
     seal_lax_log_on, seal_lax_log_unit
-  use module_closure_law, only: chexal_derivative_complex_step, bendiksen_linear_transition
+  use module_closure_law, only: chexal_derivative_complex_step, bendiksen_linear_transition, ui_transition_id, &
+    bendiksen_form_id, bendiksen_blend_id, bendiksen_interval_id, bendiksen_downflow_id, bendiksen_c0h, &
+    bendiksen_c0v, bendiksen_v0h, bendiksen_v0v, bendiksen_c0_down, bendiksen_fr_a, bendiksen_fr_b, &
+    drift_relation_id, drift_gas_limit_id, gas_limit_b, shi_a, shi_b, shi_fv, shi_a1, shi_a2, shi_m0, shi_n1, &
+    shi_n2, shi_ku, drift_factored_id, ablation_mask => evanescent_liquid_ablation
   use mod_void_helpers, only: alpha2gamma_mode
   use, intrinsic :: iso_fortran_env, only: output_unit, error_unit
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
@@ -62,6 +66,27 @@ program main
   character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
   character(len=16) :: newton_jacobian
   character(len=16) :: bendiksen_transition   ! round 26: 'STEP' (printed BBN 2010) | 'LINEAR' (original code, opt-in)
+  ! round 27.1 (opt-in, EXPERIMENTAL; see module_closure_law): Bendiksen-family variants
+  character(len=16) :: bendiksen_form        ! 'BBN' (default) | 'BBN_SIN2' | 'B1984'
+  character(len=16) :: bendiksen_blend       ! 'LEGACY' (default: bendiksen_transition) | 'WLINEAR' | 'SMOOTH' | 'VBHERM'
+  character(len=16) :: bendiksen_interval    ! 'B1984' (default) | 'FIXED' (bendiksen_fr_lo, bendiksen_fr_hi)
+  character(len=16) :: bendiksen_downflow    ! 'ABS' (default) | 'B1984'
+  real(wp) :: bendiksen_fr_lo, bendiksen_fr_hi, bendiksen_b1984_c0h, bendiksen_b1984_c0v, bendiksen_b1984_v0h, &
+    bendiksen_b1984_v0v, bendiksen_b1984_c0_down
+  ! round 27.2 (opt-in, experimental): single-phase gas limit of the riser drift relation (see module_closure_law)
+  character(len=16) :: drift_relation         ! 'BENDIKSEN' (default) | 'SHI2005'
+  character(len=16) :: drift_gas_limit        ! 'NONE' (default) | 'SHI_PROFILE'
+  character(len=12) :: gas_limit_recovery     ! round 27.3: 'DIRECT' (default) | 'FACTORED'
+  character(len=12) :: junction_gas_reversal  ! round 27.3: 'OFF' (default) | 'MIRROR_SLUG'; r27.4: 'MIRROR_H7R'
+  character(len=8) :: junction_h7r_scale     ! round 27.5: 'GAS' (default, R27.4) | 'MIXTURE'
+  character(len=16) :: stratified_stability  ! round 27.6: 'OFF' (default) | 'BARNEA1991' (diagnostic)
+  character(len=16) :: interfacial_velocity_transition  ! round 27.6: 'LINEAR' (default) | 'MONOTONE' (experimental)
+  integer :: evanescent_liquid_ablation       ! round 27.3 diagnostic bit mask (0 default)
+  real(wp) :: drift_gas_limit_b, shi2005_a, shi2005_b, shi2005_fv, shi2005_a1, shi2005_a2, shi2005_m0, shi2005_n1, &
+    shi2005_n2, shi2005_ku
+  character(len=16) :: junction_seal_flux_scale   ! round 27: 'FLUX' (default) | 'ACOUSTIC' (opt-in, liquid-left seal)
+  character(len=8) :: domain_monitor              ! round 27: 'OFF' (default) | 'WARN' | 'STOP' (run-time domain monitor)
+  character(len=16) :: recovery_root_test         ! round 27: 'RESIDUAL' (default) | 'BRACKET' (recovery search termination)
   integer :: junction_t1_acoustic_substeps
   character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation, bdf2_admissibility
   character(len=8) :: time_scheme, closure_geometry_cache
@@ -73,7 +98,12 @@ program main
   character(len=8) :: restart_write, riser_head_outlet
   character(len=12) :: riser_head_dissolve, riser_head_start
   character(len=8) :: riser_head_exit
-  character(len=12) :: eigen_gas_row, outlet_backflow
+  character(len=12) :: eigen_gas_row
+  character(len=16) :: outlet_backflow
+  character(len=8) :: restart_closure_change
+  character(len=12) :: newton_liquid_update
+  character(len=8) :: liquid_flux_positivity
+  real(wp) :: outlet_liquid_head_m
   character(len=8) :: front_split_start, bdf2_remap_history, gas_flux_jacobian
   character(len=512) :: inlet_gas_table, separator_pressure_table
   character(len=12) :: newton_linear_scaling
@@ -150,7 +180,7 @@ program main
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
                     newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale, spatial_reconstruction, muscl_limiter, &
-                    riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
+                    riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, outlet_liquid_head_m, restart_closure_change, newton_liquid_update, liquid_flux_positivity, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
                     inlet_gas_table, separator_pressure_table, newton_linear_scaling, &
                     separator_model, separator_volume_m3, separator_liquid_m3, separator_level_tau_s, separator_downstream_Pa, &
                     separator_temperature_K, gas_feed_model, feed_pressure_Pa, feed_volume_m3, feed_temperature_K, &
@@ -158,7 +188,13 @@ program main
                     cran_s104_diameter_m, cran_s104_height_m, cran_s104_head_m, cran_level_zero_m, cran_level_span_m, &
                     cran_level_sp, cran_lc_kp, cran_lc_ti_s, cran_lc_td_s, cran_lc_tf_s, cran_lc_tt_s, cran_lv_tau_s, &
                     cran_lv_open_eq, cran_ret_dz_m, cran_gasline_dp_Pa, cran_s101_gas_m3, cran_pc_kc_perbar, cran_pc_ti_s, &
-                    cran_pc_tt_s, cran_pc_tau_s, cran_pc_open_eq, bendiksen_transition
+                    cran_pc_tt_s, cran_pc_tau_s, cran_pc_open_eq, bendiksen_transition, junction_seal_flux_scale, &
+                    domain_monitor, recovery_root_test, bendiksen_form, bendiksen_blend, bendiksen_interval, &
+                    bendiksen_downflow, bendiksen_fr_lo, bendiksen_fr_hi, bendiksen_b1984_c0h, bendiksen_b1984_c0v, &
+                    bendiksen_b1984_v0h, bendiksen_b1984_v0v, bendiksen_b1984_c0_down, drift_relation, &
+                    drift_gas_limit, drift_gas_limit_b, shi2005_a, shi2005_b, shi2005_fv, shi2005_a1, shi2005_a2, &
+                    shi2005_m0, shi2005_n1, shi2005_n2, shi2005_ku, gas_limit_recovery, evanescent_liquid_ablation, junction_h7r_scale, junction_gas_reversal, &
+                    stratified_stability, interfacial_velocity_transition
   ! ------------------------------ Locals ---------------------------------
   type(sim_config_t)            :: cfg
   type(pipeline_riser_simulator_t) :: sim
@@ -314,10 +350,23 @@ program main
   junction_seal_alpha0_threshold = 1e-10_wp
   chexal_derivative = 'FD'
   bendiksen_transition = 'STEP'
+  bendiksen_form = 'BBN'; bendiksen_blend = 'LEGACY'; bendiksen_interval = 'B1984'; bendiksen_downflow = 'ABS'
+  bendiksen_fr_lo = -1.0_wp; bendiksen_fr_hi = -1.0_wp
+  bendiksen_b1984_c0h = 1.00_wp; bendiksen_b1984_c0v = 1.20_wp; bendiksen_b1984_v0h = 0.471_wp
+  bendiksen_b1984_v0v = 0.35_wp; bendiksen_b1984_c0_down = 0.98_wp
+  drift_relation = 'BENDIKSEN'; drift_gas_limit = 'NONE'; drift_gas_limit_b = 0.3_wp
+  gas_limit_recovery = 'DIRECT'; evanescent_liquid_ablation = 0; junction_gas_reversal = 'OFF'; junction_h7r_scale = 'GAS'
+  stratified_stability = 'OFF'
+  interfacial_velocity_transition = 'LINEAR'
+  shi2005_a = 1.2_wp; shi2005_b = 0.3_wp; shi2005_fv = 1.0_wp; shi2005_a1 = 0.2_wp; shi2005_a2 = 0.4_wp
+  shi2005_m0 = 1.0_wp; shi2005_n1 = 0.5_wp; shi2005_n2 = 2.0_wp; shi2005_ku = -1.0_wp
   newton_jacobian = 'UPGRADE_FD'
   junction_t1_acoustic_substeps = 1
   u1_storage = 'DOUBLE'
   junction_seal_ijac_u2 = 'RELATIVE'
+  junction_seal_flux_scale = 'FLUX'
+  domain_monitor = 'OFF'
+  recovery_root_test = 'RESIDUAL'
   roe_path_quadrature = 'GAUSS'
   time_scheme = 'BE'
   bdf2_dissipation = 'EXTRAPOLATED'
@@ -357,6 +406,10 @@ program main
   cran_s101_gas_m3 = -1.0_wp; cran_pc_kc_perbar = -1.0_wp; cran_pc_ti_s = 0.0_wp; cran_pc_tt_s = 0.0_wp
   cran_pc_tau_s = 0.0_wp; cran_pc_open_eq = -1.0_wp
   outlet_reservoir_alpha = -1.0_wp
+  outlet_liquid_head_m = 0.0_wp
+  restart_closure_change = 'REFUSE'
+  newton_liquid_update = 'LINEAR'
+  liquid_flux_positivity = 'OFF'
   gas_residual_scale = 'FLOOR'
   spatial_reconstruction = 'NONE'
   muscl_limiter = 'MINMOD'
@@ -509,8 +562,88 @@ program main
   if(trim(bendiksen_transition)/='STEP'.and.trim(bendiksen_transition)/='LINEAR') &
     error stop 'Unknown bendiksen_transition: use STEP (default, printed BBN 2010) or LINEAR (original code, Fr 3.495-3.505)'
   bendiksen_linear_transition = trim(bendiksen_transition)=='LINEAR'
-  if(trim(junction_t1_acoustic_curve)/='LINEAR'.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
-    error stop 'Unknown junction_t1_acoustic_curve: use LINEAR (default) or PIECEWISE (experimental)'
+  select case(trim(bendiksen_form))
+  case('BBN'); bendiksen_form_id = 0
+  case('BBN_SIN2'); bendiksen_form_id = 1
+  case('B1984'); bendiksen_form_id = 2
+  case default; error stop 'Unknown bendiksen_form: use BBN (default), BBN_SIN2 or B1984 (experimental, round 27.1)'
+  end select
+  select case(trim(bendiksen_blend))
+  case('LEGACY'); bendiksen_blend_id = 0
+  case('WLINEAR'); bendiksen_blend_id = 1
+  case('SMOOTH'); bendiksen_blend_id = 2
+  case('VBHERM'); bendiksen_blend_id = 3
+  case default; error stop 'Unknown bendiksen_blend: use LEGACY (default), WLINEAR, SMOOTH or VBHERM (experimental)'
+  end select
+  if(bendiksen_blend_id/=0.and.bendiksen_linear_transition) &
+    error stop 'bendiksen_blend other than LEGACY requires bendiksen_transition=STEP (the blend replaces the transition)'
+  select case(trim(bendiksen_interval))
+  case('B1984'); bendiksen_interval_id = 0
+  case('FIXED'); bendiksen_interval_id = 1
+    if(.not.(bendiksen_fr_lo>0.0_wp.and.bendiksen_fr_hi>bendiksen_fr_lo)) &
+      error stop 'bendiksen_interval=FIXED requires 0 < bendiksen_fr_lo < bendiksen_fr_hi'
+  case default; error stop 'Unknown bendiksen_interval: use B1984 (default) or FIXED'
+  end select
+  bendiksen_fr_a = bendiksen_fr_lo; bendiksen_fr_b = bendiksen_fr_hi
+  select case(trim(bendiksen_downflow))
+  case('ABS'); bendiksen_downflow_id = 0
+  case('B1984'); bendiksen_downflow_id = 1
+  case default; error stop 'Unknown bendiksen_downflow: use ABS (default) or B1984 (experimental)'
+  end select
+  if(.not.(bendiksen_b1984_c0h>0.0_wp.and.bendiksen_b1984_c0v>0.0_wp.and.bendiksen_b1984_v0h>=0.0_wp.and. &
+      bendiksen_b1984_v0v>=0.0_wp.and.bendiksen_b1984_c0_down>0.0_wp)) &
+    error stop 'bendiksen_b1984_* coefficients must be positive'
+  bendiksen_c0h = bendiksen_b1984_c0h; bendiksen_c0v = bendiksen_b1984_c0v; bendiksen_v0h = bendiksen_b1984_v0h
+  bendiksen_v0v = bendiksen_b1984_v0v; bendiksen_c0_down = bendiksen_b1984_c0_down
+  ! round 27.2: gas limit of the riser drift relation (experimental; closure_riser = 2 code path only)
+  select case(trim(drift_relation))
+  case('BENDIKSEN'); drift_relation_id = 0
+  case('SHI2005'); drift_relation_id = 1
+  case default; error stop 'Unknown drift_relation: use BENDIKSEN (default) or SHI2005 (experimental, round 27.2)'
+  end select
+  select case(trim(drift_gas_limit))
+  case('NONE'); drift_gas_limit_id = 0
+  case('SHI_PROFILE'); drift_gas_limit_id = 1
+  case default; error stop 'Unknown drift_gas_limit: use NONE (default) or SHI_PROFILE (experimental, round 27.2)'
+  end select
+  if((drift_relation_id/=0.or.drift_gas_limit_id/=0).and.closure_riser/=2) &
+    error stop 'drift_relation/drift_gas_limit act on the drift relation of closure_riser=2 only'
+  if(drift_relation_id==1.and.(drift_gas_limit_id/=0.or.bendiksen_form_id/=0.or.bendiksen_blend_id/=0.or. &
+      bendiksen_downflow_id/=0.or.bendiksen_linear_transition)) &
+    error stop 'drift_relation=SHI2005 replaces the Bendiksen family: leave bendiksen_* and drift_gas_limit at defaults'
+  if(drift_gas_limit_id==1)then
+    ! Shi eq. 7 (d(alpha C0)/d alpha > 0 and d(Vm C0)/dVm > 0) holds if B < (2 - A)/A for every branch value A
+    if(.not.(drift_gas_limit_b>0.0_wp.and.drift_gas_limit_b<1.0_wp)) error stop 'drift_gas_limit_b must lie in (0,1)'
+    if(drift_gas_limit_b>=(2.0_wp-max(1.2_wp,bendiksen_c0v,bendiksen_c0h,1.05_wp))/max(1.2_wp,bendiksen_c0v,bendiksen_c0h)) &
+      error stop 'drift_gas_limit_b violates B < (2 - A)/A (Shi et al. 2005, eq. 7) for the branch C0 of the active form'
+  endif
+  if(drift_relation_id==1)then
+    if(.not.(shi2005_a>=1.0_wp.and.shi2005_a<=1.5_wp.and.shi2005_b>=0.0_wp.and.shi2005_b<1.0_wp.and. &
+        shi2005_b<(2.0_wp-shi2005_a)/shi2005_a.and.shi2005_fv>0.0_wp.and.shi2005_a1>0.0_wp.and. &
+        shi2005_a2>shi2005_a1.and.shi2005_a2<1.0_wp.and.shi2005_m0>0.0_wp)) &
+      error stop 'SHI2005 parameters: 1<=A<=1.5, 0<=B<(2-A)/A, Fv>0, 0<a1<a2<1, m0>0 (Shi et al. 2005)'
+  endif
+  ! Round 27.3 (opt-in): factored relative-velocity form of the gas-limit drift relation (module_closure_law)
+  select case(trim(gas_limit_recovery))
+  case('DIRECT'); drift_factored_id = 0
+  case('FACTORED'); drift_factored_id = 1
+  case default; error stop 'Unknown gas_limit_recovery: use DIRECT (default, round 27.2) or FACTORED (round 27.3)'
+  end select
+  if(drift_factored_id/=0.and.drift_relation_id==0.and.drift_gas_limit_id==0) &
+    error stop 'gas_limit_recovery=FACTORED needs a gas limit of the drift relation (drift_gas_limit or drift_relation=SHI2005)'
+  if(evanescent_liquid_ablation<0.or.evanescent_liquid_ablation>3) error stop 'evanescent_liquid_ablation: bit mask 0..3'
+  if(evanescent_liquid_ablation/=0.and.drift_factored_id/=0) &
+    error stop 'evanescent_liquid_ablation is a diagnostic of the DIRECT (round 27.2) path only'
+  ablation_mask = evanescent_liquid_ablation
+  gas_limit_b = drift_gas_limit_b
+  shi_a = shi2005_a; shi_b = shi2005_b; shi_fv = shi2005_fv; shi_a1 = shi2005_a1; shi_a2 = shi2005_a2
+  shi_m0 = shi2005_m0; shi_n1 = shi2005_n1; shi_n2 = shi2005_n2; shi_ku = shi2005_ku
+  if(trim(recovery_root_test)/='RESIDUAL'.and.trim(recovery_root_test)/='BRACKET') &
+    error stop 'Unknown recovery_root_test: use RESIDUAL (default) or BRACKET (round 27)'
+  recovery_bracket_refine = trim(recovery_root_test)=='BRACKET'
+  if(trim(junction_t1_acoustic_curve)/='LINEAR'.and.trim(junction_t1_acoustic_curve)/='PIECEWISE'.and. &
+     trim(junction_t1_acoustic_curve)/='INTEGRAL') &
+    error stop 'Unknown junction_t1_acoustic_curve: use LINEAR (default), PIECEWISE or INTEGRAL (round 27.5, experimental)'
   if(trim(junction_t1_acoustic_curve)=='PIECEWISE'.and.trim(junction_transmission)/='T1') &
     error stop 'junction_t1_acoustic_curve=PIECEWISE requires junction_transmission=T1'
   if(junction_t1_acoustic_substeps==0.or.abs(junction_t1_acoustic_substeps)>16384) &
@@ -519,6 +652,10 @@ program main
     error stop 'junction_t1_acoustic_substeps/=1 requires junction_t1_acoustic_curve=PIECEWISE'
   if(trim(junction_seal_ijac_u2)/='RELATIVE'.and.trim(junction_seal_ijac_u2)/='PRESSURE') &
     error stop 'Unknown junction_seal_ijac_u2: use RELATIVE (default) or PRESSURE (experimental)'
+  if(trim(junction_seal_flux_scale)/='FLUX'.and.trim(junction_seal_flux_scale)/='ACOUSTIC') &
+    error stop 'Unknown junction_seal_flux_scale: use FLUX (default) or ACOUSTIC (round 27, liquid-left seal)'
+  if(trim(domain_monitor)/='OFF'.and.trim(domain_monitor)/='WARN'.and.trim(domain_monitor)/='STOP') &
+    error stop 'Unknown domain_monitor: use OFF (default), WARN or STOP (round 27)'
   if(trim(u1_storage)/='DOUBLE'.and.trim(u1_storage)/='DELTA') &
     error stop 'Unknown u1_storage: use DOUBLE (default) or DELTA (experimental)'
   if(trim(u1_storage)=='DELTA'.and.trim(newton_globalization)/='LINE_SEARCH') &
@@ -653,8 +790,15 @@ program main
     error stop 'gas_flux_bound_speed=GAS needs gas_flux_positivity=LIMITED or LIMITED_UP'
   if(trim(front_split_start)/='CELL'.and.trim(front_split_start)/='ROBUST') &
     error stop 'Unknown front_split_start: use CELL (default) or ROBUST'
-  if(trim(outlet_backflow)/='REFUSE'.and.trim(outlet_backflow)/='RESERVOIR') &
-    error stop 'Unknown outlet_backflow: use REFUSE (default) or RESERVOIR'
+  if(trim(outlet_backflow)/='REFUSE'.and.trim(outlet_backflow)/='RESERVOIR'.and.trim(outlet_backflow)/='GAS_RESERVOIR' &
+      .and.trim(outlet_backflow)/='LIQUID_RESERVOIR') &
+    error stop 'Unknown outlet_backflow: use REFUSE (default), RESERVOIR, GAS_RESERVOIR or LIQUID_RESERVOIR (round 27.2)'
+  if((trim(outlet_backflow)=='GAS_RESERVOIR'.or.trim(outlet_backflow)=='LIQUID_RESERVOIR').and.closure_riser/=2) &
+    error stop 'GAS_RESERVOIR / LIQUID_RESERVOIR need the drift relation of closure_riser=2'
+  if(trim(outlet_backflow)=='GAS_RESERVOIR'.and.drift_relation_id==0.and.drift_gas_limit_id==0) &
+    error stop 'GAS_RESERVOIR needs a gas limit of the drift relation (drift_gas_limit or drift_relation=SHI2005)'
+  if(.not.(outlet_liquid_head_m>=0.0_wp).or.(outlet_liquid_head_m>0.0_wp.and.trim(outlet_backflow)/='LIQUID_RESERVOIR')) &
+    error stop 'outlet_liquid_head_m >= 0 is used only with outlet_backflow=LIQUID_RESERVOIR'
   if(trim(outlet_backflow)=='RESERVOIR'.and..not.(outlet_reservoir_alpha>0.0_wp.and.outlet_reservoir_alpha<1.0_wp)) &
     error stop 'outlet_backflow=RESERVOIR needs the reservoir datum outlet_reservoir_alpha in (0,1)'
   if(trim(outlet_backflow)/='RESERVOIR'.and.outlet_reservoir_alpha>=0.0_wp) &
@@ -838,6 +982,8 @@ program main
   cfg%junction_t1_acoustic_substeps = junction_t1_acoustic_substeps
   cfg%u1_storage = u1_storage
   cfg%junction_seal_ijac_u2 = junction_seal_ijac_u2
+  cfg%junction_seal_flux_scale = junction_seal_flux_scale
+  cfg%domain_monitor = domain_monitor
   cfg%roe_path_quadrature = roe_path_quadrature
   cfg%bdf2_admissibility = bdf2_admissibility
   cfg%time_scheme = time_scheme
@@ -881,6 +1027,39 @@ program main
   cfg%eq_Rg = Rg; cfg%eq_Tgas = Tgas
   cfg%gas_flux_bound_speed = gas_flux_bound_speed
   cfg%outlet_reservoir_alpha = outlet_reservoir_alpha
+  cfg%outlet_liquid_head_m = outlet_liquid_head_m
+  if(trim(restart_closure_change)/='REFUSE'.and.trim(restart_closure_change)/='REPLAY') &
+    error stop 'Unknown restart_closure_change: use REFUSE (default) or REPLAY'
+  if(trim(restart_closure_change)=='REPLAY'.and.len_trim(restart_file)==0) &
+    error stop 'restart_closure_change=REPLAY needs restart_file'
+  cfg%restart_closure_change = restart_closure_change
+  if(trim(newton_liquid_update)/='LINEAR'.and.trim(newton_liquid_update)/='EXPONENTIAL'.and. &
+     trim(newton_liquid_update)/='ACTIVE_SET') &
+    error stop 'Unknown newton_liquid_update: use LINEAR (default), EXPONENTIAL (round 27.2) or ACTIVE_SET (round 27.3)'
+  cfg%newton_liquid_update = newton_liquid_update
+  if(trim(liquid_flux_positivity)/='OFF'.and.trim(liquid_flux_positivity)/='LIMITED'.and. &
+     trim(liquid_flux_positivity)/='BOUND') &
+    error stop 'Unknown liquid_flux_positivity: use OFF (default), LIMITED (round 27.2) or BOUND (round 27.3)'
+  cfg%liquid_flux_positivity = liquid_flux_positivity
+  if(trim(junction_gas_reversal)/='OFF'.and.trim(junction_gas_reversal)/='MIRROR_SLUG'.and. &
+     trim(junction_gas_reversal)/='MIRROR_H7R') &
+    error stop 'Unknown junction_gas_reversal: use OFF (default), MIRROR_SLUG (round 27.3) or MIRROR_H7R (round 27.4)'
+  if(trim(junction_gas_reversal)/='OFF'.and.(drift_factored_id==0.or.trim(junction_transmission)/='T1'.or. &
+     trim(junction_seal)=='OFF'.or.trim(junction_front)/='SUBCELL')) &
+    error stop 'junction_gas_reversal needs gas_limit_recovery=FACTORED, junction_transmission=T1, a junction seal and junction_front=SUBCELL'
+  cfg%junction_gas_reversal = junction_gas_reversal
+  if(trim(junction_h7r_scale)/='GAS'.and.trim(junction_h7r_scale)/='MIXTURE') &
+    error stop 'Unknown junction_h7r_scale: use GAS (default) or MIXTURE (round 27.5)'
+  if(trim(junction_h7r_scale)/='GAS'.and.trim(junction_gas_reversal)/='MIRROR_H7R') &
+    error stop 'junction_h7r_scale needs junction_gas_reversal=MIRROR_H7R'
+  cfg%junction_h7r_scale = junction_h7r_scale
+  if(trim(stratified_stability)/='OFF'.and.trim(stratified_stability)/='BARNEA1991') &
+    error stop 'Unknown stratified_stability: use OFF (default) or BARNEA1991 (round 27.6, diagnostic)'
+  cfg%stratified_stability = stratified_stability
+  if(trim(interfacial_velocity_transition)/='LINEAR'.and.trim(interfacial_velocity_transition)/='MONOTONE') &
+    error stop 'Unknown interfacial_velocity_transition: use LINEAR (default) or MONOTONE (round 27.6, experimental)'
+  cfg%interfacial_velocity_transition = interfacial_velocity_transition
+  ui_transition_id = merge(1,0,trim(interfacial_velocity_transition)=='MONOTONE')
   structured_gas_row = trim(eigen_gas_row)=='STRUCTURED'
   cfg%gas_residual_scale = gas_residual_scale
   cfg%spatial_reconstruction = spatial_reconstruction
@@ -1097,11 +1276,38 @@ program main
   ! Round 20261124 option: written only when active (earlier contracts unchanged).
   if(trim(chexal_derivative)/='FD')write(contract_unit,'(2a)')'chexal_derivative=',trim(chexal_derivative)
   if(trim(bendiksen_transition)/='STEP')write(contract_unit,'(2a)')'bendiksen_transition=',trim(bendiksen_transition)
+  if(trim(bendiksen_form)/='BBN')write(contract_unit,'(2a)')'bendiksen_form=',trim(bendiksen_form)
+  if(trim(bendiksen_form)=='B1984')write(contract_unit,'(a,5(1x,es12.5))')'bendiksen_b1984_c0h_c0v_v0h_v0v_c0down=', &
+    bendiksen_c0h,bendiksen_c0v,bendiksen_v0h,bendiksen_v0v,bendiksen_c0_down
+  if(trim(bendiksen_blend)/='LEGACY')then
+    write(contract_unit,'(2a)')'bendiksen_blend=',trim(bendiksen_blend)
+    write(contract_unit,'(2a)')'bendiksen_interval=',trim(bendiksen_interval)
+    if(trim(bendiksen_interval)=='FIXED')write(contract_unit,'(a,2(1x,es12.5))')'bendiksen_fr_lo_hi=',bendiksen_fr_lo,bendiksen_fr_hi
+  endif
+  if(trim(bendiksen_downflow)/='ABS')write(contract_unit,'(2a)')'bendiksen_downflow=',trim(bendiksen_downflow)
+  if(trim(liquid_flux_positivity)/='OFF')write(contract_unit,'(2a)')'liquid_flux_positivity=',trim(liquid_flux_positivity)
+  if(trim(newton_liquid_update)/='LINEAR')write(contract_unit,'(2a)')'newton_liquid_update=',trim(newton_liquid_update)
+  if(trim(restart_closure_change)/='REFUSE')write(contract_unit,'(2a)')'restart_closure_change=',trim(restart_closure_change)
+  if(trim(gas_limit_recovery)/='DIRECT')write(contract_unit,'(2a)')'gas_limit_recovery=',trim(gas_limit_recovery)
+  if(trim(junction_gas_reversal)/='OFF')write(contract_unit,'(2a)')'junction_gas_reversal=',trim(junction_gas_reversal)
+  if(trim(junction_h7r_scale)/='GAS')write(contract_unit,'(2a)')'junction_h7r_scale=',trim(junction_h7r_scale)
+  if(trim(stratified_stability)/='OFF')write(contract_unit,'(2a)')'stratified_stability=',trim(stratified_stability)
+  if(trim(interfacial_velocity_transition)/='LINEAR')write(contract_unit,'(2a)')'interfacial_velocity_transition=', &
+    trim(interfacial_velocity_transition)
+  if(evanescent_liquid_ablation/=0)write(contract_unit,'(a,i0)')'evanescent_liquid_ablation=',evanescent_liquid_ablation
+  if(trim(drift_gas_limit)/='NONE')write(contract_unit,'(3a,es12.5)')'drift_gas_limit=',trim(drift_gas_limit), &
+    ' drift_gas_limit_b=',drift_gas_limit_b
+  if(trim(drift_relation)/='BENDIKSEN')write(contract_unit,'(3a,9(1x,es12.5))')'drift_relation=',trim(drift_relation), &
+    ' A_B_Fv_a1_a2_m0_n1_n2_Ku=',shi2005_a,shi2005_b,shi2005_fv,shi2005_a1,shi2005_a2,shi2005_m0,shi2005_n1,shi2005_n2, &
+    shi2005_ku
   if(trim(junction_t1_acoustic_curve)/='LINEAR')write(contract_unit,'(2a)')'junction_t1_acoustic_curve=',trim(junction_t1_acoustic_curve)
   if(trim(newton_jacobian)/='UPGRADE_FD')write(contract_unit,'(2a)')'newton_jacobian=',trim(newton_jacobian)
   if(junction_t1_acoustic_substeps/=1)write(contract_unit,'(a,i0)')'junction_t1_acoustic_substeps=',junction_t1_acoustic_substeps
   if(trim(u1_storage)/='DOUBLE')write(contract_unit,'(2a)')'u1_storage=',trim(u1_storage)
   if(trim(junction_seal_ijac_u2)/='RELATIVE')write(contract_unit,'(2a)')'junction_seal_ijac_u2=',trim(junction_seal_ijac_u2)
+  if(trim(junction_seal_flux_scale)/='FLUX')write(contract_unit,'(2a)')'junction_seal_flux_scale=',trim(junction_seal_flux_scale)
+  if(trim(domain_monitor)/='OFF')write(contract_unit,'(2a)')'domain_monitor=',trim(domain_monitor)
+  if(trim(recovery_root_test)/='RESIDUAL')write(contract_unit,'(2a)')'recovery_root_test=',trim(recovery_root_test)
   if(trim(roe_path_quadrature)/='GAUSS')write(contract_unit,'(2a)')'roe_path_quadrature=',trim(roe_path_quadrature)
   if(trim(closure_geometry_cache)/='OFF')write(contract_unit,'(2a)')'closure_geometry_cache=',trim(closure_geometry_cache)
   if(trim(junction_front)/='AT_FACE')write(contract_unit,'(2a)')'junction_front=',trim(junction_front)
@@ -1148,8 +1354,10 @@ program main
   endif
   if(trim(separator_model)/='CONSTANT'.or.trim(gas_feed_model)/='CONSTANT') &
     write(contract_unit,'(a,es24.16)')'valve_gamma=',valve_gamma
-  if(trim(outlet_backflow)/='REFUSE')write(contract_unit,'(2a,a,es25.16)')'outlet_backflow=',trim(outlet_backflow), &
+  if(trim(outlet_backflow)=='RESERVOIR')write(contract_unit,'(2a,a,es25.16)')'outlet_backflow=',trim(outlet_backflow), &
     ' outlet_reservoir_alpha=',outlet_reservoir_alpha
+  if(trim(outlet_backflow)=='GAS_RESERVOIR'.or.trim(outlet_backflow)=='LIQUID_RESERVOIR') &
+    write(contract_unit,'(2a,a,es25.16)')'outlet_backflow=',trim(outlet_backflow),' outlet_liquid_head_m=',outlet_liquid_head_m
   if(trim(gas_residual_scale)/='FLOOR')write(contract_unit,'(2a)')'gas_residual_scale=',trim(gas_residual_scale)
   if(trim(spatial_reconstruction)/='NONE')write(contract_unit,'(4a)')'spatial_reconstruction=',trim(spatial_reconstruction), &
     ' muscl_limiter=',trim(muscl_limiter)

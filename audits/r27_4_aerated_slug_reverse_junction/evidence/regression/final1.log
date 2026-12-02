@@ -1,0 +1,6 @@
+17:38:21 unit: PASS: test_factored_gas_limit PASS: 47/47 tests; summary: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r274/ut_official/summary.json rc=0 
+17:38:22 pytest: !!!!!!!!!!!!!!!!!!! Interrupted: 3 errors during collection !!!!!!!!!!!!!!!!!!!! 3 errors in 0.69s 
+18:07:05 qreg d: 6 identical of 6
+18:13:36 T3C05 GFH d vs a: DIFFERS: rejected_proposals.csv
+18:13:39 check_all build rc=0
+18:22:40 T3C05 GFH check_all: status=0 reached_time_s= 6.4701200000000000E+01 termination_reason=COMPLETED  0

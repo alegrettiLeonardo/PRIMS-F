@@ -1,0 +1,4 @@
+17:14:45 QR_dev1_DEF vs fruns/R7d_r271_final: DIFFERS: monitor.csv fields.csv conservation.csv junction_transmission.csv boundary_conditions.csv momentum_ledger.csv checkpoint.dat rejected_proposals.csv run_status(non-timing) []
+17:19:46 QR_dev1_STEP60 vs runs/R7q_STEP: IDENTICAL [status=0 reached_time_s= 6.0000000000000000E+01 ]
+17:20:48 QR_dev1_V5 vs runs/AB_T4C05_V5: IDENTICAL [status=0 reached_time_s= 1.9943100000000004E+02 ]
+17:22:49 QR_dev1_R27 vs runs/AB_T3C11_R27: IDENTICAL [status=0 reached_time_s= 1.2941700000000000E+02 ]

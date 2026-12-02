@@ -127,6 +127,26 @@ module module_config
     ! Round 12 (experimental): gas-mass step of the implicit seal Jacobian. 'RELATIVE' (legacy)
     ! or 'PRESSURE' (at least a pressure change eps*p; one-sided when U2 - h is inadmissible).
     character(len=16) :: junction_seal_ijac_u2 = 'RELATIVE'
+    ! Round 27 (opt-in): scale of the liquid mass-flux condition r1 = F1_L - F1_R of the inner seal Newton in the
+    ! LIQUID-LEFT configuration (tracked pipe front, single-phase liquid pipe trace). 'FLUX' (default, legacy):
+    ! |r1| is measured against max(|F1|, 1e-8); when the junction liquid flux passes through zero (riser liquid
+    ! falling back) the test asks for an absolute accuracy below the round-off floor of F1, about
+    ! c_l * ulp(rho_l) (the liquid wave carries m = U3 + (u - c_l)(rho_l(p) - rho)), and the face fails with
+    ! 1623/1624 although its root exists and is well conditioned (round 27, family B). 'ACOUSTIC': |r1| is
+    ! measured against max(|F1|, P/c_l), P = the pressure scale of the momentum condition r2: through the liquid
+    ! acoustic wave a pressure error dp gives dF1 = dp/c_l and dF3 = dp, so both conditions are tested to the
+    ! same relative accuracy in pressure (junction_seal_face_tol unchanged). Other configurations unchanged.
+    character(len=16) :: junction_seal_flux_scale = 'FLUX'
+    ! Round 27 (opt-in, P4.5): run-time domain monitor on ACCEPTED states (trial states of the integrator are never
+    ! judged). 'OFF' (default, nothing written) | 'WARN' (domain_events.csv: start/end of every event with the
+    ! worst cell, variable, value and limit; counters in run_status) | 'STOP' (as WARN, and the run ends with status
+    ! 9950+code, termination OUTSIDE_QUALIFIED_DOMAIN, at the first stop-eligible event). Events: 1 Bendiksen
+    ! cell within 0.05 of Fr_j = 3.5 (family A, transition not qualified) [stop]; 2 outlet flow reversal (separator
+    ! backflow, not representable) [stop]; 3 Bendiksen cell with alpha > 1/C0 - 0.02 (critical void of the
+    ! long-bubble form) [stop]; 4 junction liquid trace velocity below half of the admissibility limit -Vgj/C0 of
+    ! the liquid-left seal [warn]; 5 riser cell with u_l < 0 and alpha > 0.01 (countercurrent without inclined
+    ! data) [warn]. Nothing is corrected.
+    character(len=8) :: domain_monitor = 'OFF'
     ! Round 13 (experimental): quadrature of the Roe path matrix int_0^1 dF/dU ds. 'GAUSS'
     ! (legacy): fixed Gauss-Legendre nodes; the matrix JUMPS when a node crosses a regime switch
     ! of the C0 stratified closure. 'SPLIT': the switches (Fanning Re 2000/2300 of either phase,
@@ -209,7 +229,32 @@ module module_config
     ! the total volumetric flux j of the outflow candidate (interior alpha and momentum at Ps), so that the two
     ! phase mass fluxes are continuous where the void wave stops (j_g = 0). The state is used only when its own
     ! spectrum also has two incoming characteristics; otherwise the data are still insufficient and refused.
-    character(len=12) :: outlet_backflow = 'REFUSE'
+    character(len=16) :: outlet_backflow = 'REFUSE'
+    ! round 27.2: GAS_RESERVOIR (connection exposed to the separator gas, needs a gas limit of the riser drift relation)
+    ! and LIQUID_RESERVOIR (submerged connection, ideal liquid reservoir; pressure = separator pressure + the liquid
+    ! head outlet_liquid_head_m above the connection): kinematic Godunov coupling, module_boundary_conditions
+    real(wp) :: outlet_liquid_head_m = 0.0_wp
+    ! round 27.2: 'REFUSE' (default) | 'REPLAY': restart from a state generated with another riser drift relation
+    character(len=8) :: restart_closure_change = 'REFUSE'
+    ! round 27.2: 'LINEAR' (default) | 'EXPONENTIAL': Newton update of a decreasing liquid mass (evanescent liquid)
+    character(len=12) :: newton_liquid_update = 'LINEAR'
+    ! round 27.2: 'OFF' (default) | 'LIMITED': donor-cell bound of the liquid flux at interior faces (evanescent liquid)
+    character(len=8) :: liquid_flux_positivity = 'OFF'
+    ! Round 27.3 (opt-in, EXPERIMENTAL): 'OFF' (default) | 'MIRROR_SLUG'. Junction faces whose riser trace carries
+    ! gas DOWN (u_g(U_M) < 0) transmit it into the pipe (reverse of H4, t1s_reverse); the sealed configurations are
+    ! admissible while u_g(U_M) >= 0 (shock speed of the kinematic wave) instead of lambda2(U_M) > 0. A single-phase
+    ! liquid pipe state receives the gas with the mirrored Bendiksen relation (closure BENDIKSEN_MIRROR).
+    character(len=12) :: junction_gas_reversal = 'OFF'
+    ! Round 27.5: scale of the gas rows of the H7R solve. 'GAS' (default): max(|Fg|); 'MIXTURE': max(|Fg|, |F1|)
+    character(len=8) :: junction_h7r_scale = 'GAS'
+    ! Round 27.6 (diagnostic, opt-in): 'OFF' (default) | 'BARNEA1991'. Every junction wave-curve state with a complex
+    ! spectrum (code -7) is classified with the interfacial-stability criteria of the stratified equilibrium (inviscid and
+    ! viscous Kelvin-Helmholtz, Barnea & Taitel 1992 eqs. [12]-[14]; Taitel & Dukler 1976 eq. [25]) and written to
+    ! stratified_stability_events.csv. The solution is not changed.
+    character(len=16) :: stratified_stability = 'OFF'
+    ! Round 27.6 (opt-in, EXPERIMENTAL): 'LINEAR' (default) | 'MONOTONE' interfacial-velocity transition of the
+    ! stratified closure (module_closure_law, ui_transition_id). Changes the closure: not a numerical option.
+    character(len=16) :: interfacial_velocity_transition = 'LINEAR'
     ! Round 22 (opt-in): CELL (default) | ROBUST. The Rankine-Hugoniot reconstruction of a tracked cell solves
     ! one scalar equation g(m_S) = 0 for the momentum of the two-phase part by secant iterations started at
     ! the momentum of the cell average. That starting value is not a state of the two-phase part: for a

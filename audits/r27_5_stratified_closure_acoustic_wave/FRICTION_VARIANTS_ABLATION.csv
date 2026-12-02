@@ -1,0 +1,7 @@
+config,friction,numerical_treatment,status,T3C11_102165,T3C11_beyond,T3C05_window_BE,T3C02_from_t0,critical_windows_BE,cost_factor_vs_F000,notes
+F000,LEGACY,PIECEWISE (R11-R27.4),RUN,"stop 9623 at 102.165 s (discontinuous acoustic curve)",-,COMPLETED (283 H7R),"SS1, bit-identical to R27.3/R27.4",10/10 (+T3C06),1.00,"baseline R27.4; quadrature error 1.6e-2 and wrong sign of u_g at the T3C11 state"
+F100,LEGACY,INTEGRAL (RK4 M=2 + located switches) + G0 decision + one-sided reverse-face Jacobian,RUN,"crossed (accepted steps to 102.404 s)","stalls at 102.404 s: required pipe compression wave leaves the hyperbolic domain of the stratified closure","stop 9623 at 41.084 s (same mechanism: complex spectrum along the pipe wave)","stalls at 231.78 s (junction 3623/3624)",see CRITICAL_WINDOWS_BE_BDF2.csv (IM),2.27,"mathematically correct curve; exposes inadmissible junction waves that PIECEWISE extrapolates over"
+F010,C1,PIECEWISE,NOT_RUN,-,-,-,-,-,-,"not causal: the integral curve crosses no Reynolds switch at the T3C11 state"
+F001,CHURCHILL1977,PIECEWISE,NOT_RUN,-,-,-,-,-,-,"not causal; original equation not verified (paper not downloaded)"
+F110,C1,INTEGRAL,NOT_RUN,-,-,-,-,-,-,"the F100 obstruction is a loss of hyperbolicity in turbulent flow (Re far from 2000-2300); a laminar-turbulent blend cannot remove it"
+F101,CHURCHILL1977,INTEGRAL,NOT_RUN,-,-,-,-,-,-,"idem"

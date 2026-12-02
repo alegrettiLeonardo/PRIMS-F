@@ -1,0 +1,9 @@
+run,case,window_start,time_scheme,acoustic_curve,h7r_scale,interfacial_velocity_transition,stratified_stability,binary,status,reached_time_s,accepted_steps,rejected_steps,wall_s,complex_candidates_total,complex_outside_domain,complex_in_ui_band,note
+R_T3C11_A2_i,T3C11,R27.4 Z_T3C11_H restart,BE,INTEGRAL,GAS,LINEAR,OFF,prims_f_r275_i (f6309fa),0,130.000,2227,29,240.5,-,-,-,exact rerun of R27.5 A2_T3C11 (whose runs were terminated with intermediate binaries)
+K_T3C11_A2,T3C11,R27.4 Z_T3C11_H restart,BE,INTEGRAL,GAS,LINEAR,BARNEA1991,prims_f_r276_k (485ac47),0,130.000,2227,29,250.5,45271,45271,0,bit-identical to R_T3C11_A2_i; band states are IKH<=0 (class 1 has precedence)
+M_T3C11_A2,T3C11,R27.4 Z_T3C11_H restart,BE,INTEGRAL,GAS,MONOTONE,BARNEA1991,prims_f_r276_k (pre event-file fix; same solution),0,130.000,2258,39,961.2,1420,1420,0,event rows not written (newunit bug fixed afterwards; counters valid)
+K_T3C05_IM,T3C05,R27 FA_T3C05 restart,BE,INTEGRAL,MIXTURE,LINEAR,BARNEA1991,prims_f_r276_k (485ac47),9623,41.0844,-,-,-,112232,200,112032,same stop as R27.5 X_T3C05_IM
+M_T3C05_IM,T3C05,R27 FA_T3C05 restart,BE,INTEGRAL,MIXTURE,MONOTONE,BARNEA1991,prims_f_r276_k (pre event-file fix),9623,41.0844,716,6,682.5,2,2,0,different trajectory; same stopping step
+M2_T3C05_IM,T3C05,R27 FA_T3C05 restart,BE,INTEGRAL,MIXTURE,MONOTONE,BARNEA1991,prims_f_r276_k (485ac47),9623,41.0844,716,6,-,2,2,0,identical to M_T3C05_IM; candidates alpha 0.08-0.17 X_TD ~600
+K_T3C05_H2M_IN,T3C05,R27 FA_T3C05 restart,BDF2,INTEGRAL,MIXTURE,LINEAR,BARNEA1991,prims_f_r276_k (485ac47),9624,44.7030,-,-,-,39102,1308,37793,INTEGRAL does not remove 9624 (1 candidate not evaluable)
+M_T3C05_H2M,T3C05,R27 FA_T3C05 restart,BDF2,PIECEWISE,MIXTURE,MONOTONE,BARNEA1991,prims_f_r276_k (485ac47),9624,44.7030,-,-,-,150,150,0,MONOTONE does not remove 9624
