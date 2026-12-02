@@ -91,6 +91,7 @@ program main
   character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation, bdf2_admissibility
   character(len=8) :: time_scheme, closure_geometry_cache
   character(len=16) :: closure_selection, burr_criterion, junction_front
+  character(len=12) :: junction_trace_regime
   integer :: front_init_cell
   real(wp) :: front_init_offset
   character(len=20) :: front_momentum_jump
@@ -177,7 +178,7 @@ program main
                     junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, &
                     newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
                     roe_path_quadrature, time_scheme, bdf2_dissipation, bdf2_admissibility, closure_geometry_cache, junction_seal_unqualified_riser, &
-                    closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, &
+                    closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, junction_trace_regime, &
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
                     newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale, spatial_reconstruction, muscl_limiter, &
                     riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, outlet_liquid_head_m, restart_closure_change, newton_liquid_update, liquid_flux_positivity, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
@@ -374,6 +375,7 @@ program main
   closure_geometry_cache = 'OFF'
   closure_selection = 'FIXED'
   junction_front = 'AT_FACE'
+  junction_trace_regime = 'OFF'
   front_init_cell = 0
   front_init_offset = 0.0_wp
   front_momentum_jump = 'NONE'
@@ -691,11 +693,18 @@ program main
   if(trim(closure_selection)=='DYNAMIC_BURR'.and.(closure_pipe/=1.or.closure_pipe_drift<2.or.closure_pipe_drift>7)) &
     error stop 'closure_selection=DYNAMIC_BURR needs closure_pipe=1 and closure_pipe_drift in 2..7'
   if(regime_max_updates<0)error stop 'regime_max_updates must be >= 0'
+  if(trim(junction_trace_regime)/='OFF'.and.trim(junction_trace_regime)/='BURR_TD') &
+    error stop 'Unknown junction_trace_regime: use OFF (default) or BURR_TD (experimental)'
+  if(trim(junction_trace_regime)=='BURR_TD'.and.(trim(closure_selection)/='DYNAMIC_BURR'.or.trim(junction_transmission)/='T1')) &
+    error stop 'junction_trace_regime=BURR_TD needs closure_selection=DYNAMIC_BURR and junction_transmission=T1'
   if(trim(junction_front)/='AT_FACE'.and.trim(junction_front)/='SUBCELL') &
     error stop 'Unknown junction_front: use AT_FACE (default) or SUBCELL (experimental)'
+  ! Round 27.7: SUBCELL also accepts closure_selection=DYNAMIC_BURR. The two-phase part of the front cell then
+  ! uses the regime chosen from its own stratified candidate (front_two_phase_closure), with the complete
+  ! Rankine-Hugoniot split for a drift-flux part; every other pipe cell keeps the round 16 state function.
   if(trim(junction_front)=='SUBCELL'.and.(trim(junction_seal)/='LIQUID_BRIDGE'.or.closure_pipe/=1.or. &
-     trim(closure_selection)/='FIXED'.or.trim(junction_seal_jacobian)/='IMPLICIT')) &
-    error stop 'junction_front=SUBCELL needs junction_seal=LIQUID_BRIDGE, IMPLICIT seal Jacobian, closure_pipe=1 and closure_selection=FIXED'
+     trim(junction_seal_jacobian)/='IMPLICIT')) &
+    error stop 'junction_front=SUBCELL needs junction_seal=LIQUID_BRIDGE, IMPLICIT seal Jacobian and closure_pipe=1'
   if(trim(junction_front)=='SUBCELL'.and.((trim(time_scheme)/='BE'.and. &
      .not.(trim(time_scheme)=='BDF2'.and.trim(bdf2_admissibility)=='HISTORY')).or.trim(newton_globalization)/='LINE_SEARCH'.or. &
      trim(newton_jacobian)=='COUPLED'.or.trim(flux_scheme)=='RUSANOV')) &
@@ -991,6 +1000,7 @@ program main
   cfg%closure_geometry_cache = closure_geometry_cache
   cfg%closure_selection = closure_selection
   cfg%junction_front = junction_front
+  cfg%junction_trace_regime = junction_trace_regime
   cfg%front_init_cell = front_init_cell
   cfg%front_init_offset = front_init_offset
   cfg%front_momentum_jump = front_momentum_jump
@@ -1311,6 +1321,7 @@ program main
   if(trim(roe_path_quadrature)/='GAUSS')write(contract_unit,'(2a)')'roe_path_quadrature=',trim(roe_path_quadrature)
   if(trim(closure_geometry_cache)/='OFF')write(contract_unit,'(2a)')'closure_geometry_cache=',trim(closure_geometry_cache)
   if(trim(junction_front)/='AT_FACE')write(contract_unit,'(2a)')'junction_front=',trim(junction_front)
+  if(trim(junction_trace_regime)/='OFF')write(contract_unit,'(2a)')'junction_trace_regime=',trim(junction_trace_regime)
   if(trim(front_momentum_jump)/='NONE')write(contract_unit,'(2a)')'front_momentum_jump=',trim(front_momentum_jump)
   if(trim(gas_flux_positivity)/='OFF')write(contract_unit,'(2a)')'gas_flux_positivity=',trim(gas_flux_positivity)
   if(trim(newton_gas_update)/='LINEAR')write(contract_unit,'(2a)')'newton_gas_update=',trim(newton_gas_update)

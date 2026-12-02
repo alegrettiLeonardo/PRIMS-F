@@ -169,6 +169,13 @@ module module_config
     ! of the upstream neighbour at the last accepted state) and a pure-liquid part, with the mixture
     ! momentum split by the Rankine-Hugoniot conditions of the front; H7 uses the stratified part.
     character(len=16) :: junction_front = 'AT_FACE'
+    ! Round 27.7 (opt-in, EXPERIMENTAL; needs closure_selection='DYNAMIC_BURR' and junction_transmission='T1'):
+    ! 'OFF' (default) the pipe side of the junction face uses the closure of the last pipe cell. 'BURR_TD': it uses
+    ! the closure that the Burr criterion (burr_criterion) chooses for the stratified candidate of the pipe-side
+    ! TRACE U* = ((1-a*) rho_l(p*), a* rho_g(p*), G_l* + G_g*) of the junction solution, frozen within a step, taken
+    ! from the accepted state at the step start and confirmed by the converged state (same re-solve rule as
+    ! regime_max_updates); a rejected step is retried once at the same dt with the other trace closure.
+    character(len=12) :: junction_trace_regime = 'OFF'
     ! Restart of a tracked front (SUBCELL only): 0 = detect (pipe cells with U2 = 0 next to the
     ! junction are liquid cells); k >= 1 = the front is in the k-th pipe cell counted from the
     ! junction, with the given offset of the stratified void fraction.
