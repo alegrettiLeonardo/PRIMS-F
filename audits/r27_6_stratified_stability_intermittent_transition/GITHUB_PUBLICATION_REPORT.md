@@ -8,9 +8,9 @@
 | commits acima de `main` | R27 → R27.6 (as branches R27.1–R27.5 nunca foram publicadas; vão nesta branch) |
 | verificação pré-push | `git diff --check` limpo; sem PDFs, executáveis, objetos de compilação, credenciais ou e-mails no diff; binários = figuras PNG e evidências `.gz` pequenas |
 | SHA local = remoto | sim, a cada push (ver abaixo) |
-| PR | https://github.com/alegrettiLeonardo/PRIMS-F/pull/7 — Draft, base `main`, MERGEABLE |
+| PR | #7 (https://github.com/alegrettiLeonardo/PRIMS-F/pull/7): aberto como Draft; **mergeado pelo dono do repositório** em 2026-12-02 16:02:45 UTC (merge 0824aa3, head 756d259). #8 (https://github.com/alegrettiLeonardo/PRIMS-F/pull/8): Draft de acompanhamento com os commits posteriores |
 | CI | 756d259: FAIL (TIMEOUT de teste, abaixo); 7366ee8: **PASS** |
-| merge | **NÃO REALIZADO** |
+| merge | **não realizado pelo agente**; o PR #7 foi mergeado pela conta do dono do repositório; o PR #8 permanece Draft |
 
 ## Resultado
 
@@ -24,4 +24,8 @@
    123 testes de salvaguardas OK).
 3. **Fechamento da rodada** (commit seguinte: janela estendida T3C11, detector de fases, documentos, manifesto): push
    sem force. O SHA final e o estado do CI estão no relatório da sessão e em `docs/CODEX_HANDOFF_STATE.md`.
-4. **Merge: não realizado** (proibido sem autorização; PR permanece Draft).
+4. **Merge do PR #7**: feito pela conta do dono do repositório (`alegrettiLeonardo`) em 2026-12-02 16:02:45 UTC, com o
+   head em 756d259 (merge 0824aa3 em `main`), **não pelo agente**. Por isso o CI da `main` em 0824aa3 falha pelo mesmo
+   TIMEOUT de teste do item 1: a correção 7366ee8 é posterior ao merge.
+5. **PR #8** (https://github.com/alegrettiLeonardo/PRIMS-F/pull/8, Draft, base `main`): leva 7366ee8, 9687d83 e esta
+   correção documental. O CI da branch em 9687d83 é PASS (run 46925702331, 49/49). **Sem merge pelo agente.**

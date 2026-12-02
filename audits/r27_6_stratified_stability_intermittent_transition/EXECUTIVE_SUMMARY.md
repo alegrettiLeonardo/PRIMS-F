@@ -70,7 +70,9 @@ hiperbolicidade.
 32. **Push:** branch publicada sem force; SHA local = remoto (`GITHUB_PUBLICATION_REPORT.md`). O CI falhou na
     primeira publicação só por TIMEOUT de `test_kinematic_reservoir` (180 s padrão, teste de ≈ 270 s, existente desde a
     R27.2). Com o orçamento de 600 s (7366ee8), o CI passa: 49/49 com verificações de execução.
-33. **PR:** https://github.com/alegrettiLeonardo/PRIMS-F/pull/7 (Draft, para `main`, **sem merge**).
+33. **PR:** #7 (https://github.com/alegrettiLeonardo/PRIMS-F/pull/7) foi aberto como Draft e **mergeado pelo dono do
+    repositório** (0824aa3, head 756d259), não pelo agente. Os commits posteriores estão no Draft #8
+    (https://github.com/alegrettiLeonardo/PRIMS-F/pull/8), sem merge.
 
 ## Matriz de hipóteses
 
@@ -120,8 +122,8 @@ UNIT_TESTS                           = PASS (49/49; Python 150/150 + 22/22)
 CI_GITHUB                            = PASS (7366ee8: 49/49 com verificações de execução; 756d259 falhou só por TIMEOUT de 180 s)
 CAMPAIGN_41_CASES                    = NOT_READY (não iniciada)
 PUSH                                 = DONE (sem force; local = remoto)
-PULL_REQUEST                         = https://github.com/alegrettiLeonardo/PRIMS-F/pull/7 (Draft)
-MERGE                                = NOT_PERFORMED
+PULL_REQUEST                         = #7 mergeado pelo dono do repositório (0824aa3); #8 Draft (acompanhamento)
+MERGE                                = NOT_PERFORMED pelo agente (#7 mergeado pelo dono; #8 sem merge)
 CATENARY_V1_RC                       = NO_GO
 ```
 

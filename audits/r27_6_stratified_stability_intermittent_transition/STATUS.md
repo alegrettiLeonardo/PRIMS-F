@@ -15,7 +15,7 @@ Branch `feature/r27-6-stratified-stability-intermittent-transition` (de 8c6bccf,
 | unitários | 49/49 PASS; Python 150/150 + 22/22 PASS |
 | identidade binária final | 485ac47 recompilado = `c9ed6ae0aefb2654` = binário das corridas |
 | regressão padrão do binário final | PASS 8/8 (`qreg_k`; T3C02 900 s idêntico) |
-| publicação | branch publicada (sem force), PR Draft #7 para `main`, **sem merge**; CI 49/49 PASS após orçamento de 600 s (7366ee8) |
+| publicação | branch publicada (sem force); PR #7 mergeado pelo dono do repositório (0824aa3, head 756d259); acompanhamento no PR Draft #8, sem merge pelo agente; CI da branch 49/49 PASS desde 7366ee8 (`main` em 0824aa3 ainda falha pelo TIMEOUT corrigido no #8) |
 | janela estendida T3C11 (`D_T3C11_330`) | dois ciclos SS1 (intervalo 78,21 s) até 258,570 s (9621, refluxo na junção na reabertura da base); experimento = SS3 → **regime divergente** |
 
 ## Commits

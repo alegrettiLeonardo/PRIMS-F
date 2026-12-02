@@ -5,8 +5,9 @@ Auditoria: [audits/r27_6_stratified_stability_intermittent_transition/EXECUTIVE_
 
 - **Branch** `feature/r27-6-stratified-stability-intermittent-transition` de `8c6bccf`; ferramentas `5271b27`, solver +
   testes `485ac47`, diagnósticos `38abd24`, auditoria `47d07c1`, handoff `756d259`, orçamento de tempo do CI `7366ee8`,
-  janela estendida no commit seguinte. Publicada no GitHub com PR **Draft #7** para `main`
-  (https://github.com/alegrettiLeonardo/PRIMS-F/pull/7, sem merge); CI PASS 49/49 a partir de `7366ee8`
+  janela estendida `9687d83`. PR #7 (Draft) **mergeado pelo dono do repositório** em `main` (0824aa3, head 756d259);
+  commits posteriores no PR **Draft #8** (https://github.com/alegrettiLeonardo/PRIMS-F/pull/8, sem merge pelo agente);
+  CI da branch PASS 49/49 a partir de `7366ee8` (a `main` falha no CI até o #8 entrar)
   (`make test --timeout 600`: `test_kinematic_reservoir` ≈ 270 s excedia os 180 s padrão). Bundle
   `r276_commits.bundle` (precisa de `8c6bccf`).
 - **Causa da perda de hiperbolicidade — PROVEN**: faixa linear da velocidade interfacial 2000 < Re_l < 2200
