@@ -109,6 +109,14 @@ module module_simulate_pipe_riser
   integer,save,public :: jt_cid=0
   integer(int64),save,public :: jt_switches=0, jt_retries=0, jt_inconsistent=0, jt_drift_steps=0, &
     jt_pd_fallbacks=0
+  ! Round 27.8 (burr_probe_basis='FLOW_RATES' or burr_probe_diagnostics): flow-rate stratified candidate of every pipe
+  ! cell from the last dynamic_regime_probe call: [alpha(U), margin_state, G_l, G_g, alpha_s, margin_flow] (margins
+  ! in m2/s2, mass fluxes nondimensional) and its number of roots (-1: not evaluated). Write-only diagnostics.
+  real(wp),allocatable,save,public :: drp_diag(:,:)
+  integer,allocatable,save,public :: drp_nroots(:)
+  ! Round 27.8: last trace probe [lambda_2 (nondimensional; NaN if not hyperbolic or not evaluated), own decision,
+  ! adjacent-cell closure] of junction_trace_regime='CHARACTERISTIC'.
+  real(wp),save,public :: jt_char_last(3)=0
   ! Round 17 (junction_front='SUBCELL'): void fraction of the stratified part of the last pipe cell
   ! (upstream neighbour, last accepted state) and the last H7 reconstruction
   ! [liquid fraction phi of the cell, front speed s, alpha_S, residual of the momentum split].
@@ -820,8 +828,13 @@ contains
     real(wp),intent(out)::margin(:)
     real(wp),intent(in),optional::u1_lo(:)
     real(wp)::v(6),f(3),s(3),a(3,3),ds(3,3),m,us_(3),ul_(3),ph_,sf_
+    real(wp)::w_(6),sv_(3),as_,mf_
     real(wp),allocatable::lo1
-    integer::i,code,form,st
+    integer::i,code,form,st,kcur,c2_,nr_,stf_,csp_
+    logical::rates_on,rates_diag
+    rates_on=trim(this%cfg%burr_probe_basis)=='FLOW_RATES'
+    rates_diag=this%cfg%burr_probe_diagnostics
+    m=ieee_value(0.0_wp,ieee_quiet_nan)
     form=1
     if(trim(this%cfg%burr_criterion)=='BURR53')form=2
     if(trim(this%cfg%burr_criterion)=='PRINTED')form=3
@@ -838,8 +851,10 @@ contains
         endif
         cycle
       endif
+      csp_=0
       if(i==front_cell)then
         call front_split(this,U(i,:),this%cfg%thetav(i),front_alpha_s,us_,ul_,ph_,sf_,code,lo1,1)
+        csp_=code
         if(code==0)call this%point_state(us_,this%cfg%thetav(i),v,f,s,a,ds,code,.false.,1)
       else
         call this%point_state(U(i,:),this%cfg%thetav(i),v,f,s,a,ds,code,.false.,1,u1_lo=lo1)
@@ -856,11 +871,129 @@ contains
           ids(i)=this%cfg%closure_pipe_drift
         endif
       endif
+      if(rates_on.or.rates_diag)then
+        ! Round 27.8: Taitel-Dukler candidate at the phase mass fluxes of the cell (or of the two-phase part of the
+        ! front cell) under the closure it currently uses
+        kcur=this%cfg%closure_pipe
+        if(allocated(dyn_closure))then
+          if(i<=size(dyn_closure))kcur=dyn_closure(i)
+        endif
+        if(i==front_cell)then
+          sv_=us_
+        else
+          sv_=U(i,:)
+        endif
+        if(allocated(drp_diag))then
+          drp_diag(i,:)=ieee_value(0.0_wp,ieee_quiet_nan);drp_nroots(i)=-1;drp_diag(i,7)=real(kcur,wp)
+          if(code==0)drp_diag(i,1:2)=[v(1),m]
+        endif
+        c2_=1
+        if(i/=front_cell.or.csp_==0)then
+          if(i==front_cell)then
+            call this%point_state(sv_,this%cfg%thetav(i),w_,f,s,a,ds,c2_,.false.,kcur)
+          else
+            call this%point_state(sv_,this%cfg%thetav(i),w_,f,s,a,ds,c2_,.false.,kcur,u1_lo=lo1)
+          endif
+        endif
+        nr_=0;stf_=1;mf_=ieee_value(0.0_wp,ieee_quiet_nan)
+        if(c2_==0)then
+          call stratified_rate_candidate(this,w_(4),sv_(1)*w_(5),sv_(2)*w_(6),this%cfg%thetav(i),form,as_,mf_,nr_,stf_)
+          if(allocated(drp_diag))then
+            drp_diag(i,3:6)=[sv_(1)*w_(5),sv_(2)*w_(6),as_,mf_];drp_nroots(i)=nr_
+          endif
+        endif
+        if(rates_on.and.kcur/=this%cfg%closure_pipe)then
+          ! a cell in the drift closure: the flow-rate candidate decides (the state basis would reinterpret the
+          ! drift holdup as a stratified level); a cell in the stratified closure keeps the state decision above,
+          ! which is the same test because its state is its own flow-rate equilibrium
+          ids(i)=this%cfg%closure_pipe_drift
+          if(nr_>0.and.(stf_==0.and.mf_<0.0_wp.or.stf_==2))ids(i)=this%cfg%closure_pipe
+        endif
+      endif
       if(allocated(dyn_closure))then
         if(ids(i)/=dyn_closure(i))nchanged=nchanged+1
       endif
     enddo
   end subroutine dynamic_regime_probe
+
+  subroutine stratified_rate_candidate(this,p,gl,gg,theta,form,alpha_s,margin,nroots,st)
+    !! Round 27.8 (burr_probe_basis='FLOW_RATES'): the stratified candidate that carries the phase mass fluxes gl, gg
+    !! (nondimensional; those of the state under the closure it currently uses) at its pressure p (nondimensional):
+    !! the root alpha_s of G_l(alpha) = gl for U(alpha) = ((1-alpha) rho_l(p), alpha rho_g(p), gl + gg) recovered with
+    !! the stratified closure 1 (local momentum equilibrium). This is the equilibrium liquid level of the Taitel-Dukler
+    !! flow map at these flow rates; for a state already in the stratified closure it is the state itself, so the
+    !! decision equals the round 16 state basis there. margin (m2/s2) and st are those of stratified_stability_margin
+    !! (form as in dynamic_regime_probe). nroots = sign changes of G_l(alpha) - gl on a fixed scan grid; with several,
+    !! the root with the largest alpha (thinnest liquid layer) is refined. nroots = 0 or st = 1: no candidate.
+    !! Nothing is clipped; the state of the cell is not modified.
+    class(pipeline_riser_simulator_t),intent(in)::this
+    real(wp),intent(in)::p,gl,gg,theta
+    integer,intent(in)::form
+    real(wp),intent(out)::alpha_s,margin
+    integer,intent(out)::nroots,st
+    integer,parameter::NGR=24
+    real(wp),parameter::agr(NGR)=[1.0e-4_wp,0.02_wp,0.05_wp,0.1_wp,0.2_wp,0.3_wp,0.4_wp,0.5_wp,0.6_wp,0.7_wp, &
+      0.8_wp,0.9_wp,0.95_wp,0.98_wp,0.99_wp,0.995_wp,0.998_wp,0.999_wp,0.9995_wp,0.9998_wp,0.9999_wp,0.99999_wp, &
+      0.999999_wp,0.9999999_wp]
+    real(wp)::fg(NGR),rl,rg,a0,a1,f0,f1,am,fm,v(6),f_(3),s_(3),aa_(3,3),dd_(3,3)
+    integer::k,kb,it,side,code
+    alpha_s=ieee_value(0.0_wp,ieee_quiet_nan);margin=alpha_s;nroots=0;st=1
+    rl=this%cfg%nrho_l0+(p-this%cfg%nP_l0)/this%cfg%nCl**2;rg=p/this%cfg%nCg**2
+    if(.not.(rl>0.0_wp.and.rg>0.0_wp.and.ieee_is_finite(gl).and.ieee_is_finite(gg)))return
+    do k=1,NGR
+      fg(k)=resid(agr(k))
+    enddo
+    kb=0
+    do k=1,NGR-1
+      if(ieee_is_finite(fg(k)).and.ieee_is_finite(fg(k+1)))then
+        if(fg(k)==0.0_wp.or.fg(k)*fg(k+1)<0.0_wp)then
+          nroots=nroots+1;kb=k
+        endif
+      endif
+    enddo
+    if(kb==0)return
+    a0=agr(kb);a1=agr(kb+1);f0=fg(kb);f1=fg(kb+1);side=0;am=a0;fm=f0
+    if(f0/=0.0_wp)then
+      do it=1,200
+        ! Illinois regula falsi inside the bracket; bisection when the secant leaves it or a residual fails
+        am=(a0*f1-a1*f0)/(f1-f0)
+        if(.not.(am>a0.and.am<a1))am=0.5_wp*(a0+a1)
+        fm=resid(am)
+        if(.not.ieee_is_finite(fm))then
+          am=0.5_wp*(a0+a1);fm=resid(am)
+          if(.not.ieee_is_finite(fm))return
+        endif
+        if(fm==0.0_wp)exit
+        if(fm*f1>0.0_wp)then
+          a1=am;f1=fm
+          if(side==-1)f0=0.5_wp*f0
+          side=-1
+        else
+          a0=am;f0=fm
+          if(side==1)f1=0.5_wp*f1
+          side=1
+        endif
+        if(a1-a0<=1.0e-14_wp)exit
+      enddo
+    endif
+    call this%point_state([(1.0_wp-am)*rl,am*rg,gl+gg],theta,v,f_,s_,aa_,dd_,code,.false.,1)
+    if(code/=0)return
+    alpha_s=am
+    margin=stratified_stability_margin(v(1),v(6)*this%cfg%omega_u,v(2)*this%cfg%omega_rho,v(3)*this%cfg%omega_rho, &
+      theta,this%cfg%D_H,this%cfg%G,form,st)
+  contains
+    real(wp) function resid(a)
+      real(wp),intent(in)::a
+      real(wp)::w(6),ff(3),ss(3),aa(3,3),dd(3,3)
+      integer::c
+      call this%point_state([(1.0_wp-a)*rl,a*rg,gl+gg],theta,w,ff,ss,aa,dd,c,.false.,1)
+      if(c/=0)then
+        resid=ieee_value(0.0_wp,ieee_quiet_nan)
+      else
+        resid=(1.0_wp-a)*rl*w(5)-gl
+      endif
+    end function resid
+  end subroutine stratified_rate_candidate
 
   subroutine point_state(this,U,theta,v,F,S,A,dS,status,need_jac,closure_id,u1_lo)
     class(pipeline_riser_simulator_t),intent(in)::this
@@ -4457,7 +4590,7 @@ contains
     integer::dgc
     integer::unitfront,front_event,front_formed,front_cross_up,front_cross_down,front_vanished,front_lax_bad,front_steps
     real(wp)::frus(3),frul(3),frphi,frsf,front_offset,front_remap(3),front_lax,frpos,front_rh(3),front_xmax
-    integer::unitregime,regime_updates_step,nchg,first_drift
+    integer::unitregime,regime_updates_step,nchg,first_drift,unitrfr
     integer,allocatable::regime_new(:)
     real(wp),allocatable::regime_margin(:)
     real(wp)::regime_maxm
@@ -4696,7 +4829,8 @@ contains
         'rh_liquid_kg_m2_s,rh_gas_kg_m2_s,rh_momentum_Pa'
     endif
     dynamic_on=trim(this%cfg%closure_selection)=='DYNAMIC_BURR'
-    jtr_on=dynamic_on.and.trim(this%cfg%junction_trace_regime)=='BURR_TD'
+    jtr_on=dynamic_on.and.(trim(this%cfg%junction_trace_regime)=='BURR_TD'.or. &
+      trim(this%cfg%junction_trace_regime)=='CHARACTERISTIC')
     jt_cid=0;jt_cid0=0;jt_switches=0;jt_retries=0;jt_inconsistent=0;jt_drift_steps=0;jt_pd_fallbacks=0
     jt_retry_done=.false.
     if(jtr_on)then
@@ -4712,6 +4846,24 @@ contains
       regime_updates_total=0;regime_inconsistent_steps=0;regime_changes_total=0
       open(newunit=unitregime,file=trim(this%cfg%out_dir)//'/regime.csv',status='replace')
       write(unitregime,'(a)')'step,time_s,n_drift,first_drift_cell,updates_in_step,consistent,max_margin_stratified_m2_s2,regimes'
+      if(allocated(drp_diag))deallocate(drp_diag,drp_nroots)
+      if(trim(this%cfg%burr_probe_basis)=='FLOW_RATES'.or.this%cfg%burr_probe_diagnostics)then
+        allocate(drp_diag(this%cfg%num_dummy_cells+this%cfg%N_pipe,7),drp_nroots(this%cfg%num_dummy_cells+this%cfg%N_pipe))
+        drp_diag=ieee_value(0.0_wp,ieee_quiet_nan);drp_nroots=-1
+      endif
+      if(this%cfg%burr_probe_diagnostics)then
+        ! Round 27.8: decision basis audit of the step-start probe (accepted state): per step the number of drift cells
+        ! whose flow-rate candidate is stratified-stable (state and flow bases disagree), and the last four pipe
+        ! cells [closure, alpha(U), margin_state, G_l, G_g, alpha_s, margin_flow, nroots]
+        open(newunit=unitrfr,file=trim(this%cfg%out_dir)//'/regime_flow_rates.csv',status='replace')
+        write(unitrfr,'(a)',advance='no')'step,time_s,n_drift,n_drift_flow_stable,n_drift_no_flow_candidate,'// &
+          'n_strat_flow_unstable,front_cell,trace_closure,trace_lambda2,trace_own,trace_adjacent'
+        do i=3,0,-1
+          write(unitrfr,'(8(a,i0))',advance='no')',k_N',-i,',alpha_N',-i,',mstate_N',-i,',Gl_N',-i,',Gg_N',-i, &
+            ',alpha_s_N',-i,',mflow_N',-i,',nroots_N',-i
+        enddo
+        write(unitrfr,'(a)')''
+      endif
     endif
     if(this%cfg%momentum_ledger)then
       ! P0.5 (opt-in): integral momentum balance of the ACCEPTED steps, same state,
@@ -4851,6 +5003,7 @@ contains
             ! trace regime of the ACCEPTED state (state function: no memory, restart-safe)
             call jt_probe(U,jt_want);jt_cid=jt_want;jt_cid0=jt_cid;jt_retry_done=.false.
           endif
+          if(this%cfg%burr_probe_diagnostics)call write_flow_rate_audit()
         endif
         regime_hold=.false.
       endif
@@ -5458,6 +5611,7 @@ contains
     if(trim(this%cfg%newton_globalization)=='ACTIVE_SET')close(unitactive)
     if(diagnose_burr15)close(unitburr15)
     if(dynamic_on)close(unitregime)
+    if(dynamic_on.and.this%cfg%burr_probe_diagnostics)close(unitrfr)
     if(jtr_on)close(unitjtr)
     if(front_subcell_on)close(unitfront)
     if(gaspos_mode>0)close(unitgaspos)
@@ -5715,11 +5869,13 @@ contains
       !! is applied to that candidate, exactly as dynamic_regime_probe does for a cell. want = 0 (the cell closure)
       !! while the candidate is stratified-stable or one phase is absent (sealed junction); closure_pipe_drift when it
       !! is unstable or has no stratified candidate. A failed junction evaluation keeps the current value.
+      use module_lapack_small, only: dgeev_3x3
       real(wp),intent(in)::us(:,:)
       integer,intent(out)::want
       real(wp)::tr(6),bf_(3),bp_(3),ua_(3),ub_(3),ust_(3),vv_(6),ff_(3),ss_(3),aa_(3,3),dd_(3,3),rl_,rg_,a_,mm_
+      real(wp)::as_,er_(3),ei_(3),vr_(3,3)
       integer,allocatable::jf_(:)
-      integer::ib_,cc_,st_,frm_
+      integer::ib_,cc_,st_,frm_,nr_,wown_,cnow_
       logical::blk_
       want=jt_cid
       ib_=lo+this%cfg%N_pipe-1
@@ -5743,22 +5899,91 @@ contains
       endif
       rg_=tr(1)/this%cfg%nCg**2;rl_=this%cfg%nrho_l0+(tr(1)-this%cfg%nP_l0)/this%cfg%nCl**2
       ust_=[(1.0_wp-a_)*rl_,a_*rg_,tr(2)+tr(3)]
-      call this%point_state(ust_,thetav(ib_),vv_,ff_,ss_,aa_,dd_,cc_,.false.,1)
-      if(cc_/=0)then
-        want=this%cfg%closure_pipe_drift;return
-      endif
       frm_=1
       if(trim(this%cfg%burr_criterion)=='BURR53')frm_=2
       if(trim(this%cfg%burr_criterion)=='PRINTED')frm_=3
-      mm_=stratified_stability_margin(vv_(1),vv_(6)*this%cfg%omega_u,vv_(2)*this%cfg%omega_rho,vv_(3)*this%cfg%omega_rho, &
-        thetav(ib_),this%cfg%D_H,this%cfg%G,frm_,st_)
-      want=0
-      if(st_==0)then
-        if(mm_>=0.0_wp)want=this%cfg%closure_pipe_drift
-      else if(st_/=2)then
+      if(trim(this%cfg%burr_probe_basis)=='FLOW_RATES')then
+        ! Round 27.8: Taitel-Dukler candidate at the phase mass fluxes G_l*, G_g* of the trace (its own closure)
+        call stratified_rate_candidate(this,tr(1),tr(2),tr(3),thetav(ib_),frm_,as_,mm_,nr_,st_)
         want=this%cfg%closure_pipe_drift
+        if(nr_>0.and.(st_==0.and.mm_<0.0_wp.or.st_==2))want=0
+      else
+        call this%point_state(ust_,thetav(ib_),vv_,ff_,ss_,aa_,dd_,cc_,.false.,1)
+        if(cc_/=0)then
+          want=this%cfg%closure_pipe_drift
+        else
+          mm_=stratified_stability_margin(vv_(1),vv_(6)*this%cfg%omega_u,vv_(2)*this%cfg%omega_rho, &
+            vv_(3)*this%cfg%omega_rho,thetav(ib_),this%cfg%D_H,this%cfg%G,frm_,st_)
+          want=0
+          if(st_==0)then
+            if(mm_>=0.0_wp)want=this%cfg%closure_pipe_drift
+          else if(st_/=2)then
+            want=this%cfg%closure_pipe_drift
+          endif
+        endif
+      endif
+      if(trim(this%cfg%junction_trace_regime)=='CHARACTERISTIC')then
+        ! Round 27.8: the flow pattern travels with the kinematic (void) wave lambda_2 of the pipe-side trace under
+        ! the closure the trace currently uses. lambda_2 > 0: the wave enters the junction from the pipe, the trace
+        ! takes the regime of the adjacent pipe cell (want = 0). lambda_2 <= 0 or no real spectrum: the pattern is
+        ! set at the junction and the trace keeps its own decision above.
+        wown_=want;cnow_=cell_closure(this,thetav(ib_),ib_)
+        if(jt_cid>0.and.cnow_/=CLOSURE_LIQUID)cnow_=jt_cid
+        jt_char_last=[ieee_value(0.0_wp,ieee_quiet_nan),real(wown_,wp),real(cell_closure(this,thetav(ib_),ib_),wp)]
+        if(cnow_==CLOSURE_LIQUID)return
+        call this%point_state(ust_,thetav(ib_),vv_,ff_,ss_,aa_,dd_,cc_,.true.,cnow_)
+        if(cc_/=0)return
+        call dgeev_3x3(aa_,er_,ei_,vr_,cc_)
+        if(cc_/=0)return
+        if(any(ei_/=0.0_wp))return
+        call sort3(er_)
+        jt_char_last(1)=er_(2)
+        if(er_(2)>0.0_wp)want=0
       endif
     end subroutine jt_probe
+    subroutine write_flow_rate_audit()
+      !! Round 27.8 (burr_probe_diagnostics): one line per step from the step-start probe of the accepted state
+      integer::i_,nd_,nfs_,nnc_,nsu_,kc_,fc_
+      logical::sflow_,sstate_
+      nd_=0;nfs_=0;nnc_=0;nsu_=0
+      do i_=lo,lo+this%cfg%N_pipe-1
+        if(drp_nroots(i_)<0)cycle
+        kc_=nint(drp_diag(i_,7))
+        sflow_=drp_nroots(i_)>0.and.drp_diag(i_,6)<0.0_wp
+        if(kc_/=this%cfg%closure_pipe)then
+          nd_=nd_+1
+          if(drp_nroots(i_)==0)then
+            nnc_=nnc_+1
+          else if(sflow_)then
+            nfs_=nfs_+1
+          endif
+        else
+          sstate_=drp_diag(i_,2)<0.0_wp
+          if(sstate_.neqv.sflow_)nsu_=nsu_+1
+        endif
+      enddo
+      fc_=0
+      if(front_cell>0)fc_=front_cell-lo+1
+      write(unitrfr,'(i0,",",es24.16,6(",",i0),3(",",es16.8))',advance='no')step,tcur*this%cfg%omega_t,nd_,nfs_,nnc_, &
+        nsu_,fc_,jt_cid,jt_char_last
+      do i_=lo+this%cfg%N_pipe-4,lo+this%cfg%N_pipe-1
+        write(unitrfr,'(",",i0,6(",",es16.8),",",i0)',advance='no')nint(drp_diag(i_,7)),drp_diag(i_,1:6),drp_nroots(i_)
+      enddo
+      write(unitrfr,'(a)')''
+    end subroutine write_flow_rate_audit
+    subroutine sort3(x)
+      real(wp),intent(inout)::x(3)
+      real(wp)::t_
+      if(x(2)<x(1))then
+        t_=x(1);x(1)=x(2);x(2)=t_
+      endif
+      if(x(3)<x(2))then
+        t_=x(2);x(2)=x(3);x(3)=t_
+      endif
+      if(x(2)<x(1))then
+        t_=x(1);x(1)=x(2);x(2)=t_
+      endif
+    end subroutine sort3
     subroutine front_initial()
       !! front of the initial state: front_init_cell, or liquid cells (U2 = 0) next to the junction
       integer::iN,ic

@@ -175,7 +175,18 @@ module module_config
     ! TRACE U* = ((1-a*) rho_l(p*), a* rho_g(p*), G_l* + G_g*) of the junction solution, frozen within a step, taken
     ! from the accepted state at the step start and confirmed by the converged state (same re-solve rule as
     ! regime_max_updates); a rejected step is retried once at the same dt with the other trace closure.
-    character(len=12) :: junction_trace_regime = 'OFF'
+    character(len=14) :: junction_trace_regime = 'OFF'
+    ! Round 27.8 (opt-in, EXPERIMENTAL; closure_selection='DYNAMIC_BURR'): junction_trace_regime also accepts
+    ! 'ADJACENT_CELL' (explicit name of OFF: the trace uses the DYNAMIC_BURR closure of the last pipe cell, or of the
+    ! two-phase part of the front cell) and 'CHARACTERISTIC' (the trace takes the regime of the adjacent pipe cell while
+    ! the kinematic eigenvalue lambda_2 of the pipe-side trace is positive, and its own decision otherwise).
+    ! burr_probe_basis: 'STATE' (default, round 16): the Burr criterion is applied to the stratified candidate of the
+    ! conservative state. 'FLOW_RATES': for a cell (or trace) in the drift closure it is applied to the stratified
+    ! equilibrium that carries the same phase mass fluxes at the same pressure (Taitel-Dukler flow-map coordinates);
+    ! cells in the stratified closure are unchanged (their state is that equilibrium). burr_probe_diagnostics: write
+    ! regime_flow_rates.csv (both bases evaluated, decisions unchanged when the basis is STATE).
+    character(len=12) :: burr_probe_basis = 'STATE'
+    logical :: burr_probe_diagnostics = .false.
     ! Restart of a tracked front (SUBCELL only): 0 = detect (pipe cells with U2 = 0 next to the
     ! junction are liquid cells); k >= 1 = the front is in the k-th pipe cell counted from the
     ! junction, with the given offset of the stratified void fraction.
