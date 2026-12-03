@@ -1,3 +1,3 @@
 2026-12-02T15:15:52-03:00 BIN=/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r277_a sha256=d7ee893eb2c3b7d9
-15:21:52 F_D111_T3C05_IM_B3: status=9623 reached_time_s=  4.1084416529720286E+01 regime_updates_total=0 regime_inconsistent_steps=0 regime_cell_changes_total=0 termination_reason=PREPARE_DISSIPATION 
+15:21:52 F_D111_T3C05_IM_B3: status=9623 reached_time_s=  4.1084416529720286E+01 regime_updates_total=0 regime_inconsistent_steps=0 regime_cell_changes_total=0 termination_reason=PREPARE_DISSIPATION
 q1 parent stopped (B2 run continues)
