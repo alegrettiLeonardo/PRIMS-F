@@ -25,6 +25,11 @@ def main(bbn, out, spec):
             cid = x['run'][len(cfg['run_prefix']):][:5]
             if x['run'].startswith(cfg['run_prefix']):
                 res[cid] = x
+        for cid, run in cfg.get('extensions', {}).items():
+            # an exact-restart extension of the same run (same deck, binary and options) replaces the shorter run
+            for x in json.load(open(cfg['classifier_json']))['results']:
+                if x['run'] == run:
+                    res[cid] = x
         cm = {e: {s: 0 for s in SIM + RS} for e in REG}
         for c in cases:
             x = res.get(c['CASE_ID'])
