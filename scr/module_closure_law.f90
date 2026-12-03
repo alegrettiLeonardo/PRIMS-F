@@ -9,7 +9,7 @@ module module_closure_law
   !! Legacy names containing 'swananda' select this identified transcription.
   use module_chexal_1992, only: chexal_coefficients_si, chexal_residual_si
   use mod_kinds, only: wp
-  use mod_void_helpers, only: ffan, Dffan, alpha2gamma
+  use mod_void_helpers, only: ffan, Dffan, alpha2gamma, ffan_piece_force
   use, intrinsic :: ieee_arithmetic, only: ieee_is_finite, ieee_value, ieee_quiet_nan
   implicit none
   private
@@ -52,6 +52,14 @@ module module_closure_law
   ! on 2000 < Re_l < 3600: continuous at both ends, d u_i/d u_l = 0 inside the band (u_i non-decreasing in u_l), no
   ! free parameter (the band end 3600 = 1.8 x 2000 follows from the two published end values).
   integer, public :: ui_transition_id = 0
+  ! R27.8 (junction_t1_curve_events='FROZEN' only, set and reset by t1s_curve_int around one RK4 sub-step): pieces of
+  ! the stratified closure imposed for the smooth extension of one branch. strat_piece_freeze = [liquid wall shear,
+  ! gas wall shear, interfacial velocity factor]; for the shears 0 laminar (Re < 2000), 1 interpolation (2000-2300),
+  ! 2 turbulent; for u_i 0 laminar factor 1.8, 1 transition band, 2 turbulent factor 1. -1 (default): every piece
+  ! follows its own Reynolds number (legacy, bitwise unchanged). shear_piece_force is the per-call copy used by the
+  ! wall-shear routines.
+  integer, save, public :: strat_piece_freeze(3) = -1
+  integer, save :: shear_piece_force = -1
   real(wp), parameter, public :: BEND_FR_LO = 3.495_wp, BEND_FR_HI = 3.505_wp
   ! Round 27.1 (opt-in, EXPERIMENTAL; defaults = printed BBN 2010, bit for bit): Bendiksen-family variants of the
   ! long-bubble relation u_g = g(j) = C0 j + Ud, low branch (C0L, UdL), high branch (C0H, UdH), Fr = |j|/sqrt(gD).
@@ -559,11 +567,13 @@ contains
     if(.not.all(ieee_is_finite([rho,vel,diam,mu,rough])))return
     if(rho<=0.0_wp.or.diam<=0.0_wp.or.mu<=0.0_wp.or.rough<0.0_wp)return
     re=rho*abs(vel)*diam/mu
-    if(re<2000.0_wp)then
+    if(merge(shear_piece_force==0,re<2000.0_wp,shear_piece_force>=0))then
       ! Exact signed laminar limit, including zero speed; no 0*infinity.
       tau=8.0_wp*mu*vel/diam
     else
+      ffan_piece_force=shear_piece_force
       f=ffan(rough/diam,re,status)
+      ffan_piece_force=-1
       if(status/=0)return
       tau=0.5_wp*f*rho*vel*abs(vel)
     endif
@@ -581,13 +591,17 @@ contains
     if(.not.all(ieee_is_finite([rho,vel,diam,mu,rough])))return
     if(rho<=0.0_wp.or.diam<=0.0_wp.or.mu<=0.0_wp.or.rough<0.0_wp)return
     re=rho*abs(vel)*diam/mu
-    if(re<2000.0_wp)then
+    if(merge(shear_piece_force==0,re<2000.0_wp,shear_piece_force>=0))then
       tau=8.0_wp*mu*vel/diam
       drho=0.0_wp;dvel=8.0_wp*mu/diam;ddiam=-tau/diam
     else
+      ffan_piece_force=shear_piece_force
       f=ffan(rough/diam,re,status)
-      if(status/=0)return
+      if(status/=0)then
+        ffan_piece_force=-1;return
+      endif
       call Dffan(re,rough/diam,fre,fe,status)
+      ffan_piece_force=-1
       if(status/=0)return
       tau=0.5_wp*f*rho*vel*abs(vel)
       drho=0.5_wp*vel*abs(vel)*(f+fre*re)
@@ -624,22 +638,26 @@ contains
     dg=alpha*D/den
     dl_a=-D/gamma-(1.0_wp-alpha)*D*gamma_a/gamma**2
     dg_a=D/den-alpha*D*(-gamma_a+gammai_a)/den**2
+    shear_piece_force=strat_piece_freeze(1)
     call shear_derivatives_si(rhol,ul,dl,mul,rough,tl,tr,tu,td,status)
+    shear_piece_force=-1
     if(status/=0)return
     dtl=[td*dl_a,tr,0.0_wp,tu,0.0_wp]
+    shear_piece_force=strat_piece_freeze(2)
     call shear_derivatives_si(rhog,ug,dg,mug,rough,tg,tr,tu,td,status)
+    shear_piece_force=-1
     if(status/=0)return
     dtg=[td*dg_a,0.0_wp,tr,0.0_wp,tu]
     re=rhol*abs(ul)*dl/mul
-    if(re<=2000.0_wp)then
+    if(merge(strat_piece_freeze(3)==0,re<=2000.0_wp,strat_piece_freeze(3)>=0))then
       fac=1.8_wp;fac_re=0.0_wp
     else if(ui_transition_id==1)then
-      if(re>=3600.0_wp)then
+      if(merge(strat_piece_freeze(3)==2,re>=3600.0_wp,strat_piece_freeze(3)>=0))then
         fac=1.0_wp;fac_re=0.0_wp
       else
         fac=3600.0_wp/re;fac_re=-3600.0_wp/re**2
       endif
-    else if(re>=2200.0_wp)then
+    else if(merge(strat_piece_freeze(3)==2,re>=2200.0_wp,strat_piece_freeze(3)>=0))then
       fac=1.0_wp;fac_re=0.0_wp
     else
       fac=(1.8_wp*(2200.0_wp-re)+(re-2000.0_wp))/200.0_wp
@@ -935,18 +953,22 @@ contains
       dl=(1.0_wp-alpha)*D/gamma
       dg=alpha*D/(1.0_wp-gamma+gammai)
       rel=rhol*abs(ul)*dl/mul
-      if(rel<=2000.0_wp)then
+      if(merge(strat_piece_freeze(3)==0,rel<=2000.0_wp,strat_piece_freeze(3)>=0))then
         ui=1.8_wp*ul
       else if(ui_transition_id==1)then
-        ui=ul*merge(1.0_wp,3600.0_wp/rel,rel>=3600.0_wp)
-      else if(rel>=2200.0_wp)then
+        ui=ul*merge(1.0_wp,3600.0_wp/rel,merge(strat_piece_freeze(3)==2,rel>=3600.0_wp,strat_piece_freeze(3)>=0))
+      else if(merge(strat_piece_freeze(3)==2,rel>=2200.0_wp,strat_piece_freeze(3)>=0))then
         ui=ul
       else
         ui=ul*(1.8_wp*(2200.0_wp-rel)+(rel-2000.0_wp))/200.0_wp
       endif
+      shear_piece_force=strat_piece_freeze(1)
       tl=fanning_wall_shear(rhol,ul,dl,mul,rough,status)
+      shear_piece_force=-1
       if(status/=0)return
+      shear_piece_force=strat_piece_freeze(2)
       tg=fanning_wall_shear(rhog,ug,dg,mug,rough,status)
+      shear_piece_force=-1
       if(status/=0)return
       ti=0.5_wp*FI_FANNING*rhog*(ug-ui)*abs(ug-ui)
       ! Burr eq.8 divided by pi*D; beta=-theta (downhill beta positive).

@@ -64,6 +64,7 @@ program main
   real(wp) :: junction_seal_face_tol
   integer :: junction_seal_curve_steps, junction_t1_curve_steps
   character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
+  character(len=8) :: junction_t1_curve_events
   character(len=16) :: newton_jacobian
   character(len=16) :: bendiksen_transition   ! round 26: 'STEP' (printed BBN 2010) | 'LINEAR' (original code, opt-in)
   ! round 27.1 (opt-in, EXPERIMENTAL; see module_closure_law): Bendiksen-family variants
@@ -177,7 +178,7 @@ program main
                     gas_eos, gas_flow_basis, liquid_flow_basis, single_phase_mode, source_scheme, initial_phase, outlet_reservoir_phase, boundary_method, Cg_fixed, P_standard, T_standard, n_riser, closure_riser, closure_pipe, pipe_regime_mode, &
                     checkpoint_interval_s, dt_min_s, dt_max_s, dt_start_s, perturbation_amplitude, output_interval_s, field_interval_s, flux_scheme, junction_model, junction_trace, junction_flux, junction_riser_limit, dissipation_mode, newton_globalization, junction_transmission, &
                     junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
-                    junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, &
+                    junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, junction_t1_curve_events, &
                     newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
                     roe_path_quadrature, time_scheme, bdf2_dissipation, bdf2_admissibility, closure_geometry_cache, junction_seal_unqualified_riser, &
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, junction_trace_regime, &
@@ -431,6 +432,7 @@ program main
   ! NOT qualified for (anything but CHEXAL_1992). Every result of such a run is NOT_VERIFIED.
   junction_seal_unqualified_riser = .false.
   junction_t1_acoustic_curve = 'LINEAR'
+  junction_t1_curve_events = 'LEGACY'
   momentum_ledger = .false.
   dissipation_mode = 'LAGGED'
   newton_globalization = 'LINE_SEARCH'
@@ -660,6 +662,10 @@ program main
   if(junction_t1_acoustic_substeps/=1.and.trim(junction_t1_acoustic_curve)/='PIECEWISE'.and. &
      .not.(trim(junction_t1_acoustic_curve)=='INTEGRAL'.and.junction_t1_acoustic_substeps>1)) &
     error stop 'junction_t1_acoustic_substeps/=1 requires junction_t1_acoustic_curve=PIECEWISE (or INTEGRAL with substeps > 1)'
+  if(trim(junction_t1_curve_events)/='LEGACY'.and.trim(junction_t1_curve_events)/='FROZEN') &
+    error stop 'Unknown junction_t1_curve_events: use LEGACY (default) or FROZEN (R27.8, experimental)'
+  if(trim(junction_t1_curve_events)=='FROZEN'.and.trim(junction_t1_acoustic_curve)/='INTEGRAL') &
+    error stop 'junction_t1_curve_events=FROZEN requires junction_t1_acoustic_curve=INTEGRAL'
   if(trim(junction_seal_ijac_u2)/='RELATIVE'.and.trim(junction_seal_ijac_u2)/='PRESSURE') &
     error stop 'Unknown junction_seal_ijac_u2: use RELATIVE (default) or PRESSURE (experimental)'
   if(trim(junction_seal_flux_scale)/='FLUX'.and.trim(junction_seal_flux_scale)/='ACOUSTIC') &
@@ -1000,6 +1006,7 @@ program main
   cfg%junction_t1_curve_steps = junction_t1_curve_steps
   cfg%junction_seal_alpha0 = junction_seal_alpha0
   cfg%junction_t1_acoustic_curve = junction_t1_acoustic_curve
+  cfg%junction_t1_curve_events = junction_t1_curve_events
   cfg%newton_jacobian = newton_jacobian
   cfg%junction_t1_acoustic_substeps = junction_t1_acoustic_substeps
   cfg%u1_storage = u1_storage
@@ -1326,6 +1333,7 @@ program main
     ' A_B_Fv_a1_a2_m0_n1_n2_Ku=',shi2005_a,shi2005_b,shi2005_fv,shi2005_a1,shi2005_a2,shi2005_m0,shi2005_n1,shi2005_n2, &
     shi2005_ku
   if(trim(junction_t1_acoustic_curve)/='LINEAR')write(contract_unit,'(2a)')'junction_t1_acoustic_curve=',trim(junction_t1_acoustic_curve)
+  if(trim(junction_t1_curve_events)/='LEGACY')write(contract_unit,'(2a)')'junction_t1_curve_events=',trim(junction_t1_curve_events)
   if(trim(newton_jacobian)/='UPGRADE_FD')write(contract_unit,'(2a)')'newton_jacobian=',trim(newton_jacobian)
   if(junction_t1_acoustic_substeps/=1)write(contract_unit,'(a,i0)')'junction_t1_acoustic_substeps=',junction_t1_acoustic_substeps
   if(trim(u1_storage)/='DOUBLE')write(contract_unit,'(2a)')'u1_storage=',trim(u1_storage)

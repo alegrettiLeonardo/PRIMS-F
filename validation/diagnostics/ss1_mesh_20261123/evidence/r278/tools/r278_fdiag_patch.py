@@ -227,3 +227,97 @@ for k, line in enumerate(L):
 s = '\n'.join(out)
 open(p, 'w').write(s)
 print('site marks', n)
+
+# 7. INTEGRAL curve audit (B): branch counters of t1s_curve_int, M override, and at the H7 failure a 1-D sweep of the
+#    pipe 1-wave curve and of the H7 residual in p_L1 for M = 2..64 and a reference M = 4096 (file <H7SCAN>.curve).
+s = open(p).read()
+s = s.replace("  integer,save :: fdiag_u=0\n",
+              "  integer,save :: fdiag_u=0\n  integer,save :: fdiag_ns=0,fdiag_nend=0,fdiag_nscr=0,fdiag_nconf=0,fdiag_npart=0\n")
+a = """      ns=this%cfg%junction_t1_acoustic_substeps
+      if(ns<=1)ns=2"""
+assert s.count(a) >= 1
+s = s.replace(a, a + """
+      if(fdiag_ns>0)ns=fdiag_ns""")
+a = """          cross=any(ea*eb<0.0_wp)
+          shi=1.0_wp"""
+assert s.count(a) >= 1
+s = s.replace(a, a + """
+          if(cross)fdiag_nend=fdiag_nend+1""")
+a = """            call t1s_regime(uh,th,cid,em,code);if(code/=0)return
+            if(any(ea*em<0.0_wp))then
+              call t1s_rk4p(ua,0.5_wp*sleft*h,th,cid,fam,uh,code);if(code/=0)return"""
+assert s.count(a) >= 1
+s = s.replace(a, a.replace("            if(any(ea*em<0.0_wp))then", "            if(any(ea*em<0.0_wp))then\n              fdiag_nscr=fdiag_nscr+1"))
+a = """              if(any(ea*em<0.0_wp))then
+                cross=.true.;shi=0.5_wp"""
+assert s.count(a) >= 1
+s = s.replace(a, a + """
+                fdiag_nconf=fdiag_nconf+1""")
+a = """          if(.not.cross)exit
+          curve_int_events=curve_int_events+1"""
+assert s.count(a) >= 1
+s = s.replace(a, a + """
+          fdiag_npart=fdiag_npart+1""")
+a = """            end block
+            fdiag_h7scan=.false.
+          endif"""
+assert s.count(a) >= 1
+b = """            block
+              integer::uu,im,ip,cc
+              integer,parameter::mlist(7)=[2,4,8,16,32,64,4096]
+              real(wp)::pp,ux(3),fx(3),vx_(6),rg(2),og(12),ug(3,3)
+              open(newunit=uu,file=trim(fdiag_h7path)//'.curve',status='replace',action='write')
+              write(uu,'(a)')'M,p1,u1_1,u1_2,u1_3,u_l,u_g,alpha,n_end,n_screen,n_confirmed,n_parts,r1s,r2s,code'
+              do im=1,7
+                fdiag_ns=mlist(im)
+                do ip=-200,200
+                  pp=q(1)*(1+1e-6_wp*ip/200.0_wp)
+                  fdiag_nend=0;fdiag_nscr=0;fdiag_nconf=0;fdiag_npart=0
+                  call t1s_curvep(x,thl_,id_left,1,pp,ux,cc)
+                  vx_=0
+                  if(cc==0)call t1_flux(ux,thl_,id_left,fx,vx_,cc)
+                  write(uu,'(i0,",",es24.16,6(",",es24.16),4(",",i0))',advance='no')mlist(im),pp,ux,vx_(5),vx_(6), &
+                    vx_(1),fdiag_nend,fdiag_nscr,fdiag_nconf,fdiag_npart
+                  call t1s_res(cfgn,z,x,y,thl_,thr_,[pp,q(2)],rg,og,ug,cc)
+                  write(uu,'(2(",",es24.16),",",i0)')rg/sc2,cc
+                enddo
+              enddo
+              fdiag_ns=0
+              close(uu)
+            end block
+"""
+s = s.replace(a, a.replace('            fdiag_h7scan=.false.', b + '            fdiag_h7scan=.false.'))
+open(p, 'w').write(s)
+print('INTEGRAL audit hooks added')
+
+# 8. event-mode override for the sweep: fdiag_evf = 1 LEGACY, 2 FROZEN, 0 deck value; the sweep runs both modes
+s = open(p).read()
+s = s.replace("  integer,save :: fdiag_u=0\n", "  integer,save :: fdiag_u=0\n  integer,save :: fdiag_evf=0\n")
+a = "      if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')then\n"
+assert s.count(a) == 1
+s = s.replace(a, "      if((trim(this%cfg%junction_t1_curve_events)=='FROZEN'.and.fdiag_evf/=1).or.fdiag_evf==2)then\n")
+a = "              write(uu,'(a)')'M,p1,u1_1,u1_2,u1_3,u_l,u_g,alpha,n_end,n_screen,n_confirmed,n_parts,r1s,r2s,code'\n              do im=1,7\n"
+assert s.count(a) == 1
+s = s.replace(a, "              write(uu,'(a)')'M,p1,u1_1,u1_2,u1_3,u_l,u_g,alpha,n_end,n_screen,n_confirmed,n_parts,r1s,r2s,code'\n"
+                 "              do kev=1,2\n              fdiag_evf=kev\n              do im=1,7\n")
+a = "              fdiag_ns=0\n              close(uu)\n"
+assert s.count(a) == 1
+s = s.replace(a, "              enddo\n              fdiag_evf=0\n              fdiag_ns=0\n              close(uu)\n")
+a = "write(uu,'(i0,\",\",es24.16,6(\",\",es24.16),4(\",\",i0))',advance='no')mlist(im),"
+assert s.count(a) == 1
+s = s.replace(a, "write(uu,'(i0,\",\",es24.16,6(\",\",es24.16),4(\",\",i0))',advance='no')mlist(im)+100000*(kev-1),")
+a = "              integer::uu,im,ip,cc\n              integer,parameter::mlist(7)"
+assert s.count(a) == 1
+s = s.replace(a, "              integer::uu,im,ip,cc,kev\n              integer,parameter::mlist(7)")
+open(p, 'w').write(s)
+print('event-mode sweep added')
+
+# 9. FROZEN event log during the sweep (re-evaluation only): sub-step, part, crossing component, bracket, indicators
+s = open(p).read()
+a = "          ! just beyond the first event with the frozen (pre-event) branch; the closure is C0 there\n"
+assert s.count(a) == 1
+s = s.replace(a, a + "          if(fdiag_h7scan)then;open(newunit=fdiag_u,file=trim(fdiag_h7path)//'.frz',position='append',action='write');"
+                 "write(fdiag_u,'(i0,1x,i0,1x,i0,3(1x,i0),2(1x,es12.4),10(1x,es12.4))')m,npart,kc,strat_piece_freeze,slo,shi,ea,ehi;"
+                 "close(fdiag_u);endif\n")
+open(p, 'w').write(s)
+print('frz log added')

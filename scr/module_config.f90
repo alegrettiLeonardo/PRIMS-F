@@ -108,6 +108,14 @@ module module_config
     ! of the stratified closure crossed along the path (Fanning Re 2000/2300, interfacial
     ! Re_l 2000/2200) is located and the rest of the path uses the field of the entered side.
     character(len=16) :: junction_t1_acoustic_curve = 'LINEAR'
+    ! R27.8 (opt-in, with junction_t1_acoustic_curve='INTEGRAL'): event treatment of t1s_curve_int. 'LEGACY' (default,
+    ! R27.5): the four RK4 stages of a sub-step use the closure piece of their own state, and a switch crossed twice
+    ! inside one sub-step is screened only at the Euler half-step state; the map p1 -> u1 then has jumps where the
+    ! detected event pattern changes (K8_T3C11, t = 572.15 s). 'FROZEN': within a sub-step every stage, and the regime
+    ! indicators, use the Reynolds pieces of the sub-step start (strat_piece_freeze, the smooth extension of that
+    ! branch); the first indicator zero is located by Illinois on that smooth map, the integration stops there and
+    ! restarts with the pieces of the new side. Same closure, same field inside each piece, same tolerances.
+    character(len=8) :: junction_t1_curve_events = 'LEGACY'
     ! Round 11 (experimental): Newton matrix policy. 'UPGRADE_FD' (default, legacy) switches to
     ! the full difference flux Jacobian (jac_dissipation_fd) from iteration 7 or after a failed
     ! line search. 'ASSEMBLED' keeps the assembled block Jacobian (point Jacobians + lagged

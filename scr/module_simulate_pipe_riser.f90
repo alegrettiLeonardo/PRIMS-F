@@ -6,6 +6,7 @@ module module_simulate_pipe_riser
   use mod_kinds, only: wp,i4
   use module_config, only: sim_config_t,first_physical_cell,last_physical_cell
   use module_find, only: compute_primitive_variables,pressure_fun_uj
+  use module_closure_law, only: strat_piece_freeze
   use module_closure_law, only: CdUd_bhagwat, bendiksen_variant_active, bendiksen_family_si, bendiksen_interval, ui_re_upper, &
     bendiksen_blend_id, drift_g_si, drift_extension_active, drift_relation_id, closure_record, drift_factored_active, &
     evanescent_liquid_ablation, BENDIKSEN_MIRROR
@@ -174,6 +175,12 @@ module module_simulate_pipe_riser
   integer(8),save,public :: h4_retries=0,h4_full_solves=0
   ! Round 27.5 (junction_t1_acoustic_curve='INTEGRAL'): integral-curve evaluations and located regime switches
   integer(8),save,public :: curve_int_calls=0,curve_int_events=0,curve_int_g0_rescues=0
+  ! R27.8 (FROZEN): Filippov sliding entries, sliding sub-steps and exits from a closure switch of the acoustic curve
+  integer(8),save,public :: curve_int_slides=0,curve_int_slide_steps=0,curve_int_slide_exits=0
+  ! transversal / grazing decisions at single-switch events; largest |rate| ratio min(|ra|,|rb|)/max(|ra|,|rb|) at a grazing
+  ! decision and smallest |ra| (per unit of the sub-step pressure span) at transversal ones
+  integer(8),save,public :: curve_int_transversal=0,curve_int_grazes=0
+  real(wp),save,public :: curve_int_graze_rmax=0.0_wp,curve_int_trans_rmin=huge(1.0_wp),curve_int_graze_ramax=0.0_wp
   logical,save,public :: curve_int_on=.false.
   ! Round 27.6 (stratified_stability='BARNEA1991', diagnostic): junction wave-curve states with a complex spectrum,
   ! by class: 0 not stratified / criterion not evaluable, 1 IKH <= 0 or X_TD >= 1 (outside the stratified domain),
@@ -3047,6 +3054,9 @@ contains
       real(wp)::elo(5),ehi(5),gl,gh,best,wlo,whi
       integer::m,ns,it,npart,kc,k5,side
       logical::cross
+      if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')then
+        call t1s_curve_int_frozen(u0,th,cid,fam,p1,u1,code);return
+      endif
       u1=u0
       call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
       p0=v(4)
@@ -3126,6 +3136,265 @@ contains
       enddo
       u1=ua
     end subroutine t1s_curve_int
+    subroutine t1s_curve_int_frozen(u0,th,cid,fam,p1,u1,code)
+      !! R27.8 (junction_t1_curve_events='FROZEN'): integral curve of the acoustic field du/dp of family fam from u0 to
+      !! p1 with EXPLICIT location of the closure events. In each RK4 sub-step the Reynolds pieces of the sub-step start
+      !! are frozen (strat_piece_freeze): the four stages and the regime indicators use the smooth extension of that
+      !! branch, so the sub-step end state and the indicators are smooth functions of the step fraction. The first
+      !! indicator zero is bracketed (end-state sign change, or the half-step screen for a double crossing of the smooth
+      !! extension) and located by Illinois on that smooth map; the integration stops just beyond it and restarts with
+      !! the pieces of the new side. Sub-step ends are at p0 + m (p1 - p0)/M (M = substeps if > 1, else 2). At an event
+      !! the closure is C0, so both pieces give the same state up to round-off; the indicators of that state evaluated
+      !! with the two pieces can then differ in sign by ~1e-10 (velocity recovery). The pieces and the reference signs
+      !! are therefore EVENT-DRIVEN: after an event they are taken from the bracket end beyond the crossing (ehi), never
+      !! re-read from the ambiguous state.
+      !! Direction test at each single-switch event (rates of the switched indicator e_k along the two one-sided fields,
+      !! the SAME smooth indicator extension for both, so that only the field differs): the field du/dp is
+      !! discontinuous across a C0 switch (it depends on closure derivatives). If the field of the new side points away
+      !! from the switch, the crossing is transversal (new side). If both fields point at it, the curve is the Filippov
+      !! sliding solution along e_k = 0, du/dp = fa + lam (fb - fa), lam = ra/(ra - rb) in [0,1] (de_k/dp = 0); it is
+      !! the limit of every smoothing of the switch of vanishing width, and the event loop would otherwise alternate
+      !! without end (K8_T3C11 at 572.15 s, M = 4, Re_g = 2300). Sliding ends where lam leaves [0,1] (one field turns
+      !! away; located by bisection of the sliding fraction) and continues on that side. If both fields point back to
+      !! the old side (grazing), the old side continues. Codes: -11 more than 16 events in a sub-step; -12 another
+      !! switch crossed while sliding or degenerate rates (reported, never hidden).
+      real(wp),intent(in)::u0(3),th,p1
+      integer,intent(in)::cid,fam
+      real(wp),intent(out)::u1(3)
+      integer,intent(out)::code
+      real(wp)::v(6),f(3),p0,pa,pe,dp,ua(3),ub(3),uh(3),ea(5),eb(5),em(5),es(5),elo(5),ehi(5)
+      real(wp)::slo,shi,smid,best,gl,gh,wlo,whi,dl,ra,rb,sb,lmn,lmx,lend,fs(3)
+      integer::m,ns,npart,it,kc,k5,side,kcs,nk,pza(3),pzb(3)
+      logical::cross,slide
+      u1=u0
+      call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
+      p0=v(4)
+      if(p1==p0)return
+      ns=this%cfg%junction_t1_acoustic_substeps
+      if(ns<=1)ns=2
+      curve_int_calls=curve_int_calls+1
+      ! forward-difference step of the indicator rates, in the integration direction
+      dl=sign(1e-6_wp*abs(p1-p0)/real(ns,wp),p1-p0)
+      slide=.false.;kcs=0;pza=-1;pzb=-1;sb=1.0_wp
+      ua=u0;pa=p0
+      strat_piece_freeze=-1
+      call t1s_regime(ua,th,cid,ea,code);if(code/=0)return
+      do m=1,ns
+        pe=p0+real(m,wp)*(p1-p0)/real(ns,wp)
+        if(m==ns)pe=p1
+        do npart=1,17
+          if(npart==17)then
+            strat_piece_freeze=-1;code=-11;return
+          endif
+          dp=pe-pa
+          if(dp==0.0_wp)exit
+          if(slide)then
+            ! Filippov sliding along e_kcs = 0 to the sub-step end
+            call t1s_rk4s(ua,dp,th,cid,fam,pza,pzb,kcs,dl,ub,lmn,lmx,code)
+            if(code==0)call t1s_frz_sfield(ub,th,cid,fam,pza,pzb,kcs,dl,fs,lend,code)
+            if(code==0)then
+              strat_piece_freeze=pza;call t1s_regime(ub,th,cid,eb,code)
+            endif
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+            do k5=1,5
+              if(k5/=kcs.and.ea(k5)*eb(k5)<0.0_wp)then
+                strat_piece_freeze=-1;code=-12;return
+              endif
+            enddo
+            if(min(lmn,lend)>=0.0_wp.and.max(lmx,lend)<=1.0_wp)then
+              curve_int_slide_steps=curve_int_slide_steps+1
+              eb(kcs)=ea(kcs);strat_piece_freeze=-1;ua=ub;pa=pe;ea=eb;exit
+            endif
+            ! one field turns away inside the sub-step: largest sliding fraction with lambda in [0,1]
+            slo=0.0_wp;shi=1.0_wp
+            do it=1,60
+              smid=0.5_wp*(slo+shi)
+              call t1s_rk4s(ua,smid*dp,th,cid,fam,pza,pzb,kcs,dl,uh,lmn,lmx,code)
+              if(code==0)call t1s_frz_sfield(uh,th,cid,fam,pza,pzb,kcs,dl,fs,lend,code)
+              if(code/=0)then
+                strat_piece_freeze=-1;return
+              endif
+              if(min(lmn,lend)>=0.0_wp.and.max(lmx,lend)<=1.0_wp)then
+                slo=smid
+              else
+                shi=smid
+              endif
+              if(shi-slo<=8*epsilon(1.0_wp)*shi)exit
+            enddo
+            call t1s_rk4s(ua,shi*dp,th,cid,fam,pza,pzb,kcs,dl,uh,lmn,lmx,code)
+            if(code==0)call t1s_frz_sfield(uh,th,cid,fam,pza,pzb,kcs,dl,fs,lend,code)
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+            ! lam < 0: the old-side field turned away (old side); lam > 1: the new-side field turned away (new side)
+            strat_piece_freeze=merge(pza,pzb,lend<0.5_wp)
+            call t1s_regime(uh,th,cid,ea,code)
+            strat_piece_freeze=-1
+            if(code/=0)return
+            ea(kcs)=sign(max(abs(ea(kcs)),tiny(1.0_wp)),merge(-sb,sb,lend<0.5_wp))
+            curve_int_slide_exits=curve_int_slide_exits+1
+            slide=.false.;ua=uh;pa=pa+shi*dp
+            cycle
+          endif
+          ! pieces from the reference signs ea (initial state, or the bracket end beyond the last event)
+          strat_piece_freeze=[merge(0,merge(2,1,ea(5)>0.0_wp),ea(3)<0.0_wp), &
+                              merge(0,merge(2,1,ea(2)>0.0_wp),ea(1)<0.0_wp), &
+                              merge(0,merge(2,1,ea(4)>=0.0_wp),ea(3)<=0.0_wp)]
+          call t1s_rk4p(ua,dp,th,cid,fam,ub,code,uh)
+          if(code==0)call t1s_regime(ub,th,cid,eb,code)
+          if(code/=0)then
+            strat_piece_freeze=-1;return
+          endif
+          cross=any(ea*eb<0.0_wp)
+          shi=1.0_wp;ehi=eb
+          if(.not.cross)then
+            call t1s_regime(uh,th,cid,em,code)
+            if(code==0.and.any(ea*em<0.0_wp))then
+              call t1s_rk4p(ua,0.5_wp*dp,th,cid,fam,uh,code)
+              if(code==0)call t1s_regime(uh,th,cid,em,code)
+              if(code==0.and.any(ea*em<0.0_wp))then
+                cross=.true.;shi=0.5_wp;ehi=em
+              endif
+            endif
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+          endif
+          if(.not.cross)then
+            strat_piece_freeze=-1;ua=ub;pa=pe;ea=eb;exit
+          endif
+          curve_int_events=curve_int_events+1
+          slo=0.0_wp;elo=ea;side=0;wlo=1.0_wp;whi=1.0_wp
+          do it=1,80
+            kc=0;best=2.0_wp
+            do k5=1,5
+              if(elo(k5)*ehi(k5)<0.0_wp)then
+                smid=slo+(shi-slo)*elo(k5)/(elo(k5)-ehi(k5))
+                if(smid<best)then
+                  best=smid;kc=k5
+                endif
+              endif
+            enddo
+            if(kc==0)exit
+            gl=elo(kc)*wlo;gh=ehi(kc)*whi
+            smid=slo+(shi-slo)*gl/(gl-gh)
+            if(.not.(smid>slo.and.smid<shi))smid=0.5_wp*(slo+shi)
+            call t1s_rk4p(ua,smid*dp,th,cid,fam,uh,code)
+            if(code==0)call t1s_regime(uh,th,cid,es,code)
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+            if(any(ea*es<0.0_wp))then
+              shi=smid;ehi=es;whi=1.0_wp
+              if(side==1)wlo=0.5_wp*wlo
+              side=1
+            else
+              slo=smid;elo=es;wlo=1.0_wp
+              if(side==-1)whi=0.5_wp*whi
+              side=-1
+            endif
+            if(shi-slo<=8*epsilon(1.0_wp)*shi)exit
+          enddo
+          ! just beyond the first event with the frozen (pre-event) branch; the closure is C0 there
+          call t1s_rk4p(ua,shi*dp,th,cid,fam,uh,code)
+          if(code/=0)then
+            strat_piece_freeze=-1;return
+          endif
+          ! direction test at a single-switch event: rates of e_kcs along the old-side (pza) and new-side (pzb) fields,
+          ! both with the old-side indicator extension
+          pza=strat_piece_freeze;pzb=frz_pieces(ehi)
+          nk=0;kcs=0
+          do k5=1,5
+            if(ea(k5)*ehi(k5)<0.0_wp)then
+              nk=nk+1;kcs=k5
+            endif
+          enddo
+          if(nk==1.and.any(pza/=pzb))then
+            sb=sign(1.0_wp,ehi(kcs))
+            call t1s_frz_rate(uh,th,cid,fam,pza,pza,kcs,dl,fs,ra,code)
+            if(code==0)call t1s_frz_rate(uh,th,cid,fam,pzb,pza,kcs,dl,fs,rb,code)
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+            if(rb*sb>0.0_wp)then
+              ! transversal: new side
+              curve_int_transversal=curve_int_transversal+1
+              curve_int_trans_rmin=min(curve_int_trans_rmin,abs(ra)*abs(pe-pa))
+            else if(ra*sb>0.0_wp)then
+              slide=.true.;curve_int_slides=curve_int_slides+1   ! both fields point at the switch
+            else
+              ! grazing: both fields point back to the old side
+              ehi(kcs)=-ehi(kcs);curve_int_grazes=curve_int_grazes+1
+              curve_int_graze_ramax=max(curve_int_graze_ramax,abs(ra)*abs(pe-pa))
+              curve_int_graze_rmax=max(curve_int_graze_rmax,min(abs(ra),abs(rb))/max(abs(ra),abs(rb),tiny(1.0_wp)))
+            endif
+          endif
+          strat_piece_freeze=-1
+          ua=uh;pa=pa+shi*dp;ea=ehi
+        enddo
+      enddo
+      strat_piece_freeze=-1
+      u1=ua
+    end subroutine t1s_curve_int_frozen
+    pure function frz_pieces(e) result(pz)
+      !! Reynolds pieces [liquid shear, gas shear, u_i] (0 laminar, 1 interpolation, 2 turbulent) from the indicators
+      real(wp),intent(in)::e(5)
+      integer::pz(3)
+      pz=[merge(0,merge(2,1,e(5)>0.0_wp),e(3)<0.0_wp), merge(0,merge(2,1,e(2)>0.0_wp),e(1)<0.0_wp), &
+          merge(0,merge(2,1,e(4)>=0.0_wp),e(3)<=0.0_wp)]
+    end function frz_pieces
+    subroutine t1s_frz_rate(u,th,cid,fam,pzf,pze,kc,dl,du,r,code)
+      !! field du/dp of family fam with the pieces pzf, and the rate de_kc/ds along it in the integration direction
+      !! (forward difference over |dl| of the indicator extension pze, the same at both points)
+      real(wp),intent(in)::u(3),th,dl
+      integer,intent(in)::cid,fam,pzf(3),pze(3),kc
+      real(wp),intent(out)::du(3),r
+      integer,intent(out)::code
+      real(wp)::e0(5),e1(5)
+      r=0.0_wp
+      strat_piece_freeze=pzf
+      call t1s_fieldp(u,th,cid,fam,du,code);if(code/=0)return
+      strat_piece_freeze=pze
+      call t1s_regime(u,th,cid,e0,code);if(code/=0)return
+      call t1s_regime(u+dl*du,th,cid,e1,code);if(code/=0)return
+      r=(e1(kc)-e0(kc))/abs(dl)
+    end subroutine t1s_frz_rate
+    subroutine t1s_frz_sfield(u,th,cid,fam,pza,pzb,kc,dl,fs,lam,code)
+      !! Filippov sliding field on e_kc = 0: fs = fa + lam (fb - fa), lam = ra/(ra - rb)
+      real(wp),intent(in)::u(3),th,dl
+      integer,intent(in)::cid,fam,pza(3),pzb(3),kc
+      real(wp),intent(out)::fs(3),lam
+      integer,intent(out)::code
+      real(wp)::fa(3),fb(3),ra,rb
+      lam=0.0_wp;fs=0.0_wp
+      call t1s_frz_rate(u,th,cid,fam,pza,pza,kc,dl,fa,ra,code);if(code/=0)return
+      call t1s_frz_rate(u,th,cid,fam,pzb,pza,kc,dl,fb,rb,code);if(code/=0)return
+      if(.not.(abs(ra-rb)>0.0_wp))then
+        code=-12;return
+      endif
+      lam=ra/(ra-rb)
+      fs=fa+lam*(fb-fa)
+    end subroutine t1s_frz_sfield
+    subroutine t1s_rk4s(uu,dp,th,cid,fam,pza,pzb,kc,dl,un,lmn,lmx,c)
+      !! one classical RK4 step of the Filippov sliding field; lmn/lmx = extreme lam of the four stages
+      real(wp),intent(in)::uu(3),dp,th,dl
+      integer,intent(in)::cid,fam,pza(3),pzb(3),kc
+      real(wp),intent(out)::un(3),lmn,lmx
+      integer,intent(out)::c
+      real(wp)::k1(3),k2(3),k3(3),k4(3),l
+      un=uu;lmn=0.0_wp;lmx=0.0_wp
+      call t1s_frz_sfield(uu,th,cid,fam,pza,pzb,kc,dl,k1,l,c);if(c/=0)return
+      lmn=l;lmx=l
+      call t1s_frz_sfield(uu+0.5_wp*dp*k1,th,cid,fam,pza,pzb,kc,dl,k2,l,c);if(c/=0)return
+      lmn=min(lmn,l);lmx=max(lmx,l)
+      call t1s_frz_sfield(uu+0.5_wp*dp*k2,th,cid,fam,pza,pzb,kc,dl,k3,l,c);if(c/=0)return
+      lmn=min(lmn,l);lmx=max(lmx,l)
+      call t1s_frz_sfield(uu+dp*k3,th,cid,fam,pza,pzb,kc,dl,k4,l,c);if(c/=0)return
+      lmn=min(lmn,l);lmx=max(lmx,l)
+      un=uu+dp*(k1+2*k2+2*k3+k4)/6.0_wp
+    end subroutine t1s_rk4s
     subroutine t1s_rk4p(uu,dp,th,cid,fam,un,c,umid)
       !! one classical RK4 step of the acoustic field du/dp of family fam; umid = Euler half-step state (stage 2 point)
         real(wp),intent(in)::uu(3),dp,th
@@ -4804,6 +5073,9 @@ contains
     jrev_solves=0;jrev_gap_seals=0
     h7r_mix_scale=trim(this%cfg%junction_h7r_scale)=='MIXTURE'
     curve_int_on=trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL';curve_int_calls=0;curve_int_events=0;curve_int_g0_rescues=0
+    curve_int_slides=0;curve_int_slide_steps=0;curve_int_slide_exits=0
+    curve_int_transversal=0;curve_int_grazes=0;curve_int_graze_rmax=0.0_wp;curve_int_trans_rmin=huge(1.0_wp)
+    curve_int_graze_ramax=0.0_wp
     skh_on=trim(this%cfg%stratified_stability)=='BARNEA1991';skh_cnt=0;skh_t=0.0_wp;skh_unit=-1;skh_open=.false.
     if(skh_on)then
       open(newunit=skh_unit,file=trim(this%cfg%out_dir)//'/stratified_stability_events.csv',status='replace')
@@ -5724,6 +5996,11 @@ contains
     if(trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL')write(unitstat,'(a,i0,1x,i0)') &
       'acoustic_integral_curves_and_located_switches=',curve_int_calls,curve_int_events
     if(curve_int_on)write(unitstat,'(a,i0)') 'junction_g0_decisions_after_unsolvable_zc=',curve_int_g0_rescues
+    if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,3(1x,i0))') &
+      'acoustic_curve_filippov_slides_steps_exits=',curve_int_slides,curve_int_slide_steps,curve_int_slide_exits
+    if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,2(1x,i0),3(1x,es12.4))') &
+      'acoustic_curve_events_transversal_grazing_and_rates=',curve_int_transversal,curve_int_grazes, &
+      curve_int_trans_rmin,curve_int_graze_ramax,curve_int_graze_rmax
     if(skh_on)write(unitstat,'(a,4(1x,i0))') &
       'stratified_complex_spectrum_states_other_outside_band_stable=',skh_cnt(0),skh_cnt(1),skh_cnt(2),skh_cnt(3)
     if(skh_open)then
