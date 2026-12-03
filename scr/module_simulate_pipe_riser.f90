@@ -3158,6 +3158,12 @@ contains
       !! away; located by bisection of the sliding fraction) and continues on that side. If both fields point back to
       !! the old side (grazing), the old side continues. Codes: -11 more than 16 events in a sub-step; -12 another
       !! switch crossed while sliding or degenerate rates (reported, never hidden).
+      !! Round-off band of a switch the curve starts on: after an event the state lies ON the switch, and the indicator
+      !! of that component there is pure recovery noise (measured ~5e-11 in Re units at K8_T3C11, 572.15 s). Its sign is
+      !! therefore taken from the direction decision, and a new crossing of THAT component counts only once the indicator
+      !! leaves the band |e| <= tau = 1e-9 x 2300 (Re units; ~4e4 x the measured noise; location error <= tau/|de/dp|,
+      !! ~3e-12 in p there). Without it, a sub-step that also crosses the V of Re (u_g through zero) brackets a spurious
+      !! zero at s ~ 1e-14 and repeats it up to code -11 (59 463 of 124 880 events of the FE2 reproducer).
       real(wp),intent(in)::u0(3),th,p1
       integer,intent(in)::cid,fam
       real(wp),intent(out)::u1(3)
@@ -3166,6 +3172,8 @@ contains
       real(wp)::slo,shi,smid,best,gl,gh,wlo,whi,dl,ra,rb,sb,lmn,lmx,lend,fs(3)
       integer::m,ns,npart,it,kc,k5,side,kcs,nk,pza(3),pzb(3)
       logical::cross,slide
+      integer::kon
+      real(wp)::son,tau
       u1=u0
       call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
       p0=v(4)
@@ -3176,6 +3184,7 @@ contains
       ! forward-difference step of the indicator rates, in the integration direction
       dl=sign(1e-6_wp*abs(p1-p0)/real(ns,wp),p1-p0)
       slide=.false.;kcs=0;pza=-1;pzb=-1;sb=1.0_wp
+      kon=0;son=1.0_wp;tau=1e-9_wp*2300.0_wp
       ua=u0;pa=p0
       strat_piece_freeze=-1
       call t1s_regime(ua,th,cid,ea,code);if(code/=0)return
@@ -3199,13 +3208,13 @@ contains
               strat_piece_freeze=-1;return
             endif
             do k5=1,5
-              if(k5/=kcs.and.ea(k5)*eb(k5)<0.0_wp)then
+              if(k5/=kcs.and.xcr(ea,eb,k5,kon,tau))then
                 strat_piece_freeze=-1;code=-12;return
               endif
             enddo
             if(min(lmn,lend)>=0.0_wp.and.max(lmx,lend)<=1.0_wp)then
               curve_int_slide_steps=curve_int_slide_steps+1
-              eb(kcs)=ea(kcs);strat_piece_freeze=-1;ua=ub;pa=pe;ea=eb;exit
+              eb(kcs)=ea(kcs);kon=kcs;son=sign(1.0_wp,ea(kcs));strat_piece_freeze=-1;ua=ub;pa=pe;ea=eb;exit
             endif
             ! one field turns away inside the sub-step: largest sliding fraction with lambda in [0,1]
             slo=0.0_wp;shi=1.0_wp
@@ -3233,7 +3242,7 @@ contains
             call t1s_regime(uh,th,cid,ea,code)
             strat_piece_freeze=-1
             if(code/=0)return
-            ea(kcs)=sign(max(abs(ea(kcs)),tiny(1.0_wp)),merge(-sb,sb,lend<0.5_wp))
+            son=merge(-sb,sb,lend<0.5_wp);kon=kcs;ea(kcs)=son*max(abs(ea(kcs)),tau)
             curve_int_slide_exits=curve_int_slide_exits+1
             slide=.false.;ua=uh;pa=pa+shi*dp
             cycle
@@ -3247,14 +3256,14 @@ contains
           if(code/=0)then
             strat_piece_freeze=-1;return
           endif
-          cross=any(ea*eb<0.0_wp)
+          cross=any([(xcr(ea,eb,k5,kon,tau),k5=1,5)])
           shi=1.0_wp;ehi=eb
           if(.not.cross)then
             call t1s_regime(uh,th,cid,em,code)
-            if(code==0.and.any(ea*em<0.0_wp))then
+            if(code==0.and.any([(xcr(ea,em,k5,kon,tau),k5=1,5)]))then
               call t1s_rk4p(ua,0.5_wp*dp,th,cid,fam,uh,code)
               if(code==0)call t1s_regime(uh,th,cid,em,code)
-              if(code==0.and.any(ea*em<0.0_wp))then
+              if(code==0.and.any([(xcr(ea,em,k5,kon,tau),k5=1,5)]))then
                 cross=.true.;shi=0.5_wp;ehi=em
               endif
             endif
@@ -3263,6 +3272,13 @@ contains
             endif
           endif
           if(.not.cross)then
+            if(kon>0)then
+              if(abs(eb(kon))>tau)then
+                kon=0
+              else
+                eb(kon)=son*tau
+              endif
+            endif
             strat_piece_freeze=-1;ua=ub;pa=pe;ea=eb;exit
           endif
           curve_int_events=curve_int_events+1
@@ -3270,7 +3286,7 @@ contains
           do it=1,80
             kc=0;best=2.0_wp
             do k5=1,5
-              if(elo(k5)*ehi(k5)<0.0_wp)then
+              if(xcr(elo,ehi,k5,kon,tau))then
                 smid=slo+(shi-slo)*elo(k5)/(elo(k5)-ehi(k5))
                 if(smid<best)then
                   best=smid;kc=k5
@@ -3286,7 +3302,7 @@ contains
             if(code/=0)then
               strat_piece_freeze=-1;return
             endif
-            if(any(ea*es<0.0_wp))then
+            if(any([(xcr(ea,es,k5,kon,tau),k5=1,5)]))then
               shi=smid;ehi=es;whi=1.0_wp
               if(side==1)wlo=0.5_wp*wlo
               side=1
@@ -3307,7 +3323,7 @@ contains
           pza=strat_piece_freeze;pzb=frz_pieces(ehi)
           nk=0;kcs=0
           do k5=1,5
-            if(ea(k5)*ehi(k5)<0.0_wp)then
+            if(xcr(ea,ehi,k5,kon,tau))then
               nk=nk+1;kcs=k5
             endif
           enddo
@@ -3331,6 +3347,12 @@ contains
               curve_int_graze_rmax=max(curve_int_graze_rmax,min(abs(ra),abs(rb))/max(abs(ra),abs(rb),tiny(1.0_wp)))
             endif
           endif
+          ! the component switched becomes the one the next part starts on (sign from the decision)
+          if(nk==1)then
+            kon=kcs;son=sign(1.0_wp,ehi(kcs));ehi(kcs)=son*max(abs(ehi(kcs)),tau)
+          else
+            kon=0
+          endif
           strat_piece_freeze=-1
           ua=uh;pa=pa+shi*dp;ea=ehi
         enddo
@@ -3345,6 +3367,14 @@ contains
       pz=[merge(0,merge(2,1,e(5)>0.0_wp),e(3)<0.0_wp), merge(0,merge(2,1,e(2)>0.0_wp),e(1)<0.0_wp), &
           merge(0,merge(2,1,e(4)>=0.0_wp),e(3)<=0.0_wp)]
     end function frz_pieces
+    pure logical function xcr(ref,val,k,kon,tau) result(c)
+      !! sign change of indicator k between the reference ref and val; for the component kon the current part of the
+      !! FROZEN curve starts on, only outside its round-off band tau (see t1s_curve_int_frozen)
+      real(wp),intent(in)::ref(5),val(5),tau
+      integer,intent(in)::k,kon
+      c=ref(k)*val(k)<0.0_wp
+      if(c.and.k==kon)c=abs(val(k))>tau
+    end function xcr
     subroutine t1s_frz_rate(u,th,cid,fam,pzf,pze,kc,dl,du,r,code)
       !! field du/dp of family fam with the pieces pzf, and the rate de_kc/ds along it in the integration direction
       !! (forward difference over |dl| of the indicator extension pze, the same at both points)

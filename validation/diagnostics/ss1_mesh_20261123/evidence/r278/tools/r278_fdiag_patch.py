@@ -321,3 +321,26 @@ s = s.replace(a, a + "          if(fdiag_h7scan)then;open(newunit=fdiag_u,file=t
                  "close(fdiag_u);endif\n")
 open(p, 'w').write(s)
 print('frz log added')
+
+# 10. FROZEN direction decisions (PRIMS_FRZ_DECISIONS=<file>): every single-switch event with its two rates
+s = open(p).read()
+a = "            if(rb*sb>0.0_wp)then\n              ! transversal: new side\n"
+assert s.count(a) == 1
+blk = """            block
+              integer,save::udec=0
+              logical,save::dinit=.false.,don=.false.
+              character(len=512)::pdec
+              integer::pst2
+              if(.not.dinit)then
+                dinit=.true.
+                call get_environment_variable('PRIMS_FRZ_DECISIONS',pdec,status=pst2)
+                don=pst2==0.and.len_trim(pdec)>0
+                if(don)open(newunit=udec,file=trim(pdec),status='replace',action='write')
+              endif
+              if(don)write(udec,'(i0,1x,i0,1x,i0,6(1x,i0),12(1x,es14.6))')m,npart,kcs,pza,pzb,sb,ra,rb,slo,shi,pa,pe, &
+                ea(kcs),ehi(kcs),dl,abs(pe-pa),real(cid,wp)
+            end block
+"""
+s = s.replace(a, blk + a)
+open(p, 'w').write(s)
+print('decision log added')
