@@ -1,0 +1,46 @@
+# R27.8 — STATUS (memória persistente da rodada)
+
+Branch `feature/r27-8-upstream-regime-five-regime-stability` a partir de `1109b26` (R27.7, Draft PR #9). Binários:
+`prims_f_r278_a` (sha256 `a3520cd1…`, fontes de `66b2a68`), `prims_f_r277_c` (controle R27.7, `1b2d23d8…`),
+`prims_f_r278_txtw`/`_txtr`/`_quad` (auditoria do Jacobiano). Resultados fora do repositório:
+`~/Documentos/PRIMS-F-ss1-mesh-results-20261123/r278/`.
+
+| Gate | Estado | Evidência |
+|---|---|---|
+| G0 — branch, CI R27.7 no STATUS, baselines, classificador, universo 41/54, recursos | **PASS** (commit `6f09ec0`; 772 GB livres no volume WSL) | [BASELINE_MANIFEST](BASELINE_MANIFEST.md), [EXPERIMENTAL_UNIVERSE_41_54.csv](EXPERIMENTAL_UNIVERSE_41_54.csv) |
+| G1 — realimentação BURR_TD, regra pelas vazões, traço adjacente/característico, ablação | **EM ANDAMENTO**: causa PROVEN; ablação J0–J5 completa; J3 nunca agiu em T3C02/T3C11 (bit a bit = ausência de ação); novas tentativas J4/J5 = recurso de convergência; `RESTRATIFICATION = PARTIAL`; candidata final **K_E = J3 + INTEGRAL + FROZEN** (commit `7c6ee60`, binário `prims_f_r278_e`); K8_T3C02 (K) em execução | [BURR_TD_FEEDBACK_ROOT_CAUSE](BURR_TD_FEEDBACK_ROOT_CAUSE.md), [RESTRATIFICATION_QUALIFICATION](RESTRATIFICATION_QUALIFICATION.md) §4 |
+| G2 — falhas críticas, pressão, face selada, Jacobiano quad | **EM ANDAMENTO**: 9623@572 s ROOT_CAUSE_RESOLVED em K_E (reprodutores FZ/FS de 600 s; regressão e corridas completas na q17), OPEN em K; Jacobiano quad: classe C da quádrupla = resolução 1e-12 da inversão α→γ (NEWTON: 141/141 A a 1,3e-16; contorno 6/6 A), varredura de h em curso; face selada PARTIAL | [CRITICAL_FAILURES](CRITICAL_FAILURES_9621_9623_9624.md) §3.4, [GLOBAL_QUAD_JACOBIAN](GLOBAL_QUAD_JACOBIAN.md) |
+| G3 — estabilidade global, OSC/T3C17 | **EM ANDAMENTO**: σ_J_FULL 0,0117/0,0135/0,0144 1/s (N51/N101/N201), T 23,9–24,0 s; bloqueio de OSC = frente H7 admissível (frente E, §3.1); contorno superior em análise (`lin8t.sh`); transientes P8 na q10 | [GLOBAL_EIGENVALUE_ANALYSIS.csv](GLOBAL_EIGENVALUE_ANALYSIS.csv), [OSC_T3C17_ROOT_CAUSE](OSC_T3C17_ROOT_CAUSE.md) |
+| G4 — convergência T4C07 | **EM FILA** (q11) | — |
+| G5 — cinco regimes | **PENDENTE** | — |
+| G6 — regressões e publicação | **PENDENTE** | — |
+
+## Filas (uma execução pesada por vez; um script em execução nunca é editado)
+
+`q8c` (C8_T4C07_N101, variante R27.7) → `q8` (D8_T3C02_J1_DIAG, J3_T3C02, J5_T3C02) → `q9` (J4_T3C02, J5/J3/J4/J2 em
+T3C11) → `q10` (P8: transientes de pequena perturbação de T3C17 e T4C20, ε = 1e-3 e 1e-4, 300 s) → `q11` (regra J3 desde
+t = 0: T3C17 600 s N51/N101/dt/2, T4C07 900 s N51/N101/dt/2/dt/4/N201, T4C20 600 s) → `q12` (independentes, escolhidos
+antes de simular: T3C12, T4C18 = OSC, T4C03 = SS2) → `q13` (regressão bit a bit `qreg276.sh`, 8 pares) → `q14` (janelas
+críticas R27.7 com K: T3C05 BE/BDF2, T3C11 102,2 → 330 s). `q9b` (K8_T3C11 600 s, K8_T3C02 900 s) roda antes de q10. Depois de q14: `q15` (K32 = K + M = 32 sub-passos da curva INTEGRAL, binário `prims_f_r278_b` do commit `e207276`, T3C11 600 s e T3C02 900 s; bit a bit de r278_b em 2 pares) → `q16` (profiling N51/N101/N201/N401 de K, T3C02, 20 s físicos, /usr/bin/time). Leves: `lin8.sh` (Newton +
+linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
+
+## Decisões registradas
+
+- Horizonte e critérios definidos antes das corridas (cabeçalho de cada fila).
+- Classificador `49f92667…` intocado; nenhuma corrida da R27.8 altera limiares.
+- `restart_closure_change='REPLAY'` na auditoria quádrupla: o registro do fechamento difere apenas na representação
+  decimal (real128 lê 0,471 do deck como 4,7100000000000000E-01; o arquivo tem 4,7099999999999997E-01). Em BE, REPLAY só
+  descarta a partida a quente; o Jacobiano auditado é o do estado lido.
+- 2026-12-03: K8_T3C11 para com 9623 em 572,15 s. Reprodutor por restart (segundos) + build diagnóstico fora do
+  repositório localizam a causa: o resíduo do selo H7 é descontínuo em p_L1 sobre a raiz (curva INTEGRAL; salto O(1/M)).
+  Correção parcial opt-in (M sub-passos, `e207276`) em verificação na q15. A configuração congelada da P5 continua K
+  (M = 2): as filas q11/q12 já estavam definidas e não foram alteradas.
+- Pré-registro da sensibilidade do classificador e das métricas de r = L_s/s_t: commit `c93c748`, antes de q11/q12.
+- 2026-12-03 (complemento técnico): q11–q16 canceladas antes de iniciar e substituídas pela q17 (`q17.sh`): regressão
+  bit a bit do binário final `prims_f_r278_e` (8 pares), depois os cinco representativos com K_E (T3C11 600 s, T3C02
+  900 s, T3C17 600 s, T4C07 900 s, T4C20 600 s), os independentes (T3C12, T4C18, T4C03), malha/passo (T3C17, T4C07) e as
+  janelas críticas R27.7. Os horizontes são os fixados antes. Resultados de K (q9b) e de K_E não são combinados. M = 32
+  (K32) não foi executado: é mitigação, não correção.
+- 2026-12-03: FROZEN sem teste de direção falhava com −11 em M = 4 (contato tangencial com Re_g = 2300, desvio de
+  arredondamento entre peças ~1e-10). O teste de direção (transversal / tangencial / Filippov) foi acrescentado antes
+  de qualquer corrida longa com FROZEN. FS2/FS4 completam 600 s, com 0 deslizamentos.

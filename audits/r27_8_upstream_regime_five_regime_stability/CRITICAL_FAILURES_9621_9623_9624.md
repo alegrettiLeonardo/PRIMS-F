@@ -1,0 +1,169 @@
+# R27.8 — P2: falhas críticas 9621, 9623 e 9624
+
+Códigos: 962x = 8000 + 162x. `prepare_dissipation` recalcula a dissipação defasada no **estado já aceito**, e a face da
+junção (T1) falha. 1621: configuração violada; 1623: nenhum passo amortecido admissível; 1624: sem convergência. A
+corrida não pode recuar o passo.
+
+Classificação pedida, por falha e por configuração:
+
+- `ROOT_CAUSE_RESOLVED`: a causa foi identificada e removida, e a janela passa por isso;
+- `FAILURE_AVOIDED`: a janela passa, mas por trajetória diferente, sem prova de que a causa foi removida;
+- `WINDOW_COMPLETED`: a janela termina, sem afirmação causal.
+
+## 1. T3C11 em ~102 s (9624 no controle)
+
+| corrida | regra | resultado |
+|---|---|---|
+| C5_T3C11_SS3 / J2 / J3 | FIXED / ADJACENT_CELL (STATE ou FLOW_RATES) | 9624 em 102,16497 s, **bit a bit iguais** |
+| J4_T3C11 | CHARACTERISTIC + FLOW_RATES | 9623 em 101,677 s |
+| J5_T3C11 | BURR_TD + FLOW_RATES | 9623 em 102,244 s |
+| V5_T3C11 (R27.7) | BURR_TD + STATE | passa, só pelo traço em deriva absorvente (desde 86,29 s), e decai |
+| **K8_T3C11** | J3 + `junction_t1_acoustic_curve='INTEGRAL'` | **passa por 102 s e por 258,6 s**; para com **9623 em 572,15 s** (horizonte 600 s), sem nenhuma célula em deriva |
+
+Causa: a mesma da R27.5 (`T3C11_102165_ROOT_CAUSE`, PROVEN). A curva da onda 1 do oleoduto na junção (`PIECEWISE`) é
+uma única linearização que só detecta cruzamentos de comutador em número ímpar. `INTEGRAL` (RK4 + Illinois,
+qualificada na R27.5) remove essa causa. A seleção de regime não muda o estado da junção nessa janela: J3 é bit a bit
+igual ao controle, e as variantes com nova tentativa param ainda mais cedo. **9624 de T3C11 = ROOT_CAUSE_RESOLVED na
+configuração K.** A causa e a correção são as da R27.5, aqui verificadas desde t = 0 com a regra nova. Na configuração
+J3 sem INTEGRAL, a falha permanece.
+
+## 2. 9621 de T3C11 em 258,57 s (pressão de 0,095 bar)
+
+R27.6 (`r276/runs/D_T3C11_330`, INTEGRAL, restart em 102,2 s a partir de uma trajetória PIECEWISE): 9621 em
+258,570 s, com p na base do riser = 0,0948 bar. K8_T3C11 (INTEGRAL desde t = 0) passa por 258,6 s. Em toda a
+corrida (até 572,15 s), a mínima na base é 1,492 bar (493,76 s, no blowdown, com recuperação no mesmo ciclo), contra
+P_sep = 2,01 bar. As trajetórias diferem desde 102,2 s: os estados de partida não são os mesmos. **9621 =
+FAILURE_AVOIDED** (não reproduzido na trajetória K8). A causa da pressão de 0,095 bar está em
+[COLUMN_SEPARATION_PRESSURE_AUDIT](COLUMN_SEPARATION_PRESSURE_AUDIT.md).
+
+## 3. Falha nova da candidata: 9623 de T3C11 em 572,15 s
+
+K8_T3C11 completa 4 ciclos de tipo SS1 (T = 78,44 s, amplitude 1,152 bar, L_s = 8,91 m, blowdown 0,74; o riser enche
+até 27,1 kg e esvazia até ~7 kg, ~43 s de gás nulo na base por ciclo) e para na **reabertura da base do riser**
+(configuração da junção 7 em 571,96 s, 4 em 572,09 s com α* = 0,724 | 0,126, e 9623 em 572,15 s). O estado aceito tem
+p na base = 2,018 bar e nenhuma célula fora do estratificado.
+
+### 3.1 Reprodutor e cadeia causal (medida, sem nova corrida longa)
+
+Reinício a partir do `restart.dat` final (estado aceito em 572,15 s): a falha reaparece no primeiro
+`prepare_dissipation` (RP_K8_T3C11_A, segundos de CPU). Build diagnóstico fora do repositório
+(`evidence/r278/tools/r278_fdiag_build.sh` + `r278_fdiag_patch.py`, ganchos inertes sem variáveis de ambiente):
+
+| passo | fato medido | fonte |
+|---|---|---|
+| face | junção (célula 53), fechamentos estratificado (oleoduto) e deriva (riser); riser com U3 = −1,87 (líquido descendo) | `pdfail.csv` |
+| seleção | g(z) = Fg(U_L*) − Fg(U_R*(z)) < 0 em todo z ∈ [0; 0,95] (201 amostras); g(z_c = 0,673) < 0, g0 = −0,0149 → selo H7 (decisão coerente: não há raiz H4) | `pdfail.csv`, `h7scan.csv.trace` |
+| falha | o Newton interno do H7 (`t1s_solve2`, cfgn = 7) estaciona com r1/sc = −1,34e-3 (tolerância 1e-11) → 1623 | marcas de sítio, `h7scan.csv` |
+| existência | as curvas r1 = 0 e r2 = 0 se cruzam na célula vizinha do iterado (grade ±2 %); em ±1e-6 relativo, r1 tem um **salto** de 1,29e-2 em um passo de 3,3e-8 relativo em p_L1 (passos típicos 2,0e-5; razão 632); s_front e r2 saltam no mesmo ponto | `h7scan.csv`, grades 3–4 |
+| origem | com `PIECEWISE` o mesmo estado avança até 600 s (COMPLETED); com INTEGRAL o salto escala com 1/M: 1,29e-2 (M = 2) → 3,12e-3 (M = 8); M = 32 completa 600 s; M = 2 e 8 falham | RP_K8_T3C11_P, _S1/_S2/_S8/_S32, _F8 |
+
+Causa: a curva integral da onda 1 do oleoduto (`t1s_curve_int`, R27.5) **não é contínua em p1**, ao contrário do que
+afirma o seu comentário. Dentro de um sub-passo RK4, uma travessia dupla de uma comutação de Reynolds (o "V" de
+u_g por zero) só é triada no estado de meio passo de Euler. Quando p1 varia, essa triagem muda de forma discreta e
+u1(p1) salta O(1/M). Na reabertura, o zero do resíduo H7 cai dentro de um desses saltos, e a face discreta não tem raiz.
+`9623@572 s = ROOT_CAUSE_IDENTIFIED` (mecanismo localizado e medido; o mecanismo exato de triagem é a explicação
+coerente com a escala 1/M, mas não foi isolado linha a linha).
+
+### 3.2 Correção
+
+- Opt-in desta rodada (commit `e207276`, só no parser): `junction_t1_acoustic_substeps = M > 1` com INTEGRAL (M = 2
+  continua o valor da R27.5). Atenua o salto (O(1/M)), não o elimina. Não é tolerância relaxada nem troca de fechamento:
+  mesmo campo, mesmo fechamento, mesma tolerância da face.
+- Verificação dirigida K32 (= K + M = 32) em T3C11 600 s e T3C02 900 s na fila q15, com horizontes fixados antes;
+  resultado em §3.3.
+- A correção completa (triagem contínua das travessias duplas) não foi implementada nesta rodada.
+
+### 3.3 Resultado K32
+
+Não executado: a fila q15 foi cancelada antes de iniciar e substituída pela q17 (configuração final K_E, §3.4).
+Pelo complemento técnico, M = 32 é mitigação e controle de refinamento, não correção definitiva.
+
+### 3.4 Correção causal: localização explícita dos eventos constitutivos (FROZEN) e decisão de direção
+
+**Hipótese confirmada.** O salto de r1(p_L1) vem do tratamento de eventos da curva INTEGRAL. No LEGACY, os quatro
+estágios RK4 de um sub-passo usam cada um a peça de Reynolds do seu próprio ponto. Assim, o mapa p1 → u1 é
+descontínuo quando o padrão de peças entre os estágios muda. A varredura de ±1e-6 em p_L1 no estado da parada
+(build fdiag, `h7scan.csv.curve`, `r278_curve_cont.py`) mede a razão salto/variação típica entre pontos vizinhos:
+
+| modo | M = 2 | 4 | 8 | 16 | 32 | 64 | 4096 |
+|---|---|---|---|---|---|---|---|
+| LEGACY | **1,3e4** | 1 | 1 | 1 | 1 | 1 | **10,4** |
+| FROZEN | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+
+O LEGACY M = 4096 também salta: refinar não elimina o defeito, e M grande só o move de lugar. Com FROZEN, a curva e
+o resíduo H7 são contínuos em todos os M. Nenhuma das 2 807 avaliações FROZEN da varredura (7 valores de M × 401 pontos) falhou.
+
+**Implementação** (opt-in `junction_t1_curve_events='FROZEN'`, só com INTEGRAL; o padrão `LEGACY` fica bit a bit):
+
+1. Em cada sub-passo, as peças [cisalhamento do líquido, cisalhamento do gás, u_i] ficam congeladas nas do início
+   (`strat_piece_freeze`, `ffan_piece_force`). Os quatro estágios e os indicadores usam a extensão suave desse ramo.
+2. O primeiro zero de indicador é localizado por Illinois sobre esse mapa suave. Há também uma triagem de meio passo
+   para travessias duplas, que cobre as travessias pares. A integração para logo depois do zero, e as referências de
+   sinal vêm da ponta do colchete além do zero (decisão dirigida pelo evento).
+3. Teste de direção (introduzido depois do FZ4, abaixo). No zero, compara-se a taxa de e_k ao longo dos dois campos
+   unilaterais, com a mesma extensão do indicador para os dois, porque o campo du/dp é descontínuo numa comutação
+   C0. Há três desfechos:
+   - transversal: segue o lado novo;
+   - tangencial (grazing): os dois campos voltam ao lado antigo, e segue o lado antigo;
+   - deslizamento de Filippov: os dois campos apontam para a comutação, du/dp = f_a + λ(f_b − f_a) com
+     λ = r_a/(r_a − r_b), até λ sair de [0, 1]. É o limite de qualquer suavização da comutação.
+4. Faixa de arredondamento da componente sobre a qual a parte começa. Depois de um evento, o estado fica sobre a
+   comutação, e o indicador dessa componente é ruído da recuperação (medido em ~5e-11 em unidades de Re). O sinal
+   vem da decisão de direção. Um novo cruzamento dessa componente só conta fora de |e| ≤ τ = 1e-9 × 2300, cerca de
+   4e4 vezes o ruído. O erro de localização é ≤ τ/|de/dp| ≈ 3e-12 em p. Isso não relaxa tolerância do solver: define
+   quando o sinal de um indicador é significativo.
+5. Falhas ficam expostas: −11 (mais de 16 eventos num sub-passo) e −12 (outra comutação durante o deslizamento).
+
+**Reprodutores a partir do estado aceito de 572,15 s** (restart de K8_T3C11, mesmo horizonte de 600 s):
+
+| ID | configuração | binário | resultado | eventos (transversais / tangenciais / deslizamentos) |
+|---|---|---|---|---|
+| K8_T3C11 (q9b) | LEGACY M = 2 | r278_a | 9623 em 572,15 s | — |
+| RP_K8_T3C11_FZ1 (M 2) / FZ8 | FROZEN, itens 1–2 | r278_c | 600 s COMPLETED | — |
+| RP_K8_T3C11_FZ4 | FROZEN, itens 1–2, M = 4 | r278_c | 9625 em 572,15 s (−11) | — |
+| RP_K8_T3C11_FS2/FS4/FS8 | itens 1–3 | r278_d | 600 s COMPLETED (os três) | 0 deslizamentos |
+| primeira versão de FE2 / FE4 | itens 1–3 | r278_e (sem o item 4) | 600 s | 65 206 / **59 463** / 0 e 59 226 / 55 / 0 |
+| **RP_K8_T3C11_FE2** (K_E) / FE4 / FE8 | itens 1–5 (final) | r278_e `364ee6b2…` | **600 s COMPLETED (os três)** | 59 226 / 0 / 0; 58 909 / 0 / 0; 59 296 / 0 / 0 |
+
+**Causa do −11 do FZ4 e das decisões "tangenciais"** (log de decisões do build fdiag, `PRIMS_FRZ_DECISIONS`,
+`RP_K8_T3C11_DEC2.decisions.txt`):
+
+1. Um evento transversal de Re_g = 2300, descendo, troca a peça turbulenta pela de interpolação. A parte seguinte
+   começa sobre a comutação com e₂ = −2,3e-11.
+2. No mesmo sub-passo, u_g passa por zero: Re_g, que usa |u|, tem um V, e e₂ volta a ser positivo no fim do sub-passo.
+3. O colchete de Illinois de e₂ começa então em [−2,3e-11, +2,7e3], e a interpolação aponta para s ≈ 1e-14. Nesse
+   ponto o ruído dá e₂ = +5e-12, e o colchete colapsa num zero falso.
+4. Sem o item 3, a decisão dirigida pelo evento alterna entre as peças até −11 (FZ4).
+5. Com o item 3 sem o item 4, o teste de direção classifica corretamente o falso zero como "os dois campos voltam ao
+   lado antigo": as duas taxas são da ordem de −6e5 (a curva se afasta). Mas o falso zero reaparece no passo seguinte e
+   se repete até −11, e o Newton rejeita o passo. Isso explica as 59 463 "tangenciais" com taxas grandes: não eram
+   contatos tangenciais.
+6. Com o item 4, nenhuma decisão tangencial nem deslizamento ocorre. O número de eventos cai para o de transversais
+   reais, e a menor variação do indicador num sub-passo transversal é de 14–46 em Re, contra τ = 2,3e-6.
+
+Os caminhos tangencial e de deslizamento de Filippov ficam implementados e expostos nos contadores, mas **não foram
+exercitados** em nenhum reprodutor. A decisão em si não foi verificada num caso que os exija.
+
+Classificação: **9623 de T3C11 em 572,15 s = ROOT_CAUSE_RESOLVED na configuração K_E** (K + FROZEN), condicionada à
+regressão bit a bit do binário final e às corridas completas da q17. Em K (LEGACY) a falha permanece; ela não foi
+ocultada. Nenhuma tolerância foi relaxada, nenhum fechamento foi trocado, e PIECEWISE não foi promovido.
+
+
+Na configuração K (LEGACY, sem FROZEN): **9623 de T3C11 em 572,15 s = OPEN** (causa identificada; corrigida apenas
+em K_E). O classificador congelado devolve `FAIL` para K8_T3C11 (4 ciclos, menos que 5). Nada foi ocultado:
+nenhum piso, recorte, troca de fechamento ou tolerância relaxada.
+
+Consequência: K resolve as paradas de 102 s (9624) e de 258,57 s (9621), mas não a reabertura em 572 s. K_E resolve
+também a de 572 s no reprodutor. A qualificação de K_E depende das corridas completas da q17, desde t = 0.
+
+## 4. 9623 de T3C05 (41,084 s) e 9624 de T3C05 BDF2 (44,703 s)
+
+Na R27.7: 9623 contornado pela variante BURR_TD (PARTIAL), 9624 BDF2 resolvido na janela pelo traço em deriva.
+As duas passagens dependiam do traço em deriva da R27.7, que a R27.8 provou ser um artefato absorvente. As janelas
+críticas com a candidata K estão em [MUSCL_BE_BDF2_RESTART_QUALIFICATION](MUSCL_BE_BDF2_RESTART_QUALIFICATION.md) §2
+(status registrado lá; sem extrapolação a partir de T3C11).
+
+## 5. Proibições respeitadas
+
+Nenhum piso de pressão, recorte, deslocamento de j*, tolerância relaxada ou troca constitutiva para aceitar passo na
+candidata K (J3 não tem nova tentativa de regime). As falhas de J4/J5 foram registradas, não ocultadas.
