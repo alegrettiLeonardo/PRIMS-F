@@ -117,6 +117,10 @@ module module_config
     character(len=16) :: newton_jacobian = 'UPGRADE_FD'
     ! Round 11 (P1.1 reference): pressure sub-intervals of the PIECEWISE acoustic curve
     ! (1 = single linearization, the PIECEWISE default; M -> infinity = integral curve).
+    ! R27.8 (opt-in): with junction_t1_acoustic_curve='INTEGRAL', a value > 1 is the number M of RK4 pressure sub-steps
+    ! of t1s_curve_int (1 keeps the R27.5 value M = 2). The double crossings of a Reynolds switch inside one sub-step are
+    ! screened only at the Euler half-step state, so u1(p1) has jumps of O(1/M) (K8_T3C11, t = 572.15 s: r1 jump
+    ! 1.3e-2 at M = 2, 3.1e-3 at M = 8; audits/r27_8_*/CRITICAL_FAILURES_9621_9623_9624.md).
     integer :: junction_t1_acoustic_substeps = 1
     ! Round 12 (experimental): storage of the liquid mass U1. 'DOUBLE' (default, legacy):
     ! one double. 'DELTA': U1 = hi + lo with an error-free low-order word carried through the

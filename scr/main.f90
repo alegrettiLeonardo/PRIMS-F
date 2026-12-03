@@ -655,8 +655,11 @@ program main
     error stop 'junction_t1_acoustic_curve=PIECEWISE requires junction_transmission=T1'
   if(junction_t1_acoustic_substeps==0.or.abs(junction_t1_acoustic_substeps)>16384) &
     error stop 'junction_t1_acoustic_substeps must lie in [1, 16384] (negative: RK4 cross-check, diagnostic)'
-  if(junction_t1_acoustic_substeps/=1.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
-    error stop 'junction_t1_acoustic_substeps/=1 requires junction_t1_acoustic_curve=PIECEWISE'
+  ! R27.8 (opt-in): with the INTEGRAL curve, substeps > 1 is the number M of RK4 pressure sub-steps (t1s_curve_int;
+  ! 1 keeps M = 2, the R27.5 value). Negative values stay a PIECEWISE-only diagnostic.
+  if(junction_t1_acoustic_substeps/=1.and.trim(junction_t1_acoustic_curve)/='PIECEWISE'.and. &
+     .not.(trim(junction_t1_acoustic_curve)=='INTEGRAL'.and.junction_t1_acoustic_substeps>1)) &
+    error stop 'junction_t1_acoustic_substeps/=1 requires junction_t1_acoustic_curve=PIECEWISE (or INTEGRAL with substeps > 1)'
   if(trim(junction_seal_ijac_u2)/='RELATIVE'.and.trim(junction_seal_ijac_u2)/='PRESSURE') &
     error stop 'Unknown junction_seal_ijac_u2: use RELATIVE (default) or PRESSURE (experimental)'
   if(trim(junction_seal_flux_scale)/='FLUX'.and.trim(junction_seal_flux_scale)/='ACOUSTIC') &
