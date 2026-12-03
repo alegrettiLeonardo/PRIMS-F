@@ -44,3 +44,6 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
 - 2026-12-03: FROZEN sem teste de direção falhava com −11 em M = 4 (contato tangencial com Re_g = 2300, desvio de
   arredondamento entre peças ~1e-10). O teste de direção (transversal / tangencial / Filippov) foi acrescentado antes
   de qualquer corrida longa com FROZEN. FS2/FS4 completam 600 s, com 0 deslizamentos.
+- 2026-12-03 15:57: q9b concluída (configuração K, `prims_f_r278_a`). K8_T3C11: 9623 em 572,15 s (já registrado). K8_T3C02: COMPLETED 900 s, classificador congelado → **SS1**, T = 79,49 s, A = 0,208 bar, 8 ciclos, ciclo limite convergido (controle QR_c/J3: 79,475 s). Crise de convergência em t = 717,21 s: 81 propostas rejeitadas (3623/3624 na face), cerca de 20 min de parede, recuperação espontânea sem acionar o guarda. Resultado de K, que não é combinado com K_E.
+- 2026-12-03 15:45: pré-registro da validação P8 (OSC_T3C17_ROOT_CAUSE §3.2.1): critério sobre σ_BE(Δt), não sobre Re λ, escrito antes de q10 iniciar.
+- 2026-12-03: convergência de malha do par dominante (GLOBAL_STABILITY_DERIVATION §5): T3C17 σ_∞ = 0,0153 ± 0,0012 1/s; T4C20 σ_∞ ≈ 0 (|σ_∞| ≤ 3e-5, GCI 1,3e-3). O STABLE de T4C20 não está qualificado quanto à malha. Contorno superior (frente D): REFUTADO como causa (§3.2.2).

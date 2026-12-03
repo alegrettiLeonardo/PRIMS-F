@@ -31,8 +31,8 @@ Período: linear 23,9 s (J_FULL N51), transiente 24,0 s, ciclo limite 25,0 s; ex
 | A | instabilidade global incorreta | sinal de σ do J_FULL e do transiente P8; o experimento OSC exige estacionário instável | ver §3 | — |
 | B | bloqueio indevido pela face selada | configuração da junção nos intervalos de gás nulo; estado do riser quando o selo se forma | configuração 7 (H7) em 100 % das amostras; o selo só aparece quando a oscilação cresce até o riser encher de líquido (M_l = 27,1 kg) | **mecanismo imediato SUPPORTED; "indevido" NOT_PROVEN**: o selo é consequência do enchimento do riser, não uma decisão espúria da face |
 | C | capacitância pneumática inadequada | capacitância ∂m_g/∂p do oleoduto (sem volume extra), número de Bøe e sensibilidade modal do oleoduto; sem acrescentar volume | C = 5,6e-7 kg/Pa; sensibilidade do autovalor ao oleoduto 10 %; volume a montante alongaria o período, que já está longo | **NÃO SUSTENTADA** ([UPSTREAM_CAPACITANCE_BOUNDARY_AUDIT](UPSTREAM_CAPACITANCE_BOUNDARY_AUDIT.md)) |
-| D | contorno inadequado | densidade de sensibilidade do autovalor (autovetores esquerdo/direito) nos 10 % superiores do riser | 2 % (N51 e N101); topo pouco influente | **NÃO SUSTENTADA** (modal); sensibilidade por simulação NOT_RUN |
-| E | dissipação numérica | σ com N51 → N201; amplitude de saturação com N101 e Δt/2 (F8_*) | — | — |
+| D | contorno inadequado | densidade de sensibilidade do autovalor nos 10 % superiores do riser; localização |x|² com a malha; dλ/dε e ±5 % das linhas da célula de saída (§3.2.2) | sensibilidade 2 %; |x|² nos 10 % superiores 0,21 constante, na última célula 0,043 → 0,011 (∝ h); linhas de saída 0,2–0,4 % de σ, ±5 % → 2,5e-6 1/s | **REFUTADA** |
+| E | dissipação numérica | σ com N51 → N201; amplitude de saturação com N101 e Δt/2 (F8_*) | σ 0,0117/0,0135/0,0144 1/s, 1ª ordem (p = 0,98), σ_∞ = 0,0153 ± 0,0012: o refinamento **aumenta** o crescimento. A dissipação não cria a instabilidade de T3C17; ela é o que torna T4C20 estável (σ_∞ ≈ 0, [GLOBAL_STABILITY_DERIVATION](GLOBAL_STABILITY_DERIVATION.md) §5). Amplitude de saturação: KE_T3C17_N101/_DT2 (q17) | **REFUTADA para T3C17** (linear); **SUPPORTED como fonte da margem de T4C20**; saturação pendente |
 | F | correlação constitutiva | sensibilidade do autovalor por região | 79 % no corpo do riser (fechamento de Bendiksen, atrito e gravidade da mistura), 10 % no oleoduto, 1–2 % na junção | **SUPPORTED** como localização: o crescimento é governado pelo riser drift-flux; nenhuma correlação foi alterada (seria calibração sem dado) |
 | G | classificação inadequada | a física simulada tem bloqueio real (gás nulo, riser cheio)? | sim: 9,75 s de gás nulo por ciclo, com a junção em H7 e o riser cheio; SS2 descreve a trajetória simulada | **REFUTADA** (o classificador lê corretamente a simulação) |
 | H | dependência da discretização | regime final em N101 e em Δt/2 com o mesmo horizonte de 600 s | — | — |
@@ -104,4 +104,55 @@ física da face estar certa, mas o modelo 1-D não representar a penetração pa
 
 ### 3.2 Frentes A e D (q10/q11)
 
-(completado após q10/q11)
+#### 3.2.1 Pré-registro da validação modal-transiente (escrito em 2026-12-03 15:45, antes de q10 iniciar)
+
+Os transientes P8 integram com BE e Δt = 0,0625 s (o Δt aceito em 180 de 182 passos de C5_T3C17_OSC; o
+`time_scheme` é BE). O BE amortece um modo oscilatório: a taxa discreta não é Re λ, e sim
+σ_BE = ln|1/(1 − λΔt)|/Δt. Com o λ de J_FULL N51 (`r278/logs/bepred.py`):
+
+| caso | λ J_FULL N51 (1/s) | σ_BE Δt = 0,0625 | Δt/2 | Δt/4 | BDF2 Δt = 0,0625 | T_BE (s) |
+|---|---|---|---|---|---|---|
+| T3C17 | +0,011704 + 0,26319i | **+0,00954** | +0,01062 | +0,01116 | +0,01170 | 23,86 |
+| T4C20 | −0,004095 + 0,25596i | **−0,00614** | −0,00512 | −0,00461 | −0,00409 | 24,56 |
+
+Critério fixado agora:
+- o ajuste de P8 valida a linearização se σ_fit estiver a ±10 % de σ_BE (e não de Re λ), se T estiver a ±1 %, e se
+  ε = 1e-3 e ε = 1e-4 derem o mesmo σ a ±5 % (regime linear);
+- a envoltória e^{0,0084 t} de C5 (§1) mede 0–300 s com amplitude crescente até 0,1 bar e inclui a saturação
+  inicial. A diferença para 0,0117 se explica, em primeiro lugar, pelo amortecimento do BE (0,0117 → 0,0095) e, o
+  restante, pela não linearidade, a ser medida com P8.
+
+Consequência imediata e independente de P8: a taxa de crescimento das corridas de produção (BE, Δt = 0,0625 s, N51)
+é ~0,0095 1/s, e não 0,0117 1/s. As duas dissipações, a espacial (§E, GLOBAL_STABILITY_DERIVATION §5) e a temporal
+(BE), reduzem σ. O σ do modelo contínuo (σ_∞ = 0,0153 1/s) é 1,6 vez o σ efetivo das corridas.
+
+#### 3.2.2 Contorno superior (frente D)
+
+Linearização J_FULL do controle C5 (`lin8t.sh` + `r278_top_boundary.py`, `r278/linmap/L8T_T3C17_N*.top.txt`).
+
+| malha | fração de |x|² na última célula | nas 2 últimas | nos 10 % superiores do riser | dλ/dε das linhas da célula de saída (1/s) | Re(dλ/dε)/σ | ±5 % nas linhas de saída: ΔRe λ |
+|---|---|---|---|---|---|---|
+| N51 | 0,043 | 0,087 | 0,210 | +4,96e-5 + 2,09e-4i | +0,004 | −2,6e-6 / +2,4e-6 (1ª ordem ±2,5e-6) |
+| N101 | 0,022 | 0,045 | 0,213 | −2,11e-5 + 9,59e-5i | −0,002 | +1,1e-6 / −1,0e-6 (1ª ordem ±1,1e-6) |
+| N201 | 0,011 | 0,023 | 0,215 | −2,24e-5 + 4,59e-5i | −0,002 | +1,2e-6 / −1,1e-6 (1ª ordem ±1,1e-6) |
+
+Leitura:
+- A fração nos 10 % superiores do riser é constante com a malha (0,210/0,213/0,215). É um modo físico distribuído no riser, não
+  um modo de contorno. A fração na última célula cai à metade a cada refinamento (0,043 → 0,022 → 0,011), como esperado de
+  uma célula que ocupa metade do comprimento. Não há acumulação de energia no contorno.
+- A sensibilidade do autovalor às linhas da célula de saída (Jacobiano da saída: fluxos de contorno e separador)
+  é 0,2–0,4 % de σ nas três malhas. Com ±5 % nessas linhas, σ muda em 2,5e-6 1/s (0,02 %), linear em ε. A estimativa de 1ª ordem
+  dλ/dε coincide com a perturbação finita. O sinal de Re dλ/dε muda entre N51 e N101/N201, e |dλ/dε| cai com a malha:
+  é uma contribuição nula no limite, não uma tendência.
+- Características que entram no domínio pelo topo: com o separador a pressão imposta, a saída tem uma
+  característica entrante (onda acústica de retorno). Sua influência no modo está contida nas linhas da célula de
+  saída medidas acima. Reflexões no separador: o coeficiente de reflexão de pressão imposta é −1, mas a fração de
+  |x|² do modo na célula de saída é ≤ 4,3 % (cai com a malha) e a sensibilidade é ≤ 0,4 % de σ. A reflexão não
+  governa o crescimento.
+- T4C20 (STABLE), mesma análise (`L8T_T4C20_N51/N101`): |x|² nos 10 % superiores 0,213/0,218, na última célula
+  0,041/0,022; Re dλ/dε das linhas de saída 2,1 %/0,5 % de |σ|; ±5 % → ΔRe λ = 4,3e-6/4,9e-7 1/s. Mesma
+  conclusão. Ressalva: como σ_∞(T4C20) ≈ 0 (≤ 3e-5 1/s, GLOBAL_STABILITY_DERIVATION §5), variações de 5 % no
+  modelo de saída têm a mesma ordem de σ_∞. O contorno não decide a estabilidade de T4C20 em malhas práticas,
+  mas no limite de malha nenhum detalhe do modelo pode ser descartado como irrelevante para o sinal.
+- **Hipótese D (contorno inadequado): REFUTADA** pelos dois testes (localização com a malha e sensibilidade das
+  linhas de saída). O modo instável não foi eliminado nem alterado.
