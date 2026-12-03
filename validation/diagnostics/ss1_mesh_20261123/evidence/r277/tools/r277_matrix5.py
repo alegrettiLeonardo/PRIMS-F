@@ -57,11 +57,9 @@ def main(bbn, out, spec):
         conf[cfg['name']] = cm
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, 'FIVE_REGIME_VALIDATION_MATRIX.csv'), 'w', newline='') as f:
-        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator='
-'); w.writeheader(); w.writerows(rows)
+        w = csv.DictWriter(f, fieldnames=list(rows[0].keys()), lineterminator='\n'); w.writeheader(); w.writerows(rows)
     with open(os.path.join(out, 'FIVE_REGIME_CONFUSION_MATRIX.csv'), 'w', newline='') as f:
-        w = csv.writer(f, lineterminator='
-'); w.writerow(['CONFIGURATION', 'EXPERIMENTAL\\SIMULATED'] + SIM + RS + ['TOTAL'])
+        w = csv.writer(f, lineterminator='\n'); w.writerow(['CONFIGURATION', 'EXPERIMENTAL\\SIMULATED'] + SIM + RS + ['TOTAL'])
         for n, cm in conf.items():
             for e in REG:
                 w.writerow([n, e] + [cm[e][s] for s in SIM + RS] + [sum(cm[e].values())])
