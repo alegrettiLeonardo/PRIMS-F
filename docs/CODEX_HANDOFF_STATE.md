@@ -1,3 +1,37 @@
+## Atualização: R27.7 — DYNAMIC_BURR + SUBCELL e fechamento do traço da junção; qualificação dos cinco regimes, 02/12/2026
+
+Auditoria: [audits/r27_7_burr_dynamic_closure_conservative_junction/EXECUTIVE_SUMMARY.md](../audits/r27_7_burr_dynamic_closure_conservative_junction/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`).
+
+- **Branch** `feature/r27-7-burr-dynamic-closure-conservative-junction` de `c60ed5d` (PR #8 mergeado; tag
+  `R276_BURR_STRATIFIED_STABILITY_BASELINE`). Solver `6b17a6c`, ferramentas `5a21dbd`, auditoria `a618e56` e
+  seguintes. **Draft PR #9** (https://github.com/alegrettiLeonardo/PRIMS-F/pull/9), sem merge pelo agente. Binário
+  final `prims_f_r277_c` (sha256 `1b2d23d8…`).
+- **Implementado (opt-in):**
+  - `front_two_phase_closure()`: a parte bifásica da frente SUBCELL usa o fechamento da célula (antes, 1 fixo).
+  - A sonda de Burr da célula de frente usa a parte bifásica.
+  - `junction_trace_regime='BURR_TD'` (exige `DYNAMIC_BURR` e T1): Taitel–Dukler no candidato estratificado do
+    traço U_L*, no estado aceito, com confirmação no convergido. Nova tentativa com o outro fechamento após rejeição do
+    Newton ou falha de `prepare_dissipation` no estado aceito (96xx = 8000 + 16xx vêm daí, não do Newton).
+  - A guarda SUBCELL exige LIQUID_BRIDGE, IMPLICIT e `closure_pipe=1`.
+- **Legado:** 8/8 bit a bit (T3C02 900 s incluído); unit 49/49; pytest 150/150; diagnósticos 22/22.
+- **Janelas críticas (variante):**
+  - 9624 (BDF2) e 9621 (T3C11) resolvidos nas janelas.
+  - 9623 PARCIAL: atravessado por outra sequência de passos, com o traço passando a deriva só em 44,534 s.
+  - T3C11 0,095 bar = pressão absoluta da célula da base (separação de coluna com a face de gás selada); com a
+    variante, p_rb ≥ 2,243 bar.
+  - Bhagwat no traço: 0 passos em deriva (domínio j > 0).
+- **Cinco regimes:**
+  - Tabelas 3–5 de BBN (54 casos) em `evidence/r277/BBN2010_EXPERIMENTAL_CASES.csv`.
+  - Classificador congelado `r277_classify5.py` (hash `49f92667…`).
+  - Legado R26: OSC 0/8, SS3 nenhum completo.
+  - Variante: T4C20 STABLE ✔; T3C02 (SS1) → STABLE ✗; T4C07 (SS2) → SS1 no limite; T3C11 (SS3) completa desde t = 0,
+    mas decai; T3C17 (OSC) com variante inativa e oscilação sustentada (INDETERMINATE em 300 s).
+  - Mecanismo: o traço vai a deriva na reabertura e não volta, o gás penetra sempre e os ciclos são amortecidos.
+  - **NEW_VARIANT_QUALIFICATION = FAIL**; o regime do traço deve vir do oleoduto a montante (próxima rodada).
+- **Correção da R27.6:** a janela estendida de T3C11 tem um ciclo SS1 completo e um interrompido.
+- Não executados: Jacobiano quádruplo, convergência, N401, H4, T3C12. Campanha global não iniciada; Catenary V1 NO_GO.
+
 ## Atualização: R27.6 — estabilidade do estratificado e transição intermitente, 02/12/2026
 
 Auditoria: [audits/r27_6_stratified_stability_intermittent_transition/EXECUTIVE_SUMMARY.md](../audits/r27_6_stratified_stability_intermittent_transition/EXECUTIVE_SUMMARY.md)

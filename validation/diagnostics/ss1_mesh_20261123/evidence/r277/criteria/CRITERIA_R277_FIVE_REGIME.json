@@ -1,0 +1,29 @@
+{
+ "criteria": {
+  "version": "R277_FIVE_REGIME_V1",
+  "s_t_m": 12.5463,
+  "block_eps": 0.0001,
+  "block_min_frac": 0.01,
+  "block_min_s": 1.0,
+  "stable_pp_bar": 0.005,
+  "window_start_frac": 0.25,
+  "window_start_min_s": 150.0,
+  "min_prominence_frac": 0.3,
+  "min_sep_frac_Tfft": 0.4,
+  "n_sig": 5,
+  "sustain_ratio": 0.5,
+  "blowdown_frac": 0.3,
+  "est_dT": 0.01,
+  "est_dA": 0.02,
+  "n_established": 5
+ },
+ "criteria_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+ "regimes": [
+  "STABLE",
+  "OSC",
+  "SS1",
+  "SS2",
+  "SS3",
+  "INDETERMINATE"
+ ]
+}

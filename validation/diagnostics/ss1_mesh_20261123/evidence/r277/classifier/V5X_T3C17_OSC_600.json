@@ -1,0 +1,151 @@
+{
+ "criteria": {
+  "version": "R277_FIVE_REGIME_V1",
+  "s_t_m": 12.5463,
+  "block_eps": 0.0001,
+  "block_min_frac": 0.01,
+  "block_min_s": 1.0,
+  "stable_pp_bar": 0.005,
+  "window_start_frac": 0.25,
+  "window_start_min_s": 150.0,
+  "min_prominence_frac": 0.3,
+  "min_sep_frac_Tfft": 0.4,
+  "n_sig": 5,
+  "sustain_ratio": 0.5,
+  "blowdown_frac": 0.3,
+  "est_dT": 0.01,
+  "est_dA": 0.02,
+  "n_established": 5
+ },
+ "criteria_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+ "results": [
+  {
+   "run": "V5X_T3C17_OSC_600",
+   "termination": "COMPLETED",
+   "status_code": "0",
+   "crit_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+   "t_end_s": 600.0,
+   "RUN_STATUS": "COMPLETED",
+   "regime_cell_changes_total": "0",
+   "regime_updates_total": "0",
+   "regime_inconsistent_steps": "0",
+   "junction_trace_regime_switches": "0",
+   "junction_trace_regime_retries": "0",
+   "junction_trace_regime_inconsistent_steps": "0",
+   "junction_trace_regime_drift_steps": "0",
+   "t_window_s": [
+    150.0,
+    600.0
+   ],
+   "pb_pp_last_quarter_bar": 0.2526088958549959,
+   "pb_pp_previous_quarter_bar": 0.25214982154206433,
+   "blocked_last_quarter": true,
+   "blocked_fraction_window": 0.33569346105789255,
+   "T_fft_s": 25.0,
+   "n_cycles": 11,
+   "n_established_tail": 7,
+   "limit_cycle_converged": true,
+   "T_mean": 24.999999999993793,
+   "A_mean": 0.2524002024058613,
+   "pmin_mean": 2.802781869979626,
+   "pmax_mean": 3.0551820723854872,
+   "t_blocked_mean": 9.749999999997579,
+   "L_s_mean": 5.9840963291264275,
+   "riser_liquid_lost_frac_mean": 0.24045801413792728,
+   "T_std_s": 6.227391275700038e-14,
+   "cycles": [
+    {
+     "t0": 383.87101576395884,
+     "T": 24.999999999993804,
+     "A": 0.2515122404556762,
+     "pmin": 2.8030206894561536,
+     "pmax": 3.05453292991183,
+     "t_blocked": 9.624999999997613,
+     "blocked": true,
+     "L_s": 5.89704210674958,
+     "riser_liquid_lost_frac": 0.23997753516893414
+    },
+    {
+     "t0": 408.87101576395264,
+     "T": 24.874999999993804,
+     "A": 0.2518563571628598,
+     "pmin": 2.802949821693051,
+     "pmax": 3.0548061788559107,
+     "t_blocked": 9.749999999997584,
+     "blocked": true,
+     "L_s": 5.97124933259662,
+     "riser_liquid_lost_frac": 0.24022249051463998
+    },
+    {
+     "t0": 433.74601576394645,
+     "T": 24.999999999993804,
+     "A": 0.2519620617217062,
+     "pmin": 2.8028819760585013,
+     "pmax": 3.0548440377802075,
+     "t_blocked": 9.749999999997584,
+     "blocked": true,
+     "L_s": 5.976327356393886,
+     "riser_liquid_lost_frac": 0.2403161955255585
+    },
+    {
+     "t0": 458.74601576394025,
+     "T": 24.99999999999386,
+     "A": 0.25214982154206433,
+     "pmin": 2.8028329873108415,
+     "pmax": 3.054982808852906,
+     "t_blocked": 9.749999999997584,
+     "blocked": true,
+     "L_s": 5.980096035431154,
+     "riser_liquid_lost_frac": 0.24038548815634683
+    },
+    {
+     "t0": 483.7460157639341,
+     "T": 24.999999999993747,
+     "A": 0.2523166993890458,
+     "pmin": 2.802798689113792,
+     "pmax": 3.0551153885028377,
+     "t_blocked": 9.749999999997584,
+     "blocked": true,
+     "L_s": 5.982782143716969,
+     "riser_liquid_lost_frac": 0.24043414572145766
+    },
+    {
+     "t0": 508.74601576392786,
+     "T": 24.99999999999386,
+     "A": 0.2524376124305041,
+     "pmin": 2.802774502028336,
+     "pmax": 3.0552121144588402,
+     "t_blocked": 9.749999999997556,
+     "blocked": true,
+     "L_s": 5.984673186867937,
+     "riser_liquid_lost_frac": 0.24046844008343368
+    },
+    {
+     "t0": 533.7460157639217,
+     "T": 24.999999999993747,
+     "A": 0.2525198246673117,
+     "pmin": 2.802757463050922,
+     "pmax": 3.055277287718234,
+     "t_blocked": 9.749999999997613,
+     "blocked": true,
+     "L_s": 5.9860003182504,
+     "riser_liquid_lost_frac": 0.24049257068369828
+    },
+    {
+     "t0": 558.7460157639155,
+     "T": 24.999999999993747,
+     "A": 0.25257705400038066,
+     "pmin": 2.802745708394239,
+     "pmax": 3.0553227623946198,
+     "t_blocked": 9.749999999997556,
+     "blocked": true,
+     "L_s": 5.986929961365676,
+     "riser_liquid_lost_frac": 0.2405094260447001
+    }
+   ],
+   "SIMULATED_REGIME": "SS2",
+   "reason": "blocked every cycle, L_s 5.98 m < s_t",
+   "x_max_m": 0.5250635482197534
+  }
+ ]
+}

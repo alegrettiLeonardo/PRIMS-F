@@ -1,0 +1,40 @@
+{
+ "configurations": [
+  {
+   "name": "R26_BASELINE_M26",
+   "classifier_json": "classifier/HISTORICAL_R26_M26.json",
+   "run_prefix": "M26_",
+   "closure": "FIXED stratified pipe / LINEAR Bendiksen riser (R26)",
+   "junction": "T1 + SUBCELL (R26 set)",
+   "mesh": "N51",
+   "integrator": "BE dt_max 0.0625 s",
+   "initialization": "t=0 steady deck",
+   "convergence": "mesh/time demonstrated only for T3C02 (R26)"
+  },
+  {
+   "name": "R277_CONTROL_Z",
+   "classifier_json": "classifier/R277_FIVE_REGIME_RUNS.json",
+   "run_prefix": "C5_",
+   "closure": "FIXED (R27.4 qualified set Z)",
+   "junction": "T1 + SUBCELL, stratified trace",
+   "mesh": "N51",
+   "integrator": "BE dt_max 0.0625 s",
+   "initialization": "t=0 steady deck",
+   "convergence": "NOT_DEMONSTRATED_FOR_THIS_CASE"
+  },
+  {
+   "name": "R277_VARIANT_DYNBURR_BURRTD",
+   "classifier_json": "classifier/R277_FIVE_REGIME_RUNS.json",
+   "run_prefix": "V5_",
+   "closure": "DYNAMIC_BURR TAITEL_DUKLER, Bendiksen drift (set Z)",
+   "junction": "T1 + SUBCELL, BURR_TD trace",
+   "mesh": "N51",
+   "integrator": "BE dt_max 0.0625 s",
+   "initialization": "t=0 steady deck",
+   "convergence": "NOT_DEMONSTRATED_FOR_THIS_CASE",
+   "extensions": {
+    "T3C17": "V5X_T3C17_OSC_600"
+   }
+  }
+ ]
+}

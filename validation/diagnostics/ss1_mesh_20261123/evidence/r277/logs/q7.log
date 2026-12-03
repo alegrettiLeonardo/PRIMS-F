@@ -1,0 +1,6 @@
+2026-12-02T19:53:22-03:00 BIN=/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r277_c sha256=1b2d23d87931a45a
+2026-12-02T19:53:36-03:00 BIN=/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r277_c sha256=1b2d23d87931a45a
+20:50:08 V5X_T3C17_OSC_600: status=0 reached_time_s=  6.0000000000000000E+02 regime_updates_total=0 regime_inconsistent_steps=0 regime_cell_changes_total=0 junction_trace_regime_switches=0 junction_trace_regime_retries=0 junction_trace_regime_inconsistent_steps=0 junction_trace_regime_drift_steps=0 junction_trace_regime_dissipation_fallbacks=0 termination_reason=COMPLETED
+20:56:39 C5_T3C11_SS3: status=9624 reached_time_s=  1.0216496333540738E+02 termination_reason=PREPARE_DISSIPATION
+21:10:09 C5_T4C20_STABLE: status=0 reached_time_s=  6.0000000000000000E+02 termination_reason=COMPLETED
+21:43:09 C5_T3C17_OSC: status=0 reached_time_s=  3.0000000000000000E+02 termination_reason=COMPLETED

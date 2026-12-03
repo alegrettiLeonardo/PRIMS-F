@@ -104,6 +104,11 @@ module module_simulate_pipe_riser
   ! Round 16 (closure_selection='DYNAMIC_BURR'): closure ID of every pipe cell (cell index, dummies
   ! included). Allocated only in that mode; otherwise cell_closure is the fixed rule, unchanged.
   integer,allocatable,save,public :: dyn_closure(:)
+  ! Round 27.7 (junction_trace_regime='BURR_TD'): closure of the pipe-side trace of the junction face for the
+  ! current step (0: the closure of the last pipe cell) and its counters.
+  integer,save,public :: jt_cid=0
+  integer(int64),save,public :: jt_switches=0, jt_retries=0, jt_inconsistent=0, jt_drift_steps=0, &
+    jt_pd_fallbacks=0
   ! Round 17 (junction_front='SUBCELL'): void fraction of the stratified part of the last pipe cell
   ! (upstream neighbour, last accepted state) and the last H7 reconstruction
   ! [liquid fraction phi of the cell, front speed s, alpha_S, residual of the momentum split].
@@ -340,6 +345,17 @@ contains
       endif
     endif
   end function cell_closure
+
+  integer function front_two_phase_closure() result(cid)
+    !! Round 27.7: closure of the two-phase (upstream) part of the pipe cell that holds the tracked
+    !! liquid front. FIXED (rounds 17-27.6): the stratified closure, 1. DYNAMIC_BURR: the regime that
+    !! dynamic_regime_probe chose for that cell from the stratified candidate of its two-phase part
+    !! (the liquid part is always CLOSURE_LIQUID). Frozen within a step, like every pipe regime.
+    cid=1
+    if(front_cell>0.and.allocated(dyn_closure))then
+      if(front_cell<=size(dyn_closure))cid=dyn_closure(front_cell)
+    endif
+  end function front_two_phase_closure
 
   subroutine front_eos(this,U,p,rl,rg,w,dpdu1,code,u1_lo,pref)
     !! Round 17: pressure and volumetric gas content of a conservative state with the EOS of
@@ -778,30 +794,56 @@ contains
     if(present(u1_lo))lo1=u1_lo(ic)
     select case(kind)
     case(1)
-      call front_split(this,U(ic,:),this%cfg%thetav(ic),front_alpha_s,u2p,ulq,frac,sfr,code,lo1)
+      call front_split(this,U(ic,:),this%cfg%thetav(ic),front_alpha_s,u2p,ulq,frac,sfr,code,lo1,front_two_phase_closure())
     case default
       call front_split(this,U(ic,:),this%cfg%thetav(ic),head_alpha,u2p,ulq,frac,sfr,code,lo1,this%cfg%closure_riser,head_pref)
     end select
   end subroutine tracked_split
 
-  subroutine dynamic_regime_probe(this,U,ids,margin,nchanged)
+  subroutine dynamic_regime_probe(this,U,ids,margin,nchanged,u1_lo)
     !! Round 16: closure of every physical pipe cell as a function of its conservative state.
     !! The STRATIFIED candidate is recovered from U (closure 1); the cell is stratified while the
     !! candidate exists and its stability margin ug**2 - ucrit**2 is negative, and uses
     !! closure_pipe_drift otherwise. One state function serves both directions of the transition;
     !! no history, hysteresis or state modification. A single-phase cell keeps the stratified ID.
+    !! Round 27.7 (junction_front='SUBCELL'): the cell that holds the tracked liquid front is a
+    !! two-phase part US plus a liquid part; its regime is the regime of US, whose stratified
+    !! candidate is the stratified split of the cell (front_split with closure 1). The criterion is
+    !! thus always evaluated on a stratified candidate, as for every other cell, and there is no
+    !! circularity between the closure in use and the regime test. Cells downstream of the front
+    !! are single-phase liquid (CLOSURE_LIQUID in cell_closure) and keep the stratified ID.
+    !! u1_lo (u1_storage='DELTA'): low-order words of U1, used in the pressure recovery exactly as
+    !! in the residual (absent: the round 16 recovery from the high-order word only).
     class(pipeline_riser_simulator_t),intent(in)::this
     real(wp),intent(in)::U(:,:)
     integer,intent(out)::ids(:),nchanged
     real(wp),intent(out)::margin(:)
-    real(wp)::v(6),f(3),s(3),a(3,3),ds(3,3),m
+    real(wp),intent(in),optional::u1_lo(:)
+    real(wp)::v(6),f(3),s(3),a(3,3),ds(3,3),m,us_(3),ul_(3),ph_,sf_
+    real(wp),allocatable::lo1
     integer::i,code,form,st
     form=1
     if(trim(this%cfg%burr_criterion)=='BURR53')form=2
     if(trim(this%cfg%burr_criterion)=='PRINTED')form=3
     ids=this%cfg%closure_pipe;margin=ieee_value(0.0_wp,ieee_quiet_nan);nchanged=0
     do i=this%cfg%num_dummy_cells+1,this%cfg%num_dummy_cells+this%cfg%N_pipe
-      call this%point_state(U(i,:),this%cfg%thetav(i),v,f,s,a,ds,code,.false.,1)
+      if(allocated(lo1))deallocate(lo1)
+      if(present(u1_lo))then
+        if(size(u1_lo)>=i)lo1=u1_lo(i)
+      endif
+      if(front_cell>0.and.i>front_cell)then
+        ! single-phase liquid behind the tracked front: no regime decision
+        if(allocated(dyn_closure))then
+          if(ids(i)/=dyn_closure(i))nchanged=nchanged+1
+        endif
+        cycle
+      endif
+      if(i==front_cell)then
+        call front_split(this,U(i,:),this%cfg%thetav(i),front_alpha_s,us_,ul_,ph_,sf_,code,lo1,1)
+        if(code==0)call this%point_state(us_,this%cfg%thetav(i),v,f,s,a,ds,code,.false.,1)
+      else
+        call this%point_state(U(i,:),this%cfg%thetav(i),v,f,s,a,ds,code,.false.,1,u1_lo=lo1)
+      endif
       if(code/=0)then
         ids(i)=this%cfg%closure_pipe_drift
       else
@@ -985,6 +1027,9 @@ contains
     real(wp)::vl(6),vr(6),fl(3),fr(3),sl(3),sr(3),al(3,3),ar(3,3),ds(3,3),ab(3,3),aa(3,3),amax
     real(wp)::up(3),um(3),fm1(3),fp1(3),fm2(3),fp2(3),h,lj(3,3),rj(3,3),lk(3,3),rk(3,3)
     integer::code,k,cp,cm,n_one_sided,id_left,id_right
+    ! Round 27.7: closure that maps the pipe trace of the legacy (non-T1) junction. FIXED: closure_pipe as
+    ! before; DYNAMIC_BURR: the regime of the left cell (the face operator already uses id_left).
+    integer::pipe_trace_cid
     logical::jac,match,blocking_mode,base_blocked,t1
     real(wp)::base_seal(3),base_trace(6),override_speed,eig_real(3),eig_imag(3),eig_vec(3,3)
     ! Implicit Jacobian of the seal face (junction_seal_jacobian='IMPLICIT'): requested
@@ -1045,6 +1090,12 @@ contains
       ! liquid | liquid is an ordinary face; liquid | riser closure stays the junction face
       if(id_right==CLOSURE_LIQUID)match=.false.
     endif
+    if(jt_cid>0.and.present(left_cell).and.this%cfg%N_pipe>0)then
+      ! Round 27.7: closure of the pipe-side trace of the junction (junction_trace_regime='BURR_TD')
+      if(left_cell==this%cfg%num_dummy_cells+this%cfg%N_pipe.and.id_left/=CLOSURE_LIQUID)id_left=jt_cid
+    endif
+    pipe_trace_cid=this%cfg%closure_pipe
+    if(allocated(dyn_closure).and.id_left/=CLOSURE_LIQUID.and.present(left_cell))pipe_trace_cid=id_left
     if(present(regime_probe))then
       FM=0.0_wp;FP=0.0_wp;status=0
       regime_probe=ieee_value(0.0_wp,ieee_quiet_nan)
@@ -3386,7 +3437,7 @@ contains
         ! Map the right trace to the pipe closure with the SAME p and phase fluxes.
         astl=solve_alpha_from_superficials(fr(1)/vr(2),fr(2)/vr(3),vr(2),vr(3),thetaL, &
           this%cfg%D_H,this%cfg%AREA,this%cfg%eps,this%cfg%G,this%cfg%mu_l,this%cfg%mu_g,this%cfg%sigma, &
-          this%cfg%omega_u,this%cfg%omega_rho,this%cfg%tol,status=ic,closure_id=this%cfg%closure_pipe,alpha_hint=vl(1))
+          this%cfg%omega_u,this%cfg%omega_rho,this%cfg%tol,status=ic,closure_id=pipe_trace_cid,alpha_hint=vl(1))
         if(ic/=0)then
           istat=800+ic;return
         endif
@@ -3589,7 +3640,7 @@ contains
         endif
         astl=solve_alpha_from_superficials(jsl,jsg,rls,rgs,thetaL,this%cfg%D_H,this%cfg%AREA, &
           this%cfg%eps,this%cfg%G,this%cfg%mu_l,this%cfg%mu_g,this%cfg%sigma,this%cfg%omega_u, &
-          this%cfg%omega_rho,this%cfg%tol,status=ic,closure_id=this%cfg%closure_pipe,alpha_hint=vl(1))
+          this%cfg%omega_rho,this%cfg%tol,status=ic,closure_id=pipe_trace_cid,alpha_hint=vl(1))
         if(ic/=0)then
           istat=900+ic;return
         endif
@@ -3914,8 +3965,9 @@ contains
       if(i==head_cell)tk=3
       if(tk==1)then
         ! cell that holds the front: source of the two parts; fluxes use US / UL (face loop)
-        call front_cell_eval(this,U(i,:),this%cfg%thetav(i),front_alpha_s,fus,ful,fphi,fsfr,s,code,lo1)
-        if(code==0.and.with_jac)call front_cell_jac(this,U(i,:),this%cfg%thetav(i),front_alpha_s,fdus,fdul,sj,code,lo1)
+        call front_cell_eval(this,U(i,:),this%cfg%thetav(i),front_alpha_s,fus,ful,fphi,fsfr,s,code,lo1,front_two_phase_closure())
+        if(code==0.and.with_jac)call front_cell_jac(this,U(i,:),this%cfg%thetav(i),front_alpha_s,fdus,fdul,sj,code,lo1, &
+          front_two_phase_closure())
         if(code/=0)code=600+abs(code)
         if(with_jac)then
           d2p(:,:,1)=fdus;dlq(:,:,1)=fdul
@@ -4381,6 +4433,9 @@ contains
     integer::lo,hi,n,step,it,code,ls,info,maxsteps,rej,unitmon,unitfield,unitstat,i,k,lastcode,finstatus,unitt1
     logical::accepted,converged,requested_full_jac,diagnose_burr15
     logical::dynamic_on,regime_hold
+    ! Round 27.7: junction trace regime (BURR_TD)
+    logical::jtr_on,jt_retry_done
+    integer::jt_want,unitjtr,jt_cid0
     real(wp)::dga(3),dgb(3)
     integer,allocatable::dgf(:)
     integer::unitgaspos,gaspos_steps
@@ -4641,6 +4696,13 @@ contains
         'rh_liquid_kg_m2_s,rh_gas_kg_m2_s,rh_momentum_Pa'
     endif
     dynamic_on=trim(this%cfg%closure_selection)=='DYNAMIC_BURR'
+    jtr_on=dynamic_on.and.trim(this%cfg%junction_trace_regime)=='BURR_TD'
+    jt_cid=0;jt_cid0=0;jt_switches=0;jt_retries=0;jt_inconsistent=0;jt_drift_steps=0;jt_pd_fallbacks=0
+    jt_retry_done=.false.
+    if(jtr_on)then
+      open(newunit=unitjtr,file=trim(this%cfg%out_dir)//'/junction_trace_regime.csv',status='replace')
+      write(unitjtr,'(a)')'step,time_s,trace_closure,switches_total,retries_total,inconsistent_total'
+    endif
     regime_hold=.false.;regime_updates_step=0;nchg=0
     if(allocated(dyn_closure))deallocate(dyn_closure)
     if(dynamic_on)then
@@ -4783,8 +4845,12 @@ contains
         ! regimes of the accepted state, unless this pass repeats the step with the regimes of
         ! its converged state (regime_hold)
         if(.not.regime_hold)then
-          call dynamic_regime_probe(this,U,regime_new,regime_margin,nchg)
+          call dynamic_regime_probe(this,U,regime_new,regime_margin,nchg,ulo)
           dyn_closure=regime_new;regime_changes_total=regime_changes_total+nchg;regime_updates_step=0
+          if(jtr_on)then
+            ! trace regime of the ACCEPTED state (state function: no memory, restart-safe)
+            call jt_probe(U,jt_want);jt_cid=jt_want;jt_cid0=jt_cid;jt_retry_done=.false.
+          endif
         endif
         regime_hold=.false.
       endif
@@ -4848,6 +4914,23 @@ contains
       skh_t=(tcur+dt)*this%cfg%omega_t
       if(ext_code/=0)call this%prepare_dissipation(old,code)
       if(ext_code==0)code=0
+      if(code/=0.and.jtr_on)then
+        ! Round 27.7 (BURR_TD): the junction face of the ACCEPTED state has no solution with this trace closure.
+        if(jt_cid/=jt_cid0)then
+          ! the alternative closure of a retry fails on the accepted state: back to the closure of the step start
+          ! and to the ordinary rejection (smaller step)
+          jt_cid=jt_cid0;jt_pd_fallbacks=jt_pd_fallbacks+1;rej=rej+1;dt=dt*this%dt_shrink
+          if(dt<this%min_dt)then
+            finstatus=8000+code;termination_reason='PREPARE_DISSIPATION';exit
+          endif
+          regime_hold=.true.;cycle
+        else if(.not.jt_retry_done)then
+          ! the other trace closure is tried once on the same accepted state (the state is not modified)
+          jt_retry_done=.true.;jt_retries=jt_retries+1;jt_pd_fallbacks=jt_pd_fallbacks+1
+          jt_cid=merge(this%cfg%closure_pipe_drift,0,jt_cid==0)
+          regime_hold=.true.;cycle
+        endif
+      endif
       if(code/=0)then
         finstatus=8000+code
         termination_reason='PREPARE_DISSIPATION'
@@ -5067,7 +5150,8 @@ contains
       enddo
       if(converged.and.front_cell>0)then
         ! the front may cross at most one cell face per step
-        call front_split(this,trial(front_cell,:),thetav(front_cell),front_alpha_s,frus,frul,frphi,frsf,code)
+        call front_split(this,trial(front_cell,:),thetav(front_cell),front_alpha_s,frus,frul,frphi,frsf,code, &
+          cid=front_two_phase_closure())
         if(code/=0.or..not.(frphi>-1.0_wp.and.frphi<2.0_wp))then
           converged=.false.;accepted=.false.;lastcode=6200;termination_reason='FRONT_RANGE'
         endif
@@ -5094,7 +5178,17 @@ contains
           ! a rejected BDF2 attempt is retried with backward Euler (order reduction on failure)
           retry_be=.true.;bdf2_failure_restarts=bdf2_failure_restarts+1;bdf_reason='REJECTION'
         endif
-        rej=rej+1;dt=dt*this%dt_shrink
+        rej=rej+1
+        if(jtr_on.and..not.jt_retry_done)then
+          ! Round 27.7: the same step once more with the other closure of the pipe-side junction trace. It is kept
+          ! only if its converged trace confirms that closure (check below); nothing of the rejected attempt is used.
+          jt_retry_done=.true.;jt_retries=jt_retries+1
+          jt_cid=merge(this%cfg%closure_pipe_drift,0,jt_cid==0)
+          regime_hold=.true.;cycle
+        endif
+        ! Round 27.7: a failed retry returns to the trace closure of the accepted state
+        if(jtr_on)jt_cid=jt_cid0
+        dt=dt*this%dt_shrink
         if(dt<this%min_dt)then
           write(*,'(a,es14.6,a,i0)') 'Time step exhausted at t(s)=',tcur*this%cfg%omega_t,' status=',lastcode
           finstatus=max(1,lastcode);exit
@@ -5102,7 +5196,7 @@ contains
         cycle
       endif
       if(dynamic_on)then
-        call dynamic_regime_probe(this,trial,regime_new,regime_margin,nchg)
+        call dynamic_regime_probe(this,trial,regime_new,regime_margin,nchg,ulo_trial)
         if(nchg>0.and.regime_updates_step<this%cfg%regime_max_updates)then
           ! The converged state asks for other regimes than the ones used. The SAME step is solved
           ! again from the accepted state with the regimes of the converged state; the residual
@@ -5113,6 +5207,15 @@ contains
           cycle
         endif
         if(nchg>0)regime_inconsistent_steps=regime_inconsistent_steps+1
+        if(jtr_on)then
+          call jt_probe(trial,jt_want)
+          if(jt_want/=jt_cid.and.regime_updates_step<this%cfg%regime_max_updates)then
+            jt_cid=jt_want;jt_switches=jt_switches+1
+            regime_updates_step=regime_updates_step+1;regime_updates_total=regime_updates_total+1
+            regime_hold=.true.;cycle
+          endif
+          if(jt_want/=jt_cid)jt_inconsistent=jt_inconsistent+1
+        endif
       endif
       if(this%cfg%global_balance)call gb_pre()
       U=trial;call apply_ghost_cells(U,this%cfg%num_dummy_cells)
@@ -5291,6 +5394,11 @@ contains
         write(unitregime,'(i0,",",es24.16,3(",",i0),",",l1,",",es24.16,",",*(i1))')step,tcur*this%cfg%omega_t, &
           count(dyn_closure(lo:lo+this%cfg%N_pipe-1)/=this%cfg%closure_pipe),first_drift,regime_updates_step,nchg==0, &
           regime_maxm,dyn_closure(lo:lo+this%cfg%N_pipe-1)
+        if(jtr_on)then
+          if(jt_cid>0)jt_drift_steps=jt_drift_steps+1
+          write(unitjtr,'(i0,",",es24.16,4(",",i0))')step,tcur*this%cfg%omega_t,jt_cid,jt_switches,jt_retries, &
+            jt_inconsistent
+        endif
       endif
       write(unitsteps,'(i0,2(",",es24.16),2(",",i0),",",es24.16,6(",",i0),3(",",es24.16))') &
         step,tcur*this%cfg%omega_t,dt*this%cfg%omega_t,it,rej,norm,newton_iterations,jacobian_evaluations, &
@@ -5350,6 +5458,7 @@ contains
     if(trim(this%cfg%newton_globalization)=='ACTIVE_SET')close(unitactive)
     if(diagnose_burr15)close(unitburr15)
     if(dynamic_on)close(unitregime)
+    if(jtr_on)close(unitjtr)
     if(front_subcell_on)close(unitfront)
     if(gaspos_mode>0)close(unitgaspos)
     if(riser_on)close(unitriser)
@@ -5363,6 +5472,13 @@ contains
       write(unitstat,'(a,i0)') 'regime_updates_total=',regime_updates_total
       write(unitstat,'(a,i0)') 'regime_inconsistent_steps=',regime_inconsistent_steps
       write(unitstat,'(a,i0)') 'regime_cell_changes_total=',regime_changes_total
+      if(jtr_on)then
+        write(unitstat,'(a,i0)') 'junction_trace_regime_switches=',jt_switches
+        write(unitstat,'(a,i0)') 'junction_trace_regime_retries=',jt_retries
+        write(unitstat,'(a,i0)') 'junction_trace_regime_inconsistent_steps=',jt_inconsistent
+        write(unitstat,'(a,i0)') 'junction_trace_regime_drift_steps=',jt_drift_steps
+        write(unitstat,'(a,i0)') 'junction_trace_regime_dissipation_fallbacks=',jt_pd_fallbacks
+      endif
     endif
     write(unitstat,'(a,i0)') 'rejected_steps=',rej
     write(unitstat,'(a,i0)') 'last_rejection_status=',lastcode
@@ -5557,13 +5673,14 @@ contains
         finstatus=6201;return
       endif
       front_alpha_s=an+front_offset
-      call front_split(this,U(front_cell,:),thetav(front_cell),front_alpha_s,frus,frul,frphi,frsf,fc)
+      call front_split(this,U(front_cell,:),thetav(front_cell),front_alpha_s,frus,frul,frphi,frsf,fc, &
+        cid=front_two_phase_closure())
       if(fc/=0)then
         finstatus=6201;return
       endif
       front_last(1:3)=[frphi,frsf,front_alpha_s]
-      ! Lax margin of the stratified side: lambda2(US) - s (gas must enter the front)
-      call this%point_state(frus,thetav(front_cell),v_,f_,s_,a_,d_,fc,.true.,1)
+      ! Lax margin of the two-phase side: lambda2(US) - s (gas must enter the front)
+      call this%point_state(frus,thetav(front_cell),v_,f_,s_,a_,d_,fc,.true.,front_two_phase_closure())
       if(fc==0)front_pref=v_(4)
       if(fc==0)then
         ! Rankine-Hugoniot residuals s [U] - [F] of the reconstructed pair. Phase masses: zero by
@@ -5590,6 +5707,58 @@ contains
         front_lax=ieee_value(0.0_wp,ieee_quiet_nan)
       endif
     end subroutine front_refresh
+    subroutine jt_probe(us,want)
+      !! Round 27.7 (junction_trace_regime='BURR_TD'): closure that the pipe-side trace of the junction solution of
+      !! state us asks for. The junction face is solved as in the residual (same tracked-front states, lagged
+      !! dissipation and trace closure jt_cid); its pipe trace U* = ((1-a*) rho_l(p*), a* rho_g(p*), G_l* + G_g*)
+      !! (U3 = U1 u_l + U2 u_g is the total mass flux) is recovered with the STRATIFIED closure and the Burr criterion
+      !! is applied to that candidate, exactly as dynamic_regime_probe does for a cell. want = 0 (the cell closure)
+      !! while the candidate is stratified-stable or one phase is absent (sealed junction); closure_pipe_drift when it
+      !! is unstable or has no stratified candidate. A failed junction evaluation keeps the current value.
+      real(wp),intent(in)::us(:,:)
+      integer,intent(out)::want
+      real(wp)::tr(6),bf_(3),bp_(3),ua_(3),ub_(3),ust_(3),vv_(6),ff_(3),ss_(3),aa_(3,3),dd_(3,3),rl_,rg_,a_,mm_
+      integer,allocatable::jf_(:)
+      integer::ib_,cc_,st_,frm_
+      logical::blk_
+      want=jt_cid
+      ib_=lo+this%cfg%N_pipe-1
+      if(global_single_phase(us,this%cfg)>0)then
+        want=0;return
+      endif
+      call front_face_states(this,us,ib_,ua_,ub_,jf_,cc_)
+      if(cc_/=0)return
+      tr=ieee_value(0.0_wp,ieee_quiet_nan)
+      if(allocated(this%lagged_dissipation))then
+        call this%face_pair(ua_,ub_,thetav(ib_),thetav(ib_+1),bf_,bp_,cc_,blocking_active=blk_,junction_trace=tr, &
+          dissipation_matrix=this%lagged_dissipation(:,:,ib_),left_cell=ib_,force_ids=jf_)
+      else
+        call this%face_pair(ua_,ub_,thetav(ib_),thetav(ib_+1),bf_,bp_,cc_,blocking_active=blk_,junction_trace=tr, &
+          left_cell=ib_,force_ids=jf_)
+      endif
+      if(cc_/=0.or..not.all(ieee_is_finite(tr(1:4))))return
+      a_=tr(4)
+      if(.not.(a_>0.0_wp.and.a_<1.0_wp))then
+        want=0;return
+      endif
+      rg_=tr(1)/this%cfg%nCg**2;rl_=this%cfg%nrho_l0+(tr(1)-this%cfg%nP_l0)/this%cfg%nCl**2
+      ust_=[(1.0_wp-a_)*rl_,a_*rg_,tr(2)+tr(3)]
+      call this%point_state(ust_,thetav(ib_),vv_,ff_,ss_,aa_,dd_,cc_,.false.,1)
+      if(cc_/=0)then
+        want=this%cfg%closure_pipe_drift;return
+      endif
+      frm_=1
+      if(trim(this%cfg%burr_criterion)=='BURR53')frm_=2
+      if(trim(this%cfg%burr_criterion)=='PRINTED')frm_=3
+      mm_=stratified_stability_margin(vv_(1),vv_(6)*this%cfg%omega_u,vv_(2)*this%cfg%omega_rho,vv_(3)*this%cfg%omega_rho, &
+        thetav(ib_),this%cfg%D_H,this%cfg%G,frm_,st_)
+      want=0
+      if(st_==0)then
+        if(mm_>=0.0_wp)want=this%cfg%closure_pipe_drift
+      else if(st_/=2)then
+        want=this%cfg%closure_pipe_drift
+      endif
+    end subroutine jt_probe
     subroutine front_initial()
       !! front of the initial state: front_init_cell, or liquid cells (U2 = 0) next to the junction
       integer::iN,ic
@@ -5635,9 +5804,9 @@ contains
       else
         m=front_cell
         if(allocated(ulo))then
-          call front_split(this,U(m,:),thetav(m),front_alpha_s,frus,frul,frphi,frsf,fc,ulo(m))
+          call front_split(this,U(m,:),thetav(m),front_alpha_s,frus,frul,frphi,frsf,fc,ulo(m),front_two_phase_closure())
         else
-          call front_split(this,U(m,:),thetav(m),front_alpha_s,frus,frul,frphi,frsf,fc)
+          call front_split(this,U(m,:),thetav(m),front_alpha_s,frus,frul,frphi,frsf,fc,cid=front_two_phase_closure())
         endif
         if(fc/=0)then
           finstatus=6201;return
@@ -6308,7 +6477,7 @@ contains
         if(i_==front_cell)tk_=1
         if(i_==head_cell)tk_=3
         if(tk_==1)then
-          call front_cell_eval(this,trial(i_,:),thetav(i_),front_alpha_s,us_,ul_,ph_,sf_,s_,cd_,lo1_)
+          call front_cell_eval(this,trial(i_,:),thetav(i_),front_alpha_s,us_,ul_,ph_,sf_,s_,cd_,lo1_,front_two_phase_closure())
         else if(tk_==3)then
           call front_cell_eval(this,trial(i_,:),thetav(i_),head_alpha,us_,ul_,ph_,sf_,s_,cd_,lo1_,this%cfg%closure_riser,head_pref)
         else

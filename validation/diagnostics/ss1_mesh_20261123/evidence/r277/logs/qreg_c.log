@@ -1,0 +1,9 @@
+2026-12-02T16:30:16-03:00 BIN=/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r277_c sha256=1b2d23d87931a45a
+16:32:46 QR_c_STEP60 vs r276/runs/QR_k_STEP60: IDENTICAL [status=0 reached_time_s= 6.0000000000000000E+01 ]
+16:33:47 QR_c_R27 vs r276/runs/QR_k_R27: IDENTICAL [status=0 reached_time_s= 1.2941700000000000E+02 ]
+16:34:47 QR_c_C110SL vs r276/runs/QR_k_C110SL: IDENTICAL [status=0 reached_time_s= 1.1572600000000000E+02 ]
+16:40:18 QR_c_LQ vs r276/runs/QR_k_LQ: IDENTICAL [status=6000 reached_time_s= 1.7005699177984033E+02 ]
+16:42:19 QR_c_GFR_T4C06 vs r276/runs/QR_k_GFR_T4C06: IDENTICAL [status=0 reached_time_s= 1.1572600000000000E+02 ]
+16:51:49 QR_c_GFR_T4C01 vs r276/runs/QR_k_GFR_T4C01: IDENTICAL [status=0 reached_time_s= 1.3953700000000001E+02 ]
+16:58:50 QR_c_GFH_T3C05 vs r276/runs/QR_k_GFH_T3C05: IDENTICAL [status=0 reached_time_s= 6.4701200000000000E+01 ]
+17:24:21 QR_c_T3C02_H vs r276/runs/QR_k_T3C02_H: IDENTICAL [status=0 reached_time_s= 9.0000000000000000E+02 ]
