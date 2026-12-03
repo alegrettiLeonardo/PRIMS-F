@@ -28,7 +28,7 @@ Período: linear 23,9 s (J_FULL N51), transiente 24,0 s, ciclo limite 25,0 s; ex
 
 | ID | hipótese | teste discriminante (definido a priori) | resultado | status |
 |---|---|---|---|---|
-| A | instabilidade global incorreta | sinal de σ do J_FULL e do transiente P8; o experimento OSC exige estacionário instável | ver §3 | — |
+| A | instabilidade global incorreta | sinal de σ do J_FULL e do transiente P8; o experimento OSC exige estacionário instável | J_FULL σ = +0,0117 (N51) → σ_∞ = +0,0153; P8 σ = +0,00959 = σ_BE previsto (+0,6 %), linear em ε | **REFUTADA** (instabilidade linear correta e verificada; a divergência é de saturação) |
 | B | bloqueio indevido pela face selada | configuração da junção nos intervalos de gás nulo; estado do riser quando o selo se forma | configuração 7 (H7) em 100 % das amostras; o selo só aparece quando a oscilação cresce até o riser encher de líquido (M_l = 27,1 kg) | **mecanismo imediato SUPPORTED; "indevido" NOT_PROVEN**: o selo é consequência do enchimento do riser, não uma decisão espúria da face |
 | C | capacitância pneumática inadequada | capacitância ∂m_g/∂p do oleoduto (sem volume extra), número de Bøe e sensibilidade modal do oleoduto; sem acrescentar volume | C = 5,6e-7 kg/Pa; sensibilidade do autovalor ao oleoduto 10 %; volume a montante alongaria o período, que já está longo | **NÃO SUSTENTADA** ([UPSTREAM_CAPACITANCE_BOUNDARY_AUDIT](UPSTREAM_CAPACITANCE_BOUNDARY_AUDIT.md)) |
 | D | contorno inadequado | densidade de sensibilidade do autovalor nos 10 % superiores do riser; localização |x|² com a malha; dλ/dε e ±5 % das linhas da célula de saída (§3.2.2) | sensibilidade 2 %; |x|² nos 10 % superiores 0,21 constante, na última célula 0,043 → 0,011 (∝ h); linhas de saída 0,2–0,4 % de σ, ±5 % → 2,5e-6 1/s | **REFUTADA** |
@@ -125,6 +125,32 @@ Critério fixado agora:
 Consequência imediata e independente de P8: a taxa de crescimento das corridas de produção (BE, Δt = 0,0625 s, N51)
 é ~0,0095 1/s, e não 0,0117 1/s. As duas dissipações, a espacial (§E, GLOBAL_STABILITY_DERIVATION §5) e a temporal
 (BE), reduzem σ. O σ do modelo contínuo (σ_∞ = 0,0153 1/s) é 1,6 vez o σ efetivo das corridas.
+
+#### 3.2.1b Resultado da validação P8 (q10, `prims_f_r277_c`, controle C5, N51, BE Δt = 0,0625 s, 300 s)
+
+Ajuste A e^{σt} cos(ωt + φ) + c da pressão na base do riser (`r278_modal_fit.py`, `r278/osc/P8_*_fit_*.json`).
+Janelas: 60–300 s (principal), 30–300 s e 60–200 s (sensibilidade).
+
+| caso | ε | σ_fit (1/s) | σ_BE pré-registrado | erro | T_fit (s) | T_BE | erro | resíduo rms / sinal | amplitude em 60 s (Pa) |
+|---|---|---|---|---|---|---|---|---|---|
+| T3C17 | 1e-3 | +0,00959 | +0,00954 | +0,6 % | 23,857 | 23,858 | −0,004 % | < 0,0005 | 1,68 |
+| T3C17 | 1e-4 | +0,00959 | +0,00954 | +0,6 % | 23,857 | 23,858 | −0,004 % | < 0,0005 | 0,17 |
+| T4C20 | 1e-3 | −0,00612 | −0,00614 | +0,3 % | 24,554 | 24,556 | −0,01 % | 0,001 | 0,62 |
+| T4C20 | 1e-4 | −0,00612 | −0,00614 | +0,3 % | 24,554 | 24,556 | −0,01 % | 0,001 | 0,06 |
+
+As três janelas dão o mesmo σ e o mesmo T, até a 5ª casa. A figura está em [plots/growth_decay_P8.png](plots/growth_decay_P8.png).
+
+- **Critério pré-registrado: PASS nos dois casos.** σ fica a ±10 % de σ_BE (erro de 0,3–0,6 %), T a ±1 % (0,01 %) e
+  os dois ε dão o mesmo σ (diferença < 1e-5 1/s, regime linear; amplitudes na razão 10).
+- A linearização J_FULL do estado estacionário de Newton descreve quantitativamente o transiente do integrador real.
+  O par instável de T3C17 e o par estável de T4C20 são os modos do solver, e não artefatos do operador linearizado.
+- A discrepância 0,0084 (envoltória de C5) contra 0,0117 (Re λ) está explicada. (i) O BE reduz σ para 0,0095: isso foi
+  previsto e confirmado a 0,6 %. (ii) Os 0,0011 restantes vêm da não linearidade de C5, cuja amplitude inicial é de
+  900 Pa p-p, contra 1,7 Pa aqui, e que cresce até 0,1 bar antes de 300 s.
+- **Hipótese A (instabilidade global incorreta): REFUTADA como erro do solver.** O estacionário de T3C17 é instável,
+  e isso é propriedade do modelo semidiscreto, confirmada por dois métodos independentes. Se é instável também no
+  experimento, o OSC observado é coerente com isso, porque o OSC exige um estacionário instável. O que diverge é a
+  saturação (§1: selo H7 → SS2), não a estabilidade linear.
 
 #### 3.2.2 Contorno superior (frente D)
 

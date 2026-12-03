@@ -9,7 +9,8 @@ Para o modo mais à direita com Im > 0 (lambda, x direito, y esquerdo, unidades 
      d lambda / d eps com J_top(eps) = (1 + eps) J_top, = y_top^H J_top,: x / (y^H x)  (perturbação de 1a ordem),
      comparada com a das demais células (mediana) e com Re(lambda);
   3. verificação direta: autovalor recalculado com as linhas da célula de saída escaladas por 1 +/- 0,05.
-Uso: r278_top_boundary.py LIN.bin [JFULL|JLAG]
+Uso: r278_top_boundary.py LIN.bin [JFULL|JLAG] [MODE.csv]
+  MODE.csv (opcional): por célula, |x|^2 normalizado e d lambda/d eps das linhas da célula (forma modal para gráficos).
 """
 import sys
 
@@ -60,6 +61,12 @@ def main():
     for eps, lp in out:
         print(f"  outlet rows x(1{eps:+.2f}): lambda={lp.real:+.5e}{lp.imag:+.5e}i  dRe={lp.real-lam.real:+.3e} "
               f"(1st order {eps*top.real:+.3e})")
+    if len(sys.argv) > 3:
+        with open(sys.argv[3], 'w') as f:
+            f.write('cell,segment,x_norm,x2_frac,dlam_re,dlam_im\n')
+            for c in range(n):
+                seg, xn = ('pipe', (c + 0.5) / npipe) if c < npipe else ('riser', 1 + (c - npipe + 0.5) / nr)
+                f.write(f'{c},{seg},{xn:.6f},{e[c]:.8e},{dl[c].real:.8e},{dl[c].imag:.8e}\n')
 
 
 if __name__ == '__main__':

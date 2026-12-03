@@ -18,7 +18,8 @@ cat $RES/r278/logs/qreg_r278e.log >> $Q/logs/q17.log 2>/dev/null
 KE="junction_trace_regime='ADJACENT_CELL' burr_probe_basis='FLOW_RATES' burr_probe_diagnostics=.true. junction_t1_acoustic_curve='INTEGRAL' junction_t1_curve_events='FROZEN'"
 S11=$RES/r277/runs/V5_T3C11_SS3; S02=$RES/r277/runs/V5_T3C02_SS1
 S17=$RES/r277/runs/V5_T3C17_OSC; S07=$RES/r277/runs/V5_T4C07_SS2; S20=$RES/r277/runs/V5_T4C20_STABLE
-run8 $S11 KE_T3C11 $KE
+# KE_T3C11: restart files every 5 s (I/O only; recreated 2026-12-03 16:20 before start) for the K_E bitwise restart test of q18
+run8 $S11 KE_T3C11 $KE "restart_write='ALL'" checkpoint_interval_s=5.0
 run8 $S02 KE_T3C02 $KE
 run8 $S17 KE_T3C17_N51 $KE time_dim=600.0
 run8 $S07 KE_T4C07_N51 $KE
