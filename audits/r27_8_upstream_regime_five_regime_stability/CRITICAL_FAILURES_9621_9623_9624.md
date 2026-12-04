@@ -295,7 +295,72 @@ Nada disso foi implementado nesta rodada, porque seria escolher física depois d
 opt-in experimental e **não é adotado**; o ADAPTIVE é reprovado. A configuração final continua **K_E** com
 `prims_f_r278_g` (o FIXED padrão de `r278_i` e de `r278_j` é bit a bit igual: FE2I = FE2J = FE2G). KG_T3C02 (K_E,
 900 s COMPLETED) segue válido. A fila pré-registrada continua como q19b (mesma lista, horizontes e ordem, a partir de
-KG_T3C17_N51), sem combinar configurações.
+KG_T3C17_N51), sem combinar configurações. (Revisto em §3.7: a configuração final passa a K_F.)
+
+### 3.7 KG_T4C18_N51 (OSC independente, K_E): estagnação na partida, t = 0,073996 s
+
+**Sintoma.** O guard encerrou a corrida por COST_STAGNATION depois de 7980 s de parede, sem FAIL do solver: o tempo
+simulado avançou 4,7e-6 s em 3600 s. A face 53 dava 3623/3624/3625 FACE com proposta NaN, e o Δt caiu de 7,7e-3 até
+1,9e-7. O passo 1 já custava cerca de 337 s de CPU. A configuração R26 (M26_T4C18) completava 1200 s.
+
+**Matriz de variantes, pré-declarada** (desde t = 0, 1 s, teto de 1500 s; `logs/do_t18.sh`, `do_t18b.sh`):
+
+| variante | traço | curva / eventos | resultado |
+|---|---|---|---|
+| S1 | ADJACENT_CELL | LINEAR | passa de 0,074 s; 0,816 s no teto |
+| S2 | BURR_TD | INTEGRAL / FROZEN | 1 s COMPLETED |
+| S3 (R27.7) | BURR_TD | LINEAR | 1 s COMPLETED |
+| S4 | OFF | INTEGRAL / FROZEN | para em 0,0724 s |
+| S5 | ADJACENT_CELL | INTEGRAL / **LEGACY** | 1 s COMPLETED |
+| S6 | ADJACENT_CELL | INTEGRAL / FROZEN + REFINE | nenhum passo em 1500 s (inconclusivo) |
+
+A parada exige o traço estratificado na face 53 e o tratamento FROZEN dos eventos. O BURR_TD escolhe o ramo de deriva
+(código 2) desde o passo 1.
+
+**Diagnóstico** (fdiag a partir do restart K_E em 0,0724 s; `fdiag_t18`, `fdiag_t18b`):
+
+- A raiz existe: o resíduo mínimo do sistema da face é 1,5e-5 junto ao ponto de falha, e 10 431 de 14 884 pontos da
+  grade são avaliáveis. Ao contrário de §3.6, não é limite de domínio.
+- A curva LEGACY avalia os 401 pontos com todos os M. A FROZEN falha com código 14 (= 10 + PRIMITIVE_ROOT_SEARCH_FAILURE)
+  em 200/401 pontos com M = 2, 178/401 com M = 4 e 8, e 401/401 com M ≥ 16. A falha está sempre no 1º sub-passo, com as
+  peças congeladas todas turbulentas (`pz = [2,2,2]`). O estado inicial é Re_g = 2460, gás quase parado (u_g ≈ 0,5 m/s),
+  Re_l ≈ 7,5e4.
+- Varredura de frações 2^-k do sub-passo (`r278_fdiag_patch.py` §14):
+  - s = 1: a FROZEN falha no **estágio 2** do RK4;
+  - s = 1/2: falha no estágio 4;
+  - s ≤ 1/4: FROZEN e LEGACY são bit a bit iguais;
+  - a LEGACY completa o sub-passo com Re_g = 2352 no fim. Nenhuma comutação é cruzada.
+- Mecanismo (inferência forte): a extensão congelada da lei de parede turbulenta (`ffan` forçada) não é definida muito
+  abaixo da sua faixa de Reynolds. A busca de raiz da recuperação primitiva (balanço de cisalhamentos do estratificado)
+  visita esses Re_g pequenos em **iterandos de teste**, embora a solução procurada esteja dentro do ramo turbulento.
+  Logo, a falha é da busca, não da física nem da curva.
+
+**Correção causal** (opt-in, padrão OFF; `prims_f_r278_k`, `e9a54648…`): `junction_t1_frozen_recovery='NATURAL'`
+(`t1_frz_retry`, chamado por `t1_flux` e `t1_eig`).
+
+1. Se a recuperação com as peças congeladas falha com código 14, ela é repetida com as peças naturais.
+2. O resultado é aceito **somente** se as peças naturais do estado recuperado (`frz_pieces` dos indicadores de Reynolds
+   do próprio estado) forem as congeladas. Nesse caso o estado resolve as mesmas equações do ramo congelado.
+3. Caso contrário, a falha original é mantida.
+
+A correção não muda tolerância, fechamento nem piso, e não cria massa. Com a opção OFF, ou quando a recuperação
+congelada converge, o resultado é bit a bit o de antes. Contadores em `run_status`:
+`frozen_recovery_retries_accepts_refusals`.
+
+**Testes pré-registrados** (`logs/do_t18k.sh`):
+
+| teste | resultado |
+|---|---|
+| FE2K (OFF) contra FE2G | bit a bit IDENTICAL |
+| T18_S7 (T4C18 desde t = 0, NATURAL, 1 s) | COMPLETED em 24 s de parede; 2991 repetições, 2991 aceitas, 0 recusas |
+| RKK_17N101 (KG_T3C17_N101 desde 236,77 s), OFF e NATURAL | os dois param em 236,774 s, com 0 repetições: **outro mecanismo** |
+| RKK_A_1566 (KG_T3C11, NATURAL) | para em 97,10 s; 14 repetições, **14 recusas** (as peças naturais diferem): confirma §3.6 |
+| make test | 49/49 PASS |
+| regressão LEGACY de 8 pares | portão da q20 |
+
+**Decisão.** A configuração candidata final passa a **K_F = K_E + `junction_t1_frozen_recovery='NATURAL'`**
+(`prims_f_r278_k`). Pela frente F, os cinco representativos e todos os casos da q19 são refeitos com K_F (q20). As
+corridas KG_* (K_E) ficam como evidência de K_E, sem combinação.
 
 ## 4. 9623 de T3C05 (41,084 s) e 9624 de T3C05 BDF2 (44,703 s)
 

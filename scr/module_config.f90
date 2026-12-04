@@ -125,6 +125,11 @@ module module_config
     character(len=8) :: junction_t1_curve_step = 'FIXED'
     ! R27.8: relative local error bound of one ADAPTIVE RK4 step of the acoustic curve (default 1e-10)
     real(wp) :: junction_t1_curve_rtol = 1.0e-10_wp
+    ! R27.8 (opt-in, FROZEN only): 'OFF' (default) = a primitive recovery that fails with the frozen pieces is a failure
+    ! of the curve; 'NATURAL' = such a failure (root search, code 14) is retried with the natural pieces and accepted
+    ! ONLY if the natural pieces of the recovered state equal the frozen ones (the state then solves the equations of
+    ! the frozen branch; the frozen root search had left the branch domain at a trial iterate, KG_T4C18 start-up)
+    character(len=8) :: junction_t1_frozen_recovery = 'OFF'
     ! Round 11 (experimental): Newton matrix policy. 'UPGRADE_FD' (default, legacy) switches to
     ! the full difference flux Jacobian (jac_dissipation_fd) from iteration 7 or after a failed
     ! line search. 'ASSEMBLED' keeps the assembled block Jacobian (point Jacobians + lagged

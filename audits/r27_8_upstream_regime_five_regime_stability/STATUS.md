@@ -81,3 +81,67 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - KG_T3C11 = FAIL 97,10 s, MODEL_DOMAIN_LIMIT, a correção depende de decisão de modelagem (CRITICAL_FAILURES §3.6).
   - **REFINE e ADAPTIVE não adotados; configuração final = K_E com `prims_f_r278_g`.** KG_T3C02 (900 s COMPLETED) é mantido.
   - q19b iniciada às 07:05: continuação pré-registrada da q19 a partir de KG_T3C17_N51, mesmos casos, horizontes e ordem. A parcial interrompida foi movida para `KG_T3C17_N51_q19cut`, sem apagar.
+- 2026-12-04 11:30: resultados q19b (K_E, `prims_f_r278_g`), classificador congelado:
+  - KG_T4C07_N51 900 s COMPLETED → **SS1** (T 82,54 s, A 0,491 bar, r 1,077, r^BBN(1e-3) 1,586); experimental SS2 → erro.
+  - KG_T4C20_N51 600 s COMPLETED → **STABLE** (A 0,0005 bar); experimental STABLE → acerto.
+  - KG_T3C02 900 s COMPLETED → **SS1** (T 79,50 s, A 0,208 bar, r 2,302); experimental SS1 → acerto.
+  - KG_T3C12_N51 600 s COMPLETED → **INDETERMINATE** (só 2 ciclos na janela; T 118,1 s, A 0,708 bar, r 1,592, r^BBN 2,13); experimental SS3. A assinatura é de ciclo com bloqueio e L_s > s_t, não de SS3. O horizonte pré-registrado (600 s) é mantido.
+  - **KG_T4C18_N51 (OSC independente) = FAIL na partida.** O guard encerrou por COST_STAGNATION depois de 7980 s de parede: o tempo simulado avançou 4,7e-6 s em 3600 s, parado em t = 0,073996 s. Face 53 com 3623/3624/3625 FACE e proposta NaN, Δt de 7,7e-3 até 1,9e-7. Não é TIMEOUT nem FAIL do solver; o checkpoint foi preservado. A configuração R26 (M26_T4C18) completava 1200 s.
+  - Diagnóstico com matriz de variantes pré-declarada, todas desde t = 0, time_dim 1 s, teto 1500 s (`logs/do_t18.sh`):
+    - S1: curva LINEAR;
+    - S2: traço BURR_TD/STATE;
+    - S3: R27.7 (BURR_TD + LINEAR);
+    - S4: traço OFF.
+- 2026-12-04 12:15: resultado da matriz T4C18 (1 s desde t = 0, teto de parede 1500 s):
+  - S2 (BURR_TD + INTEGRAL): COMPLETED.
+  - S3 (R27.7): COMPLETED.
+  - S1 (ADJACENT_CELL + LINEAR): passa da parada, mas chega só a 0,816 s no teto.
+  - S4 (traço OFF + INTEGRAL): para em 0,0724 s, como K_E.
+
+  Leitura: a parada exige traço estratificado na face 53 (`trace_closure` = 0 em K_E; BURR_TD escolhe o ramo de deriva, código 2, desde o passo 1) **e** a curva INTEGRAL/FROZEN.
+
+  Etapa 2, pré-declarada (`logs/do_t18b.sh`):
+  - restart K_E em 0,0724 s;
+  - fdiag (varredura H4 + primeira falha) até 0,08 s;
+  - S5: INTEGRAL com eventos LEGACY;
+  - S6: REFINE (`r278_j`).
+- 2026-12-04 12:50: etapa 2 de T4C18:
+  - T18_P_0724: restart K_E em 0,0724 s, COMPLETED.
+  - S5 (INTEGRAL com eventos **LEGACY**): 1 s COMPLETED.
+  - S6 (REFINE, `r278_j`): nenhum passo aceito em 1500 s (o passo 1 de K_E já custa cerca de 337 s de CPU). Inconclusivo por custo.
+  - A fdiag de etapa 2 não rodou na primeira tentativa, porque `env278.sh` redefine `T` e o caminho de `rep8r.sh` ficou errado. Está sendo refeita com `logs/do_t18c.sh`.
+
+  Leitura parcial: a parada depende do tratamento **FROZEN** de eventos da curva INTEGRAL com o traço estratificado (LEGACY passa), como na parada de 97,10 s.
+- 2026-12-04 13:50: q19b, mais resultados:
+  - KG_T4C03_N51 (SS2 independente) 900 s COMPLETED → **SS2**: T 59,11 s (σ 0,05), A 0,567 bar, r 0,583 (bloqueio em todo ciclo, L_s 7,31 m < s_t). Experimental SS2 → acerto pelo classificador congelado. O diagnóstico secundário r^BBN(1e-3) = 1,133 (faixa 1,094–1,160) fica acima de 1, então pela definição de BBN a fronteira SS1/SS2 é ambígua (SS1_SS2_BOUNDARY_UNCERTAINTY).
+  - KG_T3C17_N101 **FAIL 6000 em 236,77 s** (3623 FACE na face 103 = junção em N101, proposta NaN). Até a parada: INDETERMINATE (2 ciclos, T 23,8 s, A 0,070 bar). Experimental OSC. A convergência de malha de T3C17 fica sem o nível N101.
+  - T4C18: a fdiag mostra que, diferente de 97,10 s, **há raiz** no sistema da face (resíduo mínimo 1,5e-5 junto ao ponto de falha, 10 431 de 14 884 pontos avaliáveis). A curva **LEGACY** avalia os 401 pontos em todos os M. A curva **FROZEN** falha com código 14 (PRIMITIVE_ROOT_SEARCH_FAILURE): em 200/401 pontos com M = 2, 178/401 com M = 4 e M = 8, e 401/401 com M ≥ 16. A falha está sempre no 1º sub-passo, com as peças congeladas todas turbulentas, e o estado inicial tem Re_g = 2460 (gás quase parado, u_g ≈ 0,5 m/s). Um passo de 1e-9 do sub-passo avalia. A fdiag instrumentada (`r278_fdiag_patch.py` §14, varredura de frações 2^-k) está rodando.
+- 2026-12-04 14:40: **causa da parada de T4C18 na partida.**
+  - Varredura de frações 2^-k do sub-passo que falha (`r278_fdiag_patch.py` §14, `fdiag_t18b/h4scan.csv.frzscan`):
+    - s = 1: a FROZEN falha no estágio 2 do RK4 (código 14 = PRIMITIVE_ROOT_SEARCH_FAILURE);
+    - s = 1/2: falha no estágio 4;
+    - s ≤ 1/4: FROZEN e LEGACY são **bit a bit iguais**;
+    - a LEGACY avalia o sub-passo inteiro e termina com Re_g = 2352, ainda turbulento, sem cruzar comutação.
+  - Causa (inferência forte): a extensão congelada da lei de parede turbulenta não é definida muito abaixo da sua faixa de Reynolds. A busca de raiz da recuperação primitiva visita esses Re_g pequenos em **iterandos de teste**, embora o estado procurado esteja dentro do ramo.
+  - Não é limite de domínio do modelo: a raiz existe e as peças naturais do estado são as congeladas.
+  - Correção (opt-in, padrão OFF; K_E e `r278_g` seguem reproduzíveis): `junction_t1_frozen_recovery='NATURAL'` (`prims_f_r278_k`, e9a54648…). Se a recuperação congelada falha com código 14, ela é repetida com as peças naturais e aceita **somente** se as peças naturais do estado recuperado forem as congeladas (mesmas equações, mesmo ramo). Caso contrário, mantém a falha. Contadores em `run_status`.
+  - **Testes pré-registrados** (`logs/do_t18k.sh`), antes de qualquer resultado:
+    - (1) FE2K com a opção OFF bit a bit = FE2G;
+    - (2) T18_S7_NATURAL (T4C18 desde t = 0, 1 s, teto 1500 s): COMPLETED = parada resolvida;
+    - (3) KG_T3C17_N101 desde o último estado aceito (236,77 s) até 260 s, com OFF e com NATURAL, para saber se é o mesmo mecanismo;
+    - (4) KG_T3C11 desde o restart 1566 até 110 s com NATURAL; a expectativa é parar em 97,10 s, código 13, por limite de domínio;
+    - (5) make test;
+    - (6) regressão bit a bit `qreg276.sh` de 8 pares com `r278_k`.
+  - Regra de adoção, fixada agora: NATURAL vira candidata a configuração final (K_F = K_E + NATURAL) somente se (1), (2), (5) e (6) passarem. Nesse caso, pela frente F, os cinco representativos e os casos independentes são **refeitos com K_F**. As corridas `r278_g` ficam como evidência de K_E, sem combinação.
+- 2026-12-04 14:35 (relógio WSL): testes de `r278_k`:
+  - (1) FE2K (OFF) bit a bit = FE2G;
+  - (2) T18_S7_NATURAL: 1 s COMPLETED em 24 s de parede, contra a parada de K_E; 2991 repetições, 2991 aceitas, 0 recusadas;
+  - (3) RKK_17N101: OFF e NATURAL param igual em 236,774 s, com 0 repetições. É **outro mecanismo**, ainda não diagnosticado;
+  - (4) RKK_A_1566: continua parando em 97,10 s, com 14 repetições e 14 recusas (as peças naturais diferem: limite de domínio confirmado);
+  - (5) make test 49/49 PASS.
+
+  (1), (2) e (5) passaram e (6) vira o portão da q20. **Configuração candidata final = K_F = K_E + `junction_t1_frozen_recovery='NATURAL'`** (`prims_f_r278_k`). q19b e q19c foram interrompidas como redundantes; KG_T4C07_N101 foi cortada em 342,8 s. As corridas KG_* ficam como evidência de K_E, sem combinação com K_F.
+
+  q20 iniciada (`tools/q20.sh`), com os mesmos casos, horizontes e ordem da q19 e prefixo KF_:
+  - portão: regressão 8 pares IDENTICAL;
+  - depois: representativos, independentes, malha/passo, janelas, perfilamento, restart bit a bit (KF_T3C02 ≥ 580 s, adaptação declarada) e lin8t.

@@ -435,3 +435,47 @@ assert s.count(a) == 1
 s = s.replace(a, "              do kev=1,3\n")
 open(p, 'w').write(s)
 print('adaptive sweep mode added')
+
+# 14. (T4C18 start-up stall) for the FIRST frozen first-step failure only: dyadic fraction scan s = 2^-k (k = 0..34) of
+#     the failing sub-step: per-stage codes of the RK4 step with the frozen pieces, gas Reynolds indicator and u_g at the
+#     end state (frozen), and the same with the natural pieces (LEGACY). Written to <H7SCAN>.frzscan.
+s = open(p).read()
+a = """                    m,npart,code,pz0,cj,pa,pe,dp,p0,ua,ea,vt
+"""
+assert s.count(a) == 1, s.count(a)
+blk = """                  if(nfz==1)then
+                    block
+                      integer::us,kk,cs(4),cl,ce,cle
+                      real(wp)::sf,k1(3),k2(3),k3(3),k4(3),uf(3),ul_(3),ef(5),el(5),vf(6),vl(6),fz(3)
+                      open(newunit=us,file=trim(fdiag_h7path)//'.frzscan',status='replace',action='write')
+                      write(us,'(a)')'k s c1 c2 c3 c4 code_end_frozen Reg_m2000_frozen ug_frozen alpha_frozen code_legacy code_end_legacy Reg_m2000_legacy ug_legacy alpha_legacy'
+                      do kk=0,34
+                        sf=0.5_wp**kk;cs=99;ce=99;ef=0;vf=0
+                        strat_piece_freeze=pz0
+                        call t1s_fieldp(ua,th,cid,fam,k1,cs(1))
+                        if(cs(1)==0)call t1s_fieldp(ua+0.5_wp*sf*dp*k1,th,cid,fam,k2,cs(2))
+                        if(cs(2)==0)call t1s_fieldp(ua+0.5_wp*sf*dp*k2,th,cid,fam,k3,cs(3))
+                        if(cs(3)==0)call t1s_fieldp(ua+sf*dp*k3,th,cid,fam,k4,cs(4))
+                        if(cs(4)==0)then
+                          uf=ua+sf*dp*(k1+2*k2+2*k3+k4)/6.0_wp
+                          call t1s_regime(uf,th,cid,ef,ce)
+                          if(ce==0)call t1_flux(uf,th,cid,fz,vf,ce)
+                        endif
+                        strat_piece_freeze=-1;el=0;vl=0
+                        call t1s_rk4p(ua,sf*dp,th,cid,fam,ul_,cl)
+                        cle=99
+                        if(cl==0)then
+                          call t1s_regime(ul_,th,cid,el,cle)
+                          if(cle==0)call t1_flux(ul_,th,cid,fz,vl,cle)
+                        endif
+                        write(us,'(i0,1x,es12.4,5(1x,i0),3(1x,es16.8),2(1x,i0),3(1x,es16.8))')kk,sf,cs,ce,ef(1),vf(6),vf(1), &
+                          cl,cle,el(1),vl(6),vl(1)
+                      enddo
+                      close(us)
+                      strat_piece_freeze=pz0
+                    end block
+                  endif
+"""
+s = s.replace(a, a + blk)
+open(p, 'w').write(s)
+print('frozen fraction scan added')

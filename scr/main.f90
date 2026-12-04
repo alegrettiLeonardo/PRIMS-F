@@ -65,7 +65,7 @@ program main
   integer :: junction_seal_curve_steps, junction_t1_curve_steps
   character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
   character(len=8) :: junction_t1_curve_events
-  character(len=8) :: junction_t1_curve_step
+  character(len=8) :: junction_t1_curve_step, junction_t1_frozen_recovery
   real(wp) :: junction_t1_curve_rtol
   character(len=16) :: newton_jacobian
   character(len=16) :: bendiksen_transition   ! round 26: 'STEP' (printed BBN 2010) | 'LINEAR' (original code, opt-in)
@@ -180,7 +180,7 @@ program main
                     gas_eos, gas_flow_basis, liquid_flow_basis, single_phase_mode, source_scheme, initial_phase, outlet_reservoir_phase, boundary_method, Cg_fixed, P_standard, T_standard, n_riser, closure_riser, closure_pipe, pipe_regime_mode, &
                     checkpoint_interval_s, dt_min_s, dt_max_s, dt_start_s, perturbation_amplitude, output_interval_s, field_interval_s, flux_scheme, junction_model, junction_trace, junction_flux, junction_riser_limit, dissipation_mode, newton_globalization, junction_transmission, &
                     junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
-                    junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, junction_t1_curve_events, junction_t1_curve_step, junction_t1_curve_rtol, &
+                    junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, junction_t1_curve_events, junction_t1_curve_step, junction_t1_curve_rtol, junction_t1_frozen_recovery, &
                     newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
                     roe_path_quadrature, time_scheme, bdf2_dissipation, bdf2_admissibility, closure_geometry_cache, junction_seal_unqualified_riser, &
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, junction_trace_regime, &
@@ -436,6 +436,7 @@ program main
   junction_t1_acoustic_curve = 'LINEAR'
   junction_t1_curve_events = 'LEGACY'
   junction_t1_curve_step = 'FIXED'
+  junction_t1_frozen_recovery = 'OFF'
   junction_t1_curve_rtol = 1.0e-10_wp
   momentum_ledger = .false.
   dissipation_mode = 'LAGGED'
@@ -675,6 +676,10 @@ program main
     error stop 'Unknown junction_t1_curve_step: use FIXED (default), ADAPTIVE or REFINE (R27.8, experimental)'
   if(trim(junction_t1_curve_step)/='FIXED'.and.trim(junction_t1_curve_events)/='FROZEN') &
     error stop 'junction_t1_curve_step=ADAPTIVE/REFINE requires junction_t1_curve_events=FROZEN'
+  if(trim(junction_t1_frozen_recovery)/='OFF'.and.trim(junction_t1_frozen_recovery)/='NATURAL') &
+    error stop 'Unknown junction_t1_frozen_recovery: use OFF (default) or NATURAL (R27.8, experimental)'
+  if(trim(junction_t1_frozen_recovery)/='OFF'.and.trim(junction_t1_curve_events)/='FROZEN') &
+    error stop 'junction_t1_frozen_recovery=NATURAL requires junction_t1_curve_events=FROZEN'
   if(.not.(junction_t1_curve_rtol>=1.0e-14_wp.and.junction_t1_curve_rtol<=1.0e-4_wp)) &
     error stop 'junction_t1_curve_rtol must lie in [1e-14, 1e-4]'
   if(trim(junction_seal_ijac_u2)/='RELATIVE'.and.trim(junction_seal_ijac_u2)/='PRESSURE') &
@@ -1019,6 +1024,7 @@ program main
   cfg%junction_t1_acoustic_curve = junction_t1_acoustic_curve
   cfg%junction_t1_curve_events = junction_t1_curve_events
   cfg%junction_t1_curve_step = junction_t1_curve_step
+  cfg%junction_t1_frozen_recovery = junction_t1_frozen_recovery
   cfg%junction_t1_curve_rtol = junction_t1_curve_rtol
   cfg%newton_jacobian = newton_jacobian
   cfg%junction_t1_acoustic_substeps = junction_t1_acoustic_substeps
@@ -1349,6 +1355,8 @@ program main
   if(trim(junction_t1_curve_events)/='LEGACY')write(contract_unit,'(2a)')'junction_t1_curve_events=',trim(junction_t1_curve_events)
   if(trim(junction_t1_curve_step)/='FIXED')write(contract_unit,'(2a)')'junction_t1_curve_step=',trim(junction_t1_curve_step)
   if(trim(junction_t1_curve_step)=='ADAPTIVE')write(contract_unit,'(a,es10.3)')'junction_t1_curve_rtol=',junction_t1_curve_rtol
+  if(trim(junction_t1_frozen_recovery)/='OFF')write(contract_unit,'(2a)')'junction_t1_frozen_recovery=', &
+    trim(junction_t1_frozen_recovery)
   if(trim(newton_jacobian)/='UPGRADE_FD')write(contract_unit,'(2a)')'newton_jacobian=',trim(newton_jacobian)
   if(junction_t1_acoustic_substeps/=1)write(contract_unit,'(a,i0)')'junction_t1_acoustic_substeps=',junction_t1_acoustic_substeps
   if(trim(u1_storage)/='DOUBLE')write(contract_unit,'(2a)')'u1_storage=',trim(u1_storage)

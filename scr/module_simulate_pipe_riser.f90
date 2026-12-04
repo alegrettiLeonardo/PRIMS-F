@@ -186,6 +186,8 @@ module module_simulate_pipe_riser
   integer,save :: curve_m_mult=1,curve_m_mult_max=1
   logical,save :: curve_m_raised=.false.
   integer(8),save,public :: curve_refine_raises=0,curve_refine_steps=0,curve_refine_resolves=0
+  ! junction_t1_frozen_recovery='NATURAL': frozen recoveries retried with the natural pieces, accepted, refused
+  integer(8),save,public :: frz_rec_retries=0,frz_rec_accepts=0,frz_rec_refusals=0
   ! transversal / grazing decisions at single-switch events; largest |rate| ratio min(|ra|,|rb|)/max(|ra|,|rb|) at a grazing
   ! decision and smallest |ra| (per unit of the sub-step pressure span) at transversal ones
   integer(8),save,public :: curve_int_transversal=0,curve_int_grazes=0
@@ -3801,7 +3803,46 @@ contains
       integer,intent(out)::code
       real(wp)::q(3),a1(3,3),d1(3,3)
       call this%point_state(u,th,v,f,q,a1,d1,code,need_jac=.false.,closure_id=cid,u1_lo=lo_of(u))
+      if(code==14)call t1_frz_retry(u,th,cid,.false.,v,f,q,a1,d1,code)
     end subroutine t1_flux
+    subroutine t1_frz_retry(u,th,cid,nj,v,f,q,a1,d1,code)
+      !! R27.8 (junction_t1_frozen_recovery='NATURAL', FROZEN pieces set): the primitive recovery with the frozen pieces
+      !! failed in its root search (code 14 = 10 + PRIMITIVE_ROOT_SEARCH_FAILURE). The frozen extension of a wall-shear
+      !! law is undefined far below its Reynolds range (KG_T4C18 start-up: Re_g = 2460, frozen turbulent pieces), which
+      !! the root search reaches at TRIAL iterates although the state sought lies inside the branch. The recovery is
+      !! repeated with the natural pieces and the result is accepted ONLY if the natural pieces of the recovered state
+      !! are the frozen ones: the state then solves the equations of the frozen branch (same formulas, same branch).
+      !! Otherwise the original failure is kept. Bitwise unchanged whenever the frozen recovery succeeds or the option
+      !! is OFF.
+      real(wp),intent(in)::u(3),th
+      integer,intent(in)::cid
+      logical,intent(in)::nj
+      real(wp),intent(inout)::v(6),f(3),q(3),a1(3,3),d1(3,3)
+      integer,intent(inout)::code
+      integer::pz(3),c2
+      real(wp)::e(5),gam,gi,dg,dl,reg,rel
+      if(trim(this%cfg%junction_t1_frozen_recovery)/='NATURAL')return
+      if(all(strat_piece_freeze<0))return
+      frz_rec_retries=frz_rec_retries+1
+      pz=strat_piece_freeze
+      strat_piece_freeze=-1
+      call this%point_state(u,th,v,f,q,a1,d1,c2,need_jac=nj,closure_id=cid,u1_lo=lo_of(u))
+      strat_piece_freeze=pz
+      if(c2==0)then
+        gam=alpha2gamma(v(1),1e-13_wp,c2)
+        if(c2==0)then
+          gi=sin(acos(-1.0_wp)*gam)/acos(-1.0_wp)
+          dg=v(1)*this%cfg%D_H/(1.0_wp-gam+gi);dl=(1.0_wp-v(1))*this%cfg%D_H/gam
+          reg=v(3)*this%cfg%omega_rho*abs(v(6))*this%cfg%omega_u*dg/this%cfg%mu_g
+          rel=v(2)*this%cfg%omega_rho*abs(v(5))*this%cfg%omega_u*dl/this%cfg%mu_l
+          e=[reg-2000.0_wp,reg-2300.0_wp,rel-2000.0_wp,rel-ui_re_upper(),rel-2300.0_wp]
+          if(all(frz_pieces(e)==pz))then
+            frz_rec_accepts=frz_rec_accepts+1;code=0;return
+          endif
+        endif
+      endif
+      frz_rec_refusals=frz_rec_refusals+1
+    end subroutine t1_frz_retry
     subroutine t1_eig(u,th,cid,lam,r,v,gp,ga,code)
       !! real eigenpairs of A=dF/dU sorted by speed; gradients of p and alpha wrt U
       use module_lapack_small,only:dgeev_3x3
@@ -3813,6 +3854,7 @@ contains
       integer::idx(3),i,j,tmp
       lam=0;r=0;gp=0;ga=0
       call this%point_state(u,th,v,f,q,a1,d1,code,need_jac=.true.,closure_id=cid,u1_lo=lo_of(u))
+      if(code==14)call t1_frz_retry(u,th,cid,.true.,v,f,q,a1,d1,code)
       if(code/=0)return
       call dgeev_3x3(a1,wr,wi,vr,code)
       if(code/=0)return
@@ -5236,6 +5278,7 @@ contains
     curve_int_adapt_steps=0;curve_int_adapt_rejects=0;curve_int_adapt_halvings=0
     curve_m_mult=1;curve_m_mult_max=1;curve_m_raised=.false.
     curve_refine_raises=0;curve_refine_steps=0;curve_refine_resolves=0
+    frz_rec_retries=0;frz_rec_accepts=0;frz_rec_refusals=0
     curve_int_transversal=0;curve_int_grazes=0;curve_int_graze_rmax=0.0_wp;curve_int_trans_rmin=huge(1.0_wp)
     curve_int_graze_ramax=0.0_wp
     skh_on=trim(this%cfg%stratified_stability)=='BARNEA1991';skh_cnt=0;skh_t=0.0_wp;skh_unit=-1;skh_open=.false.
@@ -6170,6 +6213,8 @@ contains
     if(trim(this%cfg%junction_t1_curve_step)=='REFINE')write(unitstat,'(a,4(1x,i0))') &
       'acoustic_curve_refine_raises_steps_resolves_maxmult=',curve_refine_raises,curve_refine_steps, &
       curve_refine_resolves,curve_m_mult_max
+    if(trim(this%cfg%junction_t1_frozen_recovery)=='NATURAL')write(unitstat,'(a,3(1x,i0))') &
+      'frozen_recovery_retries_accepts_refusals=',frz_rec_retries,frz_rec_accepts,frz_rec_refusals
     if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,2(1x,i0),3(1x,es12.4))') &
       'acoustic_curve_events_transversal_grazing_and_rates=',curve_int_transversal,curve_int_grazes, &
       curve_int_trans_rmin,curve_int_graze_ramax,curve_int_graze_rmax
