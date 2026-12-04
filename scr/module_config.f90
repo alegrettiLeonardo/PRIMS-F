@@ -116,6 +116,11 @@ module module_config
     ! branch); the first indicator zero is located by Illinois on that smooth map, the integration stops there and
     ! restarts with the pieces of the new side. Same closure, same field inside each piece, same tolerances.
     character(len=8) :: junction_t1_curve_events = 'LEGACY'
+    ! R27.8: FIXED (default) = M equal RK4 sub-steps; ADAPTIVE = RK4 step-doubling error control inside each sub-step
+    ! (FROZEN only; for strong acoustic waves, where M = 2 is neither accurate nor evaluable)
+    character(len=8) :: junction_t1_curve_step = 'FIXED'
+    ! R27.8: relative local error bound of one ADAPTIVE RK4 step of the acoustic curve (default 1e-10)
+    real(wp) :: junction_t1_curve_rtol = 1.0e-10_wp
     ! Round 11 (experimental): Newton matrix policy. 'UPGRADE_FD' (default, legacy) switches to
     ! the full difference flux Jacobian (jac_dissipation_fd) from iteration 7 or after a failed
     ! line search. 'ASSEMBLED' keeps the assembled block Jacobian (point Jacobians + lagged

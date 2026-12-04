@@ -387,3 +387,51 @@ assert n11 == 2, n11
 s = s.replace(a, hook)
 open(p, 'w').write(s)
 print('assembly face hook added', n11)
+
+# 12. FROZEN first-step failure trace (only while the H7/H4 scan of section 11 is on, first 60 cases): the state, the
+#     indicators, the frozen pieces, the failing code and, for a step 1e-9 of the sub-step, the code with all pieces
+#     frozen and with each piece released (-1) in turn: which frozen piece leaves its domain of definition.
+s = open(p).read()
+a = "            code0=code\n"
+assert s.count(a) == 1, s.count(a)
+blk = """            if(fdiag_h7scan)then
+              block
+                integer,save::ufz=0,nfz=0
+                integer::jj,cj(4),pz0(3)
+                real(wp)::ut(3),vt(6),ft(3)
+                if(nfz<60)then
+                  nfz=nfz+1
+                  if(ufz==0)open(newunit=ufz,file=trim(fdiag_h7path)//'.frzfail',status='replace',action='write')
+                  pz0=strat_piece_freeze
+                  call t1s_rk4p(ua,1e-9_wp*dp,th,cid,fam,ut,cj(4))
+                  do jj=1,3
+                    strat_piece_freeze=pz0;strat_piece_freeze(jj)=-1
+                    call t1s_rk4p(ua,1e-9_wp*dp,th,cid,fam,ut,cj(jj))
+                  enddo
+                  strat_piece_freeze=-1
+                  call t1_flux(ua,th,cid,ft,vt,jj)
+                  strat_piece_freeze=pz0
+                  write(ufz,'(i0,1x,i0,1x,i0,3(1x,i0),4(1x,i0),4(1x,es16.8),3(1x,es16.8),5(1x,es14.6),6(1x,es16.8))') &
+                    m,npart,code,pz0,cj,pa,pe,dp,p0,ua,ea,vt
+                endif
+              end block
+            endif
+"""
+s = s.replace(a, blk + a)
+open(p, 'w').write(s)
+print('frozen first-step failure trace added')
+
+# 13. third sweep mode: FROZEN + junction_t1_curve_step='ADAPTIVE' (M code 200000 + M), for the continuity of the
+#     error-controlled curve at the same state (fdiag_evf = 3)
+s = open(p).read()
+a = "      if((trim(this%cfg%junction_t1_curve_events)=='FROZEN'.and.fdiag_evf/=1).or.fdiag_evf==2)then\n"
+assert s.count(a) == 1
+s = s.replace(a, "      if((trim(this%cfg%junction_t1_curve_events)=='FROZEN'.and.fdiag_evf/=1).or.fdiag_evf>=2)then\n")
+a = "      adapt=trim(this%cfg%junction_t1_curve_step)=='ADAPTIVE'\n"
+assert s.count(a) == 1
+s = s.replace(a, "      adapt=(trim(this%cfg%junction_t1_curve_step)=='ADAPTIVE'.and.fdiag_evf/=2).or.fdiag_evf==3\n")
+a = "              do kev=1,2\n"
+assert s.count(a) == 1
+s = s.replace(a, "              do kev=1,3\n")
+open(p, 'w').write(s)
+print('adaptive sweep mode added')

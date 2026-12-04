@@ -180,6 +180,7 @@ module module_simulate_pipe_riser
   ! step contractions where the frozen piece was not evaluable at the full step, and new parts started at the contracted
   ! fraction without a crossing before it
   integer(8),save,public :: curve_int_contractions=0,curve_int_contract_parts=0
+  integer(8),save,public :: curve_int_adapt_steps=0,curve_int_adapt_rejects=0,curve_int_adapt_halvings=0
   ! transversal / grazing decisions at single-switch events; largest |rate| ratio min(|ra|,|rb|)/max(|ra|,|rb|) at a grazing
   ! decision and smallest |ra| (per unit of the sub-step pressure span) at transversal ones
   integer(8),save,public :: curve_int_transversal=0,curve_int_grazes=0
@@ -3177,9 +3178,9 @@ contains
       real(wp)::v(6),f(3),p0,pa,pe,dp,ua(3),ub(3),uh(3),ea(5),eb(5),em(5),es(5),elo(5),ehi(5)
       real(wp)::slo,shi,smid,best,gl,gh,wlo,whi,dl,ra,rb,sb,lmn,lmx,lend,fs(3),sfr
       integer::m,ns,npart,it,kc,k5,side,kcs,nk,pza(3),pzb(3),code0
-      logical::cross,slide
-      integer::kon
-      real(wp)::son,tau
+      logical::cross,slide,adapt
+      integer::kon,nev,nlim
+      real(wp)::son,tau,hcur
       u1=u0
       call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
       p0=v(4)
@@ -3187,6 +3188,10 @@ contains
       ns=this%cfg%junction_t1_acoustic_substeps
       if(ns<=1)ns=2
       curve_int_calls=curve_int_calls+1
+      ! junction_t1_curve_step='ADAPTIVE': inside each sub-step the RK4 steps are error controlled (t1s_adapt_h); the
+      ! limit of 16 events per sub-step (-11) is then counted on events, and -13 bounds the number of steps
+      adapt=trim(this%cfg%junction_t1_curve_step)=='ADAPTIVE'
+      nlim=merge(200000,17,adapt);nev=0;hcur=(p1-p0)/real(ns,wp)
       ! forward-difference step of the indicator rates, in the integration direction
       dl=sign(1e-6_wp*abs(p1-p0)/real(ns,wp),p1-p0)
       slide=.false.;kcs=0;pza=-1;pzb=-1;sb=1.0_wp
@@ -3197,9 +3202,9 @@ contains
       do m=1,ns
         pe=p0+real(m,wp)*(p1-p0)/real(ns,wp)
         if(m==ns)pe=p1
-        do npart=1,17
-          if(npart==17)then
-            strat_piece_freeze=-1;code=-11;return
+        do npart=1,nlim
+          if(npart==nlim)then
+            strat_piece_freeze=-1;code=merge(-13,-11,adapt);return
           endif
           dp=pe-pa
           if(dp==0.0_wp)exit
@@ -3257,7 +3262,16 @@ contains
           strat_piece_freeze=[merge(0,merge(2,1,ea(5)>0.0_wp),ea(3)<0.0_wp), &
                               merge(0,merge(2,1,ea(2)>0.0_wp),ea(1)<0.0_wp), &
                               merge(0,merge(2,1,ea(4)>=0.0_wp),ea(3)<=0.0_wp)]
-          call t1s_rk4p(ua,dp,th,cid,fam,ub,code,uh)
+          if(adapt)then
+            ! error-controlled step dp (|dp| <= |pe - pa|) of the frozen field; the event logic below runs on its map
+            ! (ub, uh = RK4(ua, dp) and its stage-2 point, already computed there)
+            call t1s_adapt_h(ua,pe-pa,hcur,th,cid,fam,dp,ub,uh,code)
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+          else
+            call t1s_rk4p(ua,dp,th,cid,fam,ub,code,uh)
+          endif
           if(code==0)call t1s_regime(ub,th,cid,eb,code)
           sfr=1.0_wp
           if(code/=0)then
@@ -3311,9 +3325,17 @@ contains
               curve_int_contract_parts=curve_int_contract_parts+1
               strat_piece_freeze=-1;code=code0;return
             endif
+            if(adapt.and.dp/=pe-pa)then
+              ! an error-controlled step short of the sub-step end: the next step starts here
+              strat_piece_freeze=-1;ua=ub;pa=pa+dp;ea=eb;cycle
+            endif
             strat_piece_freeze=-1;ua=ub;pa=pe;ea=eb;exit
           endif
           curve_int_events=curve_int_events+1
+          nev=nev+1
+          if(adapt.and.nev>16)then
+            strat_piece_freeze=-1;code=-11;return
+          endif
           slo=0.0_wp;elo=ea;side=0;wlo=1.0_wp;whi=1.0_wp
           do it=1,80
             kc=0;best=2.0_wp
@@ -3474,6 +3496,55 @@ contains
         call t1s_fieldp(uu+dp*k3,th,cid,fam,k4,c);if(c/=0)return
         un=uu+dp*(k1+2*k2+2*k3+k4)/6.0_wp
       end subroutine t1s_rk4p
+    subroutine t1s_adapt_h(ua,rem,hcur,th,cid,fam,h,y1,ym,code)
+      !! R27.8 (junction_t1_curve_step='ADAPTIVE', FROZEN pieces already set by the caller): accepted step h of the
+      !! acoustic field from ua, same sign as rem and |h| <= |rem|, and y1 = RK4(ua,h), ym = its stage-2 point (the
+      !! values the caller uses, so that the event map s -> RK4(ua, s h) is the one whose end point was accepted).
+      !! Classical step doubling of RK4: the local error of y1 is estimated by (16/15)|y1 - RK4(RK4(ua,h/2),h/2)| per
+      !! component, relative to max(|ua|,|y1|, 1e-8 max|ua|), and the step is accepted when it is <= rtol
+      !! (junction_t1_curve_rtol). A step with a stage outside the domain of definition of the closure is rejected and
+      !! halved, as in any explicit integrator whose right-hand side cannot be evaluated at a trial stage (KG_T3C11,
+      !! 97.10 s: a 6 % pipe-side rarefaction; with M = 2 equal RK4 sub-steps a stage leaves the closure domain while
+      !! the curve itself stays inside it, and the curve error is ~1e-3). hcur = proposal for the next step (growth
+      !! factor in [1, 4], new step factor 0.9 err^(-1/5), at least 0.1). code -13: no acceptable step in 80 trials.
+      real(wp),intent(in)::ua(3),rem,th
+      real(wp),intent(inout)::hcur
+      integer,intent(in)::cid,fam
+      real(wp),intent(out)::h,y1(3),ym(3)
+      integer,intent(out)::code
+      real(wp)::yq(3),y2(3),err,fac,rtol
+      integer::it
+      logical::lim
+      rtol=this%cfg%junction_t1_curve_rtol
+      lim=abs(hcur)>=abs(rem)
+      h=rem
+      if(.not.lim)h=sign(abs(hcur),rem)
+      do it=1,80
+        call t1s_rk4p(ua,h,th,cid,fam,y1,code,ym)
+        if(code==0)call t1s_rk4p(ua,0.5_wp*h,th,cid,fam,yq,code)
+        if(code==0)call t1s_rk4p(yq,0.5_wp*h,th,cid,fam,y2,code)
+        if(code/=0)then
+          curve_int_adapt_halvings=curve_int_adapt_halvings+1
+          h=0.5_wp*h;lim=.false.;cycle
+        endif
+        err=(16.0_wp/15.0_wp)*maxval(abs(y2-y1)/max(abs(ua),abs(y1),1e-8_wp*maxval(abs(ua))))/rtol
+        if(err<=1.0_wp)then
+          curve_int_adapt_steps=curve_int_adapt_steps+1
+          fac=4.0_wp
+          if(err>0.0_wp)fac=min(4.0_wp,max(1.0_wp,0.9_wp*err**(-0.2_wp)))
+          if(lim)then
+            ! the step was limited by the sub-step end only: the proposal is never reduced by it
+            hcur=sign(max(abs(hcur),fac*abs(h)),rem)
+          else
+            hcur=sign(fac*abs(h),rem)
+          endif
+          code=0;return
+        endif
+        curve_int_adapt_rejects=curve_int_adapt_rejects+1
+        h=h*max(0.1_wp,0.9_wp*err**(-0.2_wp));lim=.false.
+      enddo
+      code=-13
+    end subroutine t1s_adapt_h
     subroutine t1s_curvep1(u0,th,cid,fam,p1,u1,code)
       !! Acoustic family fam LINEARIZED along r_fam(u0), parametrized by p (as T1).
       !! The acoustic waves are weak (dp/p <= ~3e-3): second-order error, and the map
@@ -5136,6 +5207,7 @@ contains
     h7r_mix_scale=trim(this%cfg%junction_h7r_scale)=='MIXTURE'
     curve_int_on=trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL';curve_int_calls=0;curve_int_events=0;curve_int_g0_rescues=0
     curve_int_slides=0;curve_int_slide_steps=0;curve_int_slide_exits=0;curve_int_contractions=0;curve_int_contract_parts=0
+    curve_int_adapt_steps=0;curve_int_adapt_rejects=0;curve_int_adapt_halvings=0
     curve_int_transversal=0;curve_int_grazes=0;curve_int_graze_rmax=0.0_wp;curve_int_trans_rmin=huge(1.0_wp)
     curve_int_graze_ramax=0.0_wp
     skh_on=trim(this%cfg%stratified_stability)=='BARNEA1991';skh_cnt=0;skh_t=0.0_wp;skh_unit=-1;skh_open=.false.
@@ -6062,6 +6134,8 @@ contains
       'acoustic_curve_filippov_slides_steps_exits=',curve_int_slides,curve_int_slide_steps,curve_int_slide_exits
     if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,2(1x,i0))') &
       'acoustic_curve_step_contractions_and_parts=',curve_int_contractions,curve_int_contract_parts
+    if(trim(this%cfg%junction_t1_curve_step)=='ADAPTIVE')write(unitstat,'(a,3(1x,i0))') &
+      'acoustic_curve_adaptive_steps_rejects_halvings=',curve_int_adapt_steps,curve_int_adapt_rejects,curve_int_adapt_halvings
     if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,2(1x,i0),3(1x,es12.4))') &
       'acoustic_curve_events_transversal_grazing_and_rates=',curve_int_transversal,curve_int_grazes, &
       curve_int_trans_rmin,curve_int_graze_ramax,curve_int_graze_rmax
