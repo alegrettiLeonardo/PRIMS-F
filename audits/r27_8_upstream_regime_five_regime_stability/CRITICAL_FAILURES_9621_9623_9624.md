@@ -156,6 +156,55 @@ nenhum piso, recorte, troca de fechamento ou tolerância relaxada.
 Consequência: K resolve as paradas de 102 s (9624) e de 258,57 s (9621), mas não a reabertura em 572 s. K_E resolve
 também a de 572 s no reprodutor. A qualificação de K_E depende das corridas completas da q17, desde t = 0.
 
+### 3.5 Falha nova de K_E desde t = 0: KE_T3C11 6000 em 47,136 s (q17)
+
+A corrida completa KE_T3C11 (`r278_e`, K + FROZEN, M = 2, desde t = 0) parou em 47,136 s com 6000
+(NEWTON_GLOBALIZATION_FAILURE). A escada de rejeição é toda 3623 (= 2000 + 1623) no estágio FACE da face 53, a junção.
+1623 significa que o t1s_solve2 do H4 (cfgn = 4) não encontrou passo amortecido. O dump da falha de montagem (seção
+11 do patch fdiag, `PRIMS_AS_FAIL_OUT`, `fdiag_ke11b/asfail.txt`) e a varredura da curva no estado aceito
+(`fdiag_ke11b/h4scan.csv.curve`, 401 pontos em p1, `logs/curvefail.py`) mostram a cadeia:
+
+1. Para p1 abaixo de um limiar, a curva INTEGRAL FROZEN com M = 2 devolve o código 14, falha de primitivas ou de
+   fechamento, em 200 dos 401 pontos. O H4 não tem raiz avaliável e o Newton esgota o passo.
+2. Com LEGACY e com FROZEN de M ≥ 4, nenhum ponto falha. A falha é do sub-passo longo: um sub-passo de M = 2 cruza a
+   comutação Re_g = 2300 e segue até u_g → 0. Re_g usa |u| e tem um V.
+3. A peça congelada é a do início do sub-passo. Sua extensão suave não tem sentido muito abaixo da faixa de Reynolds
+   que a define. A interpolação f = ((Re − 2000) f_t + (2300 − Re)·0,008)/300 fica negativa abaixo de Re ≈ 1,3e3, e a
+   lei turbulenta explícita falha em Re pequeno. Um estágio RK4 do passo inteiro cai nessa região, e por isso o passo
+   inteiro não é avaliável. O evento que o tornaria avaliável é a comutação de peça, que fica antes desse ponto.
+
+**Correção** (só dentro de FROZEN; LEGACY intocado). Quando o passo inteiro não é avaliável, a fração do passo é
+contraída diádicamente (s = 1/2, 1/4, …) sobre o **mesmo mapa** s → RK4(u_a, s·Δp) até a primeira fração avaliável.
+A contração serve **somente para colchetar um evento**:
+
+- **com** cruzamento de indicador em [0, s], o evento é localizado por Illinois sobre esse mapa, como em qualquer
+  outro evento;
+- **sem** cruzamento, o código de falha original é devolvido. A partição da integração nunca depende de onde termina a
+  avaliabilidade.
+
+Uma primeira versão (`r278_f`, não adotada) abria uma nova parte na fração avaliável, mesmo sem cruzamento. Ela
+completou o reprodutor, mas mudou o resultado do FE2 em 261 011 passos que antes funcionavam por outro caminho do
+chamador. A versão final (`r278_g`, sha256 `68a030c877a58bad…`) descarta esse caminho. Contador novo em
+`run_status.txt` (só com FROZEN): `acoustic_curve_step_contractions_and_parts` = contrações que acharam fração
+avaliável / dentre elas, as sem cruzamento devolvidas como falha. Na tabela abaixo: (primeiro − segundo) / segundo.
+
+| reprodutor | binário | resultado | contrações (com evento / devolvidas) |
+|---|---|---|---|
+| RK_E_738 (restart do passo 738 de KE_T3C11, até 60 s) | r278_e | 6000 em 47,136 s (falha reproduzida) | — |
+| RK_K_738 (mesmo estado, K LEGACY) | r278_e | 60 s COMPLETED | — |
+| RK_E4_738 / RK_E8_738 (FROZEN M = 4/8) | r278_e | 60 s COMPLETED | — |
+| **RKG_E_738** (K_E, M = 2) | **r278_g** | **60 s COMPLETED** | 96 / 0 |
+| RP_K8_T3C11_FE2G (572,15 → 600 s; sem evento colchetado) | r278_g | 600 s, **dados bit a bit IDÊNTICOS** a FE2 (`r278_e`) | 0 / 16 781 |
+| RKE_T3C02 (KE_T3C02 6000 em 398,96 s; restart do último estado aceito, até 460 s) | r278_e | 6000 em 398,96 s (falha reproduzida) | — |
+| **RKG_T3C02** (mesmo restart) | **r278_g** | **460 s COMPLETED** | 4 050 / 0 |
+
+No FE2G, `run_status.txt` difere do FE2 apenas nos contadores de memo de `alpha2gamma`, porque as tentativas de
+contração avaliam o fechamento mais vezes. Todos os arquivos de dados (monitor, fields, conservation,
+junction_transmission, boundary_conditions, momentum_ledger, checkpoint, front, riser_front, global_balance) são
+idênticos. Classificação: **KE_T3C11 47,136 s e KE_T3C02 398,96 s = ROOT_CAUSE_RESOLVED nos reprodutores** (mesmo mecanismo: 3623 FACE na face 53), condicionada à corrida completa
+com `r278_g`. Não há piso, recorte, troca de fechamento nem tolerância relaxada. M = 4 também evitaria a falha, mas
+trocar M depois de observar a falha seria selecionar configuração pelo resultado, e não foi feito.
+
 ## 4. 9623 de T3C05 (41,084 s) e 9624 de T3C05 BDF2 (44,703 s)
 
 Na R27.7: 9623 contornado pela variante BURR_TD (PARTIAL), 9624 BDF2 resolvido na janela pelo traço em deriva.

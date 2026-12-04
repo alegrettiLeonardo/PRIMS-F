@@ -1,0 +1,79 @@
+# R27.8 — Regressões (P6.7)
+
+**Binário final da rodada: `prims_f_r278_g`**, sha256 `68a030c877a58bad…`. Em relação a `r278_e`, acrescenta a
+contração diádica que colcheta eventos FROZEN quando o passo inteiro não é avaliável
+([CRITICAL_FAILURES](CRITICAL_FAILURES_9621_9623_9624.md) §3.5). As §1–§4 abaixo valem para `r278_e`. A regressão de
+`r278_g` (q19) está na §6.
+
+Binário anterior: `prims_f_r278_e`, sha256 `364ee6b27d043b0d…`, fontes `scr/` do commit `9437da1`. Resultados brutos:
+`~/Documentos/PRIMS-F-ss1-mesh-results-20261123/r278/logs/`.
+
+## 1. Regressão bit a bit dos padrões (LEGACY) — `qreg276.sh`, 8 pares R27.5/R27.7
+
+Critério: todos os arquivos de dados idênticos (`cmp`); `steps.csv` idêntico exceto CPU/parede; `run_status.txt`
+idêntico exceto linhas de tempo e diagnósticos acrescentados depois da referência (`NEWDIAG`).
+
+| par | referência | resultado | estado final |
+|---|---|---|---|
+| QR_r278e_STEP60 | r277/runs/QR_c_STEP60 | **IDENTICAL** | 0, 60 s |
+| QR_r278e_R27 | r277/runs/QR_c_R27 | **IDENTICAL** | 0, 129,417 s |
+| QR_r278e_C110SL | r277/runs/QR_c_C110SL | **IDENTICAL** | 0, 115,726 s |
+| QR_r278e_LQ | r277/runs/QR_c_LQ | **IDENTICAL** | 6000, 170,057 s (mesmo estado da referência) |
+| QR_r278e_GFR_T4C06 | r277/runs/QR_c_GFR_T4C06 | **IDENTICAL** | 0, 115,726 s |
+| QR_r278e_GFR_T4C01 | r277/runs/QR_c_GFR_T4C01 | **IDENTICAL** | 0, 139,537 s |
+| QR_r278e_GFH_T3C05 | r277/runs/QR_c_GFH_T3C05 | **IDENTICAL** | 0, 64,701 s |
+| QR_r278e_T3C02_H | r277/runs/QR_c_T3C02_H | **IDENTICAL** | 0, 900 s |
+
+**8/8 IDENTICAL** (q17, 2026-12-03 19:31–20:18, `logs/qreg_r278e.log`). Todas as opções novas da R27.8
+(`junction_trace_regime`, `burr_probe_basis`, `junction_t1_acoustic_substeps`, `junction_t1_curve_events`) são
+opt-in com padrão bit a bit idêntico. **LEGACY_REGRESSION_GATE = PASS.**
+
+O binário intermediário `prims_f_r278_c` (FROZEN sem teste de direção) teve a regressão interrompida por estar
+superado (`r276/logs/qreg_r278c.log`). A regressão do binário K `prims_f_r278_a` estava na q13, cancelada antes de
+iniciar. Seu código está contido no de `r278_e`, e a regressão acima cobre os dois.
+
+## 2. Testes unitários Fortran (`make test`)
+
+`prims_f_r278_e`: **49/49 PASS** (`logs/maketest_r278e.log`; `tmp/unit_tests/summary.json`).
+
+## 3. Builds
+
+| build | flags | resultado |
+|---|---|---|
+| release (`make`) | `-std=f2018 -O2 -Wall -Wextra -fimplicit-none` | rc = 0, 0 erros (`logs/build_e.log`). Avisos: 302, sendo 6 no código novo, todos `-Wcompare-reals` em guardas de igualdade exata intencionais (`p1==p0`, `dp==0`, `e0(k)==0`) |
+| check_all (`make check_all`) | `-O0 -g3 -fcheck=all -ffpe-trap=invalid,zero,overflow -finit-real=snan` | §4 |
+
+## 4. Verificação em tempo de execução do código novo (check_all)
+
+Reprodutor RP_K8_T3C11_FE2: restart de K8_T3C11 em 572,15 s, K_E (FROZEN, M = 2), até 600 s. É a janela com 59 226
+eventos localizados. Binário `prims_f_r278_e_chk` (sha256 `856081604e2e9517…`, `make check_all` das mesmas
+fontes, rc = 0).
+
+| métrica | -O2 (`prims_f_r278_e`) | check_all (-O0, -fcheck=all, FPE traps, snan) |
+|---|---|---|
+| término | COMPLETED 600 s | **COMPLETED 600 s**, nenhuma violação de limites, nenhuma armadilha de FPE |
+| curvas INTEGRAL / eventos localizados | 96 113 / 59 226 | 95 061 / 58 904 |
+| transversais / tangências / deslizamentos | 59 226 / 0 / 0 | 58 904 / 0 / 0 |
+
+As saídas de -O0 e -O2 não são bit a bit iguais, e isso é esperado: a ordem das operações em ponto flutuante muda
+com a otimização. Os contadores diferem em 0,5 %. A diferença não é critério de regressão; o critério é a ausência de
+erros de tempo de execução no código novo. **PASS.**
+
+## 5. Testes com solver real da configuração final
+
+| teste | resultado |
+|---|---|
+| reprodutores FROZEN M = 2/4/8 a partir do estado de falha 9623 (572,15 s) | COMPLETED 600 s nos três; 0 tangências após a banda τ ([CRITICAL_FAILURES_9621_9623_9624](CRITICAL_FAILURES_9621_9623_9624.md) §3.4) |
+| continuidade da curva no estado crítico (401 pontos em p_L1, M = 2…4096) | FROZEN: salto 1 em todo M; LEGACY: 1,3e4 em M = 2 ([plots/integral_curve_continuity.png](plots/integral_curve_continuity.png)) |
+| restart bit a bit de K_E | [MUSCL_BE_BDF2_RESTART_QUALIFICATION](MUSCL_BE_BDF2_RESTART_QUALIFICATION.md) §1 |
+| cinco regimes, independentes, malha/passo, janelas críticas | q17 ([FIVE_REGIME_VALIDATION_MATRIX.csv](FIVE_REGIME_VALIDATION_MATRIX.csv)) |
+
+## 6. Binário final `prims_f_r278_g`
+
+| teste | resultado |
+|---|---|
+| FE2G contra FE2 (K_E, T3C11 572,15 → 600 s; nenhum evento colchetado por contração, 16 781 contrações devolvidas como falha) | todos os arquivos de dados **bit a bit IDÊNTICOS**; `run_status.txt` difere só nos contadores de memo de `alpha2gamma` |
+| RKG_E_738 (parada de KE_T3C11 em 47,136 s) | 60 s COMPLETED (r278_e: 6000) |
+| RKG_T3C02 (parada de KE_T3C02 em 398,96 s) | 460 s COMPLETED (r278_e: 6000) |
+| regressão bit a bit LEGACY (8 pares, `qreg_r278g.log`) | q19, pendente |
+| make test / check_all | pendente |

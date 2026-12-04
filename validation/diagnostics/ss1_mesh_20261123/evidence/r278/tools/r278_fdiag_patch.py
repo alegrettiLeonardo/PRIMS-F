@@ -59,7 +59,7 @@ old3 = """          junction_seal_inner_last=[real(it,wp),rnow,sv,0.0_wp,z,q]
           istat=1623;return"""
 assert s.count(old3) == 1
 new3 = """          junction_seal_inner_last=[real(it,wp),rnow,sv,0.0_wp,z,q]
-          if(fdiag_h7scan.and.cfgn==7)then
+          if(fdiag_h7scan.and.(cfgn==7.or.cfgn==4))then
             block
               integer::uu,a1,a2,cc,gsz
               real(wp)::qq(2),rg(2),og(12),ug(3,3),span
@@ -344,3 +344,46 @@ blk = """            block
 s = s.replace(a, blk + a)
 open(p, 'w').write(s)
 print('decision log added')
+
+# 11. assembly FACE failure hook (PRIMS_AS_FAIL_OUT=<file>, first failure only): the Newton trial state of KE_T3C11 at
+#     47.136 s fails at the junction face with 1623 for every backtrack. Dump the face pair and re-evaluate the SAME
+#     face with the H7 scan of sections 2/7/8 (PRIMS_PD_H7SCAN_OUT) switched on; the original status is returned.
+s = open(p).read()
+hook = """      if(code/=0)then
+        block
+          character(len=512)::pth
+          integer::pu,pst,st2
+          logical,save::asdone=.false.
+          if(.not.asdone)then
+            call get_environment_variable('PRIMS_AS_FAIL_OUT',pth,status=pst)
+            if(pst==0.and.len_trim(pth)>0)then
+              asdone=.true.
+              open(newunit=pu,file=trim(pth),status='replace',action='write')
+              write(pu,'(a,i0,a,i0,a,*(i0,1x))')'# assembly face ',i,' status ',code,' fid ',fid
+              write(pu,'(a,6(1x,es24.16))')'# ua ub ',ua,ub
+              write(pu,'(a,8(1x,es24.16))')'# inner_last it rnow smin smax flag z q1 q2 ',junction_seal_inner_last
+              call get_environment_variable('PRIMS_PD_H7SCAN_OUT',fdiag_h7path,status=pst)
+              fdiag_h7scan=(pst==0.and.len_trim(fdiag_h7path)>0)
+              if(allocated(this%lagged_dissipation))then
+                call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,st2, &
+                  dissipation_matrix=this%lagged_dissipation(:,:,i),left_cell=i,u1_lo_pair=lopair,force_ids=fid)
+              else
+                call this%face_pair(ua,ub,this%cfg%thetav(i),this%cfg%thetav(i+1),fm,fp,st2,left_cell=i, &
+                  u1_lo_pair=lopair,force_ids=fid)
+              endif
+              fdiag_h7scan=.false.
+              write(pu,'(a,i0)')'# status of the re-evaluation (same call without jacobians) ',st2
+              close(pu)
+            endif
+          endif
+        end block
+        call failure(2000+code,i,'FACE');return
+      endif"""
+a = """      if(code/=0)then
+        call failure(2000+code,i,'FACE');return
+      endif"""
+n11 = s.count(a)
+assert n11 == 2, n11
+s = s.replace(a, hook)
+open(p, 'w').write(s)
+print('assembly face hook added', n11)
