@@ -181,6 +181,11 @@ module module_simulate_pipe_riser
   ! fraction without a crossing before it
   integer(8),save,public :: curve_int_contractions=0,curve_int_contract_parts=0
   integer(8),save,public :: curve_int_adapt_steps=0,curve_int_adapt_rejects=0,curve_int_adapt_halvings=0
+  ! junction_t1_curve_step='REFINE': multiplier of M held for the current time step, raise flag of the current face
+  ! solve, counters (raises, time steps that ended with a multiplier > 1, face re-solves) and largest multiplier
+  integer,save :: curve_m_mult=1,curve_m_mult_max=1
+  logical,save :: curve_m_raised=.false.
+  integer(8),save,public :: curve_refine_raises=0,curve_refine_steps=0,curve_refine_resolves=0
   ! transversal / grazing decisions at single-switch events; largest |rate| ratio min(|ra|,|rb|)/max(|ra|,|rb|) at a grazing
   ! decision and smallest |ra| (per unit of the sub-step pressure span) at transversal ones
   integer(8),save,public :: curve_int_transversal=0,curve_int_grazes=0
@@ -3178,7 +3183,7 @@ contains
       real(wp)::v(6),f(3),p0,pa,pe,dp,ua(3),ub(3),uh(3),ea(5),eb(5),em(5),es(5),elo(5),ehi(5)
       real(wp)::slo,shi,smid,best,gl,gh,wlo,whi,dl,ra,rb,sb,lmn,lmx,lend,fs(3),sfr
       integer::m,ns,npart,it,kc,k5,side,kcs,nk,pza(3),pzb(3),code0
-      logical::cross,slide,adapt
+      logical::cross,slide,adapt,refine
       integer::kon,nev,nlim
       real(wp)::son,tau,hcur
       u1=u0
@@ -3187,6 +3192,8 @@ contains
       if(p1==p0)return
       ns=this%cfg%junction_t1_acoustic_substeps
       if(ns<=1)ns=2
+      refine=trim(this%cfg%junction_t1_curve_step)=='REFINE'
+      if(refine)ns=ns*curve_m_mult
       curve_int_calls=curve_int_calls+1
       ! junction_t1_curve_step='ADAPTIVE': inside each sub-step the RK4 steps are error controlled (t1s_adapt_h); the
       ! limit of 16 events per sub-step (-11) is then counted on events, and -13 bounds the number of steps
@@ -3292,7 +3299,7 @@ contains
               if(code==0)exit
             enddo
             if(code/=0)then
-              strat_piece_freeze=-1;code=code0;return
+              strat_piece_freeze=-1;code=code0;call t1s_refine_raise();return
             endif
             curve_int_contractions=curve_int_contractions+1
           endif
@@ -3308,7 +3315,9 @@ contains
               endif
             endif
             if(code/=0)then
-              if(sfr<1.0_wp)code=code0
+              if(sfr<1.0_wp)then
+                code=code0;call t1s_refine_raise()
+              endif
               strat_piece_freeze=-1;return
             endif
           endif
@@ -3323,7 +3332,7 @@ contains
             if(sfr<1.0_wp)then
               ! no crossing before the evaluable fraction: the full step stays a failure (unchanged behaviour)
               curve_int_contract_parts=curve_int_contract_parts+1
-              strat_piece_freeze=-1;code=code0;return
+              strat_piece_freeze=-1;code=code0;call t1s_refine_raise();return
             endif
             if(adapt.and.dp/=pe-pa)then
               ! an error-controlled step short of the sub-step end: the next step starts here
@@ -3545,6 +3554,16 @@ contains
       enddo
       code=-13
     end subroutine t1s_adapt_h
+    subroutine t1s_refine_raise()
+      !! R27.8 (junction_t1_curve_step='REFINE'): a sub-step of the frozen field was not evaluable and no event was
+      !! bracketed before the evaluable fraction (the FIXED failure, returned unchanged). M is doubled (multiplier <= 32)
+      !! for the rest of the time step; the caller of the junction face re-solves the face with the new M, so the
+      !! accepted face never mixes two maps. No effect with FIXED/ADAPTIVE.
+      if(trim(this%cfg%junction_t1_curve_step)/='REFINE')return
+      if(curve_m_mult>=32)return
+      curve_m_mult=2*curve_m_mult;curve_m_raised=.true.
+      curve_refine_raises=curve_refine_raises+1;curve_m_mult_max=max(curve_m_mult_max,curve_m_mult)
+    end subroutine t1s_refine_raise
     subroutine t1s_curvep1(u0,th,cid,fam,p1,u1,code)
       !! Acoustic family fam LINEARIZED along r_fam(u0), parametrized by p (as T1).
       !! The acoustic waves are weak (dp/p <= ~3e-3): second-order error, and the map
@@ -3934,7 +3953,14 @@ contains
           call cpu_time(c0_)
           junction_cfg_now=0
           if(trim(this%cfg%junction_seal)/='OFF')then
+            curve_m_raised=.false.
             call t1s_face(x,y,thl,thr,fm_,istat,sp,trace,sinfo)
+            ! R27.8 REFINE: M was raised during this face solve -> the face is solved again from the start with the new M
+            ! (each raise doubles M, at most 5 raises), so the accepted solution uses one smooth curve map
+            do while(curve_m_raised)
+              curve_m_raised=.false.;curve_refine_resolves=curve_refine_resolves+1
+              call t1s_face(x,y,thl,thr,fm_,istat,sp,trace,sinfo)
+            enddo
             if(istat/=0.and.istat/=1620.and.jrev_on)then
               ! round 27.3: the standard configurations are not admissible; reverse transmission is tried where
               ! the pipe state can receive gas (two-phase state, or the liquid part of the cell that holds the front)
@@ -5208,6 +5234,8 @@ contains
     curve_int_on=trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL';curve_int_calls=0;curve_int_events=0;curve_int_g0_rescues=0
     curve_int_slides=0;curve_int_slide_steps=0;curve_int_slide_exits=0;curve_int_contractions=0;curve_int_contract_parts=0
     curve_int_adapt_steps=0;curve_int_adapt_rejects=0;curve_int_adapt_halvings=0
+    curve_m_mult=1;curve_m_mult_max=1;curve_m_raised=.false.
+    curve_refine_raises=0;curve_refine_steps=0;curve_refine_resolves=0
     curve_int_transversal=0;curve_int_grazes=0;curve_int_graze_rmax=0.0_wp;curve_int_trans_rmin=huge(1.0_wp)
     curve_int_graze_ramax=0.0_wp
     skh_on=trim(this%cfg%stratified_stability)=='BARNEA1991';skh_cnt=0;skh_t=0.0_wp;skh_unit=-1;skh_open=.false.
@@ -5834,6 +5862,9 @@ contains
       endif
       this%cfg%jac_dissipation_fd=requested_full_jac
       tcur=tcur+dt;step=step+1
+      ! R27.8 REFINE: the curve multiplier holds for one time step (all its attempts), then returns to 1
+      if(curve_m_mult>1)curve_refine_steps=curve_refine_steps+1
+      curve_m_mult=1
       piecewise_log_tag=step
       if(seal_lax_log_on)write(seal_lax_log_unit,'(i0,6(",",es24.16))')step,tcur*this%cfg%omega_t,junction_config_last, &
         junction_seal_front(1)*this%cfg%omega_u,junction_seal_lax_last(1)*this%cfg%omega_u,junction_seal_lax_last(2), &
@@ -6136,6 +6167,9 @@ contains
       'acoustic_curve_step_contractions_and_parts=',curve_int_contractions,curve_int_contract_parts
     if(trim(this%cfg%junction_t1_curve_step)=='ADAPTIVE')write(unitstat,'(a,3(1x,i0))') &
       'acoustic_curve_adaptive_steps_rejects_halvings=',curve_int_adapt_steps,curve_int_adapt_rejects,curve_int_adapt_halvings
+    if(trim(this%cfg%junction_t1_curve_step)=='REFINE')write(unitstat,'(a,4(1x,i0))') &
+      'acoustic_curve_refine_raises_steps_resolves_maxmult=',curve_refine_raises,curve_refine_steps, &
+      curve_refine_resolves,curve_m_mult_max
     if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,2(1x,i0),3(1x,es12.4))') &
       'acoustic_curve_events_transversal_grazing_and_rates=',curve_int_transversal,curve_int_grazes, &
       curve_int_trans_rmin,curve_int_graze_ramax,curve_int_graze_rmax

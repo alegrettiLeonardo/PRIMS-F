@@ -205,6 +205,98 @@ idênticos. Classificação: **KE_T3C11 47,136 s e KE_T3C02 398,96 s = ROOT_CAUS
 com `r278_g`. Não há piso, recorte, troca de fechamento nem tolerância relaxada. M = 4 também evitaria a falha, mas
 trocar M depois de observar a falha seria selecionar configuração pelo resultado, e não foi feito.
 
+### 3.6 KG_T3C11 (K_E, `r278_g`) 6000 em 97,10 s; ADAPTIVE reprovado; REFINE
+
+**Parada.** KG_T3C11 (K_E desde t = 0, q19) parou com 6000 em 97,10 s: 3623 FACE, face 53. O diagnóstico (fdiag
+seção 12, `fdiag_kg11b`) mostrou:
+
+- não há evento constitutivo: todas as peças são turbulentas, com Re ≈ 5e4;
+- a junção resolve uma rarefação de cerca de 6 % do lado do tubo;
+- com M = 2, um estágio RK4 sai do domínio do fechamento (código 13), e o erro da curva M = 2 é de cerca de 1e-3
+  contra M = 4096;
+- LEGACY completa até 98 s (RKG_K_1566); FROZEN M = 4 (RKG_E4_1566) e `r278_f` falham no mesmo ponto.
+
+**Tentativa 1: ADAPTIVE** (`junction_t1_curve_step='ADAPTIVE'`, `r278_i`, a740dc4). RK4 com step-doubling dentro de
+cada sub-passo; rtol = 1e-8 pelos critérios pré-registrados (STATUS 00:15). **Reprovado:**
+
+| reprodutor | binário / modo | resultado |
+|---|---|---|
+| RKI_E_738 (estado de 47,136 s) | r278_i ADAPTIVE 1e-8 | 9624 em 47,70 s (3623 FACE); FIXED `r278_g` completa 60 s |
+| RKI_T3C02 (estado de 398,96 s) | r278_i ADAPTIVE 1e-8 | 9623 em 399,77 s (3623 FACE); FIXED `r278_g` completa 460 s |
+| RKI_A_1566 (95,40 s → 110 s) | r278_i ADAPTIVE 1e-8 | preso mais de 1,5 h num passo depois de 96,90 s; morto pelo timeout de 5400 s |
+| **RKJ_E_738_R12** (teste discriminante) | r278_i ADAPTIVE **1e-12** | **60 s COMPLETED** (335 s de parede, 2,9 M passos de curva) |
+
+Mecanismo:
+
+- Os Newtons da junção (`t1s_solve2`, `h4_full_solve`) usam Jacobiano por diferenças com passo 1e-7·|q| e exigem
+  resíduo escalado < 1e-11 (`junction_seal_face_tol`).
+- O ADAPTIVE escolhe a sequência de passos em cada chamada. O mapa p₁ → u₁ passa a ter saltos de ordem rtol·|u|
+  onde essa sequência muda.
+- Com rtol = 1e-8, os saltos ficam acima da tolerância e o Newton perde o passo amortecido. Com rtol = 1e-12, ficam
+  abaixo, e a falha de 47,70 s desaparece.
+
+Os critérios pré-registrados (a) e (b) mediam saltos entre os 401 pontos da varredura e não na escala da diferença
+finita. Essa lacuna do pré-registro fica registrada. rtol = 1e-12 não foi adotado: o custo é cerca de 4,5× o do FIXED
+nesse reprodutor, e o valor não estava pré-registrado.
+
+**Tentativa 2: REFINE** (`junction_t1_curve_step='REFINE'`, `r278_j`, sha256 `d42b00e168b78471…`). É FIXED (M = 2)
+com uma única regra adicional, igual para todos os casos e independente de regime ou resultado:
+
+- quando um sub-passo FROZEN não é avaliável e não há evento colchetado antes da fração avaliável (exatamente a
+  condição em que FIXED devolve falha), M é dobrado, até 32×;
+- o M dobrado vale para o resto do passo de tempo;
+- a face da junção é resolvida de novo, desde o início, com o novo M.
+
+Assim, toda face aceita usa um único mapa suave (passo fixo), sem o ruído do ADAPTIVE. Contador:
+`acoustic_curve_refine_raises_steps_resolves_maxmult`.
+
+| reprodutor | resultado com REFINE (`r278_j`) | elevações de M |
+|---|---|---|
+| RKR_E_738 | 60 s COMPLETED (75 s de parede) | 0 |
+| RKR_T3C02 | 460 s COMPLETED (144 s de parede) | 0 |
+| FE2J (FIXED padrão de `r278_j`) | bit a bit **IDÊNTICO** a FE2G (`r278_g`) | — |
+| RKR_A_1566 (95,40 s → 110 s) | **não passa de 97,10 s**: passo 1594 em 814 s; depois, rejeições 3623 FACE com dt caindo até 4,7e-3; interrompido | — |
+
+O REFINE não piora os estados que o FIXED resolve, mas **não resolve a parada de 97,10 s**. Lá, a curva refinada é
+avaliável em todo o intervalo (varredura `fdiag_kg11_rtol1e-8`: 0 falhas em 401 pontos), e mesmo assim a face falha.
+O dump da primeira falha (`fdiag_kg11b/asfail.txt`) mostra o último Newton interno 2×2 convergido (resíduo 2,5e-14).
+O diagnóstico abaixo mostra por quê.
+
+**Diagnóstico de 97,10 s com REFINE** (`prims_f_r278_fdiag` 9bd567f4, das fontes de `r278_j`; restart a 97,09 s
+gerado por RKR_P_1566; `fdiag_kg11_refine2/h4scan.csv`). O mapa do resíduo H4 (p_L*, p_M) em grades 61 × 61 em volta
+do iterado que falha (±2 %, ±30 %, ±1e-4 e ±1e-6) mostra:
+
+- o domínio avaliável é exatamente **p_L* ≥ 2,1810046**, em todas as escalas. Abaixo disso, o estado final da curva
+  acústica do lado do tubo dá **código 13 (PRIMITIVE_CLOSURE)**, com qualquer M (FIXED M = 2 e REFINE até M = 64 dão
+  a mesma fronteira: 1 830 de 3 721 pontos nas grades de ±2 %, ±1e-4 e ±1e-6);
+- na fronteira, o estado da curva é α ≈ 0,725, u_l ≈ 2,85, u_g ≈ 22,9 (adimensionais), Re ≈ 6e4. A rarefação
+  acelera o gás até a recuperação de primitivas do fechamento estratificado deixar de ter solução;
+- o resíduo escalado na fronteira ainda é r₁ ≈ −3,2, e o menor |r| em **toda** a região avaliável das quatro grades
+  (inclusive ±30 %) é 0,042. **Não existe raiz H4 dentro do domínio do fechamento.** O Newton é empurrado para a
+  fronteira e não encontra passo amortecido (1623).
+
+**Classificação:** a parada de 97,10 s **não é numérica**. Nenhum M, passo adaptativo ou tolerância a resolve sem
+mudar a física. A configuração H4 da junção deixa de ser admissível porque a onda 1 do lado do tubo alcança a
+fronteira do domínio do fechamento estratificado. LEGACY completa esse trecho (RKG_K_1566). A explicação plausível
+(não verificada) é que o erro O(1e-3) da curva LEGACY desloca a raiz para dentro do domínio, ou seja, LEGACY passa por
+causa do erro, não por ter a física certa.
+
+A correção fundamentada exige uma decisão de modelagem, a ser tomada pelo usuário. As alternativas são:
+
+- configuração de junção crítica/sônica (rarefação transônica, estado da face no limite);
+- transição constitutiva quando a onda alcança o limite do estratificado (seleção constitutiva adjacente);
+- recusar H4 com 1621 (configuração não admissível) e deixar o seletor tentar as demais configurações. Isso só é
+  correto se se provar que nenhuma configuração existente cobre o estado.
+
+Nada disso foi implementado nesta rodada, porque seria escolher física depois de observar a falha.
+**KG_T3C11: FAIL em 97,10 s; causa identificada (MODEL_DOMAIN_LIMIT); ROOT_CAUSE_NOT_RESOLVED.**
+
+**Decisão de configuração.** O REFINE não mudou nenhum reprodutor (0 elevações) e não resolve 97,10 s. Fica como
+opt-in experimental e **não é adotado**; o ADAPTIVE é reprovado. A configuração final continua **K_E** com
+`prims_f_r278_g` (o FIXED padrão de `r278_i` e de `r278_j` é bit a bit igual: FE2I = FE2J = FE2G). KG_T3C02 (K_E,
+900 s COMPLETED) segue válido. A fila pré-registrada continua como q19b (mesma lista, horizontes e ordem, a partir de
+KG_T3C17_N51), sem combinar configurações.
+
 ## 4. 9623 de T3C05 (41,084 s) e 9624 de T3C05 BDF2 (44,703 s)
 
 Na R27.7: 9623 contornado pela variante BURR_TD (PARTIAL), 9624 BDF2 resolvido na janela pelo traço em deriva.

@@ -78,3 +78,22 @@ erros de tempo de execução no código novo. **PASS.**
 | regressão bit a bit LEGACY (os mesmos 8 pares R27.5/R27.7 da §1, `logs/qreg_r278g.log`, q19 22:00–22:52) | **8/8 IDENTICAL** (LQ: 6000 em 170,057 s, mesmo estado da referência). **LEGACY_REGRESSION_GATE = PASS** para o binário final |
 | make test (`logs/maketest_r278g.log`) | **49/49 PASS** |
 | check_all (`prims_f_r278_g_chk` sha256 `2c7f66cf1729563c…`, -O0 -fcheck=all, FPE traps, snan) no reprodutor RKG_E_738_CHK, que exercita a contração | **COMPLETED 60 s**, 96 contrações com evento, 0 devolvidas; nenhuma violação de limites nem armadilha de FPE |
+
+## 7. Fontes finais com opt-ins ADAPTIVE e REFINE (`r278_i`, `r278_j`)
+
+As fontes do commit final trazem dois opt-ins experimentais **não adotados**, em `junction_t1_curve_step`:
+
+- ADAPTIVE (`r278_i`, a740dc4), reprovado: o ruído do mapa da curva fica acima da tolerância do Newton interno;
+- REFINE (`r278_j`, d42b00e1), sem efeito nos reprodutores, e não resolve 97,10 s.
+
+Detalhes em CRITICAL_FAILURES §3.6. O padrão `'FIXED'` não passa por nenhum dos dois caminhos.
+
+| teste | resultado |
+|---|---|
+| FE2I (`r278_i`, FIXED) contra FE2G | dados bit a bit **IDÊNTICOS** |
+| FE2J (`r278_j`, FIXED) contra FE2G | dados bit a bit **IDÊNTICOS** |
+| make test das fontes finais (`logs/maketest_r278j.log`) | **49/49 PASS** |
+| regressão LEGACY 8 pares com `prims_f_r278_j` | agendada depois da q19b (uma corrida pesada por vez) |
+
+As corridas da campanha desta rodada (q19/q19b, K_E) usam `prims_f_r278_g`. O caminho FIXED do binário das fontes
+finais é bit a bit igual a ele no FE2.

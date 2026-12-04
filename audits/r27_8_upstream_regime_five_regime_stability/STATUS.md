@@ -68,3 +68,16 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - (b) razão salto/variação típica entre pontos vizinhos ≤ 10 (LEGACY M = 2: 1,3e4; FROZEN: 1).
 
   Escolhe-se o maior rtol que satisfaz (a) e (b). Se nenhum satisfizer, 1e-10, com o resultado registrado como falha do critério. Se a corrida passa ou não de 97,10 s **não** entra na escolha. Custo de parede e passos por curva (janela 95,40–96,5 s) são relatados, sem entrar na escolha.
+- 2026-12-04 05:10: **ADAPTIVE rtol = 1e-8 (`r278_i`, a740dc4) REPROVADO nos reprodutores.** RKI_E_738: 9624 em 47,70 s (3623 FACE). RKI_T3C02: 9623 em 399,77 s (3623 FACE). Com FIXED (`r278_g`) os dois completavam. RKI_A_1566 ficou preso mais de 1,5 h num único passo depois de 96,90 s e foi morto pelo timeout de 5400 s, sem `run_status`.
+  - Mecanismo (inferência): o Newton interno da junção (`t1s_solve2`) usa Jacobiano por diferenças finitas, com passo 1e-7·|q|, e aceita só resíduo < 1e-11 (`junction_seal_face_tol`). O ADAPTIVE escolhe a sequência de passos em cada chamada; o mapa p₁ → u₁ fica com saltos da ordem de rtol·|u| ≈ 1e-8, acima da tolerância, e o Newton perde o passo amortecido (1623).
+  - Os critérios pré-registrados (a) e (b) não detectam esse ruído, porque medem o salto entre os 401 pontos da varredura, não na escala 1e-7 da diferença finita. Isso fica registrado como lacuna do pré-registro.
+  - Teste discriminante: RKJ_E_738_R12 (ADAPTIVE com rtol = 1e-12, ruído abaixo de 1e-11) passa de 47,70 s.
+  - Correção em teste: opt-in `junction_t1_curve_step='REFINE'` (`r278_j`, d42b00e1). É FIXED com M dobrado (até 32×) somente quando um sub-passo não é avaliável sem evento colchetado (a mesma condição em que FIXED devolve falha). M fica fixo pelo resto do passo de tempo, e a face é resolvida de novo desde o início com o novo M. Assim, toda face aceita usa um único mapa suave. A regra é a mesma para todos os casos e não depende do regime nem do resultado.
+  - Fila do_rkr: RKR_A_1566, RKR_E_738, RKR_T3C02 e FE2J (FIXED de `r278_j` contra FE2G, bit a bit).
+- 2026-12-04 07:20: **REFINE (`r278_j`, d42b00e1).**
+  - RKR_E_738 60 s COMPLETED e RKR_T3C02 460 s COMPLETED, ambos com 0 elevações de M; FE2J (FIXED) bit a bit = FE2G.
+  - RKR_A_1566 não passa de 97,10 s.
+  - Diagnóstico fdiag a partir de um restart a 97,09 s: o domínio avaliável da curva acústica do lado do tubo é p_L* ≥ 2,1810046 (código 13 PRIMITIVE_CLOSURE abaixo disso, com qualquer M). O menor |r| do H4 em toda a região avaliável é 0,042, logo **não há raiz H4 dentro do domínio do fechamento estratificado**.
+  - KG_T3C11 = FAIL 97,10 s, MODEL_DOMAIN_LIMIT, a correção depende de decisão de modelagem (CRITICAL_FAILURES §3.6).
+  - **REFINE e ADAPTIVE não adotados; configuração final = K_E com `prims_f_r278_g`.** KG_T3C02 (900 s COMPLETED) é mantido.
+  - q19b iniciada às 07:05: continuação pré-registrada da q19 a partir de KG_T3C17_N51, mesmos casos, horizontes e ordem. A parcial interrompida foi movida para `KG_T3C17_N51_q19cut`, sem apagar.

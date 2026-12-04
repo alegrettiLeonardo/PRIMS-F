@@ -117,7 +117,11 @@ module module_config
     ! restarts with the pieces of the new side. Same closure, same field inside each piece, same tolerances.
     character(len=8) :: junction_t1_curve_events = 'LEGACY'
     ! R27.8: FIXED (default) = M equal RK4 sub-steps; ADAPTIVE = RK4 step-doubling error control inside each sub-step
-    ! (FROZEN only; for strong acoustic waves, where M = 2 is neither accurate nor evaluable)
+    ! (FROZEN only; for strong acoustic waves, where M = 2 is neither accurate nor evaluable). ADAPTIVE makes the map
+    ! p1 -> u1 noisy at the rtol level (the step sequence changes with the inputs), above the inner junction Newton
+    ! tolerance (junction_seal_face_tol); REFINE = FIXED with M doubled (up to 32x) only when a sub-step is not
+    ! evaluable without a bracketed event, M then held for the rest of the time step and the junction face
+    ! re-solved at the new M, so every accepted face uses ONE smooth map
     character(len=8) :: junction_t1_curve_step = 'FIXED'
     ! R27.8: relative local error bound of one ADAPTIVE RK4 step of the acoustic curve (default 1e-10)
     real(wp) :: junction_t1_curve_rtol = 1.0e-10_wp

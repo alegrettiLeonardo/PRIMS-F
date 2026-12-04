@@ -670,10 +670,11 @@ program main
     error stop 'Unknown junction_t1_curve_events: use LEGACY (default) or FROZEN (R27.8, experimental)'
   if(trim(junction_t1_curve_events)=='FROZEN'.and.trim(junction_t1_acoustic_curve)/='INTEGRAL') &
     error stop 'junction_t1_curve_events=FROZEN requires junction_t1_acoustic_curve=INTEGRAL'
-  if(trim(junction_t1_curve_step)/='FIXED'.and.trim(junction_t1_curve_step)/='ADAPTIVE') &
-    error stop 'Unknown junction_t1_curve_step: use FIXED (default) or ADAPTIVE (R27.8, experimental)'
-  if(trim(junction_t1_curve_step)=='ADAPTIVE'.and.trim(junction_t1_curve_events)/='FROZEN') &
-    error stop 'junction_t1_curve_step=ADAPTIVE requires junction_t1_curve_events=FROZEN'
+  if(trim(junction_t1_curve_step)/='FIXED'.and.trim(junction_t1_curve_step)/='ADAPTIVE'.and. &
+     trim(junction_t1_curve_step)/='REFINE') &
+    error stop 'Unknown junction_t1_curve_step: use FIXED (default), ADAPTIVE or REFINE (R27.8, experimental)'
+  if(trim(junction_t1_curve_step)/='FIXED'.and.trim(junction_t1_curve_events)/='FROZEN') &
+    error stop 'junction_t1_curve_step=ADAPTIVE/REFINE requires junction_t1_curve_events=FROZEN'
   if(.not.(junction_t1_curve_rtol>=1.0e-14_wp.and.junction_t1_curve_rtol<=1.0e-4_wp)) &
     error stop 'junction_t1_curve_rtol must lie in [1e-14, 1e-4]'
   if(trim(junction_seal_ijac_u2)/='RELATIVE'.and.trim(junction_seal_ijac_u2)/='PRESSURE') &
