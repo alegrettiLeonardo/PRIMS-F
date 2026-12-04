@@ -145,3 +145,21 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   q20 iniciada (`tools/q20.sh`), com os mesmos casos, horizontes e ordem da q19 e prefixo KF_:
   - portão: regressão 8 pares IDENTICAL;
   - depois: representativos, independentes, malha/passo, janelas, perfilamento, restart bit a bit (KF_T3C02 ≥ 580 s, adaptação declarada) e lin8t.
+- 2026-12-04 14:55: **KG_T3C17_N101, 236,77 s, diagnóstico** (fdiag a partir do último estado aceito, `fdiag_t17n101`):
+  - rarefação de cerca de 2,5 % do lado do tubo (p₀ 2,861 → q_fail 2,791);
+  - só a curva FROZEN com **M = 2** falha, com código 13 (um estágio do RK4 sai do domínio do fechamento): em 200 de 401 pontos;
+  - FROZEN com M ≥ 4, FROZEN+ADAPTIVE e LEGACY avaliam os 401 pontos;
+  - menor |r| na região avaliável com M = 2: 0,0019 (a raiz está, provavelmente, na região que M = 2 não avalia).
+
+  É o caso para o qual o REFINE foi definido (§3.6). **Testes pré-registrados** (`logs/do_t17r.sh`, `r278_k`):
+  - (a) RKK_17N101_NR: NATURAL + REFINE desde 236,77 s até 260 s;
+  - (b) T18_S8_NR: T4C18 desde t = 0, 1 s, NATURAL + REFINE, teto 1500 s;
+  - (c) RKK_E_738_NR: KE_T3C11 restart 738 até 60 s, NATURAL + REFINE.
+
+  Regra: o REFINE entra na configuração final (K_G = K_F + REFINE) somente se (a) passar de 236,78 s e (b) e (c) completarem. Com 0 elevações, o REFINE é bit a bit FIXED.
+- 2026-12-04 15:30: resultados de REFINE + NATURAL (`r278_k`):
+  - (a) RKK_17N101_NR: 260 s COMPLETED (passa de 236,77 s). REFINE com 555 elevações em 115 passos, M máximo 32×, 176 faces resolvidas de novo; NATURAL com 362 repetições, 0 aceitas, 362 recusadas. Custo: 1604 s de parede para 23 s simulados.
+  - (b) T18_S8_NR: 1 s COMPLETED, 0 elevações, 2991/2991 NATURAL aceitas.
+  - (c) RKK_E_738_NR: 60 s COMPLETED, 0 elevações.
+
+  Pela regra pré-registrada, **configuração candidata final = K_R = K_F + `junction_t1_curve_step='REFINE'`** (`prims_f_r278_k`). O driver da q20 foi parado antes de qualquer corrida de caso; a regressão de 8 pares de `r278_k`, iniciada pela q20, continua e é o portão da **q21** (`tools/q21.sh`): mesmos casos, horizontes e ordem, prefixo KR_. KG_* (K_E) não se combina com KR_*.

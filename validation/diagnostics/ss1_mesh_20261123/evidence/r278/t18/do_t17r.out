@@ -1,0 +1,6 @@
+RKK_17N101_NR: status=0 reached_time_s= 2.6000000000000000E+02 termination_reason=COMPLETED  acoustic_integral_curves_and_located_switches=917559 75342
+RKK_17N101_NR: status=0 reached_time_s= 2.6000000000000000E+02 wall_seconds= 1.6041506360349999E+03 acoustic_curve_refine_raises_steps_resolves_maxmult= 555 115 176 32 frozen_recovery_retries_accepts_refusals= 362 0 362  last_t=  2.6000000000000000E+02
+T18_S8_NR: status=0 reached_time_s= 9.9999999999999989E-01 wall_seconds= 1.8430501206999999E+01 acoustic_curve_refine_raises_steps_resolves_maxmult= 0 0 0 1 frozen_recovery_retries_accepts_refusals= 2991 2991 0  last_t=  9.9999999999999989E-01
+RKK_E_738_NR: status=0 reached_time_s= 5.9999999999999993E+01 termination_reason=COMPLETED  acoustic_integral_curves_and_located_switches=94877 59819
+RKK_E_738_NR: status=0 reached_time_s= 5.9999999999999993E+01 wall_seconds= 7.2357703510999997E+01 acoustic_curve_refine_raises_steps_resolves_maxmult= 0 0 0 1 frozen_recovery_retries_accepts_refusals= 96 0 96  last_t=  5.9999999999999993E+01
+T17R.DONE

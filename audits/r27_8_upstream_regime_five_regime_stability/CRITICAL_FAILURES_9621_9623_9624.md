@@ -360,7 +360,38 @@ congelada converge, o resultado é bit a bit o de antes. Contadores em `run_stat
 
 **Decisão.** A configuração candidata final passa a **K_F = K_E + `junction_t1_frozen_recovery='NATURAL'`**
 (`prims_f_r278_k`). Pela frente F, os cinco representativos e todos os casos da q19 são refeitos com K_F (q20). As
-corridas KG_* (K_E) ficam como evidência de K_E, sem combinação.
+corridas KG_* (K_E) ficam como evidência de K_E, sem combinação. (Revisto em §3.8: a configuração final passa a K_R.)
+
+### 3.8 KG_T3C17_N101 (K_E) 6000 em 236,77 s; adoção do REFINE
+
+**Sintoma.** 3623 FACE na face 103 (a junção em N101), com proposta NaN. O reprodutor desde o último estado aceito
+(restart.dat) com `r278_k` para no mesmo instante, com a opção NATURAL desligada e também ligada (0 repetições).
+Portanto não é o mecanismo de §3.7.
+
+**Diagnóstico** (fdiag, `fdiag_t17n101`):
+
+- rarefação de cerca de 2,5 % do lado do tubo (p₀ 2,861 → q_fail 2,791);
+- só a curva FROZEN com **M = 2** falha, com código 13: um estágio do RK4 sai do domínio do fechamento estratificado, em
+  200 de 401 pontos da varredura;
+- FROZEN com M ≥ 4, FROZEN+ADAPTIVE e LEGACY avaliam os 401 pontos;
+- menor |r| na região avaliável com M = 2: 0,0019.
+
+Ao contrário de §3.6, aqui a **curva** fica dentro do domínio e o que sai é um estágio de M = 2. É a condição para a qual
+o REFINE foi definido (§3.6, opt-in já implementado em `r278_j`/`r278_k`).
+
+**Testes pré-registrados** (`logs/do_t17r.sh`), com NATURAL + REFINE:
+
+| reprodutor | resultado | REFINE: elevações / passos / re-resoluções / M máx. | NATURAL: repetições / aceitas / recusas |
+|---|---|---|---|
+| RKK_17N101_NR (236,77 → 260 s) | COMPLETED | 555 / 115 / 176 / 32× | 362 / 0 / 362 |
+| T18_S8_NR (T4C18, 0 → 1 s) | COMPLETED | 0 / 0 / 0 / 1 | 2991 / 2991 / 0 |
+| RKK_E_738_NR (KE_T3C11, até 60 s) | COMPLETED | 0 / 0 / 0 / 1 | 96 / 0 / 96 |
+
+O custo em RKK_17N101_NR é alto: 1604 s de parede para 23 s simulados. Fica registrado para o relatório operacional.
+
+**Decisão** (regra fixada antes dos resultados, STATUS 14:55): **K_R = K_F + `junction_t1_curve_step='REFINE'`**, no
+mesmo binário `prims_f_r278_k`. Com 0 elevações, o REFINE é bit a bit FIXED. A q21 refaz todos os casos com K_R
+(prefixo KR_), e o portão é a regressão de 8 pares do mesmo binário.
 
 ## 4. 9623 de T3C05 (41,084 s) e 9624 de T3C05 BDF2 (44,703 s)
 
