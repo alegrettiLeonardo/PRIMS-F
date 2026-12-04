@@ -177,6 +177,9 @@ module module_simulate_pipe_riser
   integer(8),save,public :: curve_int_calls=0,curve_int_events=0,curve_int_g0_rescues=0
   ! R27.8 (FROZEN): Filippov sliding entries, sliding sub-steps and exits from a closure switch of the acoustic curve
   integer(8),save,public :: curve_int_slides=0,curve_int_slide_steps=0,curve_int_slide_exits=0
+  ! step contractions where the frozen piece was not evaluable at the full step, and new parts started at the contracted
+  ! fraction without a crossing before it
+  integer(8),save,public :: curve_int_contractions=0,curve_int_contract_parts=0
   ! transversal / grazing decisions at single-switch events; largest |rate| ratio min(|ra|,|rb|)/max(|ra|,|rb|) at a grazing
   ! decision and smallest |ra| (per unit of the sub-step pressure span) at transversal ones
   integer(8),save,public :: curve_int_transversal=0,curve_int_grazes=0
@@ -3158,6 +3161,9 @@ contains
       !! away; located by bisection of the sliding fraction) and continues on that side. If both fields point back to
       !! the old side (grazing), the old side continues. Codes: -11 more than 16 events in a sub-step; -12 another
       !! switch crossed while sliding or degenerate rates (reported, never hidden).
+      !! Evaluability of the frozen extension: the piece extensions are defined only near their Reynolds ranges; when the
+      !! full sub-step is not evaluable the step fraction is contracted dyadically and the event is located on the same
+      !! map (see the contraction block; counters acoustic_curve_step_contractions_and_parts).
       !! Round-off band of a switch the curve starts on: after an event the state lies ON the switch, and the indicator
       !! of that component there is pure recovery noise (measured ~5e-11 in Re units at K8_T3C11, 572.15 s). Its sign is
       !! therefore taken from the direction decision, and a new crossing of THAT component counts only once the indicator
@@ -3169,8 +3175,8 @@ contains
       real(wp),intent(out)::u1(3)
       integer,intent(out)::code
       real(wp)::v(6),f(3),p0,pa,pe,dp,ua(3),ub(3),uh(3),ea(5),eb(5),em(5),es(5),elo(5),ehi(5)
-      real(wp)::slo,shi,smid,best,gl,gh,wlo,whi,dl,ra,rb,sb,lmn,lmx,lend,fs(3)
-      integer::m,ns,npart,it,kc,k5,side,kcs,nk,pza(3),pzb(3)
+      real(wp)::slo,shi,smid,best,gl,gh,wlo,whi,dl,ra,rb,sb,lmn,lmx,lend,fs(3),sfr
+      integer::m,ns,npart,it,kc,k5,side,kcs,nk,pza(3),pzb(3),code0
       logical::cross,slide
       integer::kon
       real(wp)::son,tau
@@ -3253,21 +3259,42 @@ contains
                               merge(0,merge(2,1,ea(4)>=0.0_wp),ea(3)<=0.0_wp)]
           call t1s_rk4p(ua,dp,th,cid,fam,ub,code,uh)
           if(code==0)call t1s_regime(ub,th,cid,eb,code)
+          sfr=1.0_wp
           if(code/=0)then
-            strat_piece_freeze=-1;return
+            ! R27.8 (KE_T3C11, 47.136 s): the frozen piece is not evaluable at a stage of the full step. The turbulent
+            ! and interpolated wall-friction formulas have no meaning far below their Reynolds range (the interpolation
+            ! turns negative below Re ~ 1.3e3, the explicit turbulent law fails at small Re), which a long step reaches
+            ! when Re_g runs down its V towards u_g = 0, beyond the switch it has crossed. The step fraction is
+            ! contracted dyadically to the largest evaluable one, and the crossing is bracketed and located on the SAME
+            ! map s -> RK4(ua, s dp): the event and the state at it are those of the full step. Unchanged (bitwise)
+            ! whenever the full step is evaluable; only a former failure takes this branch. The contraction is used
+            ! ONLY to bracket an event: without a crossing before the evaluable fraction the original failure is
+            ! returned (as before), so the partition of the integration never depends on where evaluability ends.
+            code0=code
+            do it=1,40
+              sfr=0.5_wp*sfr
+              call t1s_rk4p(ua,sfr*dp,th,cid,fam,ub,code,uh)
+              if(code==0)call t1s_regime(ub,th,cid,eb,code)
+              if(code==0)exit
+            enddo
+            if(code/=0)then
+              strat_piece_freeze=-1;code=code0;return
+            endif
+            curve_int_contractions=curve_int_contractions+1
           endif
           cross=any([(xcr(ea,eb,k5,kon,tau),k5=1,5)])
-          shi=1.0_wp;ehi=eb
+          shi=sfr;ehi=eb
           if(.not.cross)then
             call t1s_regime(uh,th,cid,em,code)
             if(code==0.and.any([(xcr(ea,em,k5,kon,tau),k5=1,5)]))then
-              call t1s_rk4p(ua,0.5_wp*dp,th,cid,fam,uh,code)
+              call t1s_rk4p(ua,0.5_wp*sfr*dp,th,cid,fam,uh,code)
               if(code==0)call t1s_regime(uh,th,cid,em,code)
               if(code==0.and.any([(xcr(ea,em,k5,kon,tau),k5=1,5)]))then
-                cross=.true.;shi=0.5_wp;ehi=em
+                cross=.true.;shi=0.5_wp*sfr;ehi=em
               endif
             endif
             if(code/=0)then
+              if(sfr<1.0_wp)code=code0
               strat_piece_freeze=-1;return
             endif
           endif
@@ -3278,6 +3305,11 @@ contains
               else
                 eb(kon)=son*tau
               endif
+            endif
+            if(sfr<1.0_wp)then
+              ! no crossing before the evaluable fraction: the full step stays a failure (unchanged behaviour)
+              curve_int_contract_parts=curve_int_contract_parts+1
+              strat_piece_freeze=-1;code=code0;return
             endif
             strat_piece_freeze=-1;ua=ub;pa=pe;ea=eb;exit
           endif
@@ -5103,7 +5135,7 @@ contains
     jrev_solves=0;jrev_gap_seals=0
     h7r_mix_scale=trim(this%cfg%junction_h7r_scale)=='MIXTURE'
     curve_int_on=trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL';curve_int_calls=0;curve_int_events=0;curve_int_g0_rescues=0
-    curve_int_slides=0;curve_int_slide_steps=0;curve_int_slide_exits=0
+    curve_int_slides=0;curve_int_slide_steps=0;curve_int_slide_exits=0;curve_int_contractions=0;curve_int_contract_parts=0
     curve_int_transversal=0;curve_int_grazes=0;curve_int_graze_rmax=0.0_wp;curve_int_trans_rmin=huge(1.0_wp)
     curve_int_graze_ramax=0.0_wp
     skh_on=trim(this%cfg%stratified_stability)=='BARNEA1991';skh_cnt=0;skh_t=0.0_wp;skh_unit=-1;skh_open=.false.
@@ -6028,6 +6060,8 @@ contains
     if(curve_int_on)write(unitstat,'(a,i0)') 'junction_g0_decisions_after_unsolvable_zc=',curve_int_g0_rescues
     if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,3(1x,i0))') &
       'acoustic_curve_filippov_slides_steps_exits=',curve_int_slides,curve_int_slide_steps,curve_int_slide_exits
+    if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,2(1x,i0))') &
+      'acoustic_curve_step_contractions_and_parts=',curve_int_contractions,curve_int_contract_parts
     if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,2(1x,i0),3(1x,es12.4))') &
       'acoustic_curve_events_transversal_grazing_and_rates=',curve_int_transversal,curve_int_grazes, &
       curve_int_trans_rmin,curve_int_graze_ramax,curve_int_graze_rmax
