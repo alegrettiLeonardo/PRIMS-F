@@ -107,5 +107,5 @@ CRITICAL_FAILURES §3.7). A configuração final K_R usa NATURAL + REFINE (§3.8
 |---|---|
 | FE2K (`r278_k`, OFF, FIXED) contra FE2G | dados bit a bit **IDÊNTICOS** (`logs/do_t18k.out`) |
 | make test das fontes de `r278_k` (`logs/maketest_r278k.log`) | **49/49 PASS** |
-| regressão LEGACY 8 pares com `prims_f_r278_k` (`logs/qreg_r278k.log`) | portão da q21: pendente |
-| restart bit a bit de K_R (KR_T3C02, t ≥ 580 s) | q21: pendente |
+| regressão LEGACY 8 pares com `prims_f_r278_k` (`logs/qreg_r278k.log` + `logs/qreg_r278k2.log`) | **8/8 IDENTICAL** (q22, 17:02). O par T3C02_H da q21 foi morto pelo guard na crise de disco de C: (returncode −15, sem `run_status`); refeito como QR_r278k2_T3C02_H, IDENTICAL. **LEGACY_REGRESSION_GATE = PASS** para `r278_k` |
+| restart bit a bit de K_R (KR_T3C02, t ≥ 580 s) | q22: pendente |

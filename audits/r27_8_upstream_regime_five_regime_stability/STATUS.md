@@ -168,3 +168,11 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - Por isso o `qreg` acusou DIFFERS nesse par: arquivos truncados. Nenhuma diferença de cálculo nos 7 pares completos.
   - Causa do consumo de C: (externa a esta rodada): crash dumps do WSL (`%LOCALAPPDATA%\Temp\wsl-crashes`, cerca de 1,2 GB cada, 4,75 GB no total) de `rotordin2-debug` (SIGFPE) de outra sessão/projeto (`ross-campaign-20261203 r5_doe.py`). Nada dela foi apagado nem interrompido aqui; a outra sessão foi avisada.
   - C: em 7,9 GB, abaixo do alerta de 10 GiB. O guard terminou depois do STOP_PREVENTIVE e a q21 parou no portão. **Nenhuma corrida pesada até C: voltar ao nível preferido (20 GiB)**. Quando voltar: reiniciar o guard, refazer o par T3C02_H e relançar a q21.
+- 2026-12-04 16:41: C: voltou a 20,1 GB (os crash dumps externos foram removidos fora desta sessão; `r5_doe.py` não roda mais).
+  - Guard reiniciado (`guard276.sh`, estado OK, MAXHEAVY 1). O STOP_PREVENTIVE foi arquivado como `STOP_PREVENTIVE.20261204T160116`.
+  - **q22** iniciada (`tools/q22.sh`): é a q21 com outro portão. Os 7 pares completos de `qreg_r278k` IDENTICAL + o par T3C02_H refeito (QR_r278k2_T3C02_H), depois a lista K_R (KR_) inalterada.
+- 2026-12-04 17:02: **portão da q22 PASS**. Os 7 pares completos de `qreg_r278k` são IDENTICAL, e o par refeito QR_r278k2_T3C02_H também (status 0, 900 s): **8/8 IDENTICAL** com `prims_f_r278_k`. LEGACY_REGRESSION_GATE = PASS para o binário de K_R.
+- 2026-12-04 20:01: **KR_T3C11 (K_R, 600 s): FAIL em 97,10286 s**, parada por estagnação de custo. Não é TIMEOUT nem falha do solver: o guard pré-declarado COST_STAGNATION (avanço < 1e-5 s em 3600 s de parede) encerrou a corrida. Ela levou 10 770 s de parede, e o estado aceito e o checkpoint foram preservados.
+  - Últimos passos: Δt caiu a 4,3e-7 s. A última iteração rejeitada é NEWTON_GLOBALIZATION_FAILURE, proposta 3623 na face 53 (FACE), λ = 7,6e-6.
+  - É o mesmo ponto de KG_T3C11 (97,10 s; CRITICAL_FAILURES §3.6, MODEL_DOMAIN_LIMIT: sem raiz H4 no domínio estratificado). Com K_R, o REFINE e o backtracking fazem a corrida estagnar em vez de falhar imediatamente. A causa é a mesma e não há correção numérica legítima dentro do escopo: segue como **decisão de modelagem do usuário**.
+  - Custo registrado: cerca de 1 h de parede perdida até o guard. A q22 seguiu para KR_T3C02.
