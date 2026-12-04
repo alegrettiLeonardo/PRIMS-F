@@ -66,6 +66,18 @@ Acréscimos de 2026-12-03 22:40, antes de qualquer resultado KG_T4C07:
 
 Resultados: §4, preenchida após a q19.
 
-## 4. Resultados K_E
+Acréscimo de 2026-12-04, antes de qualquer resultado KR_. A configuração final passou de K_E para K_R por correção
+causal de falhas de **outros** casos (CRITICAL_FAILURES §3.7 e §3.8). A regra acima é aplicada às corridas
+KR_T4C07_N51, _N101, _N201, _N51_DT2 e _N51_DT4 (q21, `prims_f_r278_k`), com os mesmos níveis e horizonte. Valores de
+K_E não entram na faixa de K_R.
 
-Pendente (q19).
+## 4. Resultados
+
+### 4.1 K_E (evidência, não combinada)
+
+Só o nível N51 completou: KG_T4C07_N51, r = 1,077 (ciclos 1,076–1,080), r^BBN(1e-3) = 1,586. KG_T4C07_N101 foi cortada
+em 342,8 s pela troca de configuração. A regra exige todos os níveis, então não há faixa de K_E.
+
+### 4.2 K_R
+
+Pendente (q21).

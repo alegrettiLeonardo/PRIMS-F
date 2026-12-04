@@ -163,3 +163,8 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - (c) RKK_E_738_NR: 60 s COMPLETED, 0 elevações.
 
   Pela regra pré-registrada, **configuração candidata final = K_R = K_F + `junction_t1_curve_step='REFINE'`** (`prims_f_r278_k`). O driver da q20 foi parado antes de qualquer corrida de caso; a regressão de 8 pares de `r278_k`, iniciada pela q20, continua e é o portão da **q21** (`tools/q21.sh`): mesmos casos, horizontes e ordem, prefixo KR_. KG_* (K_E) não se combina com KR_*.
+- 2026-12-04 16:05: **portão da q21 = FAIL ambiental, não de código.**
+  - Na regressão de `r278_k`, 7/8 pares IDENTICAL. QR_r278k_T3C02_H foi morta com SIGTERM em 716,6 s (sem `run_status`) pelo guard de disco: STOP_PREVENTIVE às 16:01:16, C: livre de 25,2 → 12,3 GB em cerca de 2 min, taxa 134 MB/s, previsão 4,3 GB.
+  - Por isso o `qreg` acusou DIFFERS nesse par: arquivos truncados. Nenhuma diferença de cálculo nos 7 pares completos.
+  - Causa do consumo de C: (externa a esta rodada): crash dumps do WSL (`%LOCALAPPDATA%\Temp\wsl-crashes`, cerca de 1,2 GB cada, 4,75 GB no total) de `rotordin2-debug` (SIGFPE) de outra sessão/projeto (`ross-campaign-20261203 r5_doe.py`). Nada dela foi apagado nem interrompido aqui; a outra sessão foi avisada.
+  - C: em 7,9 GB, abaixo do alerta de 10 GiB. O guard terminou depois do STOP_PREVENTIVE e a q21 parou no portão. **Nenhuma corrida pesada até C: voltar ao nível preferido (20 GiB)**. Quando voltar: reiniciar o guard, refazer o par T3C02_H e relançar a q21.

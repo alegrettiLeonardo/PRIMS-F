@@ -19,17 +19,38 @@ de discretização da física. Por isso, N201 e os níveis de Δt da configuraç
 artefato não mede convergência. A configuração R27.7 fica caracterizada como não convergente, e o caso é refeito
 com a configuração final K_E, em que esse estado não existe (regra J3, base de vazões).
 
-## 2. Configuração final K_E (`prims_f_r278_g`, q19)
+## 2. Configuração final K_R (`prims_f_r278_k`, q21)
 
-Níveis fixados antes (q11 → q17 → q19, mesmos horizontes, 900 s):
+A configuração final mudou duas vezes nesta etapa, ambas por correção causal de falhas de outros casos
+(CRITICAL_FAILURES §3.7 e §3.8):
+
+- K_E (`r278_g`) foi a configuração da q19/q19b;
+- K_F = K_E + NATURAL;
+- K_R = K_F + REFINE (`r278_k`), a final, rodada na q21.
+
+Pela frente F, os níveis são refeitos com K_R e nada é combinado entre configurações.
+
+### 2.1 Evidência K_E (`r278_g`, q19b; não combinada)
+
+| corrida | malha / Δt_max | término | classificador | T (s) | A (bar) | r | r^BBN(1e-3) |
+|---|---|---|---|---|---|---|---|
+| KG_T4C07_N51 | N51 / 0,0625 s | COMPLETED 900 s | **SS1** | 82,54 (σ 0,031) | 0,491 | 1,077 (ciclos 1,076–1,080) | 1,586 (1,541–1,614) |
+| KG_T4C07_N101 | N101 / 0,0625 s | cortada em 342,8 s pelo operador (q19b parada pela correção causal) | — | | | | |
+
+Com K_E, T4C07 N51 é SS1 com r ≈ 1,08: o bloqueio passa da base do riser por cerca de 8 % de s_t. A diferença para o
+experimental (SS2) está na fronteira r ≈ 1, não num regime qualitativamente diferente.
+
+### 2.2 Configuração final K_R (q21)
+
+Níveis fixados antes (q11 → q17 → q19 → q21, mesmos horizontes, 900 s):
 
 | corrida | malha | Δt_max (s) | término | classificador | T (s) | A (bar) | r | r^BBN(1e-3) |
 |---|---|---|---|---|---|---|---|---|
-| KG_T4C07_N51 | N51 | 0,0625 | pendente | | | | | |
-| KG_T4C07_N101 | N101 | 0,0625 | pendente | | | | | |
-| KG_T4C07_N201 | N201 | 0,0625 | pendente | | | | | |
-| KG_T4C07_N51_DT2 | N51 | 0,03125 | pendente | | | | | |
-| KG_T4C07_N51_DT4 | N51 | 0,015625 | pendente | | | | | |
+| KR_T4C07_N51 | N51 | 0,0625 | pendente | | | | | |
+| KR_T4C07_N101 | N101 | 0,0625 | pendente | | | | | |
+| KR_T4C07_N201 | N201 | 0,0625 | pendente | | | | | |
+| KR_T4C07_N51_DT2 | N51 | 0,03125 | pendente | | | | | |
+| KR_T4C07_N51_DT4 | N51 | 0,015625 | pendente | | | | | |
 
 Grandezas de P4.2 a comparar entre os níveis, com ciclos alinhados pela mínima de P_b do classificador:
 
@@ -48,9 +69,14 @@ reduzirem o passo efetivo, o refinamento temporal é declarado ineficaz e não c
 Escolhido antes de simular (q12, mantido em q17/q19): **T4C03** (SS2 experimental; P_s = 2,69 bar, j_g0 = 0,50,
 j_l0 = 0,32 m/s). Ele está mais longe de T4C07 no mapa. Na campanha R26 (fechamento fixo), T4C03 completou 1200 s
 como SS2. Limitação histórica: aquela corrida usava a configuração R26, sem GAS_RESERVOIR na saída nem o perfil de
-limite de gás. Corrida K_E: KG_T4C03_N51 (900 s, q19), pendente.
+limite de gás.
+
+- K_E (evidência, não combinada): KG_T4C03_N51 900 s COMPLETED → **SS2**. T 59,11 s (σ 0,05), A 0,567 bar, bloqueio
+  em todo ciclo, r = 0,583 (8 ciclos, 0,582–0,586), r^BBN(1e-3) = 1,133 (1,127–1,136). Acerto pelo classificador
+  congelado. Pelo diagnóstico secundário de BBN, a fronteira fica ambígua (SS1_SS2_BOUNDARY_UNCERTAINTY).
+- K_R: KR_T4C03_N51 (900 s, q21), pendente.
 
 ## 4. Veredito P4
 
-Pendente (q19). Campos do bloco de veredito: `T4C07_SPATIAL_CONVERGENCE`, `T4C07_TEMPORAL_CONVERGENCE`,
+Pendente (q21). Campos do bloco de veredito: `T4C07_SPATIAL_CONVERGENCE`, `T4C07_TEMPORAL_CONVERGENCE`,
 `SS1_SS2_BOUNDARY_RESOLUTION`, SS2 independente.

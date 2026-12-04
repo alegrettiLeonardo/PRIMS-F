@@ -359,7 +359,7 @@ congelada converge, o resultado é bit a bit o de antes. Contadores em `run_stat
 | regressão LEGACY de 8 pares | portão da q20 |
 
 **Decisão.** A configuração candidata final passa a **K_F = K_E + `junction_t1_frozen_recovery='NATURAL'`**
-(`prims_f_r278_k`). Pela frente F, os cinco representativos e todos os casos da q19 são refeitos com K_F (q20). As
+(`prims_f_r278_k`). Pela frente F, os cinco representativos e todos os casos da q19 são refeitos com K_F (q20, depois substituída pela q21 com K_R, §3.8). As
 corridas KG_* (K_E) ficam como evidência de K_E, sem combinação. (Revisto em §3.8: a configuração final passa a K_R.)
 
 ### 3.8 KG_T3C17_N101 (K_E) 6000 em 236,77 s; adoção do REFINE

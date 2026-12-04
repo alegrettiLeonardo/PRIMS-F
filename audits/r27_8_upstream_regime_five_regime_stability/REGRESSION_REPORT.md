@@ -93,7 +93,19 @@ Detalhes em CRITICAL_FAILURES §3.6. O padrão `'FIXED'` não passa por nenhum d
 | FE2I (`r278_i`, FIXED) contra FE2G | dados bit a bit **IDÊNTICOS** |
 | FE2J (`r278_j`, FIXED) contra FE2G | dados bit a bit **IDÊNTICOS** |
 | make test das fontes finais (`logs/maketest_r278j.log`) | **49/49 PASS** |
-| regressão LEGACY 8 pares com `prims_f_r278_j` | agendada depois da q19b (uma corrida pesada por vez) |
+| regressão LEGACY 8 pares com `prims_f_r278_j` | substituída pela de `prims_f_r278_k` (§8) |
 
-As corridas da campanha desta rodada (q19/q19b, K_E) usam `prims_f_r278_g`. O caminho FIXED do binário das fontes
-finais é bit a bit igual a ele no FE2.
+As corridas da q19/q19b (K_E) usam `prims_f_r278_g`. O caminho FIXED do binário das fontes finais é bit a bit igual a
+ele no FE2.
+
+## 8. Binário final `prims_f_r278_k` (opt-in NATURAL; configuração K_R)
+
+`prims_f_r278_k` (`e9a54648…`, commit 883eb37) acrescenta o opt-in `junction_t1_frozen_recovery` (padrão `'OFF'`;
+CRITICAL_FAILURES §3.7). A configuração final K_R usa NATURAL + REFINE (§3.8).
+
+| teste | resultado |
+|---|---|
+| FE2K (`r278_k`, OFF, FIXED) contra FE2G | dados bit a bit **IDÊNTICOS** (`logs/do_t18k.out`) |
+| make test das fontes de `r278_k` (`logs/maketest_r278k.log`) | **49/49 PASS** |
+| regressão LEGACY 8 pares com `prims_f_r278_k` (`logs/qreg_r278k.log`) | portão da q21: pendente |
+| restart bit a bit de K_R (KR_T3C02, t ≥ 580 s) | q21: pendente |
