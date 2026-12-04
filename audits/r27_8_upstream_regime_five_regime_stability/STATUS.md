@@ -56,3 +56,15 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
 - 2026-12-03 22:25: RKE_T3C02 (`r278_e`, restart do último estado aceito de KE_T3C02) reproduz 6000 em 398,96 s; RKG_T3C02 (`r278_g`) completa até 460 s (4 050 contrações, todas com evento colchetado). Binário final da rodada = `prims_f_r278_g`. q19 liberada: regressão bit a bit de `r278_g`, depois os cinco representativos, independentes, malha/passo e janelas críticas (KG_*), perfilamento, restart de K_E e formas modais. Os horizontes são os de q17/q18.
 - 2026-12-03 22:52: regressão bit a bit de `prims_f_r278_g` 8/8 IDENTICAL; make test 49/49; check_all do reprodutor com contração: COMPLETED, sem erro. **LEGACY_REGRESSION_GATE = PASS (binário final)**. A q19 segue com KG_T3C11 (K_E desde t = 0).
 - 2026-12-03 22:40: P4.4. L_s do classificador congelado (janela de bloqueio da base) ≠ L_s de BBN p. 656 (janela de α_topo = 0); o valor do classificador é um limite inferior. T4C07 R27.7 N51: r = 1,038 contra r^BBN = 1,58. Diagnóstico secundário pré-registrado; o classificador fica inalterado (SS1_SS2_BOUNDARY_UNCERTAINTY). A configuração R27.7 de T4C07 muda de regime entre N51 (SS1) e N101 (INDETERMINATE): convergência espacial R27.7 = FAIL, causada pelo estado absorvente BURR_TD (SS2_T4C07_CONVERGENCE §1).
+- 2026-12-04 00:10: **KG_T3C11 (`r278_g`, K_E desde t = 0) para com 6000 em 97,10 s** (3623 FACE, face 53). q19 interrompida (KG_T3C02 cortado), para não fazer corridas longas redundantes. Diagnóstico (fdiag seção 12, `fdiag_kg11b`):
+  - não há evento constitutivo: todas as peças são turbulentas, com Re ≈ 5e4;
+  - a junção resolve uma rarefação de cerca de 6 % do lado do tubo (p₀ = 2,3135 → raiz p₁ ≈ 2,177);
+  - com M = 2 sub-passos RK4 iguais, um estágio sai do domínio do fechamento (código 13), embora a própria curva fique dentro, e o erro da curva M = 2 é de cerca de 1e-3 contra M = 4096;
+  - LEGACY passa porque troca a peça no ponto do estágio; FROZEN M = 4 e o `r278_f` também falham.
+
+  Correção em implementação: opt-in `junction_t1_curve_step='ADAPTIVE'` (RK4 com step-doubling dentro de cada sub-passo, estágio não avaliável = passo rejeitado) e `junction_t1_curve_rtol`. O padrão FIXED fica bit a bit `r278_g` (FE2H = FE2G IDENTICAL).
+- 2026-12-04 00:15: **pré-registro da escolha de rtol**, antes de qualquer corrida com o estimador final. Candidatos: 1e-8 e 1e-10. Critérios no estado da parada de 97,10 s (varredura fdiag de 401 pontos, modo 3):
+  - (a) desvio relativo máximo do ponto final da curva ADAPTIVE em relação à referência FROZEN M = 4096 ≤ 1e-6;
+  - (b) razão salto/variação típica entre pontos vizinhos ≤ 10 (LEGACY M = 2: 1,3e4; FROZEN: 1).
+
+  Escolhe-se o maior rtol que satisfaz (a) e (b). Se nenhum satisfizer, 1e-10, com o resultado registrado como falha do critério. Se a corrida passa ou não de 97,10 s **não** entra na escolha. Custo de parede e passos por curva (janela 95,40–96,5 s) são relatados, sem entrar na escolha.
