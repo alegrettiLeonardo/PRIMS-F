@@ -75,6 +75,6 @@ erros de tempo de execução no código novo. **PASS.**
 | FE2G contra FE2 (K_E, T3C11 572,15 → 600 s; nenhum evento colchetado por contração, 16 781 contrações devolvidas como falha) | todos os arquivos de dados **bit a bit IDÊNTICOS**; `run_status.txt` difere só nos contadores de memo de `alpha2gamma` |
 | RKG_E_738 (parada de KE_T3C11 em 47,136 s) | 60 s COMPLETED (r278_e: 6000) |
 | RKG_T3C02 (parada de KE_T3C02 em 398,96 s) | 460 s COMPLETED (r278_e: 6000) |
-| regressão bit a bit LEGACY (8 pares, `qreg_r278g.log`) | q19, pendente |
+| regressão bit a bit LEGACY (os mesmos 8 pares R27.5/R27.7 da §1, `logs/qreg_r278g.log`, q19 22:00–22:52) | **8/8 IDENTICAL** (LQ: 6000 em 170,057 s, mesmo estado da referência). **LEGACY_REGRESSION_GATE = PASS** para o binário final |
 | make test (`logs/maketest_r278g.log`) | **49/49 PASS** |
 | check_all (`prims_f_r278_g_chk` sha256 `2c7f66cf1729563c…`, -O0 -fcheck=all, FPE traps, snan) no reprodutor RKG_E_738_CHK, que exercita a contração | **COMPLETED 60 s**, 96 contrações com evento, 0 devolvidas; nenhuma violação de limites nem armadilha de FPE |
