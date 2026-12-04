@@ -76,4 +76,5 @@ erros de tempo de execução no código novo. **PASS.**
 | RKG_E_738 (parada de KE_T3C11 em 47,136 s) | 60 s COMPLETED (r278_e: 6000) |
 | RKG_T3C02 (parada de KE_T3C02 em 398,96 s) | 460 s COMPLETED (r278_e: 6000) |
 | regressão bit a bit LEGACY (8 pares, `qreg_r278g.log`) | q19, pendente |
-| make test / check_all | pendente |
+| make test (`logs/maketest_r278g.log`) | **49/49 PASS** |
+| check_all (`prims_f_r278_g_chk` sha256 `2c7f66cf1729563c…`, -O0 -fcheck=all, FPE traps, snan) no reprodutor RKG_E_738_CHK, que exercita a contração | **COMPLETED 60 s**, 96 contrações com evento, 0 devolvidas; nenhuma violação de limites nem armadilha de FPE |

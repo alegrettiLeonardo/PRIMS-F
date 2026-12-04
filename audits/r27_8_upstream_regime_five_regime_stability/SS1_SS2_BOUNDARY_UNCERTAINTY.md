@@ -1,0 +1,71 @@
+# R27.8 — P4.4: incerteza da fronteira SS1–SS2 (r = L_s/s_t)
+
+O limiar físico r = 1 não é alterado e o classificador congelado `r277_classify5.py` (CRIT sha256 `49f92667…`) também
+não. Tudo o que vem abaixo é informação **secundária**, relatada separadamente da classificação.
+
+## 1. A definição computacional de L_s confere com a de BBN/Wordsworth?
+
+**Não exatamente.** Baliño, Burr & Nemoto (2010, p. 656, conferido no PDF nesta rodada) calculam L_s integrando a
+velocidade superficial do líquido no topo do riser **no período em que a fração de vazio [no topo] é zero**. Com isso
+obtêm L_s = 33,4 m > s_t para o SS1 do caso 2, e citam Wordsworth et al. (1998) para o critério SS1 ⇔ L_s ≥ s_t.
+
+O classificador congelado (R27.7) integra j_l no topo **durante o bloqueio da passagem de gás na base** (vazão de gás
+na base ≤ 1e-4 × a média de entrada). As duas janelas diferem:
+
+- a janela de BBN inclui a penetração da bolha: o gás já passou da base, mas a golfada ainda sai pelo topo. Nessa fase
+  o líquido sai com a maior velocidade do ciclo;
+- a janela do classificador exclui essa fase e inclui o tempo de bloqueio em que a coluna ainda não chegou ao topo,
+  quando j_l no topo é pequeno ou nulo.
+
+Assim, L_s do classificador é, na prática, um **limite inferior** de L_s de BBN. A documentação da R27.7
+(`FIVE_REGIME_CLASSIFIER.md`, "integral de j_l no topo durante o bloqueio (BBN p. 656)") descreve a janela de modo
+impreciso. A correção da documentação é registrada aqui. O classificador continua congelado: mudá-lo agora seria
+alteração retrospectiva.
+
+## 2. Diagnóstico secundário L_s^BBN (pré-registrado)
+
+`evidence/r278/tools/r278_ls_bbn.py`: L_s^BBN(ε) = ∫ j_l,out·[α_out ≤ ε] dt, com os ciclos do próprio classificador
+(função `analyse` importada sem alteração) e os últimos n_sig = 5 ciclos, como na decisão. α_out é a fração de vazio
+da célula do topo (`monitor.csv`). Pré-registro (escrito antes da primeira execução): ε principal = 1e-3,
+sensibilidade com ε = 1e-4 e 1e-2. Saída: `r278/classifier/LS_BBN_*.csv`.
+
+| corrida | configuração | classificador congelado | r (classificador) | r^BBN(1e-3) | faixa de r^BBN (ε 1e-4…1e-2) |
+|---|---|---|---|---|---|
+| K8_T3C02 | K (J3 + INTEGRAL), N51 | SS1 | 2,303 | 2,362 | 2,279–2,462 |
+| V5_T4C07_SS2 | R27.7 congelada, N51 | SS1 | **1,038** (1,036–1,042) | **1,583** | 1,531–1,612 |
+| C5_T4C07_SS2 | controle R27.7, N51 | SS1 | 1,078 | 1,585 | 1,541–1,612 |
+
+Para comparação, o modelo publicado de BBN dá L_s/s_t = 33,4/12,5463 = 2,66 para T3C02 (caso 2), a mesma ordem do
+K8_T3C02.
+
+**Consequência para T4C07.** Pela definição de BBN, a corrida N51 da R27.7 tem r ≈ 1,58 e fica longe da fronteira.
+A proximidade r ≈ 1,04 relatada na R27.7 e no enunciado da R27.8 vem da janela do classificador, não da física
+simulada. O SS1 simulado de T4C07 (experimental SS2) **não** se explica por incerteza numérica de r perto de 1:
+pela definição de BBN, o modelo prevê uma golfada cerca de 58 % mais longa que o riser. A discrepância com o
+experimento é de modelo (comprimento de golfada superestimado) ou da classificação experimental, e fica registrada
+como tal.
+
+## 3. Incerteza numérica de r com a configuração final K_E
+
+A regra que governa é a pré-registrada antes de q12 em [CLASSIFIER_SENSITIVITY](CLASSIFIER_SENSITIVITY.md) §2.4,
+sem alteração:
+
+- r é a média dos 5 últimos ciclos, com o desvio-padrão entre ciclos;
+- Richardson/GCI só se as três malhas convergirem monotonamente com 0 < R < 1;
+- caso contrário, faixa = [mín., máx.] de r entre todos os níveis (malha e Δt) ± 2 desvios-padrão entre ciclos;
+- se a faixa contiver 1, então `SS1_SS2_BOUNDARY_RESOLUTION = INCONCLUSIVE`.
+
+Ela é aplicada às corridas da configuração final: KG_T4C07_N51, _N101, _N201, _N51_DT2 e _N51_DT4 (q19, binário
+`prims_f_r278_g`, 900 s). Os nomes K8_* do §2.4 eram os da candidata K, antes da correção causal. Os níveis e o
+horizonte são os mesmos.
+
+Acréscimos de 2026-12-03 22:40, antes de qualquer resultado KG_T4C07:
+
+1. A mesma regra é aplicada, separadamente e como diagnóstico, a r^BBN(1e-3).
+2. Uma corrida que não completa vira `FAIL` no seu nível e não entra na faixa.
+
+Resultados: §4, preenchida após a q19.
+
+## 4. Resultados K_E
+
+Pendente (q19).
