@@ -393,6 +393,47 @@ O custo em RKK_17N101_NR é alto: 1604 s de parede para 23 s simulados. Fica reg
 mesmo binário `prims_f_r278_k`. Com 0 elevações, o REFINE é bit a bit FIXED. A q21 refaz todos os casos com K_R
 (prefixo KR_), e o portão é a regressão de 8 pares do mesmo binário.
 
+### 3.9 KR_T3C17_N51 (K_R, `r278_k`, OSC representativo): estagnação em 284,42 s, MODEL_DOMAIN_LIMIT
+
+**Parada.** KR_T3C17_N51 (q22, 600 s) avançou só 4,6e-6 s de simulação entre 6 600 s e 10 200 s de parede, e o guard
+pré-declarado COST_STAGNATION a encerrou. Não foi TIMEOUT nem falha do solver: o último estado aceito e o checkpoint
+foram preservados. A última iteração rejeitada é NEWTON_GLOBALIZATION_FAILURE, proposta 3623 FACE na face 53, com λ =
+7,6e-6. É a mesma assinatura de KR_T3C11 em 97,10286 s (STATUS 20:01).
+
+**Diagnóstico** (`logs/do_t17n51fd.sh`, saída `fdiag_kr17n51/`):
+
+- (a) Reprodutor K_R (`r278_k`) a partir de `restart.dat`: chegou a 284,414 s e ficou no mesmo trecho rígido (Δt de
+  1,56e-2 a 9,4e-3, rejeições crescentes) até o limite de parede de 1 500 s. **A parada se reproduz.**
+- (b) Binário diagnóstico `prims_f_r278_fdiag` (fontes de `r278_j`), sem a chave NATURAL (K_E + REFINE), do mesmo
+  restart:
+  - a primeira falha interna H7/1623 aparece por volta de 283,5 s, e o mapa do resíduo H4 foi gravado nesse ponto;
+  - depois disso, a corrida também ficou presa até o limite de parede;
+  - portanto o NATURAL **não** é a causa: com e sem ele, a junção para no mesmo trecho.
+- Mapa do resíduo H4 (p_L*, p_M) nas quatro grades 61 × 61 (±2 %, ±30 %, ±1e-4, ±1e-6) em volta do iterado que falha
+  (q_fail = (2,7870765; 2,7904112)):
+  - o domínio avaliável é exatamente **p_L* ≥ 2,7870765** em todas as escalas (1 830 de 3 721 pontos com código 13,
+    PRIMITIVE_CLOSURE, nas grades de ±2 %, ±1e-4 e ±1e-6);
+  - o Newton está apoiado na fronteira, e o resíduo escalado no iterado é r ≈ (−0,0175; −1,0e-4);
+  - o menor |r| em toda a região avaliável é 2,1e-3, na própria fronteira, ou seja, longe da tolerância de 1e-11. Ao
+    longo da coluna da fronteira, r₁ e r₂ trocam de sinal uma vez cada, mas em valores de p_M diferentes, e por isso
+    não há raiz comum;
+  - extrapolação linear do resíduo pelas quatro colunas mais próximas da fronteira: a raiz H4 fica em Δp_L* =
+    −3,5e-3 (grade de ±2 %) e −3,9e-3 (grade de ±1e-4), isto é, **cerca de 0,13 % abaixo da fronteira, fora do
+    domínio do fechamento estratificado**.
+
+Para comparar, o mesmo cálculo para KG_T3C11 em 97,10 s (`fdiag_kg11_refine2`) dá a raiz 2,2 % fora do domínio, com
+|r| = 3,16 na fronteira.
+
+**Classificação: MODEL_DOMAIN_LIMIT**, o mesmo mecanismo de §3.6. A rarefação da onda 1 do lado do tubo leva o estado
+da curva acústica para fora do domínio de recuperação de primitivas do fechamento estratificado, antes de a junção H4
+encontrar a raiz. A raiz está fora do domínio, só que mais perto da fronteira do que em T3C11. Nenhum M, passo,
+tolerância ou recuperação de peças congeladas resolve isso sem mudar a física. A correção depende da **mesma decisão
+de modelagem do usuário** de §3.6: junção crítica/sônica, transição constitutiva quando a onda alcança o limite do
+estratificado, ou ampliação do domínio do fechamento.
+
+Consequência para P5: o caso **OSC representativo (T3C17) não completa o horizonte com K_R**. O resultado entra na
+matriz como FAIL (284,42 s), e não como regime previsto.
+
 ## 4. 9623 de T3C05 (41,084 s) e 9624 de T3C05 BDF2 (44,703 s)
 
 Na R27.7: 9623 contornado pela variante BURR_TD (PARTIAL), 9624 BDF2 resolvido na janela pelo traço em deriva.

@@ -176,3 +176,22 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - Últimos passos: Δt caiu a 4,3e-7 s. A última iteração rejeitada é NEWTON_GLOBALIZATION_FAILURE, proposta 3623 na face 53 (FACE), λ = 7,6e-6.
   - É o mesmo ponto de KG_T3C11 (97,10 s; CRITICAL_FAILURES §3.6, MODEL_DOMAIN_LIMIT: sem raiz H4 no domínio estratificado). Com K_R, o REFINE e o backtracking fazem a corrida estagnar em vez de falhar imediatamente. A causa é a mesma e não há correção numérica legítima dentro do escopo: segue como **decisão de modelagem do usuário**.
   - Custo registrado: cerca de 1 h de parede perdida até o guard. A q22 seguiu para KR_T3C02.
+- 2026-12-04 20:46: **KR_T3C02 (K_R, 900 s): COMPLETED → SS1**, que é o regime experimental (acerto). Corrida de 2 668 s de parede.
+  - T = 79,47 s (σ 0,049), A = 0,208 bar, L_s = 28,87 m, 8 ciclos, bloqueio em todo ciclo.
+  - r = 2,301 (ciclos 2,298–2,308); r^BBN(1e-3) = 2,360 (faixa com ε de 1e-4 a 1e-2: 2,280–2,460).
+  - NATURAL: 167 411 tentativas, 0 aceitas, 167 411 recusadas, ou seja, sem efeito no estado.
+  - REFINE: 12 elevações de M, em 8 passos.
+  - Classificação: `r278/classifier/KR_q22_A.json`, `LS_BBN_KR_q22_A*.csv`.
+- 2026-12-04 23:36: **KR_T3C17_N51 (K_R, 600 s): FAIL em 284,42101 s**, parada pelo guard COST_STAGNATION (10 200 s de parede).
+  - Mesma assinatura de KR_T3C11: NEWTON_GLOBALIZATION_FAILURE, proposta 3623 na face 53 (FACE), λ = 7,6e-6, Δt caindo a 1,8e-7 s.
+  - É uma parada nova (KG_T3C17_N51 foi cortada em 105,6 s na q19).
+  - Diagnóstico causal em curso **antes** de aceitar a falha (`logs/do_t17n51fd.sh`):
+    - (a) reprodutor K_R `r278_k` a partir de `restart.dat`, para confirmar a reprodução;
+    - (b) binário `prims_f_r278_fdiag` sem a chave NATURAL (K_E + REFINE), com o mapa do resíduo H4, para distinguir MODEL_DOMAIN_LIMIT (como em 97,10 s) de falha numérica.
+  - A q22 segue para os próximos casos, sem relação com este diagnóstico.
+- 2026-12-05 00:45: **diagnóstico de KR_T3C17_N51 concluído: MODEL_DOMAIN_LIMIT** (CRITICAL_FAILURES §3.9), o mesmo mecanismo de T3C11 em 97,10 s.
+  - O reprodutor K_R repete a estagnação perto de 284,41 s.
+  - Sem NATURAL, o binário diagnóstico para no mesmo trecho, então o NATURAL não é a causa.
+  - O mapa H4 mostra o domínio avaliável terminando exatamente no iterado (p_L* ≥ 2,7870765) e a raiz extrapolada 0,13 % fora do domínio estratificado.
+  - Sem correção numérica legítima: é a mesma decisão de modelagem do usuário de §3.6.
+  - O OSC representativo entra na matriz como FAIL em 284,42 s.
