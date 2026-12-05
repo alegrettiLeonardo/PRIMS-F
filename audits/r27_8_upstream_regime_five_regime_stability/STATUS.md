@@ -214,3 +214,8 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   | T4C20 | STABLE | STABLE | acerto |
 
   Classificação em `r278/classifier/KR_q22_A.json` e `KR_q22_B.json`.
+- 2026-12-05 05:02: **independentes K_R completos** (q22R). Classificação em `classifier/KR_q22_C.json` e `LS_BBN_KR_q22_C*.csv`.
+  - **KR_T3C12_N51 (SS3 experimental), 600 s: COMPLETED → INDETERMINATE.** Só 2 ciclos na janela (mínimo 5). T = 118,16 s, A = 0,708 bar, bloqueio com L_s = 19,95 m, r = 1,590, r^BBN(1e-3) = 2,131. É **erro**: o ciclo simulado é de golfada longa com bloqueio, não de SS3. NATURAL: 249 187 tentativas, 0 aceitas. REFINE: 512 elevações de M.
+  - **KR_T4C18_N51 (OSC experimental), 600 s: COMPLETED → SS2.** T = 29,90 s, A = 0,259 bar, 14 ciclos com bloqueio, r = 0,507, r^BBN(1e-3) = 0,560. O NATURAL resolve a estagnação da partida de KG_T4C18 (1 209 628 tentativas, 1 199 769 aceitas, 9 859 recusadas). Mesmo assim o regime previsto é **erro**: OSC experimental, SS2 simulado. É a mesma saturação em SS2 descrita para T3C17 na R27.7 (OSC_T3C17_ROOT_CAUSE §1).
+  - **KR_T4C03_N51 (SS2 experimental), 900 s: COMPLETED → SS2 (acerto).** T = 59,11 s (σ 0,074), A = 0,567 bar, 10 ciclos com bloqueio, r = 0,584, r^BBN(1e-3) = 1,131 (faixa com ε de 1e-4 a 1e-2: 1,086–1,163). NATURAL: 0 aceitas. REFINE: 896 elevações de M.
+  - Os três levaram cerca de 5 400 s de parede cada no caso de T4C18 e T4C03, e 2 600 s no de T3C12.

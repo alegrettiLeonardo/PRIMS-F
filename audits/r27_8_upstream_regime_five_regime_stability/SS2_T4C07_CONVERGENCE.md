@@ -74,7 +74,7 @@ limite de gás.
 - K_E (evidência, não combinada): KG_T4C03_N51 900 s COMPLETED → **SS2**. T 59,11 s (σ 0,05), A 0,567 bar, bloqueio
   em todo ciclo, r = 0,583 (8 ciclos, 0,582–0,586), r^BBN(1e-3) = 1,133 (1,127–1,136). Acerto pelo classificador
   congelado. Pelo diagnóstico secundário de BBN, a fronteira fica ambígua (SS1_SS2_BOUNDARY_UNCERTAINTY).
-- K_R: KR_T4C03_N51 (900 s, q21), pendente.
+- K_R (q22): KR_T4C03_N51 900 s COMPLETED → **SS2**. T 59,11 s (σ 0,074), A 0,567 bar, bloqueio em todo ciclo, r = 0,584 (10 ciclos, 0,582–0,585), r^BBN(1e-3) = 1,131 (1,086–1,163 com ε de 1e-4 a 1e-2). **SS2 independente reproduzido** pelo classificador congelado. O diagnóstico secundário de BBN (r^BBN > 1) deixa a fronteira SS1–SS2 ambígua também neste caso.
 
 ## 4. Veredito P4
 
