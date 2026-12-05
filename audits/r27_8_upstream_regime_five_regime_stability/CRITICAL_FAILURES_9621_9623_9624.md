@@ -431,6 +431,23 @@ tolerância ou recuperação de peças congeladas resolve isso sem mudar a físi
 de modelagem do usuário** de §3.6: junção crítica/sônica, transição constitutiva quando a onda alcança o limite do
 estratificado, ou ampliação do domínio do fechamento.
 
+**Independência de malha e passo (q22).** O mesmo caso para nos outros dois níveis, com a mesma assinatura:
+
+- KR_T3C17_N101: 260,525 s, 3623 FACE na face 103;
+- KR_T3C17_N51_DT2: 260,581 s, face 53.
+
+Mapa H4 de N101 (`logs/do_t17n101fd.sh`, `fdiag_kr17n101/`, binário diagnóstico sem NATURAL, a partir de `restart.dat`;
+primeira falha 1623 perto de 259,7 s):
+
+- o domínio avaliável termina exatamente no iterado (p_L* ≥ 2,7837497) nas três grades finas (1 830 de 3 721 pontos
+  com código 13);
+- o menor |r| avaliável é 5,1e-3;
+- a raiz extrapolada fica 0,36–0,37 % abaixo da fronteira.
+
+O mecanismo não depende da malha nem do passo: é limite de domínio do modelo. Antes da parada, as três corridas
+oscilam sem bloqueio, com T = 23,8–24,0 s (experimental: OSC, 21,8 s). Essa oscilação não é classificada, porque cabem
+só 3 a 4 ciclos na janela, e por isso não é contada como acerto.
+
 Consequência para P5: o caso **OSC representativo (T3C17) não completa o horizonte com K_R**. O resultado entra na
 matriz como FAIL (284,42 s), e não como regime previsto.
 
