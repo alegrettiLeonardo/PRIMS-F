@@ -49,8 +49,8 @@ Níveis fixados antes (q11 → q17 → q19 → q21, mesmos horizontes, 900 s):
 | KR_T4C07_N51 | N51 | 0,0625 | COMPLETED 900 s | **SS1** | 82,51 (σ 0,041) | 0,490 | 1,078 (1,077–1,079) | 1,581 (1,533–1,617) |
 | KR_T4C07_N101 | N101 | 0,0625 | COMPLETED 900 s | **SS1** | 83,18 (σ 0,028) | 0,495 | 1,087 (1,085–1,088) | 1,625 (1,613–1,637) |
 | KR_T4C07_N201 | N201 | 0,0625 | pendente | | | | | |
-| KR_T4C07_N51_DT2 | N51 | 0,03125 | pendente | | | | | |
-| KR_T4C07_N51_DT4 | N51 | 0,015625 | pendente | | | | | |
+| KR_T4C07_N51_DT2 | N51 | 0,03125 | COMPLETED 900 s | **SS1** | 82,81 (σ 0,088) | 0,493 | 1,082 (1,082–1,083) | 1,596 (1,593–1,599) |
+| KR_T4C07_N51_DT4 | N51 | 0,015625 | **FAIL** 9623 PREPARE_DISSIPATION em 674,10 s (NUMERICAL, ROOT_CAUSE_PARTIAL; CRITICAL_FAILURES §3.10) | — (fora da faixa pela regra) | | | | |
 
 Grandezas de P4.2 a comparar entre os níveis, com ciclos alinhados pela mínima de P_b do classificador:
 
@@ -63,6 +63,16 @@ Grandezas de P4.2 a comparar entre os níveis, com ciclos alinhados pela mínima
 
 O Δt efetivo vem de `steps.csv`: média e percentis do passo aceito e número de rejeições. Se os níveis Δt não
 reduzirem o passo efetivo, o refinamento temporal é declarado ineficaz e não conta como evidência.
+
+Passo efetivo medido (`steps.csv`):
+
+| nível | passos aceitos | rejeições | Δt médio (s) | p5 / p50 / p95 (s) |
+|---|---|---|---|---|
+| N51 (0,0625) | 17 991 | 1 812 | 0,0500 | 0,027 / 0,054 / 0,0625 |
+| N51_DT2 (0,03125) | 28 891 | 35 | 0,0312 | 0,03125 / 0,03125 / 0,03125 |
+| N51_DT4 (0,015625) | 43 183 (até 674,10 s) | 15 | 0,0156 | 0,015625 / 0,015625 / 0,015625 |
+
+O passo efetivo cai de fato (0,050 → 0,031 → 0,016 s), e o refinamento temporal é **efetivo**.
 
 ## 3. SS2 independente (P4.5)
 

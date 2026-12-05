@@ -1,0 +1,13 @@
+q_fail [2.7870765267701505, 2.790411179692135]
+grid 1: n=3721 codes={0: 1891, 13: 1830} evaluable pL range rel [+0.00e+00,+2.00e-02] min max|r|=1.864e-03 at rel (+0.000e+00,-2.000e-03); r1 sign +/-: 723/1168 r2: 1382/509
+   r1 jump along pL (pM=q_fail): max/median=1.2 at rel pL +0.000e+00 (|dr1|=2.025e-03)
+   r1 jump along pL (pM at min): max/median=1.2 at rel pL +0.000e+00 (|dr1|=2.025e-03)
+grid 2: n=3721 codes={-7: 366, 0: 1220, 13: 2135} evaluable pL range rel [+0.00e+00,+2.00e-01] min max|r|=1.751e-02 at rel (+0.000e+00,+0.000e+00); r1 sign +/-: 532/688 r2: 776/444
+   r1 jump along pL (pM=q_fail): max/median=2.8 at rel pL +1.600e-01 (|dr1|=1.239e-01)
+   r1 jump along pL (pM at min): max/median=2.8 at rel pL +1.600e-01 (|dr1|=1.239e-01)
+grid 3: n=3721 codes={0: 1891, 13: 1830} evaluable pL range rel [+0.00e+00,+1.00e-04] min max|r|=1.658e-02 at rel (+0.000e+00,-1.000e-04); r1 sign +/-: 0/1891 r2: 399/1492
+   r1 jump along pL (pM=q_fail): max/median=1.0 at rel pL +0.000e+00 (|dr1|=1.015e-05)
+   r1 jump along pL (pM at min): max/median=1.0 at rel pL +0.000e+00 (|dr1|=1.015e-05)
+grid 4: n=3721 codes={0: 1891, 13: 1830} evaluable pL range rel [+0.00e+00,+1.00e-06] min max|r|=1.750e-02 at rel (+0.000e+00,-1.000e-06); r1 sign +/-: 0/1891 r2: 0/1891
+   r1 jump along pL (pM=q_fail): max/median=1.0 at rel pL +0.000e+00 (|dr1|=1.015e-07)
+   r1 jump along pL (pM at min): max/median=1.0 at rel pL +0.000e+00 (|dr1|=1.015e-07)

@@ -451,6 +451,62 @@ só 3 a 4 ciclos na janela, e por isso não é contada como acerto.
 Consequência para P5: o caso **OSC representativo (T3C17) não completa o horizonte com K_R**. O resultado entra na
 matriz como FAIL (284,42 s), e não como regime previsto.
 
+### 3.10 KR_T4C07_N51_DT4 (K_R, Δt_max = 0,015625 s): 9623 PREPARE_DISSIPATION em 674,10 s
+
+**Sintoma.** Depois de 43 183 passos aceitos (Δt efetivo 0,0156 s), o passo em 674,093 s tem 15 rejeições (3623/3624
+FACE na face 53, proposta NaN), e o `prepare_dissipation` do último estado aceito (674,102 s) falha. N51 e N51_DT2 (os
+níveis 0,0625 e 0,03125 s) completam 900 s.
+
+**Reprodutor fiel de K_R** (`prims_f_r278_k`, deck original, restart.dat final; `logs/do_t07dt4k.sh`): falha no
+primeiro `prepare_dissipation`, em segundos. Contadores: NATURAL com 1206 repetições, **0 aceitas e 1206 recusas**;
+contrações diádicas 0; REFINE com 0 elevações. Na corrida inteira de 674 s foram 1 891 540 repetições NATURAL, todas
+recusadas. Fonte: `evidence/r278/t18/T4C07_DT4_KR_reproducer_status.txt`.
+
+**Mapa H4** (fdiag sem NATURAL, `fdiag_kr07dt4`, `r278_h4_grid_summary.py`):
+
+| grade | pontos avaliáveis | menor max(\|r1\|,\|r2\|) | salto de r1 ao longo de p_L (máx/mediana) |
+|---|---|---|---|
+| ±2 % | 3721/3721 | **2,2e-11 no próprio q_fail** | 1,5 |
+| ±30 % | 793/3721 (−7 e 13 longe de q_fail) | 6,5e-7 | 4,8 (a +4 %) |
+| ±1e-4 | 3721/3721 | 6,5e-7 | 1,0 |
+| ±1e-6 | 3721/3721 | 8,3e-8 | 1,0 |
+
+r1 e r2 trocam de sinal dentro de todas as grades finas. Para comparação, o T3C17 (§3.9) tem 0 trocas de sinal e
+min |r| = 1,7e-2 em ±1e-6. **Conclusão: não é MODEL_DOMAIN_LIMIT.** A raiz da face existe dentro do domínio, o resíduo
+é contínuo, e o iterado da falha está sobre ela, a 2,2e-11 contra a tolerância de 1e-11.
+
+A diferença entre o valor em q_fail na grade ±2 % (2,2e-11) e o centro das grades ±1e-4 e ±30 % (6,5e-7) mostra que o
+resíduo avaliado depende do histórico das avaliações anteriores, pelas peças congeladas do FROZEN dirigidas por
+eventos. É uma propriedade do desenho FROZEN, registrada aqui como observação.
+
+**Mecanismo** (`T4C07_DT4_frzscan_head.txt`, varredura de frações 2^-k do sub-passo, como em §3.7):
+
+- no estado inicial da curva, Re_g ≈ 2697, u_g ≈ 1,06 m/s, α ≈ 0,709, peças turbulentas `[2,2,2]`;
+- com o sub-passo inteiro, a curva LEGACY termina com **Re_g ≈ 24 e u_g ≈ 0,009 m/s**: o gás para do lado do oleoduto
+  da junção, no "V" de u_g por zero;
+- a FROZEN falha com código 14 (busca da raiz primitiva) no estágio 4 do RK4;
+- com s = 1/2, as duas terminam em Re_g ≈ 1,3e3, abaixo da comutação de 2000;
+- com s ≤ 1/8, FROZEN e LEGACY são bit a bit iguais.
+
+Como em §3.7, a lei de parede turbulenta congelada não é definida muito abaixo da sua faixa. Mas aqui a solução física
+**está** do lado laminar, então a NATURAL recusa por regra (peças naturais ≠ congeladas). A recusa é correta: aceitar
+seria resolver outra equação sem localizar o evento.
+
+**Causa não isolada.** No reprodutor K_R, o bloco de contração (§3.5) não é acionado: 0 contrações, 0 partes, 0
+elevações REFINE. Logo, o código 14 que derruba o `prepare` sai de outro ponto de chamada com peças congeladas (fora do
+laço de sub-passos da curva), que não foi identificado linha a linha nesta rodada.
+
+**Classificação:** `9623@674 s (T4C07 DT4) = NUMERICAL, ROOT_CAUSE_PARTIAL`. O mecanismo é a estagnação do gás com a
+peça turbulenta congelada e a NATURAL corretamente recusada; o ponto de chamada não foi isolado. Não houve correção nesta
+rodada, porque nenhuma correção fundamentada foi isolada a tempo e qualquer ajuste de tolerância ou de piso é proibido.
+
+**Próximo passo:** instrumentar no fdiag os pontos de chamada de `t1_flux`/`t1_eig` com `strat_piece_freeze ≠ −1` fora
+do laço da curva, a partir do mesmo restart (segundos de CPU). Esperado: estender a localização de evento (§3.4/§3.5) a
+esse ponto, ou liberar as peças nele.
+
+Consequência para P4: pela regra pré-registrada (SS1_SS2_BOUNDARY_UNCERTAINTY §3, acréscimo 2), o nível DT4 vira
+`FAIL` e não entra na faixa.
+
 ## 4. 9623 de T3C05 (41,084 s) e 9624 de T3C05 BDF2 (44,703 s)
 
 Na R27.7: 9623 contornado pela variante BURR_TD (PARTIAL), 9624 BDF2 resolvido na janela pelo traço em deriva.

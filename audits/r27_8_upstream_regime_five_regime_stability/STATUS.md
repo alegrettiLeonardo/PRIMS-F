@@ -234,3 +234,9 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - A confirmação, por mapa H4, de que N101 tem o mesmo mecanismo de §3.9 está em curso (`logs/do_t17n101fd.sh`).
   - **KR_T4C07_N101 (900 s): COMPLETED → SS1.** T = 83,18 s (σ 0,028), A = 0,495 bar, L_s = 13,64 m, r = 1,087 (1,085–1,088), r^BBN(1e-3) = 1,625. Parede: 7 798 s. NATURAL: 0 aceitas. REFINE: 66 elevações de M.
 - 2026-12-05 14:40: **mapa H4 de KR_T3C17_N101 confirma o mecanismo de §3.9.** O domínio avaliável termina no iterado (p_L* ≥ 2,7837497), o menor |r| é 5,1e-3 e a raiz extrapolada fica 0,36 % fora do domínio. MODEL_DOMAIN_LIMIT independente de malha e passo (CRITICAL_FAILURES §3.9, adendo).
+- 2026-12-05 19:10: **níveis de passo de T4C07** (`classifier/KR_q22_H.json`):
+  - **KR_T4C07_N51_DT2 (900 s): COMPLETED → SS1.** T = 82,81 s (σ 0,088), A = 0,493 bar, r = 1,082 (1,082–1,083), r^BBN(1e-3) = 1,596. Parede: 6 658 s.
+  - **KR_T4C07_N51_DT4: FAIL 9623 PREPARE_DISSIPATION em 674,10 s.** Não é limite de domínio: a raiz H4 existe no próprio iterado (|r| = 2,2e-11), o resíduo é contínuo e é avaliável nas quatro grades. Mecanismo: o gás para do lado do oleoduto da junção (Re_g 2697 → 24 num sub-passo), e a peça turbulenta congelada dá código 14. A NATURAL recusa 1206/1206, corretamente, e a contração e o REFINE não são acionados. O ponto de chamada não foi isolado: NUMERICAL, ROOT_CAUSE_PARTIAL (CRITICAL_FAILURES §3.10). Pela regra pré-registrada, o nível vira FAIL e fica fora da faixa.
+  - O passo efetivo caiu de fato: Δt médio 0,050 / 0,031 / 0,016 s em N51 / DT2 / DT4 (SS2_T4C07 §2.2).
+  - Gráficos novos com dados reais (`r278_plots.py`): `junction_KR_T3C02_700_860`, `junction_KR_T3C17_N51_200_284`, `five_regime_comparison_KR`, `performance_KR`.
+  - A q22 segue com KR_T4C07_N201.
