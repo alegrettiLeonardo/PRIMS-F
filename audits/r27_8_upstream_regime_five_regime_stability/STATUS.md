@@ -227,3 +227,9 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - **K_R N51: 8 corridas, 6 completas, 3/6 regimes corretos.** Por regime experimental: STABLE 1/1, SS1 1/1, SS2 1/2 (T4C07 → SS1), OSC 0/1 completas (T4C18 → SS2; T3C17 FAIL), SS3 0/1 (T3C12 INDETERMINATE; T3C11 FAIL).
   - **K_E: 8 corridas, 5 completas, 3/5** (STABLE, SS1, SS2 de T4C03).
   - O t_end do classificador vem do último registro de `monitor.csv` (KR_T3C11: 97,02 s); a última solução aceita está em 97,10286 s.
+- 2026-12-05 13:49: **níveis de malha e passo, primeiro bloco** (`classifier/KR_q22_G.json`):
+  - **KR_T3C17_N101 (600 s): FAIL em 260,525 s.** COST_STAGNATION, 3623 FACE **na face 103** (junção de N101).
+  - **KR_T3C17_N51_DT2 (Δt_max 0,03125 s, 600 s): FAIL em 260,581 s.** COST_STAGNATION, 3623 FACE na face 53.
+  - Com N51 (284,42 s), são três níveis e três paradas com a mesma assinatura, entre 260 e 285 s. Antes da parada, os três oscilam sem bloqueio, com T = 23,84 / 23,88 / 23,96 s (experimental: OSC, 21,8 s) e A = 0,064 / 0,082 / 0,071 bar. A janela tem só 3 a 4 ciclos (o mínimo é 5), então o pré-parada é INDETERMINATE: não serve de evidência de OSC pelo classificador congelado.
+  - A confirmação, por mapa H4, de que N101 tem o mesmo mecanismo de §3.9 está em curso (`logs/do_t17n101fd.sh`).
+  - **KR_T4C07_N101 (900 s): COMPLETED → SS1.** T = 83,18 s (σ 0,028), A = 0,495 bar, L_s = 13,64 m, r = 1,087 (1,085–1,088), r^BBN(1e-3) = 1,625. Parede: 7 798 s. NATURAL: 0 aceitas. REFINE: 66 elevações de M.
