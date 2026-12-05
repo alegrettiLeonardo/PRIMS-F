@@ -219,3 +219,11 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - **KR_T4C18_N51 (OSC experimental), 600 s: COMPLETED → SS2.** T = 29,90 s, A = 0,259 bar, 14 ciclos com bloqueio, r = 0,507, r^BBN(1e-3) = 0,560. O NATURAL resolve a estagnação da partida de KG_T4C18 (1 209 628 tentativas, 1 199 769 aceitas, 9 859 recusadas). Mesmo assim o regime previsto é **erro**: OSC experimental, SS2 simulado. É a mesma saturação em SS2 descrita para T3C17 na R27.7 (OSC_T3C17_ROOT_CAUSE §1).
   - **KR_T4C03_N51 (SS2 experimental), 900 s: COMPLETED → SS2 (acerto).** T = 59,11 s (σ 0,074), A = 0,567 bar, 10 ciclos com bloqueio, r = 0,584, r^BBN(1e-3) = 1,131 (faixa com ε de 1e-4 a 1e-2: 1,086–1,163). NATURAL: 0 aceitas. REFINE: 896 elevações de M.
   - Parede: T3C12 2 602 s, T4C18 5 395 s, T4C03 5 397 s.
+- 2026-12-05 05:30: **P5.9 matrizes geradas** (`tools/r278_matrix5.py`, spec `evidence/r278/classifier/spec_r278.json`; os JSON do classificador congelado foram copiados para `evidence/r278/classifier/`). São duas configurações, **nunca combinadas**: R278_FINAL_KR (`r278_k`) e R278_KE_EVIDENCE_NOT_COMBINED (`r278_g`).
+  - Diferenças em relação a `r277_matrix5.py` (o classificador não foi alterado):
+    - a parada pelo guard COST_STAGNATION conta como FAIL; o corte do operador conta como INTERRUPTED;
+    - CONSERVATION vem de `global_balance.csv`: todas as corridas ficam em PASS, com |ΔM|/M ≤ 1e-11;
+    - ADMISSIBILITY vem de `domain_events.csv`.
+  - **K_R N51: 8 corridas, 6 completas, 3/6 regimes corretos.** Por regime experimental: STABLE 1/1, SS1 1/1, SS2 1/2 (T4C07 → SS1), OSC 0/1 completas (T4C18 → SS2; T3C17 FAIL), SS3 0/1 (T3C12 INDETERMINATE; T3C11 FAIL).
+  - **K_E: 8 corridas, 5 completas, 3/5** (STABLE, SS1, SS2 de T4C03).
+  - O t_end do classificador vem do último registro de `monitor.csv` (KR_T3C11: 97,02 s); a última solução aceita está em 97,10286 s.

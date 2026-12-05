@@ -1,0 +1,43 @@
+{
+ "run_root": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r278/runs",
+ "classifier_dir": "/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r278/classifier",
+ "configurations": [
+  {
+   "name": "R278_FINAL_KR",
+   "classifier_jsons": ["KR_q22_A.json", "KR_q22_B.json", "KR_q22_C.json", "KR_q22_F.json"],
+   "runs": {"T3C11": ["KR_T3C11", "REPRESENTATIVE"], "T3C02": ["KR_T3C02", "REPRESENTATIVE"],
+            "T3C17": ["KR_T3C17_N51", "REPRESENTATIVE"], "T4C07": ["KR_T4C07_N51", "REPRESENTATIVE"],
+            "T4C20": ["KR_T4C20_N51", "REPRESENTATIVE"], "T3C12": ["KR_T3C12_N51", "INDEPENDENT"],
+            "T4C18": ["KR_T4C18_N51", "INDEPENDENT"], "T4C03": ["KR_T4C03_N51", "INDEPENDENT"]},
+   "stop_causes": {"T3C11": "MODEL_DOMAIN_LIMIT (no H4 root inside the stratified closure domain; CRITICAL_FAILURES 3.6)",
+                   "T3C17": "MODEL_DOMAIN_LIMIT (H4 root 0.13 % outside the stratified closure domain; CRITICAL_FAILURES 3.9)"},
+   "closure": "DYNAMIC_BURR TAITEL_DUKLER, Bendiksen drift (set Z)",
+   "junction": "T1 + SUBCELL, J3 ADJACENT_CELL trace, FLOW_RATES probe, INTEGRAL M=2 FROZEN events, NATURAL frozen recovery, REFINE curve step",
+   "mesh": "N51",
+   "integrator": "BE dt_max 0.0625 s",
+   "initialization": "t=0 steady deck",
+   "binary": "prims_f_r278_k e9a54648",
+   "convergence": "NOT_DEMONSTRATED_FOR_THIS_CASE",
+   "convergence_by_case": {"T4C07": "see SS2_T4C07_CONVERGENCE 2.2 (q22 mesh/dt levels)",
+                           "T3C17": "N101 level in q22 (see OSC_SS3_PHYSICAL_DISTINCTION)"}
+  },
+  {
+   "name": "R278_KE_EVIDENCE_NOT_COMBINED",
+   "classifier_jsons": ["KG_q19b_A.json", "KG_q19b_B.json", "KG_q19b_C.json", "KG_q19b_D.json", "KG_q22_E.json"],
+   "runs": {"T3C11": ["KG_T3C11", "REPRESENTATIVE"], "T3C02": ["KG_T3C02", "REPRESENTATIVE"],
+            "T3C17": ["KG_T3C17_N51_q19cut", "REPRESENTATIVE"], "T4C07": ["KG_T4C07_N51", "REPRESENTATIVE"],
+            "T4C20": ["KG_T4C20_N51", "REPRESENTATIVE"], "T3C12": ["KG_T3C12_N51", "INDEPENDENT"],
+            "T4C18": ["KG_T4C18_N51", "INDEPENDENT"], "T4C03": ["KG_T4C03_N51", "INDEPENDENT"]},
+   "stop_causes": {"T3C11": "MODEL_DOMAIN_LIMIT (CRITICAL_FAILURES 3.6)",
+                   "T4C18": "frozen turbulent piece undefined at trial iterates (CRITICAL_FAILURES 3.7; fixed by NATURAL in K_R)",
+                   "T3C17": "cut at 105.6 s by the configuration change K_E -> K_R (q19b stopped)"},
+   "closure": "DYNAMIC_BURR TAITEL_DUKLER, Bendiksen drift (set Z)",
+   "junction": "T1 + SUBCELL, J3 ADJACENT_CELL trace, FLOW_RATES probe, INTEGRAL M=2 FROZEN events (K_E)",
+   "mesh": "N51",
+   "integrator": "BE dt_max 0.0625 s",
+   "initialization": "t=0 steady deck",
+   "binary": "prims_f_r278_g 68a030c8",
+   "convergence": "NOT_DEMONSTRATED_FOR_THIS_CASE"
+  }
+ ]
+}
