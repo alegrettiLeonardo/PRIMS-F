@@ -195,3 +195,22 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - O mapa H4 mostra o domínio avaliável terminando exatamente no iterado (p_L* ≥ 2,7870765) e a raiz extrapolada 0,13 % fora do domínio estratificado.
   - Sem correção numérica legítima: é a mesma decisão de modelagem do usuário de §3.6.
   - O OSC representativo entra na matriz como FAIL em 284,42 s.
+- 2026-12-05 01:01: **KR_T4C07_N51 (K_R, 900 s): COMPLETED → SS1.** O experimental é SS2, então é **erro de regime**. Corrida de 5 093 s de parede.
+  - T = 82,51 s (σ 0,041), A = 0,490 bar, L_s = 13,52 m, 7 ciclos com bloqueio.
+  - r = 1,078 (ciclos 1,077–1,079); r^BBN(1e-3) = 1,581 (faixa com ε de 1e-4 a 1e-2: 1,533–1,617).
+  - NATURAL: 645 822 tentativas, 0 aceitas. REFINE: 59 elevações de M, em 15 passos, com multiplicador máximo de 32.
+  - Praticamente igual a KG_T4C07_N51 (K_E), que deu r = 1,077 e r^BBN = 1,586. Os valores não são combinados.
+- 2026-12-05 01:18: **KR_T4C20_N51 (K_R, 600 s): COMPLETED → STABLE**, que é o regime experimental (acerto). Corrida de 993 s de parede.
+  - P_b pico a pico no último quarto de 1e-3 bar, sem crescimento, e a base nunca bloqueia.
+  - NATURAL: 92 tentativas, 0 aceitas. REFINE: 6 elevações de M.
+- **Representativos K_R completos**:
+
+  | caso | resultado | experimental | situação |
+  |---|---|---|---|
+  | T3C11 | FAIL 97,10 s | SS3 | MODEL_DOMAIN_LIMIT |
+  | T3C02 | SS1 | SS1 | acerto |
+  | T3C17 | FAIL 284,42 s | OSC | MODEL_DOMAIN_LIMIT |
+  | T4C07 | SS1 | SS2 | erro |
+  | T4C20 | STABLE | STABLE | acerto |
+
+  Classificação em `r278/classifier/KR_q22_A.json` e `KR_q22_B.json`.

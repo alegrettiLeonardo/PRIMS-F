@@ -40,13 +40,13 @@ Pela frente F, os níveis são refeitos com K_R e nada é combinado entre config
 Com K_E, T4C07 N51 é SS1 com r ≈ 1,08: o bloqueio passa da base do riser por cerca de 8 % de s_t. A diferença para o
 experimental (SS2) está na fronteira r ≈ 1, não num regime qualitativamente diferente.
 
-### 2.2 Configuração final K_R (q21)
+### 2.2 Configuração final K_R (q21 → q22)
 
 Níveis fixados antes (q11 → q17 → q19 → q21, mesmos horizontes, 900 s):
 
 | corrida | malha | Δt_max (s) | término | classificador | T (s) | A (bar) | r | r^BBN(1e-3) |
 |---|---|---|---|---|---|---|---|---|
-| KR_T4C07_N51 | N51 | 0,0625 | pendente | | | | | |
+| KR_T4C07_N51 | N51 | 0,0625 | COMPLETED 900 s | **SS1** | 82,51 (σ 0,041) | 0,490 | 1,078 (1,077–1,079) | 1,581 (1,533–1,617) |
 | KR_T4C07_N101 | N101 | 0,0625 | pendente | | | | | |
 | KR_T4C07_N201 | N201 | 0,0625 | pendente | | | | | |
 | KR_T4C07_N51_DT2 | N51 | 0,03125 | pendente | | | | | |
