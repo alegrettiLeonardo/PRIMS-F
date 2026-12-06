@@ -261,3 +261,8 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
 - 2026-12-06 03:20: **sensibilidade do classificador (K_R) = PASS** e **distinção OSC×SS3 não linear = NOT_DEMONSTRATED** (CLASSIFIER_SENSITIVITY §4; OSC_SS3_PHYSICAL_DISTINCTION §2).
   - Pares das 9 corridas completas: medição 36/36, limiar 108/108, janela 14/18; limiar + janela 96,8 %. As únicas mudanças são SS1 → INDETERMINATE em T4C07 (S7a). Gás na base nunca negativo nas 14 corridas.
   - T3C17: gás contínuo, blowdown de 6–8 %, amplitude crescendo ×1,6–1,8 a cada 2T até a saída do domínio (sem ciclo limite). T4C18: ciclo estacionário SS2, com bloqueio. T3C12: ciclo estacionário com r 1,59 e blowdown de 69 % (descritores de SS1, inferência).
+- 2026-12-06 03:10: **perfilamento N51 → N401 medido** (H4_OPTIMIZATION_N401 §2), além de pressão e quantidade de movimento K_R (COLUMN_SEPARATION §2.1, QUALIFIED_DOMAIN).
+  - 20 s, 338 passos em todos os níveis. Parede: N51 61,7 s, N101 64,7 s, N201 91,8 s, N401 111,2 s (× 1,80 para 8× células). A face da junção cai de 87 % para 43 %, e o restante é linear em N. RSS ≤ 9 MB.
+  - K_R contra K: 1,40× (N51) e 1,18× (N101), efeito da curva FROZEN, sem otimização. `N401_PERFORMANCE = PARTIAL`; H4 continua NOT_RUN.
+  - Pressão mínima K_R 2,29 bar a (`PRESSURE_ADMISSIBILITY = PASS`); resíduo convergido da quantidade de movimento ≤ 3,8e-6 Pa.
+  - Em execução: rst8 KR_T3C02 580 (q22) e `make test`/check_all de `r278_l` com o reprodutor CONTRACT sob check_all.

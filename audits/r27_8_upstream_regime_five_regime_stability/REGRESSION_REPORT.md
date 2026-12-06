@@ -1,9 +1,6 @@
-# R27.8 — Regressões (P6.7)
-
-**Binário final da rodada: `prims_f_r278_g`**, sha256 `68a030c877a58bad…`. Em relação a `r278_e`, acrescenta a
-contração diádica que colcheta eventos FROZEN quando o passo inteiro não é avaliável
-([CRITICAL_FAILURES](CRITICAL_FAILURES_9621_9623_9624.md) §3.5). As §1–§4 abaixo valem para `r278_e`. A regressão de
-`r278_g` (q19) está na §6.
+**Binário final da rodada: `prims_f_r278_k`**, sha256 `e9a54648…`, configuração K_R (§8). As §1–§4 valem para
+`r278_e`, a §6 para `r278_g`, a §7 para `r278_i`/`r278_j` e a §8 para `r278_k`. O opt-in CONTRACT (`r278_l`,
+configuração separada K_S, não final) está na §9.
 
 Binário anterior: `prims_f_r278_e`, sha256 `364ee6b27d043b0d…`, fontes `scr/` do commit `9437da1`. Resultados brutos:
 `~/Documentos/PRIMS-F-ss1-mesh-results-20261123/r278/logs/`.

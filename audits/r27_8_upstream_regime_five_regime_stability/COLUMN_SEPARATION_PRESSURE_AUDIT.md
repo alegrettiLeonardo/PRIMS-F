@@ -21,6 +21,27 @@ esvaziando (M_l no riser ≈ 9 kg), e se recupera no mesmo ciclo. A pressão na 
 é dinâmica: aceleração da coluna e atrito do escoamento rápido. Não é separação de coluna. A ordem de grandeza
 (0,5 bar abaixo de P_sep) não foi qualificada contra dado experimental.
 
+### 2.1 Configuração final K_R (q21/q22)
+
+Extremos de pressão em `monitor.csv`, registrados em
+[KR_momentum_pressure.txt](../../validation/diagnostics/ss1_mesh_20261123/evidence/r278/resources/KR_momentum_pressure.txt):
+
+| corrida | p mínima na base do riser (bar a) | p mínima na entrada (bar a) | p máxima na base (bar a) |
+|---|---|---|---|
+| KR_T4C20_N51 | 3,686 | 3,624 | 3,690 |
+| KR_T3C02 | 2,849 | 2,781 | 3,057 |
+| KR_T4C03_N51 | 3,110 | 3,060 | 3,678 |
+| KR_T4C07_N51 / N201 | 3,183 / 3,178 | 3,132 / 3,125 | 3,674 / 3,675 |
+| KR_T4C18_N51 | 3,457 | 3,398 | 3,717 |
+| KR_T3C12_N51 | 2,285 | 2,238 | 2,993 |
+| KR_T3C11 (até 97,02 s) | 2,352 | 2,384 | 2,996 |
+| KR_T3C17_N51 (até 284,33 s) | 2,887 | 2,844 | 2,987 |
+
+Nenhuma corrida K_R se aproxima de pressão nula: o mínimo, 2,29 bar a, ocorre no blowdown de T3C12. Com K_R,
+T3C11 para em 97 s, antes da janela de 258 s da R27.6, e por isso o estado histórico não é revisitado.
+`PRESSURE_ADMISSIBILITY = PASS` nas trajetórias K_R. A causa do estado de 0,095 bar continua não isolada:
+`PRESSURE_ANOMALY_ROOT_CAUSE = NOT_PROVEN`.
+
 ## 3. Conclusão
 
 - `PRESSURE_0095_BAR = FAILURE_AVOIDED`: não reproduzido na trajetória contínua da candidata. A causa do estado de
