@@ -34,7 +34,7 @@ Bloqueios:
 1. **Decisão de modelagem do usuário.** O MODEL_DOMAIN_LIMIT da junção (CRITICAL_FAILURES §3.6, §3.9) atinge os dois
    regimes mais numerosos: 22 de 41 e 33 de 54 casos são OSC ou SS3. Uma campanha agora produziria majoritariamente
    paradas conhecidas.
-2. **9623 numérico com causa parcial** (§3.10): estagnação do gás com peça congelada. Pode reaparecer em casos SS1/SS2
+2. **9623 numérico de T4C07 com Δt/4** (§3.10): a causa está provada (localização do evento sem contração) e a correção opt-in `junction_t1_event_locate='CONTRACT'` foi verificada no reprodutor. A corrida completa está na q23. Enquanto CONTRACT não fizer parte da configuração final, a falha pode reaparecer em casos SS1/SS2
    com Δt pequeno.
 3. **Fronteira SS1–SS2** (T4C07): a classe está errada nos quatro níveis de malha e passo que completam, e o erro é
    numericamente resolvido (`SS1_SS2_BOUNDARY_RESOLUTION = RESOLVED`). Corrigi-lo exige revisar o modelo do comprimento
@@ -47,7 +47,8 @@ Bloqueios:
 
 1. Decisão do usuário sobre o limite do fechamento estratificado na junção. Implementar como opt-in, com regressão
    LEGACY 8/8.
-2. Isolar e corrigir o ponto de chamada do código 14 de §3.10 (reprodutor de segundos já existe).
+2. Fechar a correção CONTRACT de §3.10 (causa provada; reprodutor verificado; q23 com as corridas completas) e decidir se
+   ela entra na configuração final.
 3. Repetir os cinco representativos e os três independentes com a configuração resultante, de uma só vez
    (frente F, sem combinar configurações).
 4. Otimização da H4 (cache de curva e filtro NATURAL, [H4_OPTIMIZATION_N401](H4_OPTIMIZATION_N401.md) §1), com

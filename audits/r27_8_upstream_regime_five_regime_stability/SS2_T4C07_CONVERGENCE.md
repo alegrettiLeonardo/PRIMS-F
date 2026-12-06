@@ -50,7 +50,7 @@ Níveis fixados antes (q11 → q17 → q19 → q21, mesmos horizontes, 900 s):
 | KR_T4C07_N101 | N101 | 0,0625 | COMPLETED 900 s | **SS1** | 83,18 (σ 0,028) | 0,495 | 1,087 (1,085–1,088) | 1,625 (1,613–1,637) |
 | KR_T4C07_N201 | N201 | 0,0625 | COMPLETED 900 s (21 950 s de parede) | **SS1** | 83,57 (σ 0,086) | 0,498 | 1,091 (1,090–1,092) | 1,644 (1,636–1,652) |
 | KR_T4C07_N51_DT2 | N51 | 0,03125 | COMPLETED 900 s | **SS1** | 82,81 (σ 0,088) | 0,493 | 1,082 (1,082–1,083) | 1,596 (1,593–1,599) |
-| KR_T4C07_N51_DT4 | N51 | 0,015625 | **FAIL** 9623 PREPARE_DISSIPATION em 674,10 s (NUMERICAL, ROOT_CAUSE_PARTIAL; CRITICAL_FAILURES §3.10) | — (fora da faixa pela regra) | | | | |
+| KR_T4C07_N51_DT4 | N51 | 0,015625 | **FAIL** 9623 PREPARE_DISSIPATION em 674,10 s (NUMERICAL; causa provada e corrigida em opt-in fora de K_R, CRITICAL_FAILURES §3.10) | — (fora da faixa pela regra) | | | | |
 
 Grandezas de P4.2 a comparar entre os níveis, com ciclos alinhados pela mínima de P_b do classificador:
 

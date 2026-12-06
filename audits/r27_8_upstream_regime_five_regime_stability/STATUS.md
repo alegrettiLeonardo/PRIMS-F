@@ -247,3 +247,9 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - Vereditos: `T4C07_SPATIAL_CONVERGENCE = CONVERGED`, que é convergência espaço-temporal conjunta, porque o Δt efetivo é ∝ Δx; `T4C07_TEMPORAL_CONVERGENCE = PARTIAL`, porque DT4 é FAIL. O erro de regime de T4C07 (SS1 contra SS2) é de modelo, não numérico.
   - Gráficos: `ls_st_mesh_dt_T4C07_KR` e `performance_KR` (com N201).
   - A q22 segue com as janelas críticas KRW_ e depois com o perfilamento PFR_/PFK_.
+- 2026-12-06 02:30: **causa do 9623 de KR_T4C07_N51_DT4 provada; correção opt-in `junction_t1_event_locate='CONTRACT'`** (commit `f09d8ba`, binário `prims_f_r278_l`, `35b8bbbe…`; CRITICAL_FAILURES §3.10).
+  - O build diagnóstico `r278_sdiag` localiza as 1206 falhas no laço Illinois de localização do evento. O passo inteiro é avaliável, mas a fração de teste tem o estágio 4 do RK4 com Re_g → 0 nas peças turbulentas congeladas.
+  - CONTRACT contrai a fração de teste até a maior avaliável e continua só com o cruzamento colchetado antes dela; é a regra da contração de passo de §3.5.
+  - Reprodutor de 674,10 s: com o padrão PLAIN, a saída é bit a bit igual à de K_R (19 arquivos); com CONTRACT, completa até 674,2 s, com 14 contrações e 0 falhas.
+  - **q23 pré-registrada e armada** (`tools/q23.sh`, espera a q22). Ordem: portão LEGACY de 8 pares de `r278_l`, depois KS_T4C07_N51_DT4, _N51 e _N51_DT2 com K_S = K_R + CONTRACT, a 900 s, comparando cada nível com o KR_ correspondente por prefixo bit a bit.
+  - K_S é uma configuração separada. A configuração final continua K_R, e CONTRACT não é promovido.

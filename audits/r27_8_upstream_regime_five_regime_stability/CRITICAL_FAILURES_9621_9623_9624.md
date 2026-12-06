@@ -492,17 +492,50 @@ Como em §3.7, a lei de parede turbulenta congelada não é definida muito abaix
 **está** do lado laminar, então a NATURAL recusa por regra (peças naturais ≠ congeladas). A recusa é correta: aceitar
 seria resolver outra equação sem localizar o evento.
 
-**Causa não isolada.** No reprodutor K_R, o bloco de contração (§3.5) não é acionado: 0 contrações, 0 partes, 0
-elevações REFINE. Logo, o código 14 que derruba o `prepare` sai de outro ponto de chamada com peças congeladas (fora do
-laço de sub-passos da curva), que não foi identificado linha a linha nesta rodada.
+No reprodutor K_R, o bloco de contração (§3.5) não é acionado: 0 contrações, 0 partes, 0 elevações REFINE. O código 14
+que derruba o `prepare` sai, portanto, de outro ponto de chamada.
 
-**Classificação:** `9623@674 s (T4C07 DT4) = NUMERICAL, ROOT_CAUSE_PARTIAL`. O mecanismo é a estagnação do gás com a
-peça turbulenta congelada e a NATURAL corretamente recusada; o ponto de chamada não foi isolado. Não houve correção nesta
-rodada, porque nenhuma correção fundamentada foi isolada a tempo e qualquer ajuste de tolerância ou de piso é proibido.
+**Ponto de chamada isolado (2026-12-06).** Para achá-lo, foi feito o build diagnóstico `prims_f_r278_sdiag`, a partir de
+uma cópia dos fontes K_R, fora do repositório (`tools/r278_sdiag_build.sh` e `r278_sdiag_patch.py`). Ele escreve uma
+linha em stderr em cada retorno com falha de `t1s_curve_int_frozen` e não muda o controle. Rodado no mesmo restart
+(674,10 s), o build mostra que **as 1206 falhas saem do mesmo ponto**, o laço Illinois de localização do evento
+(linha 3368 da fonte K_R: `t1s_rk4p(ua, smid·dp)` ou `t1s_regime` na fração de teste), com:
 
-**Próximo passo:** instrumentar no fdiag os pontos de chamada de `t1_flux`/`t1_eig` com `strat_piece_freeze ≠ −1` fora
-do laço da curva, a partir do mesmo restart (segundos de CPU). Esperado: estender a localização de evento (§3.4/§3.5) a
-esse ponto, ou liberar as peças nele.
+- m = 1, parte 1, sfr = 1;
+- peças `[2,2,2]`, sem deslizamento;
+- contagem e amostra em `evidence/r278/t18/T4C07_DT4_frzsite_counts.txt`.
+
+**Mecanismo completo.** O sub-passo inteiro é avaliável e colchetou um cruzamento de indicador: o fim do passo está do
+outro lado da comutação de Re. Numa fração intermediária smid, porém, o estágio 4 do RK4 desce o "V" de Re_g até
+u_g → 0, muito abaixo da faixa das peças turbulentas congeladas, e a busca da raiz primitiva dá código 14. O bloco de
+contração de §3.5 só cobre a falha **no passo inteiro**. A localização do evento devolvia a falha sem contrair, e a
+falha subia até o `prepare`.
+
+**Correção (opt-in, padrão bit a bit):** `junction_t1_event_locate='CONTRACT'` (commit `f09d8ba`, binário
+`prims_f_r278_l`, sha256 `35b8bbbe…`).
+
+- Quando uma fração de teste do Illinois não é avaliável, ela é contraída diadicamente em direção ao limite inferior
+  slo, até a maior fração avaliável **no mesmo mapa** s → RK4(ua, s·dp).
+- A localização continua ali **somente** se o cruzamento estiver colchetado antes dessa fração. Caso contrário, devolve
+  a falha original.
+- É a mesma regra do bloco de contração de §3.5, então o evento nunca depende de onde a avaliabilidade termina. Nenhuma
+  tolerância, piso, peça ou raiz muda.
+- Contadores: `acoustic_curve_locate_contractions_failures`.
+
+Verificação no reprodutor de 674,10 s ([T4C07_DT4_contract_reproducers.txt](../../validation/diagnostics/ss1_mesh_20261123/evidence/r278/t18/T4C07_DT4_contract_reproducers.txt)):
+
+| reprodutor | binário / opção | término | contadores |
+|---|---|---|---|
+| R07DT4_K | `r278_k` (K_R) | 9623 PREPARE_DISSIPATION em 674,1023 s | NATURAL 1206/0/1206 |
+| R07DT4_L0 | `r278_l`, padrão PLAIN | 9623 no mesmo instante; **19 arquivos de saída idênticos** a R07DT4_K e `steps.csv` col. 1–12 idêntico (só o nome do deck difere em `closure_contract.txt`) | igual |
+| R07DT4_LC | `r278_l`, CONTRACT | **COMPLETED até 674,2 s** | 14 contrações de localização, 0 falhas; NATURAL 18/0/18 |
+
+**Classificação:** `9623@674 s (T4C07 DT4) = NUMERICAL, ROOT_CAUSE_PROVEN`. A correção causal foi verificada no
+reprodutor. A corrida completa ainda não foi verificada: a q23 é pré-registrada, com portão LEGACY de 8 pares para
+`r278_l`, seguido de KS_T4C07_N51_DT4, _N51 e _N51_DT2 com K_S = K_R + CONTRACT, a 900 s.
+
+K_S é uma configuração **separada**. A configuração final da rodada continua K_R: repetir os cinco representativos e os
+três independentes com K_S não cabe nesta rodada. CONTRACT não é promovido a padrão.
 
 Consequência para P4: pela regra pré-registrada (SS1_SS2_BOUNDARY_UNCERTAINTY §3, acréscimo 2), o nível DT4 vira
 `FAIL` e não entra na faixa.

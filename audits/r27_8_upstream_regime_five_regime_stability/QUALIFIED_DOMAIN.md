@@ -12,7 +12,7 @@ onde, e se aquele domínio limita os casos BBN 2010.
 | constitutivo | estratificado no oleoduto, deriva de Burr (Bendiksen, perfil de Shi no limite de gás) no riser, seleção dinâmica Taitel–Dukler | [UPSTREAM_REGIME_SELECTION_DERIVATION](UPSTREAM_REGIME_SELECTION_DERIVATION.md), [TAITEL_DUKLER_LIQUID_LEVEL_AUDIT](TAITEL_DUKLER_LIQUID_LEVEL_AUDIT.md) | **limita**: o fechamento estratificado deixa de ter raiz H4 na rarefação profunda do lado do oleoduto da junção (T3C11 97,10 s; T3C17 260–285 s) |
 | hiperbólico | espectro real do fechamento estratificado; a banda de mistura de u_i (Re 2000–2200) é a causa provada de não hiperbolicidade (R27.6) | `domain_events.csv` (ALPHA_CRITICAL, RISER_COUNTERCURRENT), CRITICAL_FAILURES §3.8 (código 13 / −7) | eventos de fronteira presentes em todas as corridas cíclicas (`domain_monitor = WARN`), sem término |
 | característico | a conexão acústica H4 da junção exige a curva integral da onda 1 dentro do domínio estratificado | [CHARACTERISTIC_REGIME_SELECTION](CHARACTERISTIC_REGIME_SELECTION.md), CRITICAL_FAILURES §3.6/§3.9 | **limita** (o mesmo limite da linha constitutiva) |
-| recuperação admissível | busca de raiz primitiva com peças congeladas (códigos 13/14) | CRITICAL_FAILURES §3.7, §3.10 | **limita**: a estagnação do gás na junção (Re_g → 0 num sub-passo) derruba o `prepare` em T4C07 com Δt/4 (§3.10, causa parcial) |
+| recuperação admissível | busca de raiz primitiva com peças congeladas (códigos 13/14) | CRITICAL_FAILURES §3.7, §3.10 | **limita**: a estagnação do gás na junção (Re_g → 0 num sub-passo) derruba o `prepare` em T4C07 com Δt/4 (§3.10). A causa está provada: é a localização do evento sem contração. A correção opt-in CONTRACT foi verificada no reprodutor, mas não faz parte de K_R |
 | positividade | fluxo de gás LIMITED, líquido BOUND, ACTIVE_SET, FACTORED | `run_status.txt` (`gas_flux_positivity = LIMITED`, massa limitada ≤ 1e-14 kg) | PASS em todas as corridas K_R |
 | estabilidade | estacionário linearizado (J_FULL), par dominante convergido com a malha | [GLOBAL_EIGENVALUE_ANALYSIS.csv](GLOBAL_EIGENVALUE_ANALYSIS.csv), [plots/spectrum_mesh.png](plots/spectrum_mesh.png) | T4C20 estável (σ < 0) e T3C17 instável (σ > 0), coerentes com o transiente; o ciclo-limite não é coberto pela análise linear |
 | convergência numérica | T4C07: as malhas N51/N101/N201 convergem monotonicamente (GCI de r 0,38 %, todas SS1); os passos Δt e Δt/2 dão a mesma classe, com r a menos de 0,5 %; Δt/4 falha | [SS2_T4C07_CONVERGENCE](SS2_T4C07_CONVERGENCE.md) §4 | malha CONVERGED, tempo PARTIAL (DT4 FAIL) |
@@ -45,7 +45,7 @@ foi mapeada. Mapeá-la exigiria parte da campanha, que não foi autorizada.
   em deriva; eventos RISER_COUNTERCURRENT aparecem em `domain_events.csv` sem término.
 - **Transições constitutivas.** A comutação laminar/turbulenta de Re_g na curva acústica é tratada por eventos
   FROZEN localizados (§3.4/§3.5). Quando a solução cruza a comutação em direção a u_g → 0 dentro de um sub-passo, a
-  peça congelada não é avaliável e a causa está parcialmente isolada (§3.10).
+  peça congelada não é avaliável na localização do evento. A causa está provada, e a correção opt-in CONTRACT, fora de K_R, foi verificada no reprodutor (§3.10).
 - **Limite do fechamento estratificado** (MODEL_DOMAIN_LIMIT, T3C11 e T3C17): decisão de modelagem do usuário.
   Opções registradas:
   1. junção crítica/sônica;
