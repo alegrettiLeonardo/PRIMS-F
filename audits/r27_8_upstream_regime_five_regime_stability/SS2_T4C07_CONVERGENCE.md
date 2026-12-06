@@ -103,7 +103,7 @@ Configuração K_R, regra pré-registrada (SS1_SS2_BOUNDARY_UNCERTAINTY §3), r 
 | r^BBN(1e-3) | 1,5808 | 1,6249 | 1,6437 | 0,425 | 1,23 | 1,6576 | 1,05 % | 1,6264–1,6610 | 1,5750–1,6500 |
 | período T (s) | 82,51 | 83,18 | 83,57 | | | | | | |
 
-- **`T4C07_SPATIAL_CONVERGENCE = CONVERGED`**. A convergência é monotônica (0 < R < 1) em r, r^BBN e T. A classe é
+- **`T4C07_SPATIAL_CONVERGENCE = PASS`**. A convergência é monotônica (0 < R < 1) em r, r^BBN e T. A classe é
   SS1 nos três níveis, e o GCI fino de r é 0,38 %. Ressalva (§2.2): é convergência espaço-temporal conjunta, com
   Δt efetivo ∝ Δx.
 - **`T4C07_TEMPORAL_CONVERGENCE = PARTIAL`**. Com Δt_max 0,0625 e 0,03125 s, a classe é a mesma (SS1) e a diferença

@@ -15,7 +15,7 @@ onde, e se aquele domínio limita os casos BBN 2010.
 | recuperação admissível | busca de raiz primitiva com peças congeladas (códigos 13/14) | CRITICAL_FAILURES §3.7, §3.10 | **limita**: a estagnação do gás na junção (Re_g → 0 num sub-passo) derruba o `prepare` em T4C07 com Δt/4 (§3.10). A causa está provada: é a localização do evento sem contração. A correção opt-in CONTRACT foi verificada no reprodutor, mas não faz parte de K_R |
 | positividade | fluxo de gás LIMITED, líquido BOUND, ACTIVE_SET, FACTORED | `run_status.txt` (`gas_flux_positivity = LIMITED`, massa limitada ≤ 1e-14 kg) | PASS em todas as corridas K_R |
 | estabilidade | estacionário linearizado (J_FULL), par dominante convergido com a malha | [GLOBAL_EIGENVALUE_ANALYSIS.csv](GLOBAL_EIGENVALUE_ANALYSIS.csv), [plots/spectrum_mesh.png](plots/spectrum_mesh.png) | T4C20 estável (σ < 0) e T3C17 instável (σ > 0), coerentes com o transiente; o ciclo-limite não é coberto pela análise linear |
-| convergência numérica | T4C07: as malhas N51/N101/N201 convergem monotonicamente (GCI de r 0,38 %, todas SS1); os passos Δt e Δt/2 dão a mesma classe, com r a menos de 0,5 %; Δt/4 falha | [SS2_T4C07_CONVERGENCE](SS2_T4C07_CONVERGENCE.md) §4 | malha CONVERGED, tempo PARTIAL (DT4 FAIL) |
+| convergência numérica | T4C07: as malhas N51/N101/N201 convergem monotonicamente (GCI de r 0,38 %, todas SS1); os passos Δt e Δt/2 dão a mesma classe, com r a menos de 0,5 %; Δt/4 falha | [SS2_T4C07_CONVERGENCE](SS2_T4C07_CONVERGENCE.md) §4 | malha PASS, tempo PARTIAL (DT4 FAIL) |
 
 **Conservação:** em todas as corridas K_R, max |ΔM|/M ≤ 7,5e-12 por fase
 ([FIVE_REGIME_VALIDATION_MATRIX.csv](FIVE_REGIME_VALIDATION_MATRIX.csv)).

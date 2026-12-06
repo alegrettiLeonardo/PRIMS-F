@@ -1,4 +1,4 @@
-# R27.8 — MUSCL, BE/BDF2 e restart da variante final K_E
+# R27.8 — MUSCL, BE/BDF2 e restart (K_E na §1; configuração final K_R na §2)
 
 Configuração final da rodada: K_E = J3 (`junction_trace_regime='ADJACENT_CELL'`, `burr_probe_basis='FLOW_RATES'`) +
 `junction_t1_acoustic_curve='INTEGRAL'` + `junction_t1_curve_events='FROZEN'` (M = 2). Binário `prims_f_r278_e`
@@ -49,17 +49,56 @@ feita como opt-in. Fica registrado como defeito de E/S conhecido, sem efeito fí
 
 | situação | evidência | estado |
 |---|---|---|
-| BE, conjunto ativo/eventos FROZEN | KE_T3C11_RST (q18) | pendente |
+| BE, conjunto ativo/eventos FROZEN | KE_T3C11_RST (q18) não rodou: KE_T3C11 parou em 47,1 s (6000, K_E, antes da correção NATURAL). Com K_R: `rst8.sh KR_T3C02 580` (q22, §1.5) | ver §1.5 |
 | BE, fora dos eventos | RS_KE_R | **PASS** |
 | antes da transição / formação do selo / após blowout / reestratificação | o ciclo SS3 de T3C11 entre 580 e 600 s contém selo e blowout. A reestratificação pela regra J3 nunca agiu ([RESTRATIFICATION_QUALIFICATION](RESTRATIFICATION_QUALIFICATION.md)), então não há o que testar | parcial |
-| BDF2 | não executado com K_E nesta rodada | NOT_RUN |
+| BDF2 | com K_R, a janela T3C05_H2M para no mesmo ponto que BE (§2) | FAIL (janela), sem defeito próprio do BDF2 |
 | frente SUBCELL | o deck de T3C11 usa `junction_front='SUBCELL'`, coberto pelos testes acima | coberto por RS_KE_R |
 | rollback após passo rejeitado | não há estado persistente de FROZEN a desfazer (§1.1). A cobertura de passos rejeitados dentro da janela dos eventos será lida de KE_T3C11 (q18) | parcial |
 
-## 2. BE/BDF2 (P6.2)
+## 2. BE/BDF2 (P6.2), janelas críticas com a configuração final K_R
 
-(completado com as janelas KEW_* da q17)
+As janelas KEW_* da q17 (K_E) não foram executadas: a q17 foi interrompida pela correção causal (K_E → K_F → K_R).
+As mesmas três janelas da R27.7 foram refeitas com K_R na q22 (`KRW_*`, binário `prims_f_r278_k`, `e9a54648…`).
+O restart e o horizonte são os das corridas `JC_*_B2` da R27.7, e só a configuração da junção muda (J3 ADJACENT_CELL +
+FLOW_RATES + FROZEN + NATURAL + REFINE no lugar de BURR_TD). A curva INTEGRAL e o esquema de tempo vêm de cada janela.
+
+| janela | esquema | partida | R27.7 (`JC_*_B2`, BURR_TD) | K_R (`KRW_*`) | parede K_R |
+|---|---|---|---|---|---|
+| T3C05_IM | BE | restart 34,83 s (REPLAY) | COMPLETED 64,70 s | **9623** PREPARE_DISSIPATION em 38,20 s | 485 s |
+| T3C05_H2M | BDF2 (`bdf2_remap_history='RESTART'`) | restart 34,83 s (REPLAY) | COMPLETED 64,70 s | **6000** NEWTON_GLOBALIZATION_FAILURE em 38,00 s | 9 195 s |
+| T3C11_330 | BE | restart 102,165 s (parada da R27.4) | COMPLETED 330 s | **9623** no primeiro passo (102,165 s) | 17 s |
+
+Conservação: |ΔM| ≤ 5,5e-12 kg (líquido) e ≤ 1,4e-12 kg (gás) nas três.
+
+Leitura:
+
+- **T3C05, BE e BDF2 param no mesmo intervalo** (38,0–38,2 s, ~3,3 s depois do restart). A parada não depende do
+  esquema de tempo. Em BE, o diagnóstico `prims_f_r278_sdiag` (CRITICAL_FAILURES §4.1) mostra 14 951 entradas
+  no bloco de contração do passo inteiro, com código 13 (fora do domínio do fechamento) e nenhum cruzamento antes da
+  fração avaliável. O REFINE sobe até M = 32 e não resolve. Em BDF2, o passo cai para BE 8 vezes
+  (`bdf2_dissipation_fallbacks = bdf2_failure_restarts = 8`), e o Newton falha (6000) na mesma vizinhança, depois de
+  1,54 milhão de contrações de passo da curva. Por isso a parede é 19 vezes a de BE. A correção CONTRACT (§3.10) não
+  se aplica: há 0 contrações de localização, porque o código 13 aparece no passo inteiro, e não na localização do
+  evento. A família é, provavelmente, a do limite de domínio do fechamento estratificado na junção (§3.6/§3.9, sem a extrapolação da raiz H4 para este estado), não um defeito do
+  esquema de tempo.
+- **T3C11_330** parte do estado em que a R27.4 parou (102,165 s, comutação C0 de Reynolds). Com K_R, a corrida de
+  T3C11 desde t = 0 já sai do domínio em 97,10 s (MODEL_DOMAIN_LIMIT), e este estado está fora do domínio K_R logo no
+  primeiro passo. A janela não acrescenta informação além do MODEL_DOMAIN_LIMIT.
+- As três janelas completavam com BURR_TD porque o estado absorvente de deriva daquela variante evitava o fechamento
+  estratificado na junção ([BURR_TD_FEEDBACK_ROOT_CAUSE](BURR_TD_FEEDBACK_ROOT_CAUSE.md)). Com J3, a junção volta ao
+  estratificado e encontra o limite. **Isto não é regressão numérica**: é a troca de uma continuação artificial por uma
+  parada no limite do modelo. Ainda assim, em termos operacionais, as janelas críticas da R27.7 **não completam** com K_R.
+
+Veredito P6.2: `BDF2_QUALIFICATION = FAIL` nas janelas críticas, porque não completa. BDF2 e BE param no mesmo ponto,
+então não há evidência de defeito próprio do BDF2. Nos casos de ciclo completo, BDF2 não foi executado com K_R.
+`BE_CRITICAL_WINDOWS = 0/3 completas` (MODEL_DOMAIN_LIMIT).
 
 ## 3. Positividade MUSCL (P6.1)
 
-(completado ao final)
+**NOT_RUN.** Nenhum dos 229 decks da R27.8 usa `use_muscl=.true.`. Todas as corridas K_E/K_R são de primeira ordem
+no espaço (`use_muscl=.false.`, herdado do deck de referência).
+A positividade foi verificada só no esquema de primeira ordem (fluxo de gás LIMITED, líquido BOUND:
+QUALIFIED_DOMAIN, linha "positividade"). Qualificar MUSCL com K_R exigiria primeiro repetir os representativos, e a
+frente F proíbe combinar configurações. Isso fica para depois da decisão de modelagem do limite de domínio
+(CAMPAIGN_READINESS §4).

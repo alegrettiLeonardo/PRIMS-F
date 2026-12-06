@@ -34,7 +34,10 @@ for k in range(i0 + 1, i1):
         # the result (all four are assigned before their first use in the original routine)
         out.append(ind + 'u1=u0;sfr=1.0_wp;m=0;npart=0;slide=.false.')
         continue
-    if 'return' not in st:
+    # comment lines are skipped. The first build (f81ca6d3...) also instrumented the comment line 3295 ("returned (as
+    # before)"): its FRZSITE 3295 lines mark ENTRIES of the step-contraction block (code /= 0 at the full step), not
+    # returns. The site 3368 of KR_T4C07_N51_DT4 is a real return (Illinois location).
+    if 'return' not in st or st.startswith('!'):
         out.append(s)
         continue
     if st.endswith('if(code/=0)return'):

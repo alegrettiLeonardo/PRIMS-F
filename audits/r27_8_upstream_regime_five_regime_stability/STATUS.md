@@ -244,7 +244,7 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - T = 83,57 s (σ 0,086), A = 0,498 bar, r = 1,091 (1,090–1,092), r^BBN(1e-3) = 1,644.
   - Parede: 21 950 s, com 70 208 passos e 13 949 rejeições. Δt efetivo médio: 0,0128 s.
   - Regra pré-registrada (SS1_SS2_BOUNDARY §4.2): as malhas convergem monotonicamente, com R = 0,451 e p = 1,15. O GCI fino de r é 0,38 %, e a faixa fica em 1,0868–1,0951. A faixa conservadora [mín., máx.] ± 2σ, com 4 níveis, fica em 1,0759–1,0929. Nenhuma contém 1, então **`SS1_SS2_BOUNDARY_RESOLUTION = RESOLVED`**.
-  - Vereditos: `T4C07_SPATIAL_CONVERGENCE = CONVERGED`, que é convergência espaço-temporal conjunta, porque o Δt efetivo é ∝ Δx; `T4C07_TEMPORAL_CONVERGENCE = PARTIAL`, porque DT4 é FAIL. O erro de regime de T4C07 (SS1 contra SS2) é de modelo, não numérico.
+  - Vereditos: `T4C07_SPATIAL_CONVERGENCE = PASS`, que é convergência espaço-temporal conjunta, porque o Δt efetivo é ∝ Δx; `T4C07_TEMPORAL_CONVERGENCE = PARTIAL`, porque DT4 é FAIL. O erro de regime de T4C07 (SS1 contra SS2) é de modelo, não numérico.
   - Gráficos: `ls_st_mesh_dt_T4C07_KR` e `performance_KR` (com N201).
   - A q22 segue com as janelas críticas KRW_ e depois com o perfilamento PFR_/PFK_.
 - 2026-12-06 02:30: **causa do 9623 de KR_T4C07_N51_DT4 provada; correção opt-in `junction_t1_event_locate='CONTRACT'`** (commit `f09d8ba`, binário `prims_f_r278_l`, `35b8bbbe…`; CRITICAL_FAILURES §3.10).
@@ -253,3 +253,8 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - Reprodutor de 674,10 s: com o padrão PLAIN, a saída é bit a bit igual à de K_R (19 arquivos); com CONTRACT, completa até 674,2 s, com 14 contrações e 0 falhas.
   - **q23 pré-registrada e armada** (`tools/q23.sh`, espera a q22). Ordem: portão LEGACY de 8 pares de `r278_l`, depois KS_T4C07_N51_DT4, _N51 e _N51_DT2 com K_S = K_R + CONTRACT, a 900 s, comparando cada nível com o KR_ correspondente por prefixo bit a bit.
   - K_S é uma configuração separada. A configuração final continua K_R, e CONTRACT não é promovido.
+- 2026-12-06 03:00: **janelas críticas K_R (q22A): 0/3 completam** (MUSCL_BE_BDF2 §2; CRITICAL_FAILURES §4.1).
+  - KRW_T3C05_IM (BE): 9623 em 38,20 s. KRW_T3C05_H2M (BDF2): 6000 em 38,00 s, 9 195 s de parede. KRW_T3C11_330: 9623 no primeiro passo depois do restart de 102,165 s. Com BURR_TD (R27.7), as três completavam.
+  - T3C05: o diagnóstico `R05IM_SD` mostra 14 951 entradas no bloco de contração do passo inteiro, com código 13 e nenhum cruzamento antes da fração avaliável. CONTRACT não se aplica (`R05IM_LC`: mesma parada, 0 contrações de localização). Classificação: MODEL_DOMAIN_LIMIT provável, sem a extrapolação H4.
+  - BE e BDF2 param no mesmo intervalo. `BDF2_QUALIFICATION = FAIL` nas janelas, sem defeito próprio do BDF2. MUSCL: NOT_RUN (nenhum deck usa `use_muscl=.true.`).
+  - A q22 segue com o perfilamento PFR_/PFK_, depois rst8 e lin8t, e então a q23.

@@ -547,6 +547,36 @@ As duas passagens dependiam do traço em deriva da R27.7, que a R27.8 provou ser
 críticas com a candidata K estão em [MUSCL_BE_BDF2_RESTART_QUALIFICATION](MUSCL_BE_BDF2_RESTART_QUALIFICATION.md) §2
 (status registrado lá; sem extrapolação a partir de T3C11).
 
+### 4.1 Com K_R (q22): T3C05 para em 38,0–38,2 s em BE e em BDF2
+
+| janela K_R | término |
+|---|---|
+| KRW_T3C05_IM (BE) | 9623 PREPARE_DISSIPATION em 38,2012 s |
+| KRW_T3C05_H2M (BDF2) | 6000 NEWTON_GLOBALIZATION_FAILURE em 38,0045 s |
+
+Os dois param ~3,3 s depois do restart de 34,83 s. Com BURR_TD, as duas janelas completavam 64,70 s.
+
+**Sítio da falha (BE).** O reprodutor `R05IM_SD` usa o build diagnóstico de §3.10 (`prims_f_r278_sdiag`), parte do
+restart de KRW_T3C05_IM em 38,2012 s e falha no passo 630, em 38,2325 s (contagem em
+[T3C05_IM_frzsite_counts.txt](../../validation/diagnostics/ss1_mesh_20261123/evidence/r278/t18/T3C05_IM_frzsite_counts.txt)).
+
+- **14 951 entradas** no bloco de contração do passo inteiro (§3.5), todas com **código 13** (estado fora do domínio
+  do fechamento no sub-passo inteiro). Os sub-passos m vão de 53 a 64 com M = 32 depois do REFINE.
+- Todas saem pelo retorno "sem cruzamento antes da fração avaliável" (linha 3337 da fonte K_R). A fração avaliável
+  contraída fica entre 6,1e-5 e 0,5, mas nenhum indicador cruza antes dela.
+- O REFINE sobe 6 vezes até M = 32 e não resolve.
+- Nenhuma falha vem da localização do evento (Illinois). Por isso, com CONTRACT (`R05IM_LC`, `r278_l`), o resultado é
+  o mesmo: 9623 em 38,2325 s, com 0 contrações de localização e 0 falhas.
+
+**Classificação:** `9623@38,2 s (T3C05, K_R) = MODEL_DOMAIN_LIMIT (provável), causa = estado do sub-passo fora do
+domínio do fechamento estratificado, sem evento de comutação a localizar`.
+
+- É a assinatura de §3.6/§3.9 (código 13 no passo inteiro, sem cruzamento).
+- Não foi feita a extrapolação da raiz H4 (grade de §3.9) para este estado. Por isso fica "provável", e não provado.
+- Diferente de §3.10, aqui não há correção numérica admissível. A contração já encontra a fronteira de
+  avaliabilidade e não existe evento de comutação a localizar.
+- O BDF2 para no mesmo intervalo: a parada não depende do esquema de tempo.
+
 ## 5. Proibições respeitadas
 
 Nenhum piso de pressão, recorte, deslocamento de j*, tolerância relaxada ou troca constitutiva para aceitar passo na
