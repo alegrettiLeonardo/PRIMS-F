@@ -1,4 +1,4 @@
-RP_K8_T3C11_FE2K: status=0 reached_time_s= 6.0000000000000000E+02 termination_reason=COMPLETED 
+RP_K8_T3C11_FE2K: status=0 reached_time_s= 6.0000000000000000E+02 termination_reason=COMPLETED
 FE2G (r278_g) vs FE2K (r278_k OFF): IDENTICAL
 T18_S7_NATURAL: status=0 reached_time_s= 9.9999999999999989E-01 wall_seconds= 2.4089295006000000E+01 frozen_recovery_retries_accepts_refusals= 2991 2991 0  last_t=  9.9999999999999989E-01
 RKK_17N101_OFF: status=6000 reached_time_s= 2.3677426366541860E+02 termination_reason=NEWTON_GLOBALIZATION_FAILURE  acoustic_integral_curves_and_located_switches=202719 6074
