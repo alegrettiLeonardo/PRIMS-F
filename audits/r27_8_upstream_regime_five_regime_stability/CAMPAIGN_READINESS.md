@@ -21,7 +21,7 @@ Fonte: [EXPERIMENTAL_UNIVERSE_41_54.csv](EXPERIMENTAL_UNIVERSE_41_54.csv).
 |---|---|---|
 | STABLE | **NOT_READY** | 1/1 representativo correto e espectro coerente, mas nenhum STABLE independente foi rodado com K_R. Um caso só não basta |
 | OSC | **NOT_READY** | o representativo sai do domínio do modelo antes de 5 ciclos, e o independente dá SS2 |
-| SS1 | **NOT_READY** | o representativo está certo, mas o modelo também prevê SS1 para T4C07 (SS2 experimental): o critério L_s/s_t é superestimado, sem resolução da fronteira |
+| SS1 | **NOT_READY** | o representativo está certo, mas o modelo também prevê SS1 para T4C07, que é SS2 experimental. A previsão é numericamente resolvida (GCI de r 0,38 %, faixa 1,087–1,095), e por isso o erro é de modelo: a golfada sai longa demais |
 | SS2 | **NOT_READY** | 1/2 (T4C03 certo, T4C07 errado) |
 | SS3 | **NOT_READY** | o representativo sai do domínio em 97 s, e o independente fica indeterminado em 600 s |
 
@@ -36,7 +36,9 @@ Bloqueios:
    paradas conhecidas.
 2. **9623 numérico com causa parcial** (§3.10): estagnação do gás com peça congelada. Pode reaparecer em casos SS1/SS2
    com Δt pequeno.
-3. **Fronteira SS1–SS2** (T4C07): a classe está errada nos níveis de malha e passo que completam.
+3. **Fronteira SS1–SS2** (T4C07): a classe está errada nos quatro níveis de malha e passo que completam, e o erro é
+   numericamente resolvido (`SS1_SS2_BOUNDARY_RESOLUTION = RESOLVED`). Corrigi-lo exige revisar o modelo do comprimento
+   de golfada, e não refinar mais.
 4. **Custo.** 1,7–12 s de parede por s simulado nas corridas que completam
    ([OPERATIONAL_RESOURCE_REPORT](OPERATIONAL_RESOURCE_REPORT.md)), e ~1 h de guard por parada de domínio. A campanha
    de 41 casos × 900 s custaria de 1 a 5 dias de parede (41 × 900 s × 2–12 s/s), sem otimização da H4.

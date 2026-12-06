@@ -48,7 +48,7 @@ Níveis fixados antes (q11 → q17 → q19 → q21, mesmos horizontes, 900 s):
 |---|---|---|---|---|---|---|---|---|
 | KR_T4C07_N51 | N51 | 0,0625 | COMPLETED 900 s | **SS1** | 82,51 (σ 0,041) | 0,490 | 1,078 (1,077–1,079) | 1,581 (1,533–1,617) |
 | KR_T4C07_N101 | N101 | 0,0625 | COMPLETED 900 s | **SS1** | 83,18 (σ 0,028) | 0,495 | 1,087 (1,085–1,088) | 1,625 (1,613–1,637) |
-| KR_T4C07_N201 | N201 | 0,0625 | pendente | | | | | |
+| KR_T4C07_N201 | N201 | 0,0625 | COMPLETED 900 s (21 950 s de parede) | **SS1** | 83,57 (σ 0,086) | 0,498 | 1,091 (1,090–1,092) | 1,644 (1,636–1,652) |
 | KR_T4C07_N51_DT2 | N51 | 0,03125 | COMPLETED 900 s | **SS1** | 82,81 (σ 0,088) | 0,493 | 1,082 (1,082–1,083) | 1,596 (1,593–1,599) |
 | KR_T4C07_N51_DT4 | N51 | 0,015625 | **FAIL** 9623 PREPARE_DISSIPATION em 674,10 s (NUMERICAL, ROOT_CAUSE_PARTIAL; CRITICAL_FAILURES §3.10) | — (fora da faixa pela regra) | | | | |
 
@@ -71,8 +71,15 @@ Passo efetivo medido (`steps.csv`):
 | N51 (0,0625) | 17 991 | 1 812 | 0,0500 | 0,027 / 0,054 / 0,0625 |
 | N51_DT2 (0,03125) | 28 891 | 35 | 0,0312 | 0,03125 / 0,03125 / 0,03125 |
 | N51_DT4 (0,015625) | 43 183 (até 674,10 s) | 15 | 0,0156 | 0,015625 / 0,015625 / 0,015625 |
+| N101 (0,0625) | 33 678 | 6 085 | 0,0267 | 0,012 / 0,022 / 0,0625 |
+| N201 (0,0625) | 70 208 | 13 949 | 0,0128 | 0,0056 / 0,0100 / 0,028 |
 
 O passo efetivo cai de fato (0,050 → 0,031 → 0,016 s), e o refinamento temporal é **efetivo**.
+
+Nos níveis de malha, o Δt_max é o mesmo, mas o passo efetivo cai junto com Δx (0,050 → 0,027 → 0,013 s), porque o
+controle de passo o limita. A série N51 → N101 → N201 é, portanto, um refinamento **conjunto** de espaço e tempo, com
+Δt efetivo ∝ Δx, e não um refinamento espacial puro. A ordem observada, de p ≈ 1,15 (§4), é compatível com o esquema
+de primeira ordem em tempo (BE) e é dominada por ele.
 
 ## 3. SS2 independente (P4.5)
 
@@ -88,5 +95,23 @@ limite de gás.
 
 ## 4. Veredito P4
 
-Pendente (q21). Campos do bloco de veredito: `T4C07_SPATIAL_CONVERGENCE`, `T4C07_TEMPORAL_CONVERGENCE`,
-`SS1_SS2_BOUNDARY_RESOLUTION`, SS2 independente.
+Configuração K_R, regra pré-registrada (SS1_SS2_BOUNDARY_UNCERTAINTY §3), r = média dos 5 últimos ciclos.
+
+| grandeza | N51 | N101 | N201 | R = e32/e21 | p observado | extrapolado | GCI_fino | faixa GCI | [mín., máx.] ± 2σ (4 níveis completos) |
+|---|---|---|---|---|---|---|---|---|---|
+| r (classificador) | 1,0778 | 1,0869 | 1,0909 | 0,451 | 1,15 | 1,0943 | 0,38 % | 1,0868–1,0951 | 1,0759–1,0929 |
+| r^BBN(1e-3) | 1,5808 | 1,6249 | 1,6437 | 0,425 | 1,23 | 1,6576 | 1,05 % | 1,6264–1,6610 | 1,5750–1,6500 |
+| período T (s) | 82,51 | 83,18 | 83,57 | | | | | | |
+
+- **`T4C07_SPATIAL_CONVERGENCE = CONVERGED`**. A convergência é monotônica (0 < R < 1) em r, r^BBN e T. A classe é
+  SS1 nos três níveis, e o GCI fino de r é 0,38 %. Ressalva (§2.2): é convergência espaço-temporal conjunta, com
+  Δt efetivo ∝ Δx.
+- **`T4C07_TEMPORAL_CONVERGENCE = PARTIAL`**. Com Δt_max 0,0625 e 0,03125 s, a classe é a mesma (SS1) e a diferença
+  de r é de 0,42 %. O terceiro nível (Δt/4) é FAIL numérico em 674,10 s (CRITICAL_FAILURES §3.10). Com dois níveis,
+  não há Richardson temporal.
+- **`SS1_SS2_BOUNDARY_RESOLUTION = RESOLVED`**. Nenhuma das duas faixas contém r = 1: tanto a faixa GCI quanto a
+  faixa conservadora [mín., máx.] ± 2σ, que inclui DT2, ficam acima de 1,07. O nível DT4 (FAIL) fica fora, pela regra.
+  O modelo K_R prevê **SS1** para T4C07 de forma numericamente resolvida. O erro de regime contra o experimento (SS2)
+  é, portanto, **de modelo** (golfada longa demais: r^BBN ≈ 1,66 extrapolado), e **não** de discretização.
+- **SS2 independente**: T4C03 é SS2 com K_R (§3). Resultado: 1/2 dos SS2 corretos.
+- `T4C07_SS2 = FAIL` (classe errada, numericamente convergida em malha).

@@ -26,6 +26,7 @@ Todos os números vêm de corridas terminadas: a última linha de `steps.csv` e 
 | KR_T4C07_N51_DT2 | COMPLETED | 900 | 6 658 | 7,40 | 28 891 | 35 | 5 792 | 1 384 533 / 0 | 64 | 125 537 |
 | KR_T4C07_N101 | COMPLETED | 900 | 7 798 | 8,66 | 33 678 | 6 085 | 5 545 | 627 614 / 0 | 66 | 128 196 |
 | KR_T4C18_N51 | COMPLETED | 600 | 5 395 | 8,99 | 9 618 | 0 | 5 094 | 1 209 628 / **1 199 769** | 852 | 480 310 |
+| KR_T4C07_N201 | COMPLETED | 900 | 21 950 | 24,4 | 70 208 | 13 949 | 13 050 | 6 109 107 / 0 | 330 | 300 581 |
 | KR_T4C07_N51_DT4 | 9623 PREPARE_DISSIPATION | 674,10 | 7 939 | 11,78 | 43 183 | 15 | 6 892 | 1 891 540 / 0 | 74 | 100 409 |
 | KR_T3C17_N51 | COST_STAGNATION | 284,42 | 9 738 | 34,2 | 4 579 | 21 | — | — | — | — |
 | KR_T3C17_N51_DT2 | COST_STAGNATION | 260,58 | 10 369 | 39,8 | 8 362 | 19 | — | — | — | — |
@@ -35,12 +36,13 @@ Todos os números vêm de corridas terminadas: a última linha de `steps.csv` e 
 Corridas encerradas pelo guard não escrevem `run_status.txt`, então os contadores ficam vazios. Gráfico:
 [plots/performance_KR.png](plots/performance_KR.png).
 
-**Total de parede da q22 até aqui:** 84 969 s (23,6 h), para 13 corridas, sem contar o portão de regressão.
+**Total de parede da q22 até a N201:** 106 919 s (29,7 h), para 14 corridas, sem contar o portão de regressão.
 
 ## 3. Onde o tempo vai
 
-1. **Face da junção (H4/H7).** Nas corridas completas, `junction_face_cpu_s` responde por **71–94 % da parede**. Por
-   exemplo, KR_T4C07_N51 gasta 4 380 de 5 093 s, e KR_T4C18_N51, 5 094 de 5 395 s. Por isso, a otimização da H4 (P6.5)
+1. **Face da junção (H4/H7).** Nas corridas completas em N51 e N101, `junction_face_cpu_s` responde por **71–94 % da
+   parede**. Por exemplo, KR_T4C07_N51 gasta 4 380 de 5 093 s, e KR_T4C18_N51, 5 094 de 5 395 s. Em N201 a fração cai
+   para 59 % (13 050 de 21 950 s), porque o custo das células cresce com N. Por isso, a otimização da H4 (P6.5)
    é a única alavanca de desempenho relevante. Não houve otimização nesta rodada:
    [H4_OPTIMIZATION_N401](H4_OPTIMIZATION_N401.md).
 2. **Repetições NATURAL** (§3.7 de CRITICAL_FAILURES). São de 1e5 a 2e6 por corrida, e só a T4C18 aceita alguma
@@ -76,10 +78,11 @@ repetições NATURAL e da variação de carga da máquina. Não há repetições
 | N101, Δt 0,0625 | 7 798 | 33 678 | 0,232 |
 | N51, Δt 0,03125 | 6 658 | 28 891 | 0,230 |
 | N51, Δt 0,015625 (até 674 s) | 7 939 | 43 183 | 0,184 |
-| N201 | em curso na q22 | | |
+| N201, Δt 0,0625 | 21 950 | 70 208 | 0,313 |
 
-O custo por passo é dominado pela face da junção, que não depende de N. Por isso, a parede cresce menos que
-linearmente com N. O perfilamento dedicado N51 → N401 está em
+A parede por passo quase não muda de N51 a N201: o custo por passo é dominado pela face da junção, que não depende de
+N. A parede total cresce como o número de passos, ou seja, ~N, porque o Δt efetivo cai com Δx
+([SS2_T4C07_CONVERGENCE](SS2_T4C07_CONVERGENCE.md) §2.2). De N101 para N201, ela cresce 2,8 vezes. O perfilamento dedicado N51 → N401 está em
 [H4_OPTIMIZATION_N401](H4_OPTIMIZATION_N401.md) §2.
 
 ## 6. Armazenamento

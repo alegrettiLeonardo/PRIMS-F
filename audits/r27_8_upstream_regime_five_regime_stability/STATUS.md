@@ -11,8 +11,8 @@ Branch `feature/r27-8-upstream-regime-five-regime-stability` a partir de `1109b2
 | G1 — realimentação BURR_TD, regra pelas vazões, traço adjacente/característico, ablação | **EM ANDAMENTO**: causa PROVEN; ablação J0–J5 completa; J3 nunca agiu em T3C02/T3C11 (bit a bit = ausência de ação); novas tentativas J4/J5 = recurso de convergência; `RESTRATIFICATION = PARTIAL`; candidata final **K_E = J3 + INTEGRAL + FROZEN** (commit `7c6ee60`, binário `prims_f_r278_e`); K8_T3C02 (K) em execução | [BURR_TD_FEEDBACK_ROOT_CAUSE](BURR_TD_FEEDBACK_ROOT_CAUSE.md), [RESTRATIFICATION_QUALIFICATION](RESTRATIFICATION_QUALIFICATION.md) §4 |
 | G2 — falhas críticas, pressão, face selada, Jacobiano quad | **EM ANDAMENTO**: 9623@572 s ROOT_CAUSE_RESOLVED em K_E (reprodutores FZ/FS de 600 s; regressão e corridas completas na q17), OPEN em K; Jacobiano quad: classe C da quádrupla = resolução 1e-12 da inversão α→γ (NEWTON: 141/141 A a 1,3e-16; contorno 6/6 A), varredura de h em curso; face selada PARTIAL | [CRITICAL_FAILURES](CRITICAL_FAILURES_9621_9623_9624.md) §3.4, [GLOBAL_QUAD_JACOBIAN](GLOBAL_QUAD_JACOBIAN.md) |
 | G3 — estabilidade global, OSC/T3C17 | **PASS (linear) / causa da divergência delimitada**: J_FULL validado por transiente P8 (σ_fit = σ_BE previsto a 0,3–0,6 %, T a 0,01 %, linear em ε) para T3C17 e T4C20; σ_∞ T3C17 = 0,0153 ± 0,0012, T4C20 ≈ 0 (STABLE não qualificado quanto à malha); bloqueio de OSC = frente H7 admissível (frente E); contorno superior REFUTADO (frente D); distinção OSC–SS3 linear (dois ramos modais), parte não linear na q17 | [OSC_T3C17_ROOT_CAUSE](OSC_T3C17_ROOT_CAUSE.md), [GLOBAL_STABILITY_DERIVATION](GLOBAL_STABILITY_DERIVATION.md) §5, [OSC_SS3_PHYSICAL_DISTINCTION](OSC_SS3_PHYSICAL_DISTINCTION.md) |
-| G4 — convergência T4C07 | **EM FILA** (q11) | — |
-| G5 — cinco regimes | **PENDENTE** | — |
+| G4 — convergência T4C07 | **PASS (malha) / PARTIAL (tempo)**: K_R SS1 em N51/N101/N201/DT2, GCI de r 0,38 %, fronteira RESOLVED; DT4 FAIL 9623 numérico (§3.10) | [SS2_T4C07_CONVERGENCE](SS2_T4C07_CONVERGENCE.md) §4 |
+| G5 — cinco regimes | **FAIL**: com K_R, 2/5 representativos certos (T4C20 STABLE, T3C02 SS1) e 1/3 independentes (T4C03 SS2); T3C11 e T3C17 param por MODEL_DOMAIN_LIMIT; T4C07 dá SS1 (resolvido), T4C18 dá SS2, T3C12 fica INDETERMINATE | [FIVE_REGIME_VALIDATION_MATRIX.csv](FIVE_REGIME_VALIDATION_MATRIX.csv), [QUALIFIED_DOMAIN](QUALIFIED_DOMAIN.md) |
 | G6 — regressões e publicação | **PENDENTE** | — |
 
 ## Filas (uma execução pesada por vez; um script em execução nunca é editado)
@@ -240,3 +240,10 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - O passo efetivo caiu de fato: Δt médio 0,050 / 0,031 / 0,016 s em N51 / DT2 / DT4 (SS2_T4C07 §2.2).
   - Gráficos novos com dados reais (`r278_plots.py`): `junction_KR_T3C02_700_860`, `junction_KR_T3C17_N51_200_284`, `five_regime_comparison_KR`, `performance_KR`.
   - A q22 segue com KR_T4C07_N201.
+- 2026-12-06 00:30: **KR_T4C07_N201 (900 s): COMPLETED → SS1** (`classifier/KR_q22_I.json`).
+  - T = 83,57 s (σ 0,086), A = 0,498 bar, r = 1,091 (1,090–1,092), r^BBN(1e-3) = 1,644.
+  - Parede: 21 950 s, com 70 208 passos e 13 949 rejeições. Δt efetivo médio: 0,0128 s.
+  - Regra pré-registrada (SS1_SS2_BOUNDARY §4.2): as malhas convergem monotonicamente, com R = 0,451 e p = 1,15. O GCI fino de r é 0,38 %, e a faixa fica em 1,0868–1,0951. A faixa conservadora [mín., máx.] ± 2σ, com 4 níveis, fica em 1,0759–1,0929. Nenhuma contém 1, então **`SS1_SS2_BOUNDARY_RESOLUTION = RESOLVED`**.
+  - Vereditos: `T4C07_SPATIAL_CONVERGENCE = CONVERGED`, que é convergência espaço-temporal conjunta, porque o Δt efetivo é ∝ Δx; `T4C07_TEMPORAL_CONVERGENCE = PARTIAL`, porque DT4 é FAIL. O erro de regime de T4C07 (SS1 contra SS2) é de modelo, não numérico.
+  - Gráficos: `ls_st_mesh_dt_T4C07_KR` e `performance_KR` (com N201).
+  - A q22 segue com as janelas críticas KRW_ e depois com o perfilamento PFR_/PFK_.

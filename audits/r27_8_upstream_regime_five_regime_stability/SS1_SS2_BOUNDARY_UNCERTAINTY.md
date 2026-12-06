@@ -80,4 +80,25 @@ em 342,8 s pela troca de configuração. A regra exige todos os níveis, então 
 
 ### 4.2 K_R
 
-Pendente (q21).
+Os níveis rodaram na q22 com `prims_f_r278_k`, 900 s cada. Dos cinco níveis, quatro completam e todos dão SS1. N51_DT4
+é FAIL em 674,10 s (9623, numérico; CRITICAL_FAILURES §3.10) e fica fora da faixa pelo acréscimo 2.
+
+| nível | r (5 últimos ciclos, σ) | r^BBN(1e-3) (σ) |
+|---|---|---|
+| N51 | 1,0778 (0,0009) | 1,5808 (0,0029) |
+| N101 | 1,0869 (0,0007) | 1,6249 (0,0043) |
+| N201 | 1,0909 (0,0010) | 1,6437 (0,0032) |
+| N51_DT2 | 1,0823 (0,0004) | 1,5960 (0,0026) |
+| N51_DT4 | FAIL | FAIL |
+
+As três malhas convergem monotonicamente (R = 0,451 para r e 0,425 para r^BBN), então vale Richardson/GCI:
+
+- r: p = 1,15, valor extrapolado 1,0943, GCI_fino 0,38 %, faixa **1,0868–1,0951**;
+- r^BBN(1e-3): p = 1,23, valor extrapolado 1,6576, GCI_fino 1,05 %, faixa 1,6264–1,6610;
+- como verificação, a faixa conservadora [mín., máx.] ± 2σ sobre os quatro níveis completos dá 1,0759–1,0929 para r e
+  1,5750–1,6500 para r^BBN.
+
+Nenhuma faixa contém 1, então **`SS1_SS2_BOUNDARY_RESOLUTION = RESOLVED`**: K_R prevê SS1 para T4C07 de forma
+numericamente resolvida. O erro de regime contra o experimental SS2 é de modelo (§2), e não de incerteza numérica
+perto de r = 1. A convergência temporal é PARTIAL, porque DT4 falha. Detalhes em
+[SS2_T4C07_CONVERGENCE](SS2_T4C07_CONVERGENCE.md) §4.
