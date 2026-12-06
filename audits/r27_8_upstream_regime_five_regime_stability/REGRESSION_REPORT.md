@@ -117,5 +117,33 @@ CRITICAL_FAILURES §3.10). A configuração final continua K_R. K_S = K_R + CONT
 | R07DT4_L0 (`r278_l`, PLAIN) contra R07DT4_K (`r278_k`), restart de 674,10 s | **19 arquivos de saída IDÊNTICOS**; `steps.csv` col. 1–12 idêntico |
 | make test das fontes de `r278_l` (`logs/maketest_r278l.log`) | **49/49 PASS** |
 | check_all (`prims_f_r278_l_chk` sha256 `9a31c6dab713f215…`, -O0 -fcheck=all, armadilhas de FPE, snan) no reprodutor R07DT4_LC_CHK (CONTRACT, 674,10 → 674,2 s) | **COMPLETED 674,2 s**, 14 contrações de localização, 0 falhas, NATURAL 18/0/18, iguais aos de -O2 (R07DT4_LC). Nenhuma violação de limites nem armadilha de FPE. Só o aviso de desempenho "array temporary" de `point_state`, que é de código pré-existente |
-| regressão LEGACY 8 pares com `prims_f_r278_l` | q23 (portão antes das corridas KS_) |
-| corridas completas KS_T4C07_N51_DT4 / _N51 / _N51_DT2 | q23 |
+| regressão LEGACY 8 pares com `prims_f_r278_l` | **8/8 IDENTICAL** contra a base LEGACY da rodada (QR_c da R27.7) e contra QR_r278k_* (`logs/q23b_cmp8.log`, `tools/cmp8.sh`). Ver §9.1 |
+| corridas completas KS_T4C07_N51_DT4 / _N51 / _N51_DT2 | q23b, iniciada às 05:14 de 2026-12-06 |
+
+### 9.1 Portão da q23: FAIL 7/8 por conjunto de referência errado, não por diferença de código
+
+A q23 chamou `qreg276.sh $BIN r278l` **sem** a lista explícita de pares. O script então usou as referências originais
+da R27.4 a R27.1 (`r27x/runs/*`), e não a base LEGACY desta rodada: as corridas `r277/runs/QR_c_*` da R27.7, usadas
+nos portões de `r278_e`, `r278_g` e `r278_k` (q17, q19, q22). O resultado foi 7/8 (`logs/qreg_r278l.log`):
+
+- QR_r278l_GFH_T3C05 difere de `r274/runs/X_T3C05_GFH` só na linha 2221 de `rejected_proposals.csv`, uma proposta
+  **rejeitada** em t = 41,454 s, e nos contadores e no restart.dat que dependem dela.
+- A referência da R27.4 tem NaN/3623 (falha da face). Todos os binários da R27.7 e da R27.8 (`r277_c`, `r278_e`,
+  `r278_g`, `r278_k`, `r278_l`) dão 31,95/NONE.
+- As saídas aceitas (monitor, fields, `steps.csv` col. 1–12) são idênticas.
+
+A diferença contra a R27.4 é anterior à R27.8: já está em QR_c_GFH_T3C05, da R27.7. Ela não vem de `r278_l`.
+
+Discriminação, antes de qualquer corrida KS_:
+
+- As 8 corridas QR_r278l_* comparadas com QR_c_* e com QR_r278k_*, com a mesma lista de arquivos e o mesmo filtro
+  NEWDIAG de `qreg276.sh`, dão **8/8 IDENTICAL** contra as duas bases.
+- check_all de `r278_l` e de `r278_g` (sNaN, armadilhas de FPE) no mesmo par (`CHK_l_chk_GFH_T3C05`,
+  `CHK_g_chk_GFH_T3C05`): COMPLETED 64,70 s, sem armadilhas. As 20 saídas de dados são idênticas entre os dois
+  builds. A hipótese de leitura não inicializada exposta por layout está **REFUTADA**.
+
+A q23b (`tools/q23b.sh`) roda o passo 2 da q23 sem alteração: mesma string K_S, mesmos decks, horizontes e comparação
+por prefixo. O cabeçalho da q23b registra a causa, e o portão não é repetido.
+
+`LEGACY_REGRESSION_GATE` (`r278_l`) = **PASS** contra a base da rodada. O FAIL da q23 fica registrado: foi um erro do
+script, e não da correção.

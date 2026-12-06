@@ -273,3 +273,7 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - `r278_l`: make test 49/49 e check_all no reprodutor CONTRACT, COMPLETED, sem violações (REGRESSION_REPORT §9).
   - q23 iniciada às 03:16 (portão LEGACY de `r278_l`).
 - 2026-12-06 04:30: **publicação**. Push da branch e Draft PR #10 (https://github.com/alegrettiLeonardo/PRIMS-F/pull/10), com base na branch da R27.7 (PR #9 intacto) e sem merge. CI: PASS (Fortran 2018 operator verification, push 47621549972 e PR 47621595662). Bundle `r278_commits.bundle` com restauração testada. EXECUTIVE_SUMMARY, GITHUB_PUBLICATION_REPORT, MANIFEST_SHA256 e handoff escritos. A q23 (K_S) continua.
+- 2026-12-06 05:20: **portão da q23 FAIL 7/8 → causa: conjunto de referência** (REGRESSION_REPORT §9.1).
+  - O `qreg276.sh` foi chamado sem pares explícitos e comparou com os originais da R27.4. A única diferença (uma proposta rejeitada de GFH_T3C05 em 41,454 s) já existe em todos os binários desde a R27.7.
+  - Contra a base da rodada (QR_c da R27.7) e contra `r278_k`: 8/8 IDENTICAL. O check_all de `r278_l`/`r278_g` no par não tem armadilhas e dá saídas idênticas.
+  - q23b iniciada às 05:14 (KS_T4C07_N51_DT4, _N51, _N51_DT2; passo 2 da q23 sem alteração).

@@ -1,0 +1,18 @@
+QR_r278l_STEP60 vs r277/runs/QR_c_STEP60: IDENTICAL
+QR_r278l_STEP60 vs r278/runs/QR_r278k_STEP60: IDENTICAL
+QR_r278l_R27 vs r277/runs/QR_c_R27: IDENTICAL
+QR_r278l_R27 vs r278/runs/QR_r278k_R27: IDENTICAL
+QR_r278l_C110SL vs r277/runs/QR_c_C110SL: IDENTICAL
+QR_r278l_C110SL vs r278/runs/QR_r278k_C110SL: IDENTICAL
+QR_r278l_LQ vs r277/runs/QR_c_LQ: IDENTICAL
+QR_r278l_LQ vs r278/runs/QR_r278k_LQ: IDENTICAL
+QR_r278l_GFR_T4C06 vs r277/runs/QR_c_GFR_T4C06: IDENTICAL
+QR_r278l_GFR_T4C06 vs r278/runs/QR_r278k_GFR_T4C06: IDENTICAL
+QR_r278l_GFR_T4C01 vs r277/runs/QR_c_GFR_T4C01: IDENTICAL
+QR_r278l_GFR_T4C01 vs r278/runs/QR_r278k_GFR_T4C01: IDENTICAL
+QR_r278l_GFH_T3C05 vs r277/runs/QR_c_GFH_T3C05: IDENTICAL
+QR_r278l_GFH_T3C05 vs r278/runs/QR_r278k_GFH_T3C05: IDENTICAL
+QR_r278l_T3C02_H vs r277/runs/QR_c_T3C02_H: IDENTICAL
+grep: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r278/runs/QR_r278k_T3C02_H/run_status.txt: No such file or directory
+QR_r278l_T3C02_H vs r278/runs/QR_r278k_T3C02_H:  monitor.csv fields.csv conservation.csv junction_transmission.csv boundary_conditions.csv momentum_ledger.csv checkpoint.dat rejected_proposals.csv domain_events.csv front.csv riser_front.csv global_balance.csv restart.dat run_status
+QR_r278l_T3C02_H vs r278/runs/QR_r278k2_T3C02_H: IDENTICAL

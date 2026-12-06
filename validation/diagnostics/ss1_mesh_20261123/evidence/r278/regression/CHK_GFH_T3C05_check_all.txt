@@ -1,0 +1,11 @@
+time_s,attempt_dt_s,iteration,backtrack,lambda,linearization_norm,proposal_norm,assembly_status,extended_index,stage,full_jacobian
+== CHK_l_chk_GFH_T3C05 rc=0 wall=452 s
+status=0
+reached_time_s=  6.4701200000000000E+01
+termination_reason=COMPLETED
+  4.1454330094113999E+001,  6.1835406697576620E-003,6,2,  5.0000000000000000E-001,  2.4310877709966370E+000,  8.1403711062415649E+000,0,0,NONE,F
+== CHK_g_chk_GFH_T3C05 rc=0 wall=452 s
+status=0
+reached_time_s=  6.4701200000000000E+01
+termination_reason=COMPLETED
+  4.1454330094113999E+001,  6.1835406697576620E-003,6,2,  5.0000000000000000E-001,  2.4310877709966370E+000,  8.1403711062415649E+000,0,0,NONE,F
