@@ -1,0 +1,5 @@
+L8T_T3C17_N101.lin.bin JFULL n=202 npipe=101 lambda=+1.34616e-02+2.62484e-01i T=23.937s
+  |x|^2 last 1/2/5 cells: 0.0224 0.0447 0.1101; last 10% of riser (10 cells): 0.2133
+  dlambda/deps outlet-cell rows: -2.1118e-05+9.5881e-05i 1/s; median |Re| other cells 1.309e-03; Re ratio to Re(lambda) -0.002
+  outlet rows x(1-0.05): lambda=+1.34627e-02+2.62479e-01i  dRe=+1.111e-06 (1st order +1.056e-06)
+  outlet rows x(1+0.05): lambda=+1.34606e-02+2.62489e-01i  dRe=-1.006e-06 (1st order -1.056e-06)

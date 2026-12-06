@@ -266,3 +266,9 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - K_R contra K: 1,40× (N51) e 1,18× (N101), efeito da curva FROZEN, sem otimização. `N401_PERFORMANCE = PARTIAL`; H4 continua NOT_RUN.
   - Pressão mínima K_R 2,29 bar a (`PRESSURE_ADMISSIBILITY = PASS`); resíduo convergido da quantidade de movimento ≤ 3,8e-6 Pa.
   - Em execução: rst8 KR_T3C02 580 (q22) e `make test`/check_all de `r278_l` com o reprodutor CONTRACT sob check_all.
+- 2026-12-06 03:40: **q22 concluída** (`q22.DONE` 03:13).
+  - Restart bit a bit de K_R (`rst8.sh KR_T3C02 580`): **PASS**, 582,18 → 900 s, com eventos FROZEN, contração, REFINE, NATURAL e passos rejeitados na janela (MUSCL_BE_BDF2 §1.5). `RESTART_QUALIFICATION = PASS` para BE/K_R.
+  - `lin8t.sh`: o preflight recusou sobrescrever os diretórios L8T_*_L da frente D (3/12), e o `tee` truncou os cinco `L8T_*.top.txt` daquela data.
+  - Os arquivos foram regenerados com `tools/lin8u.sh`: run id novo, mesmo binário `r277_c`, mesmo deck e mesmo estacionário. Os autovalores e as frações de |x|² são **idênticos** aos publicados (GLOBAL_STABILITY_DERIVATION §5, OSC_T3C17_ROOT_CAUSE §3.2.2). Agora estão arquivados em `evidence/r278/linmap/`, e o gráfico `mode_shapes_mesh` foi gerado.
+  - `r278_l`: make test 49/49 e check_all no reprodutor CONTRACT, COMPLETED, sem violações (REGRESSION_REPORT §9).
+  - q23 iniciada às 03:16 (portão LEGACY de `r278_l`).

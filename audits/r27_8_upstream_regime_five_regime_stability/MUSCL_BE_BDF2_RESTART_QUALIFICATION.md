@@ -49,12 +49,43 @@ feita como opt-in. Fica registrado como defeito de E/S conhecido, sem efeito fí
 
 | situação | evidência | estado |
 |---|---|---|
-| BE, conjunto ativo/eventos FROZEN | KE_T3C11_RST (q18) não rodou: KE_T3C11 parou em 47,1 s (6000, K_E, antes da correção NATURAL). Com K_R: `rst8.sh KR_T3C02 580` (q22, §1.5) | ver §1.5 |
+| BE, conjunto ativo/eventos FROZEN | KE_T3C11_RST (q18) não rodou: KE_T3C11 parou em 47,1 s (6000, K_E, antes da correção NATURAL). Com K_R: KR_T3C02_RST (§1.5) | **PASS** (K_R) |
 | BE, fora dos eventos | RS_KE_R | **PASS** |
 | antes da transição / formação do selo / após blowout / reestratificação | o ciclo SS3 de T3C11 entre 580 e 600 s contém selo e blowout. A reestratificação pela regra J3 nunca agiu ([RESTRATIFICATION_QUALIFICATION](RESTRATIFICATION_QUALIFICATION.md)), então não há o que testar | parcial |
 | BDF2 | com K_R, a janela T3C05_H2M para no mesmo ponto que BE (§2) | FAIL (janela), sem defeito próprio do BDF2 |
 | frente SUBCELL | o deck de T3C11 usa `junction_front='SUBCELL'`, coberto pelos testes acima | coberto por RS_KE_R |
-| rollback após passo rejeitado | não há estado persistente de FROZEN a desfazer (§1.1). A cobertura de passos rejeitados dentro da janela dos eventos será lida de KE_T3C11 (q18) | parcial |
+| rollback após passo rejeitado | não há estado persistente de FROZEN a desfazer (§1.1). KR_T3C02_RST passa por passos rejeitados dentro da janela dos eventos, e as saídas são idênticas (§1.5) | **PASS** (K_R) |
+
+### 1.5 Restart da configuração final K_R (q22)
+
+`rst8.sh KR_T3C02 580` (binário `prims_f_r278_k`). A corrida contínua KR_T3C02 (0 → 900 s, `restart_write='ALL'`) foi
+reiniciada do primeiro `restart_step` com t ≥ 580 s: passo 9388, t = 582,184 s.
+
+| grandeza na janela 582,18 → 900 s (corrida reiniciada) | valor |
+|---|---|
+| passos aceitos na janela | 5 127 (o total, 14 514, e as rejeições acumuladas, 73, terminam iguais aos da contínua) |
+| curvas INTEGRAL / eventos FROZEN localizados | 1 224 577 / 705 986 |
+| contrações do passo (com evento / partes) | 87 / 4 |
+| REFINE (elevações / passos / resoluções / M máx.) | 4 / 4 / 4 / 2 |
+| NATURAL (tentativas / aceitas / recusadas) | 69 642 / 0 / 69 642 |
+
+Resultado: **PASS**.
+
+- Saídas depois do passo de restart (front, riser_front, gas_flux_limiter, conservation, boundary_conditions,
+  momentum_ledger, monitor, fields, junction_transmission) e o checkpoint.dat final idênticos bit a bit.
+- O restart.dat difere em 5 bytes: o `next_checkpoint_s` de §1.3.
+
+O teste cobre o que §1.4 deixava pendente com K_E:
+
+- conjunto ativo/eventos FROZEN;
+- contração;
+- REFINE;
+- NATURAL;
+- ciclos SS1 completos com formação do selo, blowout e recuperação (T3C02 é SS1, com ~4 ciclos na janela).
+
+A reestratificação continua sem cobertura: nenhuma célula sai do estratificado em K_R (TAITEL_DUKLER §6).
+
+`RESTART_QUALIFICATION = PASS` para BE com K_R. Para BDF2 e MUSCL, não executado.
 
 ## 2. BE/BDF2 (P6.2), janelas críticas com a configuração final K_R
 

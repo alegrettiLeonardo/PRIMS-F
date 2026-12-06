@@ -177,6 +177,7 @@ def voidmap(out, run, t0=None, t1=None):
         if m.sum() == len(ss):
             A[:, j] = al[m][np.argsort(s[m])]
     fig, ax = plt.subplots(figsize=(10, 4))
+    ax.grid(False)
     im = ax.pcolormesh(ts, ss[order], A, shading='nearest', cmap='Blues_r', vmin=0, vmax=1, rasterized=True)
     fig.colorbar(im, ax=ax, label='α (fração de vazio)')
     ax.set_xlabel('t (s)'); ax.set_ylabel('s (m) — oleoduto, depois riser')

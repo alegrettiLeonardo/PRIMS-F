@@ -105,4 +105,17 @@ CRITICAL_FAILURES §3.7). A configuração final K_R usa NATURAL + REFINE (§3.8
 | FE2K (`r278_k`, OFF, FIXED) contra FE2G | dados bit a bit **IDÊNTICOS** (`logs/do_t18k.out`) |
 | make test das fontes de `r278_k` (`logs/maketest_r278k.log`) | **49/49 PASS** |
 | regressão LEGACY 8 pares com `prims_f_r278_k` (`logs/qreg_r278k.log` + `logs/qreg_r278k2.log`) | **8/8 IDENTICAL** (q22, 17:02). O par T3C02_H da q21 foi morto pelo guard na crise de disco de C: (returncode −15, sem `run_status`); refeito como QR_r278k2_T3C02_H, IDENTICAL. **LEGACY_REGRESSION_GATE = PASS** para `r278_k` |
-| restart bit a bit de K_R (KR_T3C02, t ≥ 580 s) | q22: pendente |
+| restart bit a bit de K_R (`rst8.sh KR_T3C02 580`, q22 03:11) | **PASS**: reinício depois do passo 9388 (t = 582,184 s) até 900 s; todas as saídas depois do passo de restart e o checkpoint.dat final **idênticos bit a bit**. O restart.dat difere em 5 bytes (`next_checkpoint_s`, agendamento da R20; MUSCL_BE_BDF2 §1.3). A janela exercita eventos FROZEN, contração, REFINE, NATURAL e passos rejeitados (MUSCL_BE_BDF2 §1.5) |
+
+## 9. Opt-in CONTRACT (`prims_f_r278_l`, configuração separada K_S, não final)
+
+`prims_f_r278_l` (`35b8bbbe…`, commit `f09d8ba`) acrescenta `junction_t1_event_locate` (padrão `'PLAIN'`;
+CRITICAL_FAILURES §3.10). A configuração final continua K_R. K_S = K_R + CONTRACT é verificada à parte, na q23.
+
+| teste | resultado |
+|---|---|
+| R07DT4_L0 (`r278_l`, PLAIN) contra R07DT4_K (`r278_k`), restart de 674,10 s | **19 arquivos de saída IDÊNTICOS**; `steps.csv` col. 1–12 idêntico |
+| make test das fontes de `r278_l` (`logs/maketest_r278l.log`) | **49/49 PASS** |
+| check_all (`prims_f_r278_l_chk` sha256 `9a31c6dab713f215…`, -O0 -fcheck=all, armadilhas de FPE, snan) no reprodutor R07DT4_LC_CHK (CONTRACT, 674,10 → 674,2 s) | **COMPLETED 674,2 s**, 14 contrações de localização, 0 falhas, NATURAL 18/0/18, iguais aos de -O2 (R07DT4_LC). Nenhuma violação de limites nem armadilha de FPE. Só o aviso de desempenho "array temporary" de `point_state`, que é de código pré-existente |
+| regressão LEGACY 8 pares com `prims_f_r278_l` | q23 (portão antes das corridas KS_) |
+| corridas completas KS_T4C07_N51_DT4 / _N51 / _N51_DT2 | q23 |
