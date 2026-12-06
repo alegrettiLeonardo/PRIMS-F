@@ -1,0 +1,147 @@
+{
+ "criteria": {
+  "version": "R277_FIVE_REGIME_V1",
+  "s_t_m": 12.5463,
+  "block_eps": 0.0001,
+  "block_min_frac": 0.01,
+  "block_min_s": 1.0,
+  "stable_pp_bar": 0.005,
+  "window_start_frac": 0.25,
+  "window_start_min_s": 150.0,
+  "min_prominence_frac": 0.3,
+  "min_sep_frac_Tfft": 0.4,
+  "n_sig": 5,
+  "sustain_ratio": 0.5,
+  "blowdown_frac": 0.3,
+  "est_dT": 0.01,
+  "est_dA": 0.02,
+  "n_established": 5
+ },
+ "criteria_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+ "results": [
+  {
+   "run": "KR_T3C02",
+   "termination": "COMPLETED",
+   "status_code": "0",
+   "crit_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+   "t_end_s": 900.0,
+   "RUN_STATUS": "COMPLETED",
+   "regime_cell_changes_total": "0",
+   "regime_updates_total": "0",
+   "regime_inconsistent_steps": "0",
+   "t_window_s": [
+    225.0,
+    900.0
+   ],
+   "pb_pp_last_quarter_bar": 0.20829298826696885,
+   "pb_pp_previous_quarter_bar": 0.20829469658440214,
+   "blocked_last_quarter": true,
+   "blocked_fraction_window": 0.7307620990172445,
+   "T_fft_s": 84.375,
+   "n_cycles": 8,
+   "n_established_tail": 7,
+   "limit_cycle_converged": true,
+   "T_mean": 79.47320000001713,
+   "A_mean": 0.20830475520243102,
+   "pmin_mean": 2.848808516730841,
+   "pmax_mean": 3.057113271933272,
+   "t_blocked_mean": 59.10215000001275,
+   "L_s_mean": 28.869702254491152,
+   "riser_liquid_lost_frac_mean": 0.19967592754746538,
+   "T_std_s": 0.04902021266780631,
+   "cycles": [
+    {
+     "t0": 242.69773686334827,
+     "T": 79.38150000001684,
+     "A": 0.20848475309935788,
+     "pmin": 2.848629462287178,
+     "pmax": 3.057114215386536,
+     "t_blocked": 59.13150000001254,
+     "blocked": true,
+     "L_s": 28.894785696693575,
+     "riser_liquid_lost_frac": 0.1998539713169493
+    },
+    {
+     "t0": 322.0792368633651,
+     "T": 79.62825000001703,
+     "A": 0.2084839355171133,
+     "pmin": 2.848629462287178,
+     "pmax": 3.0571133978042915,
+     "t_blocked": 59.273000000012644,
+     "blocked": true,
+     "L_s": 28.95217760297216,
+     "riser_liquid_lost_frac": 0.19984287242668095
+    },
+    {
+     "t0": 401.70748686338214,
+     "T": 79.42750000001718,
+     "A": 0.20847073003944772,
+     "pmin": 2.8486461440170685,
+     "pmax": 3.057116874056516,
+     "t_blocked": 59.0525000000128,
+     "blocked": true,
+     "L_s": 28.84927686955446,
+     "riser_liquid_lost_frac": 0.19963202949474168
+    },
+    {
+     "t0": 481.1349868633993,
+     "T": 79.46375000001711,
+     "A": 0.20832263373611815,
+     "pmin": 2.8487914153965948,
+     "pmax": 3.057114049132713,
+     "t_blocked": 59.08875000001274,
+     "blocked": true,
+     "L_s": 28.85719100857771,
+     "riser_liquid_lost_frac": 0.1997089030917128
+    },
+    {
+     "t0": 560.5987368634164,
+     "T": 79.52950000001715,
+     "A": 0.2083227238554728,
+     "pmin": 2.8487914153965948,
+     "pmax": 3.0571141392520675,
+     "t_blocked": 59.15450000001283,
+     "blocked": true,
+     "L_s": 28.89546934672778,
+     "riser_liquid_lost_frac": 0.1996865298673184
+    },
+    {
+     "t0": 640.1282368634336,
+     "T": 79.40125000001717,
+     "A": 0.2082929891604559,
+     "pmin": 2.8488194426676654,
+     "pmax": 3.0571124318281213,
+     "t_blocked": 59.02625000001274,
+     "blocked": true,
+     "L_s": 28.8353885641418,
+     "riser_liquid_lost_frac": 0.19968262520893998
+    },
+    {
+     "t0": 719.5294868634508,
+     "T": 79.50650000001701,
+     "A": 0.20829244099313948,
+     "pmin": 2.848820155096675,
+     "pmax": 3.0571125960898144,
+     "t_blocked": 59.151250000012624,
+     "blocked": true,
+     "L_s": 28.893164689508424,
+     "riser_liquid_lost_frac": 0.19968565614361275
+    },
+    {
+     "t0": 799.0359868634678,
+     "T": 79.4650000000172,
+     "A": 0.20829298826696885,
+     "pmin": 2.848820155096675,
+     "pmax": 3.057113143363644,
+     "t_blocked": 59.09000000001282,
+     "blocked": true,
+     "L_s": 28.86729766350004,
+     "riser_liquid_lost_frac": 0.1996159234257429
+    }
+   ],
+   "SIMULATED_REGIME": "SS1",
+   "reason": "blocked every cycle, L_s 28.87 m >= s_t",
+   "x_max_m": 2.7185146138586638
+  }
+ ]
+}

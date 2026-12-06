@@ -6,6 +6,7 @@ module module_simulate_pipe_riser
   use mod_kinds, only: wp,i4
   use module_config, only: sim_config_t,first_physical_cell,last_physical_cell
   use module_find, only: compute_primitive_variables,pressure_fun_uj
+  use module_closure_law, only: strat_piece_freeze
   use module_closure_law, only: CdUd_bhagwat, bendiksen_variant_active, bendiksen_family_si, bendiksen_interval, ui_re_upper, &
     bendiksen_blend_id, drift_g_si, drift_extension_active, drift_relation_id, closure_record, drift_factored_active, &
     evanescent_liquid_ablation, BENDIKSEN_MIRROR
@@ -109,6 +110,14 @@ module module_simulate_pipe_riser
   integer,save,public :: jt_cid=0
   integer(int64),save,public :: jt_switches=0, jt_retries=0, jt_inconsistent=0, jt_drift_steps=0, &
     jt_pd_fallbacks=0
+  ! Round 27.8 (burr_probe_basis='FLOW_RATES' or burr_probe_diagnostics): flow-rate stratified candidate of every pipe
+  ! cell from the last dynamic_regime_probe call: [alpha(U), margin_state, G_l, G_g, alpha_s, margin_flow] (margins
+  ! in m2/s2, mass fluxes nondimensional) and its number of roots (-1: not evaluated). Write-only diagnostics.
+  real(wp),allocatable,save,public :: drp_diag(:,:)
+  integer,allocatable,save,public :: drp_nroots(:)
+  ! Round 27.8: last trace probe [lambda_2 (nondimensional; NaN if not hyperbolic or not evaluated), own decision,
+  ! adjacent-cell closure] of junction_trace_regime='CHARACTERISTIC'.
+  real(wp),save,public :: jt_char_last(3)=0
   ! Round 17 (junction_front='SUBCELL'): void fraction of the stratified part of the last pipe cell
   ! (upstream neighbour, last accepted state) and the last H7 reconstruction
   ! [liquid fraction phi of the cell, front speed s, alpha_S, residual of the momentum split].
@@ -166,6 +175,26 @@ module module_simulate_pipe_riser
   integer(8),save,public :: h4_retries=0,h4_full_solves=0
   ! Round 27.5 (junction_t1_acoustic_curve='INTEGRAL'): integral-curve evaluations and located regime switches
   integer(8),save,public :: curve_int_calls=0,curve_int_events=0,curve_int_g0_rescues=0
+  ! R27.8 (FROZEN): Filippov sliding entries, sliding sub-steps and exits from a closure switch of the acoustic curve
+  integer(8),save,public :: curve_int_slides=0,curve_int_slide_steps=0,curve_int_slide_exits=0
+  ! step contractions where the frozen piece was not evaluable at the full step, and new parts started at the contracted
+  ! fraction without a crossing before it
+  integer(8),save,public :: curve_int_contractions=0,curve_int_contract_parts=0
+  ! junction_t1_event_locate='CONTRACT': event-location trial fractions contracted to an evaluable one with the crossing
+  ! bracketed before it (located), and contractions without such a crossing (original failure returned)
+  integer(8),save,public :: curve_loc_contractions=0,curve_loc_failures=0
+  integer(8),save,public :: curve_int_adapt_steps=0,curve_int_adapt_rejects=0,curve_int_adapt_halvings=0
+  ! junction_t1_curve_step='REFINE': multiplier of M held for the current time step, raise flag of the current face
+  ! solve, counters (raises, time steps that ended with a multiplier > 1, face re-solves) and largest multiplier
+  integer,save :: curve_m_mult=1,curve_m_mult_max=1
+  logical,save :: curve_m_raised=.false.
+  integer(8),save,public :: curve_refine_raises=0,curve_refine_steps=0,curve_refine_resolves=0
+  ! junction_t1_frozen_recovery='NATURAL': frozen recoveries retried with the natural pieces, accepted, refused
+  integer(8),save,public :: frz_rec_retries=0,frz_rec_accepts=0,frz_rec_refusals=0
+  ! transversal / grazing decisions at single-switch events; largest |rate| ratio min(|ra|,|rb|)/max(|ra|,|rb|) at a grazing
+  ! decision and smallest |ra| (per unit of the sub-step pressure span) at transversal ones
+  integer(8),save,public :: curve_int_transversal=0,curve_int_grazes=0
+  real(wp),save,public :: curve_int_graze_rmax=0.0_wp,curve_int_trans_rmin=huge(1.0_wp),curve_int_graze_ramax=0.0_wp
   logical,save,public :: curve_int_on=.false.
   ! Round 27.6 (stratified_stability='BARNEA1991', diagnostic): junction wave-curve states with a complex spectrum,
   ! by class: 0 not stratified / criterion not evaluable, 1 IKH <= 0 or X_TD >= 1 (outside the stratified domain),
@@ -820,8 +849,13 @@ contains
     real(wp),intent(out)::margin(:)
     real(wp),intent(in),optional::u1_lo(:)
     real(wp)::v(6),f(3),s(3),a(3,3),ds(3,3),m,us_(3),ul_(3),ph_,sf_
+    real(wp)::w_(6),sv_(3),as_,mf_
     real(wp),allocatable::lo1
-    integer::i,code,form,st
+    integer::i,code,form,st,kcur,c2_,nr_,stf_,csp_
+    logical::rates_on,rates_diag
+    rates_on=trim(this%cfg%burr_probe_basis)=='FLOW_RATES'
+    rates_diag=this%cfg%burr_probe_diagnostics
+    m=ieee_value(0.0_wp,ieee_quiet_nan)
     form=1
     if(trim(this%cfg%burr_criterion)=='BURR53')form=2
     if(trim(this%cfg%burr_criterion)=='PRINTED')form=3
@@ -838,8 +872,10 @@ contains
         endif
         cycle
       endif
+      csp_=0
       if(i==front_cell)then
         call front_split(this,U(i,:),this%cfg%thetav(i),front_alpha_s,us_,ul_,ph_,sf_,code,lo1,1)
+        csp_=code
         if(code==0)call this%point_state(us_,this%cfg%thetav(i),v,f,s,a,ds,code,.false.,1)
       else
         call this%point_state(U(i,:),this%cfg%thetav(i),v,f,s,a,ds,code,.false.,1,u1_lo=lo1)
@@ -856,11 +892,129 @@ contains
           ids(i)=this%cfg%closure_pipe_drift
         endif
       endif
+      if(rates_on.or.rates_diag)then
+        ! Round 27.8: Taitel-Dukler candidate at the phase mass fluxes of the cell (or of the two-phase part of the
+        ! front cell) under the closure it currently uses
+        kcur=this%cfg%closure_pipe
+        if(allocated(dyn_closure))then
+          if(i<=size(dyn_closure))kcur=dyn_closure(i)
+        endif
+        if(i==front_cell)then
+          sv_=us_
+        else
+          sv_=U(i,:)
+        endif
+        if(allocated(drp_diag))then
+          drp_diag(i,:)=ieee_value(0.0_wp,ieee_quiet_nan);drp_nroots(i)=-1;drp_diag(i,7)=real(kcur,wp)
+          if(code==0)drp_diag(i,1:2)=[v(1),m]
+        endif
+        c2_=1
+        if(i/=front_cell.or.csp_==0)then
+          if(i==front_cell)then
+            call this%point_state(sv_,this%cfg%thetav(i),w_,f,s,a,ds,c2_,.false.,kcur)
+          else
+            call this%point_state(sv_,this%cfg%thetav(i),w_,f,s,a,ds,c2_,.false.,kcur,u1_lo=lo1)
+          endif
+        endif
+        nr_=0;stf_=1;mf_=ieee_value(0.0_wp,ieee_quiet_nan)
+        if(c2_==0)then
+          call stratified_rate_candidate(this,w_(4),sv_(1)*w_(5),sv_(2)*w_(6),this%cfg%thetav(i),form,as_,mf_,nr_,stf_)
+          if(allocated(drp_diag))then
+            drp_diag(i,3:6)=[sv_(1)*w_(5),sv_(2)*w_(6),as_,mf_];drp_nroots(i)=nr_
+          endif
+        endif
+        if(rates_on.and.kcur/=this%cfg%closure_pipe)then
+          ! a cell in the drift closure: the flow-rate candidate decides (the state basis would reinterpret the
+          ! drift holdup as a stratified level); a cell in the stratified closure keeps the state decision above,
+          ! which is the same test because its state is its own flow-rate equilibrium
+          ids(i)=this%cfg%closure_pipe_drift
+          if(nr_>0.and.(stf_==0.and.mf_<0.0_wp.or.stf_==2))ids(i)=this%cfg%closure_pipe
+        endif
+      endif
       if(allocated(dyn_closure))then
         if(ids(i)/=dyn_closure(i))nchanged=nchanged+1
       endif
     enddo
   end subroutine dynamic_regime_probe
+
+  subroutine stratified_rate_candidate(this,p,gl,gg,theta,form,alpha_s,margin,nroots,st)
+    !! Round 27.8 (burr_probe_basis='FLOW_RATES'): the stratified candidate that carries the phase mass fluxes gl, gg
+    !! (nondimensional; those of the state under the closure it currently uses) at its pressure p (nondimensional):
+    !! the root alpha_s of G_l(alpha) = gl for U(alpha) = ((1-alpha) rho_l(p), alpha rho_g(p), gl + gg) recovered with
+    !! the stratified closure 1 (local momentum equilibrium). This is the equilibrium liquid level of the Taitel-Dukler
+    !! flow map at these flow rates; for a state already in the stratified closure it is the state itself, so the
+    !! decision equals the round 16 state basis there. margin (m2/s2) and st are those of stratified_stability_margin
+    !! (form as in dynamic_regime_probe). nroots = sign changes of G_l(alpha) - gl on a fixed scan grid; with several,
+    !! the root with the largest alpha (thinnest liquid layer) is refined. nroots = 0 or st = 1: no candidate.
+    !! Nothing is clipped; the state of the cell is not modified.
+    class(pipeline_riser_simulator_t),intent(in)::this
+    real(wp),intent(in)::p,gl,gg,theta
+    integer,intent(in)::form
+    real(wp),intent(out)::alpha_s,margin
+    integer,intent(out)::nroots,st
+    integer,parameter::NGR=24
+    real(wp),parameter::agr(NGR)=[1.0e-4_wp,0.02_wp,0.05_wp,0.1_wp,0.2_wp,0.3_wp,0.4_wp,0.5_wp,0.6_wp,0.7_wp, &
+      0.8_wp,0.9_wp,0.95_wp,0.98_wp,0.99_wp,0.995_wp,0.998_wp,0.999_wp,0.9995_wp,0.9998_wp,0.9999_wp,0.99999_wp, &
+      0.999999_wp,0.9999999_wp]
+    real(wp)::fg(NGR),rl,rg,a0,a1,f0,f1,am,fm,v(6),f_(3),s_(3),aa_(3,3),dd_(3,3)
+    integer::k,kb,it,side,code
+    alpha_s=ieee_value(0.0_wp,ieee_quiet_nan);margin=alpha_s;nroots=0;st=1
+    rl=this%cfg%nrho_l0+(p-this%cfg%nP_l0)/this%cfg%nCl**2;rg=p/this%cfg%nCg**2
+    if(.not.(rl>0.0_wp.and.rg>0.0_wp.and.ieee_is_finite(gl).and.ieee_is_finite(gg)))return
+    do k=1,NGR
+      fg(k)=resid(agr(k))
+    enddo
+    kb=0
+    do k=1,NGR-1
+      if(ieee_is_finite(fg(k)).and.ieee_is_finite(fg(k+1)))then
+        if(fg(k)==0.0_wp.or.fg(k)*fg(k+1)<0.0_wp)then
+          nroots=nroots+1;kb=k
+        endif
+      endif
+    enddo
+    if(kb==0)return
+    a0=agr(kb);a1=agr(kb+1);f0=fg(kb);f1=fg(kb+1);side=0;am=a0;fm=f0
+    if(f0/=0.0_wp)then
+      do it=1,200
+        ! Illinois regula falsi inside the bracket; bisection when the secant leaves it or a residual fails
+        am=(a0*f1-a1*f0)/(f1-f0)
+        if(.not.(am>a0.and.am<a1))am=0.5_wp*(a0+a1)
+        fm=resid(am)
+        if(.not.ieee_is_finite(fm))then
+          am=0.5_wp*(a0+a1);fm=resid(am)
+          if(.not.ieee_is_finite(fm))return
+        endif
+        if(fm==0.0_wp)exit
+        if(fm*f1>0.0_wp)then
+          a1=am;f1=fm
+          if(side==-1)f0=0.5_wp*f0
+          side=-1
+        else
+          a0=am;f0=fm
+          if(side==1)f1=0.5_wp*f1
+          side=1
+        endif
+        if(a1-a0<=1.0e-14_wp)exit
+      enddo
+    endif
+    call this%point_state([(1.0_wp-am)*rl,am*rg,gl+gg],theta,v,f_,s_,aa_,dd_,code,.false.,1)
+    if(code/=0)return
+    alpha_s=am
+    margin=stratified_stability_margin(v(1),v(6)*this%cfg%omega_u,v(2)*this%cfg%omega_rho,v(3)*this%cfg%omega_rho, &
+      theta,this%cfg%D_H,this%cfg%G,form,st)
+  contains
+    real(wp) function resid(a)
+      real(wp),intent(in)::a
+      real(wp)::w(6),ff(3),ss(3),aa(3,3),dd(3,3)
+      integer::c
+      call this%point_state([(1.0_wp-a)*rl,a*rg,gl+gg],theta,w,ff,ss,aa,dd,c,.false.,1)
+      if(c/=0)then
+        resid=ieee_value(0.0_wp,ieee_quiet_nan)
+      else
+        resid=(1.0_wp-a)*rl*w(5)-gl
+      endif
+    end function resid
+  end subroutine stratified_rate_candidate
 
   subroutine point_state(this,U,theta,v,F,S,A,dS,status,need_jac,closure_id,u1_lo)
     class(pipeline_riser_simulator_t),intent(in)::this
@@ -2914,6 +3068,9 @@ contains
       real(wp)::elo(5),ehi(5),gl,gh,best,wlo,whi
       integer::m,ns,it,npart,kc,k5,side
       logical::cross
+      if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')then
+        call t1s_curve_int_frozen(u0,th,cid,fam,p1,u1,code);return
+      endif
       u1=u0
       call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
       p0=v(4)
@@ -2993,6 +3150,371 @@ contains
       enddo
       u1=ua
     end subroutine t1s_curve_int
+    subroutine t1s_curve_int_frozen(u0,th,cid,fam,p1,u1,code)
+      !! R27.8 (junction_t1_curve_events='FROZEN'): integral curve of the acoustic field du/dp of family fam from u0 to
+      !! p1 with EXPLICIT location of the closure events. In each RK4 sub-step the Reynolds pieces of the sub-step start
+      !! are frozen (strat_piece_freeze): the four stages and the regime indicators use the smooth extension of that
+      !! branch, so the sub-step end state and the indicators are smooth functions of the step fraction. The first
+      !! indicator zero is bracketed (end-state sign change, or the half-step screen for a double crossing of the smooth
+      !! extension) and located by Illinois on that smooth map; the integration stops just beyond it and restarts with
+      !! the pieces of the new side. Sub-step ends are at p0 + m (p1 - p0)/M (M = substeps if > 1, else 2). At an event
+      !! the closure is C0, so both pieces give the same state up to round-off; the indicators of that state evaluated
+      !! with the two pieces can then differ in sign by ~1e-10 (velocity recovery). The pieces and the reference signs
+      !! are therefore EVENT-DRIVEN: after an event they are taken from the bracket end beyond the crossing (ehi), never
+      !! re-read from the ambiguous state.
+      !! Direction test at each single-switch event (rates of the switched indicator e_k along the two one-sided fields,
+      !! the SAME smooth indicator extension for both, so that only the field differs): the field du/dp is
+      !! discontinuous across a C0 switch (it depends on closure derivatives). If the field of the new side points away
+      !! from the switch, the crossing is transversal (new side). If both fields point at it, the curve is the Filippov
+      !! sliding solution along e_k = 0, du/dp = fa + lam (fb - fa), lam = ra/(ra - rb) in [0,1] (de_k/dp = 0); it is
+      !! the limit of every smoothing of the switch of vanishing width, and the event loop would otherwise alternate
+      !! without end (K8_T3C11 at 572.15 s, M = 4, Re_g = 2300). Sliding ends where lam leaves [0,1] (one field turns
+      !! away; located by bisection of the sliding fraction) and continues on that side. If both fields point back to
+      !! the old side (grazing), the old side continues. Codes: -11 more than 16 events in a sub-step; -12 another
+      !! switch crossed while sliding or degenerate rates (reported, never hidden).
+      !! Evaluability of the frozen extension: the piece extensions are defined only near their Reynolds ranges; when the
+      !! full sub-step is not evaluable the step fraction is contracted dyadically and the event is located on the same
+      !! map (see the contraction block; counters acoustic_curve_step_contractions_and_parts).
+      !! Round-off band of a switch the curve starts on: after an event the state lies ON the switch, and the indicator
+      !! of that component there is pure recovery noise (measured ~5e-11 in Re units at K8_T3C11, 572.15 s). Its sign is
+      !! therefore taken from the direction decision, and a new crossing of THAT component counts only once the indicator
+      !! leaves the band |e| <= tau = 1e-9 x 2300 (Re units; ~4e4 x the measured noise; location error <= tau/|de/dp|,
+      !! ~3e-12 in p there). Without it, a sub-step that also crosses the V of Re (u_g through zero) brackets a spurious
+      !! zero at s ~ 1e-14 and repeats it up to code -11 (59 463 of 124 880 events of the FE2 reproducer).
+      real(wp),intent(in)::u0(3),th,p1
+      integer,intent(in)::cid,fam
+      real(wp),intent(out)::u1(3)
+      integer,intent(out)::code
+      real(wp)::v(6),f(3),p0,pa,pe,dp,ua(3),ub(3),uh(3),ea(5),eb(5),em(5),es(5),elo(5),ehi(5)
+      real(wp)::slo,shi,smid,best,gl,gh,wlo,whi,dl,ra,rb,sb,lmn,lmx,lend,fs(3),sfr
+      integer::m,ns,npart,it,kc,k5,side,kcs,nk,pza(3),pzb(3),code0
+      logical::cross,slide,adapt,refine,locc
+      integer::kon,nev,nlim,code1,it2
+      real(wp)::son,tau,hcur,sc
+      u1=u0
+      call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
+      p0=v(4)
+      if(p1==p0)return
+      ns=this%cfg%junction_t1_acoustic_substeps
+      if(ns<=1)ns=2
+      refine=trim(this%cfg%junction_t1_curve_step)=='REFINE'
+      locc=trim(this%cfg%junction_t1_event_locate)=='CONTRACT'
+      if(refine)ns=ns*curve_m_mult
+      curve_int_calls=curve_int_calls+1
+      ! junction_t1_curve_step='ADAPTIVE': inside each sub-step the RK4 steps are error controlled (t1s_adapt_h); the
+      ! limit of 16 events per sub-step (-11) is then counted on events, and -13 bounds the number of steps
+      adapt=trim(this%cfg%junction_t1_curve_step)=='ADAPTIVE'
+      nlim=merge(200000,17,adapt);nev=0;hcur=(p1-p0)/real(ns,wp)
+      ! forward-difference step of the indicator rates, in the integration direction
+      dl=sign(1e-6_wp*abs(p1-p0)/real(ns,wp),p1-p0)
+      slide=.false.;kcs=0;pza=-1;pzb=-1;sb=1.0_wp
+      kon=0;son=1.0_wp;tau=1e-9_wp*2300.0_wp
+      ua=u0;pa=p0
+      strat_piece_freeze=-1
+      call t1s_regime(ua,th,cid,ea,code);if(code/=0)return
+      do m=1,ns
+        pe=p0+real(m,wp)*(p1-p0)/real(ns,wp)
+        if(m==ns)pe=p1
+        do npart=1,nlim
+          if(npart==nlim)then
+            strat_piece_freeze=-1;code=merge(-13,-11,adapt);return
+          endif
+          dp=pe-pa
+          if(dp==0.0_wp)exit
+          if(slide)then
+            ! Filippov sliding along e_kcs = 0 to the sub-step end
+            call t1s_rk4s(ua,dp,th,cid,fam,pza,pzb,kcs,dl,ub,lmn,lmx,code)
+            if(code==0)call t1s_frz_sfield(ub,th,cid,fam,pza,pzb,kcs,dl,fs,lend,code)
+            if(code==0)then
+              strat_piece_freeze=pza;call t1s_regime(ub,th,cid,eb,code)
+            endif
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+            do k5=1,5
+              if(k5/=kcs.and.xcr(ea,eb,k5,kon,tau))then
+                strat_piece_freeze=-1;code=-12;return
+              endif
+            enddo
+            if(min(lmn,lend)>=0.0_wp.and.max(lmx,lend)<=1.0_wp)then
+              curve_int_slide_steps=curve_int_slide_steps+1
+              eb(kcs)=ea(kcs);kon=kcs;son=sign(1.0_wp,ea(kcs));strat_piece_freeze=-1;ua=ub;pa=pe;ea=eb;exit
+            endif
+            ! one field turns away inside the sub-step: largest sliding fraction with lambda in [0,1]
+            slo=0.0_wp;shi=1.0_wp
+            do it=1,60
+              smid=0.5_wp*(slo+shi)
+              call t1s_rk4s(ua,smid*dp,th,cid,fam,pza,pzb,kcs,dl,uh,lmn,lmx,code)
+              if(code==0)call t1s_frz_sfield(uh,th,cid,fam,pza,pzb,kcs,dl,fs,lend,code)
+              if(code/=0)then
+                strat_piece_freeze=-1;return
+              endif
+              if(min(lmn,lend)>=0.0_wp.and.max(lmx,lend)<=1.0_wp)then
+                slo=smid
+              else
+                shi=smid
+              endif
+              if(shi-slo<=8*epsilon(1.0_wp)*shi)exit
+            enddo
+            call t1s_rk4s(ua,shi*dp,th,cid,fam,pza,pzb,kcs,dl,uh,lmn,lmx,code)
+            if(code==0)call t1s_frz_sfield(uh,th,cid,fam,pza,pzb,kcs,dl,fs,lend,code)
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+            ! lam < 0: the old-side field turned away (old side); lam > 1: the new-side field turned away (new side)
+            strat_piece_freeze=merge(pza,pzb,lend<0.5_wp)
+            call t1s_regime(uh,th,cid,ea,code)
+            strat_piece_freeze=-1
+            if(code/=0)return
+            son=merge(-sb,sb,lend<0.5_wp);kon=kcs;ea(kcs)=son*max(abs(ea(kcs)),tau)
+            curve_int_slide_exits=curve_int_slide_exits+1
+            slide=.false.;ua=uh;pa=pa+shi*dp
+            cycle
+          endif
+          ! pieces from the reference signs ea (initial state, or the bracket end beyond the last event)
+          strat_piece_freeze=[merge(0,merge(2,1,ea(5)>0.0_wp),ea(3)<0.0_wp), &
+                              merge(0,merge(2,1,ea(2)>0.0_wp),ea(1)<0.0_wp), &
+                              merge(0,merge(2,1,ea(4)>=0.0_wp),ea(3)<=0.0_wp)]
+          if(adapt)then
+            ! error-controlled step dp (|dp| <= |pe - pa|) of the frozen field; the event logic below runs on its map
+            ! (ub, uh = RK4(ua, dp) and its stage-2 point, already computed there)
+            call t1s_adapt_h(ua,pe-pa,hcur,th,cid,fam,dp,ub,uh,code)
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+          else
+            call t1s_rk4p(ua,dp,th,cid,fam,ub,code,uh)
+          endif
+          if(code==0)call t1s_regime(ub,th,cid,eb,code)
+          sfr=1.0_wp
+          if(code/=0)then
+            ! R27.8 (KE_T3C11, 47.136 s): the frozen piece is not evaluable at a stage of the full step. The turbulent
+            ! and interpolated wall-friction formulas have no meaning far below their Reynolds range (the interpolation
+            ! turns negative below Re ~ 1.3e3, the explicit turbulent law fails at small Re), which a long step reaches
+            ! when Re_g runs down its V towards u_g = 0, beyond the switch it has crossed. The step fraction is
+            ! contracted dyadically to the largest evaluable one, and the crossing is bracketed and located on the SAME
+            ! map s -> RK4(ua, s dp): the event and the state at it are those of the full step. Unchanged (bitwise)
+            ! whenever the full step is evaluable; only a former failure takes this branch. The contraction is used
+            ! ONLY to bracket an event: without a crossing before the evaluable fraction the original failure is
+            ! returned (as before), so the partition of the integration never depends on where evaluability ends.
+            code0=code
+            do it=1,40
+              sfr=0.5_wp*sfr
+              call t1s_rk4p(ua,sfr*dp,th,cid,fam,ub,code,uh)
+              if(code==0)call t1s_regime(ub,th,cid,eb,code)
+              if(code==0)exit
+            enddo
+            if(code/=0)then
+              strat_piece_freeze=-1;code=code0;call t1s_refine_raise();return
+            endif
+            curve_int_contractions=curve_int_contractions+1
+          endif
+          cross=any([(xcr(ea,eb,k5,kon,tau),k5=1,5)])
+          shi=sfr;ehi=eb
+          if(.not.cross)then
+            call t1s_regime(uh,th,cid,em,code)
+            if(code==0.and.any([(xcr(ea,em,k5,kon,tau),k5=1,5)]))then
+              call t1s_rk4p(ua,0.5_wp*sfr*dp,th,cid,fam,uh,code)
+              if(code==0)call t1s_regime(uh,th,cid,em,code)
+              if(code==0.and.any([(xcr(ea,em,k5,kon,tau),k5=1,5)]))then
+                cross=.true.;shi=0.5_wp*sfr;ehi=em
+              endif
+            endif
+            if(code/=0)then
+              if(sfr<1.0_wp)then
+                code=code0;call t1s_refine_raise()
+              endif
+              strat_piece_freeze=-1;return
+            endif
+          endif
+          if(.not.cross)then
+            if(kon>0)then
+              if(abs(eb(kon))>tau)then
+                kon=0
+              else
+                eb(kon)=son*tau
+              endif
+            endif
+            if(sfr<1.0_wp)then
+              ! no crossing before the evaluable fraction: the full step stays a failure (unchanged behaviour)
+              curve_int_contract_parts=curve_int_contract_parts+1
+              strat_piece_freeze=-1;code=code0;call t1s_refine_raise();return
+            endif
+            if(adapt.and.dp/=pe-pa)then
+              ! an error-controlled step short of the sub-step end: the next step starts here
+              strat_piece_freeze=-1;ua=ub;pa=pa+dp;ea=eb;cycle
+            endif
+            strat_piece_freeze=-1;ua=ub;pa=pe;ea=eb;exit
+          endif
+          curve_int_events=curve_int_events+1
+          nev=nev+1
+          if(adapt.and.nev>16)then
+            strat_piece_freeze=-1;code=-11;return
+          endif
+          slo=0.0_wp;elo=ea;side=0;wlo=1.0_wp;whi=1.0_wp
+          do it=1,80
+            kc=0;best=2.0_wp
+            do k5=1,5
+              if(xcr(elo,ehi,k5,kon,tau))then
+                smid=slo+(shi-slo)*elo(k5)/(elo(k5)-ehi(k5))
+                if(smid<best)then
+                  best=smid;kc=k5
+                endif
+              endif
+            enddo
+            if(kc==0)exit
+            gl=elo(kc)*wlo;gh=ehi(kc)*whi
+            smid=slo+(shi-slo)*gl/(gl-gh)
+            if(.not.(smid>slo.and.smid<shi))smid=0.5_wp*(slo+shi)
+            call t1s_rk4p(ua,smid*dp,th,cid,fam,uh,code)
+            if(code==0)call t1s_regime(uh,th,cid,es,code)
+            if(code/=0.and.locc)then
+              ! R27.8 (junction_t1_event_locate='CONTRACT', KR_T4C07_N51_DT4 at 674.10 s): the full step is evaluable
+              ! and brackets a crossing, but a trial fraction is not: its RK4 stage 4 takes the frozen turbulent pieces
+              ! down the V of Re_g towards u_g = 0, far below their Reynolds range (code 14 of the root search). As in
+              ! the step contraction above, the fraction is contracted dyadically towards slo to the largest evaluable
+              ! one on the SAME map s -> RK4(ua, s dp); the location continues there ONLY if the crossing is bracketed
+              ! before it. Otherwise the original failure is returned, so the event never depends on where
+              ! evaluability ends. Unchanged (bitwise) whenever every trial fraction is evaluable.
+              code1=code;sc=smid
+              do it2=1,40
+                sc=slo+0.5_wp*(sc-slo)
+                call t1s_rk4p(ua,sc*dp,th,cid,fam,uh,code)
+                if(code==0)call t1s_regime(uh,th,cid,es,code)
+                if(code==0)exit
+              enddo
+              if(code==0.and.any([(xcr(ea,es,k5,kon,tau),k5=1,5)]))then
+                smid=sc;curve_loc_contractions=curve_loc_contractions+1
+              else
+                code=code1;curve_loc_failures=curve_loc_failures+1
+              endif
+            endif
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+            if(any([(xcr(ea,es,k5,kon,tau),k5=1,5)]))then
+              shi=smid;ehi=es;whi=1.0_wp
+              if(side==1)wlo=0.5_wp*wlo
+              side=1
+            else
+              slo=smid;elo=es;wlo=1.0_wp
+              if(side==-1)whi=0.5_wp*whi
+              side=-1
+            endif
+            if(shi-slo<=8*epsilon(1.0_wp)*shi)exit
+          enddo
+          ! just beyond the first event with the frozen (pre-event) branch; the closure is C0 there
+          call t1s_rk4p(ua,shi*dp,th,cid,fam,uh,code)
+          if(code/=0)then
+            strat_piece_freeze=-1;return
+          endif
+          ! direction test at a single-switch event: rates of e_kcs along the old-side (pza) and new-side (pzb) fields,
+          ! both with the old-side indicator extension
+          pza=strat_piece_freeze;pzb=frz_pieces(ehi)
+          nk=0;kcs=0
+          do k5=1,5
+            if(xcr(ea,ehi,k5,kon,tau))then
+              nk=nk+1;kcs=k5
+            endif
+          enddo
+          if(nk==1.and.any(pza/=pzb))then
+            sb=sign(1.0_wp,ehi(kcs))
+            call t1s_frz_rate(uh,th,cid,fam,pza,pza,kcs,dl,fs,ra,code)
+            if(code==0)call t1s_frz_rate(uh,th,cid,fam,pzb,pza,kcs,dl,fs,rb,code)
+            if(code/=0)then
+              strat_piece_freeze=-1;return
+            endif
+            if(rb*sb>0.0_wp)then
+              ! transversal: new side
+              curve_int_transversal=curve_int_transversal+1
+              curve_int_trans_rmin=min(curve_int_trans_rmin,abs(ra)*abs(pe-pa))
+            else if(ra*sb>0.0_wp)then
+              slide=.true.;curve_int_slides=curve_int_slides+1   ! both fields point at the switch
+            else
+              ! grazing: both fields point back to the old side
+              ehi(kcs)=-ehi(kcs);curve_int_grazes=curve_int_grazes+1
+              curve_int_graze_ramax=max(curve_int_graze_ramax,abs(ra)*abs(pe-pa))
+              curve_int_graze_rmax=max(curve_int_graze_rmax,min(abs(ra),abs(rb))/max(abs(ra),abs(rb),tiny(1.0_wp)))
+            endif
+          endif
+          ! the component switched becomes the one the next part starts on (sign from the decision)
+          if(nk==1)then
+            kon=kcs;son=sign(1.0_wp,ehi(kcs));ehi(kcs)=son*max(abs(ehi(kcs)),tau)
+          else
+            kon=0
+          endif
+          strat_piece_freeze=-1
+          ua=uh;pa=pa+shi*dp;ea=ehi
+        enddo
+      enddo
+      strat_piece_freeze=-1
+      u1=ua
+    end subroutine t1s_curve_int_frozen
+    pure function frz_pieces(e) result(pz)
+      !! Reynolds pieces [liquid shear, gas shear, u_i] (0 laminar, 1 interpolation, 2 turbulent) from the indicators
+      real(wp),intent(in)::e(5)
+      integer::pz(3)
+      pz=[merge(0,merge(2,1,e(5)>0.0_wp),e(3)<0.0_wp), merge(0,merge(2,1,e(2)>0.0_wp),e(1)<0.0_wp), &
+          merge(0,merge(2,1,e(4)>=0.0_wp),e(3)<=0.0_wp)]
+    end function frz_pieces
+    pure logical function xcr(ref,val,k,kon,tau) result(c)
+      !! sign change of indicator k between the reference ref and val; for the component kon the current part of the
+      !! FROZEN curve starts on, only outside its round-off band tau (see t1s_curve_int_frozen)
+      real(wp),intent(in)::ref(5),val(5),tau
+      integer,intent(in)::k,kon
+      c=ref(k)*val(k)<0.0_wp
+      if(c.and.k==kon)c=abs(val(k))>tau
+    end function xcr
+    subroutine t1s_frz_rate(u,th,cid,fam,pzf,pze,kc,dl,du,r,code)
+      !! field du/dp of family fam with the pieces pzf, and the rate de_kc/ds along it in the integration direction
+      !! (forward difference over |dl| of the indicator extension pze, the same at both points)
+      real(wp),intent(in)::u(3),th,dl
+      integer,intent(in)::cid,fam,pzf(3),pze(3),kc
+      real(wp),intent(out)::du(3),r
+      integer,intent(out)::code
+      real(wp)::e0(5),e1(5)
+      r=0.0_wp
+      strat_piece_freeze=pzf
+      call t1s_fieldp(u,th,cid,fam,du,code);if(code/=0)return
+      strat_piece_freeze=pze
+      call t1s_regime(u,th,cid,e0,code);if(code/=0)return
+      call t1s_regime(u+dl*du,th,cid,e1,code);if(code/=0)return
+      r=(e1(kc)-e0(kc))/abs(dl)
+    end subroutine t1s_frz_rate
+    subroutine t1s_frz_sfield(u,th,cid,fam,pza,pzb,kc,dl,fs,lam,code)
+      !! Filippov sliding field on e_kc = 0: fs = fa + lam (fb - fa), lam = ra/(ra - rb)
+      real(wp),intent(in)::u(3),th,dl
+      integer,intent(in)::cid,fam,pza(3),pzb(3),kc
+      real(wp),intent(out)::fs(3),lam
+      integer,intent(out)::code
+      real(wp)::fa(3),fb(3),ra,rb
+      lam=0.0_wp;fs=0.0_wp
+      call t1s_frz_rate(u,th,cid,fam,pza,pza,kc,dl,fa,ra,code);if(code/=0)return
+      call t1s_frz_rate(u,th,cid,fam,pzb,pza,kc,dl,fb,rb,code);if(code/=0)return
+      if(.not.(abs(ra-rb)>0.0_wp))then
+        code=-12;return
+      endif
+      lam=ra/(ra-rb)
+      fs=fa+lam*(fb-fa)
+    end subroutine t1s_frz_sfield
+    subroutine t1s_rk4s(uu,dp,th,cid,fam,pza,pzb,kc,dl,un,lmn,lmx,c)
+      !! one classical RK4 step of the Filippov sliding field; lmn/lmx = extreme lam of the four stages
+      real(wp),intent(in)::uu(3),dp,th,dl
+      integer,intent(in)::cid,fam,pza(3),pzb(3),kc
+      real(wp),intent(out)::un(3),lmn,lmx
+      integer,intent(out)::c
+      real(wp)::k1(3),k2(3),k3(3),k4(3),l
+      un=uu;lmn=0.0_wp;lmx=0.0_wp
+      call t1s_frz_sfield(uu,th,cid,fam,pza,pzb,kc,dl,k1,l,c);if(c/=0)return
+      lmn=l;lmx=l
+      call t1s_frz_sfield(uu+0.5_wp*dp*k1,th,cid,fam,pza,pzb,kc,dl,k2,l,c);if(c/=0)return
+      lmn=min(lmn,l);lmx=max(lmx,l)
+      call t1s_frz_sfield(uu+0.5_wp*dp*k2,th,cid,fam,pza,pzb,kc,dl,k3,l,c);if(c/=0)return
+      lmn=min(lmn,l);lmx=max(lmx,l)
+      call t1s_frz_sfield(uu+dp*k3,th,cid,fam,pza,pzb,kc,dl,k4,l,c);if(c/=0)return
+      lmn=min(lmn,l);lmx=max(lmx,l)
+      un=uu+dp*(k1+2*k2+2*k3+k4)/6.0_wp
+    end subroutine t1s_rk4s
     subroutine t1s_rk4p(uu,dp,th,cid,fam,un,c,umid)
       !! one classical RK4 step of the acoustic field du/dp of family fam; umid = Euler half-step state (stage 2 point)
         real(wp),intent(in)::uu(3),dp,th
@@ -3010,6 +3532,65 @@ contains
         call t1s_fieldp(uu+dp*k3,th,cid,fam,k4,c);if(c/=0)return
         un=uu+dp*(k1+2*k2+2*k3+k4)/6.0_wp
       end subroutine t1s_rk4p
+    subroutine t1s_adapt_h(ua,rem,hcur,th,cid,fam,h,y1,ym,code)
+      !! R27.8 (junction_t1_curve_step='ADAPTIVE', FROZEN pieces already set by the caller): accepted step h of the
+      !! acoustic field from ua, same sign as rem and |h| <= |rem|, and y1 = RK4(ua,h), ym = its stage-2 point (the
+      !! values the caller uses, so that the event map s -> RK4(ua, s h) is the one whose end point was accepted).
+      !! Classical step doubling of RK4: the local error of y1 is estimated by (16/15)|y1 - RK4(RK4(ua,h/2),h/2)| per
+      !! component, relative to max(|ua|,|y1|, 1e-8 max|ua|), and the step is accepted when it is <= rtol
+      !! (junction_t1_curve_rtol). A step with a stage outside the domain of definition of the closure is rejected and
+      !! halved, as in any explicit integrator whose right-hand side cannot be evaluated at a trial stage (KG_T3C11,
+      !! 97.10 s: a 6 % pipe-side rarefaction; with M = 2 equal RK4 sub-steps a stage leaves the closure domain while
+      !! the curve itself stays inside it, and the curve error is ~1e-3). hcur = proposal for the next step (growth
+      !! factor in [1, 4], new step factor 0.9 err^(-1/5), at least 0.1). code -13: no acceptable step in 80 trials.
+      real(wp),intent(in)::ua(3),rem,th
+      real(wp),intent(inout)::hcur
+      integer,intent(in)::cid,fam
+      real(wp),intent(out)::h,y1(3),ym(3)
+      integer,intent(out)::code
+      real(wp)::yq(3),y2(3),err,fac,rtol
+      integer::it
+      logical::lim
+      rtol=this%cfg%junction_t1_curve_rtol
+      lim=abs(hcur)>=abs(rem)
+      h=rem
+      if(.not.lim)h=sign(abs(hcur),rem)
+      do it=1,80
+        call t1s_rk4p(ua,h,th,cid,fam,y1,code,ym)
+        if(code==0)call t1s_rk4p(ua,0.5_wp*h,th,cid,fam,yq,code)
+        if(code==0)call t1s_rk4p(yq,0.5_wp*h,th,cid,fam,y2,code)
+        if(code/=0)then
+          curve_int_adapt_halvings=curve_int_adapt_halvings+1
+          h=0.5_wp*h;lim=.false.;cycle
+        endif
+        err=(16.0_wp/15.0_wp)*maxval(abs(y2-y1)/max(abs(ua),abs(y1),1e-8_wp*maxval(abs(ua))))/rtol
+        if(err<=1.0_wp)then
+          curve_int_adapt_steps=curve_int_adapt_steps+1
+          fac=4.0_wp
+          if(err>0.0_wp)fac=min(4.0_wp,max(1.0_wp,0.9_wp*err**(-0.2_wp)))
+          if(lim)then
+            ! the step was limited by the sub-step end only: the proposal is never reduced by it
+            hcur=sign(max(abs(hcur),fac*abs(h)),rem)
+          else
+            hcur=sign(fac*abs(h),rem)
+          endif
+          code=0;return
+        endif
+        curve_int_adapt_rejects=curve_int_adapt_rejects+1
+        h=h*max(0.1_wp,0.9_wp*err**(-0.2_wp));lim=.false.
+      enddo
+      code=-13
+    end subroutine t1s_adapt_h
+    subroutine t1s_refine_raise()
+      !! R27.8 (junction_t1_curve_step='REFINE'): a sub-step of the frozen field was not evaluable and no event was
+      !! bracketed before the evaluable fraction (the FIXED failure, returned unchanged). M is doubled (multiplier <= 32)
+      !! for the rest of the time step; the caller of the junction face re-solves the face with the new M, so the
+      !! accepted face never mixes two maps. No effect with FIXED/ADAPTIVE.
+      if(trim(this%cfg%junction_t1_curve_step)/='REFINE')return
+      if(curve_m_mult>=32)return
+      curve_m_mult=2*curve_m_mult;curve_m_raised=.true.
+      curve_refine_raises=curve_refine_raises+1;curve_m_mult_max=max(curve_m_mult_max,curve_m_mult)
+    end subroutine t1s_refine_raise
     subroutine t1s_curvep1(u0,th,cid,fam,p1,u1,code)
       !! Acoustic family fam LINEARIZED along r_fam(u0), parametrized by p (as T1).
       !! The acoustic waves are weak (dp/p <= ~3e-3): second-order error, and the map
@@ -3247,7 +3828,46 @@ contains
       integer,intent(out)::code
       real(wp)::q(3),a1(3,3),d1(3,3)
       call this%point_state(u,th,v,f,q,a1,d1,code,need_jac=.false.,closure_id=cid,u1_lo=lo_of(u))
+      if(code==14)call t1_frz_retry(u,th,cid,.false.,v,f,q,a1,d1,code)
     end subroutine t1_flux
+    subroutine t1_frz_retry(u,th,cid,nj,v,f,q,a1,d1,code)
+      !! R27.8 (junction_t1_frozen_recovery='NATURAL', FROZEN pieces set): the primitive recovery with the frozen pieces
+      !! failed in its root search (code 14 = 10 + PRIMITIVE_ROOT_SEARCH_FAILURE). The frozen extension of a wall-shear
+      !! law is undefined far below its Reynolds range (KG_T4C18 start-up: Re_g = 2460, frozen turbulent pieces), which
+      !! the root search reaches at TRIAL iterates although the state sought lies inside the branch. The recovery is
+      !! repeated with the natural pieces and the result is accepted ONLY if the natural pieces of the recovered state
+      !! are the frozen ones: the state then solves the equations of the frozen branch (same formulas, same branch).
+      !! Otherwise the original failure is kept. Bitwise unchanged whenever the frozen recovery succeeds or the option
+      !! is OFF.
+      real(wp),intent(in)::u(3),th
+      integer,intent(in)::cid
+      logical,intent(in)::nj
+      real(wp),intent(inout)::v(6),f(3),q(3),a1(3,3),d1(3,3)
+      integer,intent(inout)::code
+      integer::pz(3),c2
+      real(wp)::e(5),gam,gi,dg,dl,reg,rel
+      if(trim(this%cfg%junction_t1_frozen_recovery)/='NATURAL')return
+      if(all(strat_piece_freeze<0))return
+      frz_rec_retries=frz_rec_retries+1
+      pz=strat_piece_freeze
+      strat_piece_freeze=-1
+      call this%point_state(u,th,v,f,q,a1,d1,c2,need_jac=nj,closure_id=cid,u1_lo=lo_of(u))
+      strat_piece_freeze=pz
+      if(c2==0)then
+        gam=alpha2gamma(v(1),1e-13_wp,c2)
+        if(c2==0)then
+          gi=sin(acos(-1.0_wp)*gam)/acos(-1.0_wp)
+          dg=v(1)*this%cfg%D_H/(1.0_wp-gam+gi);dl=(1.0_wp-v(1))*this%cfg%D_H/gam
+          reg=v(3)*this%cfg%omega_rho*abs(v(6))*this%cfg%omega_u*dg/this%cfg%mu_g
+          rel=v(2)*this%cfg%omega_rho*abs(v(5))*this%cfg%omega_u*dl/this%cfg%mu_l
+          e=[reg-2000.0_wp,reg-2300.0_wp,rel-2000.0_wp,rel-ui_re_upper(),rel-2300.0_wp]
+          if(all(frz_pieces(e)==pz))then
+            frz_rec_accepts=frz_rec_accepts+1;code=0;return
+          endif
+        endif
+      endif
+      frz_rec_refusals=frz_rec_refusals+1
+    end subroutine t1_frz_retry
     subroutine t1_eig(u,th,cid,lam,r,v,gp,ga,code)
       !! real eigenpairs of A=dF/dU sorted by speed; gradients of p and alpha wrt U
       use module_lapack_small,only:dgeev_3x3
@@ -3259,6 +3879,7 @@ contains
       integer::idx(3),i,j,tmp
       lam=0;r=0;gp=0;ga=0
       call this%point_state(u,th,v,f,q,a1,d1,code,need_jac=.true.,closure_id=cid,u1_lo=lo_of(u))
+      if(code==14)call t1_frz_retry(u,th,cid,.true.,v,f,q,a1,d1,code)
       if(code/=0)return
       call dgeev_3x3(a1,wr,wi,vr,code)
       if(code/=0)return
@@ -3399,7 +4020,14 @@ contains
           call cpu_time(c0_)
           junction_cfg_now=0
           if(trim(this%cfg%junction_seal)/='OFF')then
+            curve_m_raised=.false.
             call t1s_face(x,y,thl,thr,fm_,istat,sp,trace,sinfo)
+            ! R27.8 REFINE: M was raised during this face solve -> the face is solved again from the start with the new M
+            ! (each raise doubles M, at most 5 raises), so the accepted solution uses one smooth curve map
+            do while(curve_m_raised)
+              curve_m_raised=.false.;curve_refine_resolves=curve_refine_resolves+1
+              call t1s_face(x,y,thl,thr,fm_,istat,sp,trace,sinfo)
+            enddo
             if(istat/=0.and.istat/=1620.and.jrev_on)then
               ! round 27.3: the standard configurations are not admissible; reverse transmission is tried where
               ! the pipe state can receive gas (two-phase state, or the liquid part of the cell that holds the front)
@@ -4457,7 +5085,7 @@ contains
     integer::dgc
     integer::unitfront,front_event,front_formed,front_cross_up,front_cross_down,front_vanished,front_lax_bad,front_steps
     real(wp)::frus(3),frul(3),frphi,frsf,front_offset,front_remap(3),front_lax,frpos,front_rh(3),front_xmax
-    integer::unitregime,regime_updates_step,nchg,first_drift
+    integer::unitregime,regime_updates_step,nchg,first_drift,unitrfr
     integer,allocatable::regime_new(:)
     real(wp),allocatable::regime_margin(:)
     real(wp)::regime_maxm
@@ -4671,6 +5299,14 @@ contains
     jrev_solves=0;jrev_gap_seals=0
     h7r_mix_scale=trim(this%cfg%junction_h7r_scale)=='MIXTURE'
     curve_int_on=trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL';curve_int_calls=0;curve_int_events=0;curve_int_g0_rescues=0
+    curve_int_slides=0;curve_int_slide_steps=0;curve_int_slide_exits=0;curve_int_contractions=0;curve_int_contract_parts=0
+    curve_loc_contractions=0;curve_loc_failures=0
+    curve_int_adapt_steps=0;curve_int_adapt_rejects=0;curve_int_adapt_halvings=0
+    curve_m_mult=1;curve_m_mult_max=1;curve_m_raised=.false.
+    curve_refine_raises=0;curve_refine_steps=0;curve_refine_resolves=0
+    frz_rec_retries=0;frz_rec_accepts=0;frz_rec_refusals=0
+    curve_int_transversal=0;curve_int_grazes=0;curve_int_graze_rmax=0.0_wp;curve_int_trans_rmin=huge(1.0_wp)
+    curve_int_graze_ramax=0.0_wp
     skh_on=trim(this%cfg%stratified_stability)=='BARNEA1991';skh_cnt=0;skh_t=0.0_wp;skh_unit=-1;skh_open=.false.
     if(skh_on)then
       open(newunit=skh_unit,file=trim(this%cfg%out_dir)//'/stratified_stability_events.csv',status='replace')
@@ -4696,7 +5332,8 @@ contains
         'rh_liquid_kg_m2_s,rh_gas_kg_m2_s,rh_momentum_Pa'
     endif
     dynamic_on=trim(this%cfg%closure_selection)=='DYNAMIC_BURR'
-    jtr_on=dynamic_on.and.trim(this%cfg%junction_trace_regime)=='BURR_TD'
+    jtr_on=dynamic_on.and.(trim(this%cfg%junction_trace_regime)=='BURR_TD'.or. &
+      trim(this%cfg%junction_trace_regime)=='CHARACTERISTIC')
     jt_cid=0;jt_cid0=0;jt_switches=0;jt_retries=0;jt_inconsistent=0;jt_drift_steps=0;jt_pd_fallbacks=0
     jt_retry_done=.false.
     if(jtr_on)then
@@ -4712,6 +5349,24 @@ contains
       regime_updates_total=0;regime_inconsistent_steps=0;regime_changes_total=0
       open(newunit=unitregime,file=trim(this%cfg%out_dir)//'/regime.csv',status='replace')
       write(unitregime,'(a)')'step,time_s,n_drift,first_drift_cell,updates_in_step,consistent,max_margin_stratified_m2_s2,regimes'
+      if(allocated(drp_diag))deallocate(drp_diag,drp_nroots)
+      if(trim(this%cfg%burr_probe_basis)=='FLOW_RATES'.or.this%cfg%burr_probe_diagnostics)then
+        allocate(drp_diag(this%cfg%num_dummy_cells+this%cfg%N_pipe,7),drp_nroots(this%cfg%num_dummy_cells+this%cfg%N_pipe))
+        drp_diag=ieee_value(0.0_wp,ieee_quiet_nan);drp_nroots=-1
+      endif
+      if(this%cfg%burr_probe_diagnostics)then
+        ! Round 27.8: decision basis audit of the step-start probe (accepted state): per step the number of drift cells
+        ! whose flow-rate candidate is stratified-stable (state and flow bases disagree), and the last four pipe
+        ! cells [closure, alpha(U), margin_state, G_l, G_g, alpha_s, margin_flow, nroots]
+        open(newunit=unitrfr,file=trim(this%cfg%out_dir)//'/regime_flow_rates.csv',status='replace')
+        write(unitrfr,'(a)',advance='no')'step,time_s,n_drift,n_drift_flow_stable,n_drift_no_flow_candidate,'// &
+          'n_strat_flow_unstable,front_cell,trace_closure,trace_lambda2,trace_own,trace_adjacent'
+        do i=3,0,-1
+          write(unitrfr,'(8(a,i0))',advance='no')',k_N',-i,',alpha_N',-i,',mstate_N',-i,',Gl_N',-i,',Gg_N',-i, &
+            ',alpha_s_N',-i,',mflow_N',-i,',nroots_N',-i
+        enddo
+        write(unitrfr,'(a)')''
+      endif
     endif
     if(this%cfg%momentum_ledger)then
       ! P0.5 (opt-in): integral momentum balance of the ACCEPTED steps, same state,
@@ -4851,6 +5506,7 @@ contains
             ! trace regime of the ACCEPTED state (state function: no memory, restart-safe)
             call jt_probe(U,jt_want);jt_cid=jt_want;jt_cid0=jt_cid;jt_retry_done=.false.
           endif
+          if(this%cfg%burr_probe_diagnostics)call write_flow_rate_audit()
         endif
         regime_hold=.false.
       endif
@@ -5275,6 +5931,9 @@ contains
       endif
       this%cfg%jac_dissipation_fd=requested_full_jac
       tcur=tcur+dt;step=step+1
+      ! R27.8 REFINE: the curve multiplier holds for one time step (all its attempts), then returns to 1
+      if(curve_m_mult>1)curve_refine_steps=curve_refine_steps+1
+      curve_m_mult=1
       piecewise_log_tag=step
       if(seal_lax_log_on)write(seal_lax_log_unit,'(i0,6(",",es24.16))')step,tcur*this%cfg%omega_t,junction_config_last, &
         junction_seal_front(1)*this%cfg%omega_u,junction_seal_lax_last(1)*this%cfg%omega_u,junction_seal_lax_last(2), &
@@ -5458,6 +6117,7 @@ contains
     if(trim(this%cfg%newton_globalization)=='ACTIVE_SET')close(unitactive)
     if(diagnose_burr15)close(unitburr15)
     if(dynamic_on)close(unitregime)
+    if(dynamic_on.and.this%cfg%burr_probe_diagnostics)close(unitrfr)
     if(jtr_on)close(unitjtr)
     if(front_subcell_on)close(unitfront)
     if(gaspos_mode>0)close(unitgaspos)
@@ -5570,6 +6230,22 @@ contains
     if(trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL')write(unitstat,'(a,i0,1x,i0)') &
       'acoustic_integral_curves_and_located_switches=',curve_int_calls,curve_int_events
     if(curve_int_on)write(unitstat,'(a,i0)') 'junction_g0_decisions_after_unsolvable_zc=',curve_int_g0_rescues
+    if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,3(1x,i0))') &
+      'acoustic_curve_filippov_slides_steps_exits=',curve_int_slides,curve_int_slide_steps,curve_int_slide_exits
+    if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,2(1x,i0))') &
+      'acoustic_curve_step_contractions_and_parts=',curve_int_contractions,curve_int_contract_parts
+    if(trim(this%cfg%junction_t1_curve_step)=='ADAPTIVE')write(unitstat,'(a,3(1x,i0))') &
+      'acoustic_curve_adaptive_steps_rejects_halvings=',curve_int_adapt_steps,curve_int_adapt_rejects,curve_int_adapt_halvings
+    if(trim(this%cfg%junction_t1_curve_step)=='REFINE')write(unitstat,'(a,4(1x,i0))') &
+      'acoustic_curve_refine_raises_steps_resolves_maxmult=',curve_refine_raises,curve_refine_steps, &
+      curve_refine_resolves,curve_m_mult_max
+    if(trim(this%cfg%junction_t1_frozen_recovery)=='NATURAL')write(unitstat,'(a,3(1x,i0))') &
+      'frozen_recovery_retries_accepts_refusals=',frz_rec_retries,frz_rec_accepts,frz_rec_refusals
+    if(trim(this%cfg%junction_t1_event_locate)=='CONTRACT')write(unitstat,'(a,2(1x,i0))') &
+      'acoustic_curve_locate_contractions_failures=',curve_loc_contractions,curve_loc_failures
+    if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,2(1x,i0),3(1x,es12.4))') &
+      'acoustic_curve_events_transversal_grazing_and_rates=',curve_int_transversal,curve_int_grazes, &
+      curve_int_trans_rmin,curve_int_graze_ramax,curve_int_graze_rmax
     if(skh_on)write(unitstat,'(a,4(1x,i0))') &
       'stratified_complex_spectrum_states_other_outside_band_stable=',skh_cnt(0),skh_cnt(1),skh_cnt(2),skh_cnt(3)
     if(skh_open)then
@@ -5715,11 +6391,13 @@ contains
       !! is applied to that candidate, exactly as dynamic_regime_probe does for a cell. want = 0 (the cell closure)
       !! while the candidate is stratified-stable or one phase is absent (sealed junction); closure_pipe_drift when it
       !! is unstable or has no stratified candidate. A failed junction evaluation keeps the current value.
+      use module_lapack_small, only: dgeev_3x3
       real(wp),intent(in)::us(:,:)
       integer,intent(out)::want
       real(wp)::tr(6),bf_(3),bp_(3),ua_(3),ub_(3),ust_(3),vv_(6),ff_(3),ss_(3),aa_(3,3),dd_(3,3),rl_,rg_,a_,mm_
+      real(wp)::as_,er_(3),ei_(3),vr_(3,3)
       integer,allocatable::jf_(:)
-      integer::ib_,cc_,st_,frm_
+      integer::ib_,cc_,st_,frm_,nr_,wown_,cnow_
       logical::blk_
       want=jt_cid
       ib_=lo+this%cfg%N_pipe-1
@@ -5743,22 +6421,91 @@ contains
       endif
       rg_=tr(1)/this%cfg%nCg**2;rl_=this%cfg%nrho_l0+(tr(1)-this%cfg%nP_l0)/this%cfg%nCl**2
       ust_=[(1.0_wp-a_)*rl_,a_*rg_,tr(2)+tr(3)]
-      call this%point_state(ust_,thetav(ib_),vv_,ff_,ss_,aa_,dd_,cc_,.false.,1)
-      if(cc_/=0)then
-        want=this%cfg%closure_pipe_drift;return
-      endif
       frm_=1
       if(trim(this%cfg%burr_criterion)=='BURR53')frm_=2
       if(trim(this%cfg%burr_criterion)=='PRINTED')frm_=3
-      mm_=stratified_stability_margin(vv_(1),vv_(6)*this%cfg%omega_u,vv_(2)*this%cfg%omega_rho,vv_(3)*this%cfg%omega_rho, &
-        thetav(ib_),this%cfg%D_H,this%cfg%G,frm_,st_)
-      want=0
-      if(st_==0)then
-        if(mm_>=0.0_wp)want=this%cfg%closure_pipe_drift
-      else if(st_/=2)then
+      if(trim(this%cfg%burr_probe_basis)=='FLOW_RATES')then
+        ! Round 27.8: Taitel-Dukler candidate at the phase mass fluxes G_l*, G_g* of the trace (its own closure)
+        call stratified_rate_candidate(this,tr(1),tr(2),tr(3),thetav(ib_),frm_,as_,mm_,nr_,st_)
         want=this%cfg%closure_pipe_drift
+        if(nr_>0.and.(st_==0.and.mm_<0.0_wp.or.st_==2))want=0
+      else
+        call this%point_state(ust_,thetav(ib_),vv_,ff_,ss_,aa_,dd_,cc_,.false.,1)
+        if(cc_/=0)then
+          want=this%cfg%closure_pipe_drift
+        else
+          mm_=stratified_stability_margin(vv_(1),vv_(6)*this%cfg%omega_u,vv_(2)*this%cfg%omega_rho, &
+            vv_(3)*this%cfg%omega_rho,thetav(ib_),this%cfg%D_H,this%cfg%G,frm_,st_)
+          want=0
+          if(st_==0)then
+            if(mm_>=0.0_wp)want=this%cfg%closure_pipe_drift
+          else if(st_/=2)then
+            want=this%cfg%closure_pipe_drift
+          endif
+        endif
+      endif
+      if(trim(this%cfg%junction_trace_regime)=='CHARACTERISTIC')then
+        ! Round 27.8: the flow pattern travels with the kinematic (void) wave lambda_2 of the pipe-side trace under
+        ! the closure the trace currently uses. lambda_2 > 0: the wave enters the junction from the pipe, the trace
+        ! takes the regime of the adjacent pipe cell (want = 0). lambda_2 <= 0 or no real spectrum: the pattern is
+        ! set at the junction and the trace keeps its own decision above.
+        wown_=want;cnow_=cell_closure(this,thetav(ib_),ib_)
+        if(jt_cid>0.and.cnow_/=CLOSURE_LIQUID)cnow_=jt_cid
+        jt_char_last=[ieee_value(0.0_wp,ieee_quiet_nan),real(wown_,wp),real(cell_closure(this,thetav(ib_),ib_),wp)]
+        if(cnow_==CLOSURE_LIQUID)return
+        call this%point_state(ust_,thetav(ib_),vv_,ff_,ss_,aa_,dd_,cc_,.true.,cnow_)
+        if(cc_/=0)return
+        call dgeev_3x3(aa_,er_,ei_,vr_,cc_)
+        if(cc_/=0)return
+        if(any(ei_/=0.0_wp))return
+        call sort3(er_)
+        jt_char_last(1)=er_(2)
+        if(er_(2)>0.0_wp)want=0
       endif
     end subroutine jt_probe
+    subroutine write_flow_rate_audit()
+      !! Round 27.8 (burr_probe_diagnostics): one line per step from the step-start probe of the accepted state
+      integer::i_,nd_,nfs_,nnc_,nsu_,kc_,fc_
+      logical::sflow_,sstate_
+      nd_=0;nfs_=0;nnc_=0;nsu_=0
+      do i_=lo,lo+this%cfg%N_pipe-1
+        if(drp_nroots(i_)<0)cycle
+        kc_=nint(drp_diag(i_,7))
+        sflow_=drp_nroots(i_)>0.and.drp_diag(i_,6)<0.0_wp
+        if(kc_/=this%cfg%closure_pipe)then
+          nd_=nd_+1
+          if(drp_nroots(i_)==0)then
+            nnc_=nnc_+1
+          else if(sflow_)then
+            nfs_=nfs_+1
+          endif
+        else
+          sstate_=drp_diag(i_,2)<0.0_wp
+          if(sstate_.neqv.sflow_)nsu_=nsu_+1
+        endif
+      enddo
+      fc_=0
+      if(front_cell>0)fc_=front_cell-lo+1
+      write(unitrfr,'(i0,",",es24.16,6(",",i0),3(",",es16.8))',advance='no')step,tcur*this%cfg%omega_t,nd_,nfs_,nnc_, &
+        nsu_,fc_,jt_cid,jt_char_last
+      do i_=lo+this%cfg%N_pipe-4,lo+this%cfg%N_pipe-1
+        write(unitrfr,'(",",i0,6(",",es16.8),",",i0)',advance='no')nint(drp_diag(i_,7)),drp_diag(i_,1:6),drp_nroots(i_)
+      enddo
+      write(unitrfr,'(a)')''
+    end subroutine write_flow_rate_audit
+    subroutine sort3(x)
+      real(wp),intent(inout)::x(3)
+      real(wp)::t_
+      if(x(2)<x(1))then
+        t_=x(1);x(1)=x(2);x(2)=t_
+      endif
+      if(x(3)<x(2))then
+        t_=x(2);x(2)=x(3);x(3)=t_
+      endif
+      if(x(2)<x(1))then
+        t_=x(1);x(1)=x(2);x(2)=t_
+      endif
+    end subroutine sort3
     subroutine front_initial()
       !! front of the initial state: front_init_cell, or liquid cells (U2 = 0) next to the junction
       integer::iN,ic

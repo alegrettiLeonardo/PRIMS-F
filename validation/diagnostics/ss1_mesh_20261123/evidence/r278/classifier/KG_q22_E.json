@@ -1,0 +1,84 @@
+{
+ "criteria": {
+  "version": "R277_FIVE_REGIME_V1",
+  "s_t_m": 12.5463,
+  "block_eps": 0.0001,
+  "block_min_frac": 0.01,
+  "block_min_s": 1.0,
+  "stable_pp_bar": 0.005,
+  "window_start_frac": 0.25,
+  "window_start_min_s": 150.0,
+  "min_prominence_frac": 0.3,
+  "min_sep_frac_Tfft": 0.4,
+  "n_sig": 5,
+  "sustain_ratio": 0.5,
+  "blowdown_frac": 0.3,
+  "est_dT": 0.01,
+  "est_dA": 0.02,
+  "n_established": 5
+ },
+ "criteria_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+ "results": [
+  {
+   "run": "KG_T3C11",
+   "termination": "NEWTON_GLOBALIZATION_FAILURE",
+   "status_code": "6000",
+   "crit_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+   "t_end_s": 97.10285524849999,
+   "RUN_STATUS": "FAIL",
+   "regime_cell_changes_total": "0",
+   "regime_updates_total": "0",
+   "regime_inconsistent_steps": "0",
+   "t_window_s": [
+    150.0,
+    97.10285524849999
+   ],
+   "pb_pp_last_quarter_bar": NaN,
+   "pb_pp_previous_quarter_bar": NaN,
+   "blocked_last_quarter": false,
+   "blocked_fraction_window": NaN,
+   "T_fft_s": null,
+   "n_cycles": 0,
+   "n_established_tail": 0,
+   "limit_cycle_converged": false,
+   "SIMULATED_REGIME": "NONE",
+   "pre_stop_behaviour": "INDETERMINATE",
+   "reason": "only 0 cycles in the window (< 5)",
+   "x_max_m": 0.0
+  },
+  {
+   "run": "KG_T4C18_N51",
+   "termination": "RUNNING",
+   "status_code": null,
+   "crit_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+   "t_end_s": 0.0,
+   "RUN_STATUS": "RUNNING",
+   "SIMULATED_REGIME": "NONE",
+   "reason": "too few samples"
+  },
+  {
+   "run": "KG_T3C17_N51_q19cut",
+   "termination": "RUNNING",
+   "status_code": null,
+   "crit_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+   "t_end_s": 105.57623686334492,
+   "RUN_STATUS": "RUNNING",
+   "t_window_s": [
+    150.0,
+    105.57623686334492
+   ],
+   "pb_pp_last_quarter_bar": NaN,
+   "pb_pp_previous_quarter_bar": NaN,
+   "blocked_last_quarter": false,
+   "blocked_fraction_window": NaN,
+   "T_fft_s": null,
+   "n_cycles": 0,
+   "n_established_tail": 0,
+   "limit_cycle_converged": false,
+   "SIMULATED_REGIME": "NONE",
+   "pre_stop_behaviour": "INDETERMINATE",
+   "reason": "only 0 cycles in the window (< 5)",
+   "x_max_m": 0.0
+  }
+ ]
+}

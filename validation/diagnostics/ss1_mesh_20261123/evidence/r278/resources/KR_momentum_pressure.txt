@@ -1,0 +1,25 @@
+# R27.8: momentum closure and pressure extremes of the K_R runs (prims_f_r278_k), from run_status.txt and monitor.csv
+# runs killed by the stagnation guard (KR_T3C11, KR_T3C17_*) have no run_status.txt: momentum not reported for them
+KR_T4C20_N51 momentum_converged_residual_max_abs_total_Pa=  3.7827510960459906E-06 front_rh_momentum_max_abs_Pa=  0.0000000000000000E+00
+KR_T3C02 momentum_converged_residual_max_abs_total_Pa=  1.1369296973234244E-06 front_rh_momentum_max_abs_Pa=  4.9492479315307776E-07
+KR_T4C03_N51 momentum_converged_residual_max_abs_total_Pa=  2.0983931773217067E-06 front_rh_momentum_max_abs_Pa=  4.9222412794869277E-07
+KR_T4C07_N51 momentum_converged_residual_max_abs_total_Pa=  1.0716144558114898E-06 front_rh_momentum_max_abs_Pa=  4.9455995398961505E-07
+KR_T4C07_N101 momentum_converged_residual_max_abs_total_Pa=  7.4535137996905293E-07 front_rh_momentum_max_abs_Pa=  4.9507386117841889E-07
+KR_T4C07_N201 momentum_converged_residual_max_abs_total_Pa=  1.1797826891339965E-06 front_rh_momentum_max_abs_Pa=  4.9506067078763930E-07
+KR_T4C07_N51_DT2 momentum_converged_residual_max_abs_total_Pa=  1.0716144558114898E-06 front_rh_momentum_max_abs_Pa=  4.9534657549654693E-07
+KR_T4C07_N51_DT4 momentum_converged_residual_max_abs_total_Pa=  1.0716144558114898E-06 front_rh_momentum_max_abs_Pa=  4.9498961801797134E-07
+KR_T4C18_N51 momentum_converged_residual_max_abs_total_Pa=  2.5647731046752414E-06 front_rh_momentum_max_abs_Pa=  4.8730179257863713E-07
+KR_T3C12_N51 momentum_converged_residual_max_abs_total_Pa=  8.4468462579329375E-07 front_rh_momentum_max_abs_Pa=  4.9399632376530894E-07
+KR_T3C11 no status
+KR_T3C17_N51 no status
+KR_T3C17_N101 no status
+KR_T3C17_N51_DT2 no status
+KR_T4C20_N51 min p_base 3.686 bar, min p_in 3.624 bar, max p_base 3.690 bar
+KR_T3C02 min p_base 2.849 bar, min p_in 2.781 bar, max p_base 3.057 bar
+KR_T4C03_N51 min p_base 3.110 bar, min p_in 3.060 bar, max p_base 3.678 bar
+KR_T4C07_N51 min p_base 3.183 bar, min p_in 3.132 bar, max p_base 3.674 bar
+KR_T4C07_N201 min p_base 3.178 bar, min p_in 3.125 bar, max p_base 3.675 bar
+KR_T4C18_N51 min p_base 3.457 bar, min p_in 3.398 bar, max p_base 3.717 bar
+KR_T3C12_N51 min p_base 2.285 bar, min p_in 2.238 bar, max p_base 2.993 bar
+KR_T3C11 min p_base 2.352 bar, min p_in 2.384 bar, max p_base 2.996 bar
+KR_T3C17_N51 min p_base 2.887 bar, min p_in 2.844 bar, max p_base 2.987 bar

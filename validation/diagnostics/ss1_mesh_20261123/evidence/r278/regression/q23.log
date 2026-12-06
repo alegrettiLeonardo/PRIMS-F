@@ -1,0 +1,16 @@
+2026-12-06T03:16:17-03:00 BIN=/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r278_l sha256=35b8bbbe1c946dc8
+2026-12-06T03:16:17-03:00 BIN=/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r278_l sha256=35b8bbbe1c946dc8
+04:11:19 QR_r278l_STEP60 vs r271/runs/R7q_STEP: IDENTICAL [status=0 reached_time_s= 6.0000000000000000E+01 ]
+04:12:20 QR_r278l_R27 vs r271/runs/AB_T3C11_R27: IDENTICAL [status=0 reached_time_s= 1.2941700000000000E+02 ]
+04:13:21 QR_r278l_C110SL vs r272/runs/X_T4C06_C110SL: IDENTICAL [status=0 reached_time_s= 1.1572600000000000E+02 ]
+04:18:21 QR_r278l_LQ vs r272/runs/Y_T4C05_C110S_LQ: IDENTICAL [status=6000 reached_time_s= 1.7005699177984033E+02 ]
+04:20:22 QR_r278l_GFR_T4C06 vs r273/runs/X_T4C06_GFR: IDENTICAL [status=0 reached_time_s= 1.1572600000000000E+02 ]
+04:28:52 QR_r278l_GFR_T4C01 vs r273/runs/X_T4C01_GFR: IDENTICAL [status=0 reached_time_s= 1.3953700000000001E+02 ]
+04:34:53 QR_r278l_GFH_T3C05 vs r274/runs/X_T3C05_GFH: DIFFERS: rejected_proposals.csv restart.dat run_status(non-timing) [status=0 reached_time_s= 6.4701200000000000E+01 ]
+04:55:23 QR_r278l_T3C02_H vs r274/runs/Z_T3C02_H: IDENTICAL [status=0 reached_time_s= 9.0000000000000000E+02 ]
+2026-12-06T04:55:23-03:00 GATE FAIL: qreg r278l 7/8 -> q23 stopped
+2026-12-06T05:13:54-03:00 q23b: BIN=/home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/bin/prims_f_r278_l sha256=35b8bbbe1c946dc8; r278l vs R27.7 QR_c baseline: 8/8 IDENTICAL
+2026-12-06T05:13:54-03:00 GATE PASS (R27.7 baseline): qreg r278l IDENTICAL 8/8
+10:31:56 KS_T4C07_N51_DT4 vs KR_T4C07_N51_DT4: DIFFERS: monitor.csv fields.csv conservation.csv junction_transmission.csv global_balance.csv steps.csv(cols1-12)
+10:31:56 KS_T4C07_N51 vs KR_T4C07_N51: DIFFERS: monitor.csv fields.csv conservation.csv junction_transmission.csv global_balance.csv steps.csv(cols1-12)
+10:31:56 KS_T4C07_N51_DT2 vs KR_T4C07_N51_DT2: DIFFERS: monitor.csv fields.csv conservation.csv junction_transmission.csv global_balance.csv steps.csv(cols1-12)

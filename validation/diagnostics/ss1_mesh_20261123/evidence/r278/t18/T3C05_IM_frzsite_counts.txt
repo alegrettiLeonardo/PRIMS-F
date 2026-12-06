@@ -1,0 +1,20 @@
+# R27.8 §4: KRW_T3C05_IM (K_R) 9623 at 38.20 s; diagnostic reproducer R05IM_SD (prims_f_r278_sdiag f81ca6d3, K_R source)
+# restart = KRW_T3C05_IM/restart.dat (t = 38.2012 s, step 629); failed step 630 at 38.2325 s (status 9623)
+# R05IM_LC = same restart with prims_f_r278_l junction_t1_event_locate='CONTRACT': 9623 at 38.2325 s, locate contractions/failures 0/0
+# site = source line of K_R module_simulate_pipe_riser.f90 (789f8b9); 3194 = 'if(p1==p0)return' (normal, code 0);
+# 3295 = comment line instrumented by the first build = ENTRY of the full-step contraction block (code at the full step);
+# 3337 = contraction found no crossing before the evaluable fraction -> returns code0 (the logged code is the one AFTER
+#        contraction, i.e. 0 = the contracted fraction is evaluable; the returned code is code0 = 13)
+# count site code
+  21565 3194 0
+  14951 3295 13
+  14951 3337 0
+# sfr at site 3337: min max
+6.1035E-05
+5.0000E-01
+# m, np at 3295 (count m np)
+  11426 64 1
+    719 63 1
+    636 61 1
+    606 58 1
+    540 53 1

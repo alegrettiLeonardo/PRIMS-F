@@ -64,6 +64,9 @@ program main
   real(wp) :: junction_seal_face_tol
   integer :: junction_seal_curve_steps, junction_t1_curve_steps
   character(len=16) :: junction_seal_jacobian, junction_seal_alpha0, chexal_derivative, junction_t1_acoustic_curve
+  character(len=8) :: junction_t1_curve_events
+  character(len=8) :: junction_t1_curve_step, junction_t1_frozen_recovery, junction_t1_event_locate
+  real(wp) :: junction_t1_curve_rtol
   character(len=16) :: newton_jacobian
   character(len=16) :: bendiksen_transition   ! round 26: 'STEP' (printed BBN 2010) | 'LINEAR' (original code, opt-in)
   ! round 27.1 (opt-in, EXPERIMENTAL; see module_closure_law): Bendiksen-family variants
@@ -91,7 +94,9 @@ program main
   character(len=16) :: u1_storage, junction_seal_ijac_u2, roe_path_quadrature, bdf2_dissipation, bdf2_admissibility
   character(len=8) :: time_scheme, closure_geometry_cache
   character(len=16) :: closure_selection, burr_criterion, junction_front
-  character(len=12) :: junction_trace_regime
+  character(len=14) :: junction_trace_regime
+  character(len=12) :: burr_probe_basis
+  logical :: burr_probe_diagnostics
   integer :: front_init_cell
   real(wp) :: front_init_offset
   character(len=20) :: front_momentum_jump
@@ -175,10 +180,11 @@ program main
                     gas_eos, gas_flow_basis, liquid_flow_basis, single_phase_mode, source_scheme, initial_phase, outlet_reservoir_phase, boundary_method, Cg_fixed, P_standard, T_standard, n_riser, closure_riser, closure_pipe, pipe_regime_mode, &
                     checkpoint_interval_s, dt_min_s, dt_max_s, dt_start_s, perturbation_amplitude, output_interval_s, field_interval_s, flux_scheme, junction_model, junction_trace, junction_flux, junction_riser_limit, dissipation_mode, newton_globalization, junction_transmission, &
                     junction_seal, junction_seal_face_tol, junction_seal_curve_steps, junction_seal_jacobian, junction_t1_curve_steps, momentum_ledger, &
-                    junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, &
-                    newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
+                    junction_seal_alpha0, junction_seal_alpha0_threshold, chexal_derivative, junction_t1_acoustic_curve, junction_t1_curve_events, junction_t1_curve_step, junction_t1_curve_rtol, junction_t1_frozen_recovery, &
+                    junction_t1_event_locate, newton_jacobian, junction_t1_acoustic_substeps, u1_storage, junction_seal_ijac_u2, &
                     roe_path_quadrature, time_scheme, bdf2_dissipation, bdf2_admissibility, closure_geometry_cache, junction_seal_unqualified_riser, &
                     closure_selection, burr_criterion, closure_pipe_drift, regime_max_updates, junction_front, junction_trace_regime, &
+                    burr_probe_basis, burr_probe_diagnostics, &
                     front_init_cell, front_init_offset, front_momentum_jump, gas_flux_positivity, &
                     newton_gas_update, boundary_jacobian_u2, riser_front, junction_h4_start, restart_write, restart_file, riser_head_outlet, global_balance, riser_head_dissolve, riser_head_start, gas_residual_scale, spatial_reconstruction, muscl_limiter, &
                     riser_head_exit, eigen_gas_row, outlet_backflow, outlet_reservoir_alpha, outlet_liquid_head_m, restart_closure_change, newton_liquid_update, liquid_flux_positivity, front_split_start, bdf2_remap_history, gas_flux_jacobian, &
@@ -376,6 +382,8 @@ program main
   closure_selection = 'FIXED'
   junction_front = 'AT_FACE'
   junction_trace_regime = 'OFF'
+  burr_probe_basis = 'STATE'
+  burr_probe_diagnostics = .false.
   front_init_cell = 0
   front_init_offset = 0.0_wp
   front_momentum_jump = 'NONE'
@@ -426,6 +434,11 @@ program main
   ! NOT qualified for (anything but CHEXAL_1992). Every result of such a run is NOT_VERIFIED.
   junction_seal_unqualified_riser = .false.
   junction_t1_acoustic_curve = 'LINEAR'
+  junction_t1_curve_events = 'LEGACY'
+  junction_t1_curve_step = 'FIXED'
+  junction_t1_frozen_recovery = 'OFF'
+  junction_t1_event_locate = 'PLAIN'
+  junction_t1_curve_rtol = 1.0e-10_wp
   momentum_ledger = .false.
   dissipation_mode = 'LAGGED'
   newton_globalization = 'LINE_SEARCH'
@@ -650,8 +663,30 @@ program main
     error stop 'junction_t1_acoustic_curve=PIECEWISE requires junction_transmission=T1'
   if(junction_t1_acoustic_substeps==0.or.abs(junction_t1_acoustic_substeps)>16384) &
     error stop 'junction_t1_acoustic_substeps must lie in [1, 16384] (negative: RK4 cross-check, diagnostic)'
-  if(junction_t1_acoustic_substeps/=1.and.trim(junction_t1_acoustic_curve)/='PIECEWISE') &
-    error stop 'junction_t1_acoustic_substeps/=1 requires junction_t1_acoustic_curve=PIECEWISE'
+  ! R27.8 (opt-in): with the INTEGRAL curve, substeps > 1 is the number M of RK4 pressure sub-steps (t1s_curve_int;
+  ! 1 keeps M = 2, the R27.5 value). Negative values stay a PIECEWISE-only diagnostic.
+  if(junction_t1_acoustic_substeps/=1.and.trim(junction_t1_acoustic_curve)/='PIECEWISE'.and. &
+     .not.(trim(junction_t1_acoustic_curve)=='INTEGRAL'.and.junction_t1_acoustic_substeps>1)) &
+    error stop 'junction_t1_acoustic_substeps/=1 requires junction_t1_acoustic_curve=PIECEWISE (or INTEGRAL with substeps > 1)'
+  if(trim(junction_t1_curve_events)/='LEGACY'.and.trim(junction_t1_curve_events)/='FROZEN') &
+    error stop 'Unknown junction_t1_curve_events: use LEGACY (default) or FROZEN (R27.8, experimental)'
+  if(trim(junction_t1_curve_events)=='FROZEN'.and.trim(junction_t1_acoustic_curve)/='INTEGRAL') &
+    error stop 'junction_t1_curve_events=FROZEN requires junction_t1_acoustic_curve=INTEGRAL'
+  if(trim(junction_t1_curve_step)/='FIXED'.and.trim(junction_t1_curve_step)/='ADAPTIVE'.and. &
+     trim(junction_t1_curve_step)/='REFINE') &
+    error stop 'Unknown junction_t1_curve_step: use FIXED (default), ADAPTIVE or REFINE (R27.8, experimental)'
+  if(trim(junction_t1_curve_step)/='FIXED'.and.trim(junction_t1_curve_events)/='FROZEN') &
+    error stop 'junction_t1_curve_step=ADAPTIVE/REFINE requires junction_t1_curve_events=FROZEN'
+  if(trim(junction_t1_frozen_recovery)/='OFF'.and.trim(junction_t1_frozen_recovery)/='NATURAL') &
+    error stop 'Unknown junction_t1_frozen_recovery: use OFF (default) or NATURAL (R27.8, experimental)'
+  if(trim(junction_t1_frozen_recovery)/='OFF'.and.trim(junction_t1_curve_events)/='FROZEN') &
+    error stop 'junction_t1_frozen_recovery=NATURAL requires junction_t1_curve_events=FROZEN'
+  if(trim(junction_t1_event_locate)/='PLAIN'.and.trim(junction_t1_event_locate)/='CONTRACT') &
+    error stop 'Unknown junction_t1_event_locate: use PLAIN (default) or CONTRACT (R27.8, experimental)'
+  if(trim(junction_t1_event_locate)/='PLAIN'.and.trim(junction_t1_curve_events)/='FROZEN') &
+    error stop 'junction_t1_event_locate=CONTRACT requires junction_t1_curve_events=FROZEN'
+  if(.not.(junction_t1_curve_rtol>=1.0e-14_wp.and.junction_t1_curve_rtol<=1.0e-4_wp)) &
+    error stop 'junction_t1_curve_rtol must lie in [1e-14, 1e-4]'
   if(trim(junction_seal_ijac_u2)/='RELATIVE'.and.trim(junction_seal_ijac_u2)/='PRESSURE') &
     error stop 'Unknown junction_seal_ijac_u2: use RELATIVE (default) or PRESSURE (experimental)'
   if(trim(junction_seal_flux_scale)/='FLUX'.and.trim(junction_seal_flux_scale)/='ACOUSTIC') &
@@ -693,10 +728,15 @@ program main
   if(trim(closure_selection)=='DYNAMIC_BURR'.and.(closure_pipe/=1.or.closure_pipe_drift<2.or.closure_pipe_drift>7)) &
     error stop 'closure_selection=DYNAMIC_BURR needs closure_pipe=1 and closure_pipe_drift in 2..7'
   if(regime_max_updates<0)error stop 'regime_max_updates must be >= 0'
-  if(trim(junction_trace_regime)/='OFF'.and.trim(junction_trace_regime)/='BURR_TD') &
-    error stop 'Unknown junction_trace_regime: use OFF (default) or BURR_TD (experimental)'
-  if(trim(junction_trace_regime)=='BURR_TD'.and.(trim(closure_selection)/='DYNAMIC_BURR'.or.trim(junction_transmission)/='T1')) &
-    error stop 'junction_trace_regime=BURR_TD needs closure_selection=DYNAMIC_BURR and junction_transmission=T1'
+  if(trim(junction_trace_regime)/='OFF'.and.trim(junction_trace_regime)/='BURR_TD'.and. &
+     trim(junction_trace_regime)/='ADJACENT_CELL'.and.trim(junction_trace_regime)/='CHARACTERISTIC') &
+    error stop 'Unknown junction_trace_regime: use OFF (default), ADJACENT_CELL, BURR_TD or CHARACTERISTIC (experimental)'
+  if(trim(junction_trace_regime)/='OFF'.and.(trim(closure_selection)/='DYNAMIC_BURR'.or.trim(junction_transmission)/='T1')) &
+    error stop 'junction_trace_regime other than OFF needs closure_selection=DYNAMIC_BURR and junction_transmission=T1'
+  if(trim(burr_probe_basis)/='STATE'.and.trim(burr_probe_basis)/='FLOW_RATES') &
+    error stop 'Unknown burr_probe_basis: use STATE (default) or FLOW_RATES (experimental)'
+  if((trim(burr_probe_basis)/='STATE'.or.burr_probe_diagnostics).and.trim(closure_selection)/='DYNAMIC_BURR') &
+    error stop 'burr_probe_basis=FLOW_RATES and burr_probe_diagnostics need closure_selection=DYNAMIC_BURR'
   if(trim(junction_front)/='AT_FACE'.and.trim(junction_front)/='SUBCELL') &
     error stop 'Unknown junction_front: use AT_FACE (default) or SUBCELL (experimental)'
   ! Round 27.7: SUBCELL also accepts closure_selection=DYNAMIC_BURR. The two-phase part of the front cell then
@@ -987,6 +1027,11 @@ program main
   cfg%junction_t1_curve_steps = junction_t1_curve_steps
   cfg%junction_seal_alpha0 = junction_seal_alpha0
   cfg%junction_t1_acoustic_curve = junction_t1_acoustic_curve
+  cfg%junction_t1_curve_events = junction_t1_curve_events
+  cfg%junction_t1_curve_step = junction_t1_curve_step
+  cfg%junction_t1_frozen_recovery = junction_t1_frozen_recovery
+  cfg%junction_t1_event_locate = junction_t1_event_locate
+  cfg%junction_t1_curve_rtol = junction_t1_curve_rtol
   cfg%newton_jacobian = newton_jacobian
   cfg%junction_t1_acoustic_substeps = junction_t1_acoustic_substeps
   cfg%u1_storage = u1_storage
@@ -1001,6 +1046,8 @@ program main
   cfg%closure_selection = closure_selection
   cfg%junction_front = junction_front
   cfg%junction_trace_regime = junction_trace_regime
+  cfg%burr_probe_basis = burr_probe_basis
+  cfg%burr_probe_diagnostics = burr_probe_diagnostics
   cfg%front_init_cell = front_init_cell
   cfg%front_init_offset = front_init_offset
   cfg%front_momentum_jump = front_momentum_jump
@@ -1311,6 +1358,13 @@ program main
     ' A_B_Fv_a1_a2_m0_n1_n2_Ku=',shi2005_a,shi2005_b,shi2005_fv,shi2005_a1,shi2005_a2,shi2005_m0,shi2005_n1,shi2005_n2, &
     shi2005_ku
   if(trim(junction_t1_acoustic_curve)/='LINEAR')write(contract_unit,'(2a)')'junction_t1_acoustic_curve=',trim(junction_t1_acoustic_curve)
+  if(trim(junction_t1_curve_events)/='LEGACY')write(contract_unit,'(2a)')'junction_t1_curve_events=',trim(junction_t1_curve_events)
+  if(trim(junction_t1_curve_step)/='FIXED')write(contract_unit,'(2a)')'junction_t1_curve_step=',trim(junction_t1_curve_step)
+  if(trim(junction_t1_curve_step)=='ADAPTIVE')write(contract_unit,'(a,es10.3)')'junction_t1_curve_rtol=',junction_t1_curve_rtol
+  if(trim(junction_t1_frozen_recovery)/='OFF')write(contract_unit,'(2a)')'junction_t1_frozen_recovery=', &
+    trim(junction_t1_frozen_recovery)
+  if(trim(junction_t1_event_locate)/='PLAIN')write(contract_unit,'(2a)')'junction_t1_event_locate=', &
+    trim(junction_t1_event_locate)
   if(trim(newton_jacobian)/='UPGRADE_FD')write(contract_unit,'(2a)')'newton_jacobian=',trim(newton_jacobian)
   if(junction_t1_acoustic_substeps/=1)write(contract_unit,'(a,i0)')'junction_t1_acoustic_substeps=',junction_t1_acoustic_substeps
   if(trim(u1_storage)/='DOUBLE')write(contract_unit,'(2a)')'u1_storage=',trim(u1_storage)
@@ -1322,6 +1376,8 @@ program main
   if(trim(closure_geometry_cache)/='OFF')write(contract_unit,'(2a)')'closure_geometry_cache=',trim(closure_geometry_cache)
   if(trim(junction_front)/='AT_FACE')write(contract_unit,'(2a)')'junction_front=',trim(junction_front)
   if(trim(junction_trace_regime)/='OFF')write(contract_unit,'(2a)')'junction_trace_regime=',trim(junction_trace_regime)
+  if(trim(burr_probe_basis)/='STATE')write(contract_unit,'(2a)')'burr_probe_basis=',trim(burr_probe_basis)
+  if(burr_probe_diagnostics)write(contract_unit,'(a)')'burr_probe_diagnostics=T'
   if(trim(front_momentum_jump)/='NONE')write(contract_unit,'(2a)')'front_momentum_jump=',trim(front_momentum_jump)
   if(trim(gas_flux_positivity)/='OFF')write(contract_unit,'(2a)')'gas_flux_positivity=',trim(gas_flux_positivity)
   if(trim(newton_gas_update)/='LINEAR')write(contract_unit,'(2a)')'newton_gas_update=',trim(newton_gas_update)

@@ -1,0 +1,81 @@
+{
+ "criteria": {
+  "version": "R277_FIVE_REGIME_V1",
+  "s_t_m": 12.5463,
+  "block_eps": 0.0001,
+  "block_min_frac": 0.01,
+  "block_min_s": 1.0,
+  "stable_pp_bar": 0.005,
+  "window_start_frac": 0.25,
+  "window_start_min_s": 150.0,
+  "min_prominence_frac": 0.3,
+  "min_sep_frac_Tfft": 0.4,
+  "n_sig": 5,
+  "sustain_ratio": 0.5,
+  "blowdown_frac": 0.3,
+  "est_dT": 0.01,
+  "est_dA": 0.02,
+  "n_established": 5
+ },
+ "criteria_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+ "results": [
+  {
+   "run": "KG_T3C12_N51",
+   "termination": "COMPLETED",
+   "status_code": "0",
+   "crit_sha256": "49f92667d70eec3e798cdae419a96c71c0b236939d585954e4e829d70fe422b3",
+   "t_end_s": 600.0,
+   "RUN_STATUS": "COMPLETED",
+   "regime_cell_changes_total": "0",
+   "regime_updates_total": "0",
+   "regime_inconsistent_steps": "0",
+   "t_window_s": [
+    150.0,
+    600.0
+   ],
+   "pb_pp_last_quarter_bar": 0.7078571669473566,
+   "pb_pp_previous_quarter_bar": 0.7079634274260251,
+   "blocked_last_quarter": true,
+   "blocked_fraction_window": 0.8895925110132159,
+   "T_fft_s": 112.5,
+   "n_cycles": 2,
+   "n_established_tail": 1,
+   "limit_cycle_converged": false,
+   "T_mean": 118.12567519417703,
+   "A_mean": 0.707966103645417,
+   "pmin_mean": 2.2845633017190026,
+   "pmax_mean": 2.9925294053644196,
+   "t_blocked_mean": 101.36748769418111,
+   "L_s_mean": 19.978796424154197,
+   "riser_liquid_lost_frac_mean": 0.6935376973579708,
+   "T_std_s": 0.1014524146101007,
+   "cycles": [
+    {
+     "t0": 265.8727789570708,
+     "T": 118.19741288451559,
+     "A": 0.7079687798648089,
+     "pmin": 2.2845633017190026,
+     "pmax": 2.9925320815838115,
+     "t_blocked": 101.35528788451964,
+     "blocked": true,
+     "L_s": 19.98490923483842,
+     "riser_liquid_lost_frac": 0.6936050900400005
+    },
+    {
+     "t0": 384.0701918415864,
+     "T": 118.05393750383848,
+     "A": 0.7079634274260251,
+     "pmin": 2.2845633017190026,
+     "pmax": 2.9925267291450277,
+     "t_blocked": 101.37968750384258,
+     "blocked": true,
+     "L_s": 19.972683613469975,
+     "riser_liquid_lost_frac": 0.693470304675941
+    }
+   ],
+   "SIMULATED_REGIME": "INDETERMINATE",
+   "reason": "only 2 cycles in the window (< 5)",
+   "x_max_m": 6.857839898256907
+  }
+ ]
+}

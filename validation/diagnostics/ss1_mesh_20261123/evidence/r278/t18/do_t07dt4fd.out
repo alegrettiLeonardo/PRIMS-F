@@ -1,0 +1,18 @@
+R07DT4_FD2:
+grep: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r278/runs/R07DT4_FD2/run_status.txt: No such file or directory
+# q_fail    3.1559480795582373E+00   3.1576436677903841E+00 sc    1.0015630069406638E+00   3.5432534817078335E+03
+0
+total 13840
+drwxr-xr-x  2 leonardoab leonardoab     4096 Dec  5 18:01 .
+drwxr-xr-x 27 leonardoab leonardoab     4096 Dec  5 17:59 ..
+-rw-r--r--  1 leonardoab leonardoab  1923109 Dec  5 18:01 h4scan.csv
+-rw-r--r--  1 leonardoab leonardoab  1301303 Dec  5 18:38 h4scan.csv.curve
+-rw-r--r--  1 leonardoab leonardoab 10900632 Dec  5 18:40 h4scan.csv.frz
+-rw-r--r--  1 leonardoab leonardoab    16524 Dec  5 18:00 h4scan.csv.frzfail
+-rw-r--r--  1 leonardoab leonardoab     4752 Dec  5 18:00 h4scan.csv.frzscan
+-rw-r--r--  1 leonardoab leonardoab        0 Dec  5 18:00 pdfail.csv
+grid 1: boundary pL=3.092829118; linear root at dpL=6.001e-02 (rel 1.94e-02), pM=3.1536783; J=[-1.57271641 -8.25443903  0.31226306 -0.32788736]
+  boundary column sign changes r1,r2: 1 1  r1 range -0.4576683647408644 0.5849276593140101  r2 range -0.04100902461993178 0.0004073149030291244
+grid 3: boundary pL=3.155632485; linear root at dpL=3.157e-04 (rel 1.00e-04), pM=3.1576437; J=[-1.23380208 -8.25427205  0.31722346 -0.32785791]
+  boundary column sign changes r1,r2: 1 1  r1 range -0.002216406744135958 0.00299640322861262  r2 range -0.0002036507426099683 3.400950050261701e-06
+T07DT4FD DONE

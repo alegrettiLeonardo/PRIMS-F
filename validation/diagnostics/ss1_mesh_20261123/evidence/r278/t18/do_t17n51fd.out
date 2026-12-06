@@ -1,0 +1,22 @@
+grep: /home/leonardoab/Documentos/PRIMS-F-ss1-mesh-results-20261123/r278/runs/R17K_A/run_status.txt: No such file or directory
+   14.936016658567953                     0.84
+R17K_A:
+4569,  2.8440436186335421E+02,  1.5625000000000000E-02,2,2
+4570,  2.8441373686335419E+02,  9.3749999999999997E-03,2,3
+0
+R17_FD:
+4554,  2.8351373686335438E+02,  6.2500000000000000E-02,3,0
+4555,  2.8357623686335438E+02,  6.2500000000000000E-02,3,0
+total 4424
+drwxr-xr-x  2 leonardoab leonardoab    4096 Dec  5 00:04 .
+drwxr-xr-x 25 leonardoab leonardoab    4096 Dec  5 00:03 ..
+-rw-r--r--  1 leonardoab leonardoab       0 Dec  5 00:03 asfail.txt
+-rw-r--r--  1 leonardoab leonardoab 1928172 Dec  5 00:04 h4scan.csv
+-rw-r--r--  1 leonardoab leonardoab 1306508 Dec  5 00:42 h4scan.csv.curve
+-rw-r--r--  1 leonardoab leonardoab 1251598 Dec  5 00:04 h4scan.csv.frz
+-rw-r--r--  1 leonardoab leonardoab   16536 Dec  5 00:03 h4scan.csv.frzfail
+-rw-r--r--  1 leonardoab leonardoab    4764 Dec  5 00:03 h4scan.csv.frzscan
+-rw-r--r--  1 leonardoab leonardoab     316 Dec  5 00:03 h4scan.csv.trace
+codes [('13', 7625), ('0', 6893), ('-7', 366)]
+n_eval 6893 min|r| 0.0021460360123608394 at q 2.7870765267701505 2.784830357332751
+T17N51FD DONE

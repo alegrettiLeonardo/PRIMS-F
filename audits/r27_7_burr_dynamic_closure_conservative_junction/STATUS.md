@@ -12,7 +12,7 @@ commit `6b17a6c`. Resultados fora do repositório: `~/Documentos/PRIMS-F-ss1-mes
 | G3 — 9623/9624/9621, anomalia T3C11, face selada, Jacobiano quad | **PARCIAL**: 9624 e 9621 resolvidos nas janelas, 9623 contornado (PARTIAL), quad NOT_RUN | [CRITICAL_FAILURES](CRITICAL_FAILURES_9623_9624_9621_T3C11.md) |
 | G4 — simulações e cinco regimes | **FAIL físico** (variante 1/5: STABLE ✔; SS1→STABLE, SS2→SS1, SS3 decai, OSC→SS2); T3C11 completa desde t = 0 | [FIVE_REGIME_QUALIFICATION](FIVE_REGIME_QUALIFICATION.md) |
 | G5 — regressões | **PASS**: legado 8/8 bit a bit, unit 49/49, pytest 150/150, diagnósticos 22/22 | [REGRESSION_REPORT](REGRESSION_REPORT.md) |
-| G6 — publicação | Draft PR #9 (https://github.com/alegrettiLeonardo/PRIMS-F/pull/9), CI PASS em `a618e56`; sem merge | [EXECUTIVE_SUMMARY](EXECUTIVE_SUMMARY.md) |
+| G6 — publicação | Draft PR #9 (https://github.com/alegrettiLeonardo/PRIMS-F/pull/9), HEAD final `1109b26`, CI PASS em `1109b26` (execuções 47005988538 e 47005984294; antes, também em `a618e56`); sem merge | [EXECUTIVE_SUMMARY](EXECUTIVE_SUMMARY.md) |
 
 ## Filas executadas (uma execução pesada por vez)
 

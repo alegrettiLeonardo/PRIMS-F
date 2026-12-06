@@ -1,0 +1,6 @@
+status=9623
+reached_time_s=  6.7410230947889090E+02
+termination_reason=PREPARE_DISSIPATION
+acoustic_curve_step_contractions_and_parts= 0 0
+acoustic_curve_refine_raises_steps_resolves_maxmult= 0 0 0 1
+frozen_recovery_retries_accepts_refusals= 1206 0 1206

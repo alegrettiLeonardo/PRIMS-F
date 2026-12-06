@@ -1,0 +1,15 @@
+KR_T4C20_N51             frozen STABLE           changed by: -
+KR_T3C02                 frozen SS1              changed by: -
+KR_T4C03_N51             frozen SS2              changed by: -
+KR_T4C07_N51             frozen SS1              changed by: S7a_window_late
+KR_T4C07_N101            frozen SS1              changed by: S7a_window_late
+KR_T4C07_N201            frozen SS1              changed by: S7a_window_late
+KR_T4C07_N51_DT2         frozen SS1              changed by: S7a_window_late
+KR_T4C07_N51_DT4         frozen pre:SS1          changed by: S5b_n_sig_6,S7a_window_late,S7b_window_short_tail
+KR_T4C18_N51             frozen SS2              changed by: -
+KR_T3C12_N51             frozen INDETERMINATE    changed by: -
+KR_T3C11                 frozen pre:INDETERMINATE changed by: -
+KR_T3C17_N51             frozen pre:INDETERMINATE changed by: S5a_n_sig_4
+KR_T3C17_N101            frozen pre:INDETERMINATE changed by: -
+KR_T3C17_N51_DT2         frozen pre:INDETERMINATE changed by: -
+wall 44.94 s maxrss 126468 kB

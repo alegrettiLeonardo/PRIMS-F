@@ -108,6 +108,33 @@ module module_config
     ! of the stratified closure crossed along the path (Fanning Re 2000/2300, interfacial
     ! Re_l 2000/2200) is located and the rest of the path uses the field of the entered side.
     character(len=16) :: junction_t1_acoustic_curve = 'LINEAR'
+    ! R27.8 (opt-in, with junction_t1_acoustic_curve='INTEGRAL'): event treatment of t1s_curve_int. 'LEGACY' (default,
+    ! R27.5): the four RK4 stages of a sub-step use the closure piece of their own state, and a switch crossed twice
+    ! inside one sub-step is screened only at the Euler half-step state; the map p1 -> u1 then has jumps where the
+    ! detected event pattern changes (K8_T3C11, t = 572.15 s). 'FROZEN': within a sub-step every stage, and the regime
+    ! indicators, use the Reynolds pieces of the sub-step start (strat_piece_freeze, the smooth extension of that
+    ! branch); the first indicator zero is located by Illinois on that smooth map, the integration stops there and
+    ! restarts with the pieces of the new side. Same closure, same field inside each piece, same tolerances.
+    character(len=8) :: junction_t1_curve_events = 'LEGACY'
+    ! R27.8: FIXED (default) = M equal RK4 sub-steps; ADAPTIVE = RK4 step-doubling error control inside each sub-step
+    ! (FROZEN only; for strong acoustic waves, where M = 2 is neither accurate nor evaluable). ADAPTIVE makes the map
+    ! p1 -> u1 noisy at the rtol level (the step sequence changes with the inputs), above the inner junction Newton
+    ! tolerance (junction_seal_face_tol); REFINE = FIXED with M doubled (up to 32x) only when a sub-step is not
+    ! evaluable without a bracketed event, M then held for the rest of the time step and the junction face
+    ! re-solved at the new M, so every accepted face uses ONE smooth map
+    character(len=8) :: junction_t1_curve_step = 'FIXED'
+    ! R27.8: relative local error bound of one ADAPTIVE RK4 step of the acoustic curve (default 1e-10)
+    real(wp) :: junction_t1_curve_rtol = 1.0e-10_wp
+    ! R27.8 (opt-in, FROZEN only): 'OFF' (default) = a primitive recovery that fails with the frozen pieces is a failure
+    ! of the curve; 'NATURAL' = such a failure (root search, code 14) is retried with the natural pieces and accepted
+    ! ONLY if the natural pieces of the recovered state equal the frozen ones (the state then solves the equations of
+    ! the frozen branch; the frozen root search had left the branch domain at a trial iterate, KG_T4C18 start-up)
+    character(len=8) :: junction_t1_frozen_recovery = 'OFF'
+    ! R27.8 (opt-in, FROZEN only): 'PLAIN' (default) = a trial fraction of the event location (Illinois) whose frozen
+    ! map is not evaluable is a failure of the curve; 'CONTRACT' = that fraction is contracted dyadically towards the
+    ! lower bracket end to the largest evaluable one, and the location continues there ONLY if the crossing is
+    ! bracketed before it (same rule as the step contraction; KR_T4C07_N51_DT4 at 674.10 s, CRITICAL_FAILURES §3.10)
+    character(len=8) :: junction_t1_event_locate = 'PLAIN'
     ! Round 11 (experimental): Newton matrix policy. 'UPGRADE_FD' (default, legacy) switches to
     ! the full difference flux Jacobian (jac_dissipation_fd) from iteration 7 or after a failed
     ! line search. 'ASSEMBLED' keeps the assembled block Jacobian (point Jacobians + lagged
@@ -117,6 +144,10 @@ module module_config
     character(len=16) :: newton_jacobian = 'UPGRADE_FD'
     ! Round 11 (P1.1 reference): pressure sub-intervals of the PIECEWISE acoustic curve
     ! (1 = single linearization, the PIECEWISE default; M -> infinity = integral curve).
+    ! R27.8 (opt-in): with junction_t1_acoustic_curve='INTEGRAL', a value > 1 is the number M of RK4 pressure sub-steps
+    ! of t1s_curve_int (1 keeps the R27.5 value M = 2). The double crossings of a Reynolds switch inside one sub-step are
+    ! screened only at the Euler half-step state, so u1(p1) has jumps of O(1/M) (K8_T3C11, t = 572.15 s: r1 jump
+    ! 1.3e-2 at M = 2, 3.1e-3 at M = 8; audits/r27_8_*/CRITICAL_FAILURES_9621_9623_9624.md).
     integer :: junction_t1_acoustic_substeps = 1
     ! Round 12 (experimental): storage of the liquid mass U1. 'DOUBLE' (default, legacy):
     ! one double. 'DELTA': U1 = hi + lo with an error-free low-order word carried through the
@@ -175,7 +206,18 @@ module module_config
     ! TRACE U* = ((1-a*) rho_l(p*), a* rho_g(p*), G_l* + G_g*) of the junction solution, frozen within a step, taken
     ! from the accepted state at the step start and confirmed by the converged state (same re-solve rule as
     ! regime_max_updates); a rejected step is retried once at the same dt with the other trace closure.
-    character(len=12) :: junction_trace_regime = 'OFF'
+    character(len=14) :: junction_trace_regime = 'OFF'
+    ! Round 27.8 (opt-in, EXPERIMENTAL; closure_selection='DYNAMIC_BURR'): junction_trace_regime also accepts
+    ! 'ADJACENT_CELL' (explicit name of OFF: the trace uses the DYNAMIC_BURR closure of the last pipe cell, or of the
+    ! two-phase part of the front cell) and 'CHARACTERISTIC' (the trace takes the regime of the adjacent pipe cell while
+    ! the kinematic eigenvalue lambda_2 of the pipe-side trace is positive, and its own decision otherwise).
+    ! burr_probe_basis: 'STATE' (default, round 16): the Burr criterion is applied to the stratified candidate of the
+    ! conservative state. 'FLOW_RATES': for a cell (or trace) in the drift closure it is applied to the stratified
+    ! equilibrium that carries the same phase mass fluxes at the same pressure (Taitel-Dukler flow-map coordinates);
+    ! cells in the stratified closure are unchanged (their state is that equilibrium). burr_probe_diagnostics: write
+    ! regime_flow_rates.csv (both bases evaluated, decisions unchanged when the basis is STATE).
+    character(len=12) :: burr_probe_basis = 'STATE'
+    logical :: burr_probe_diagnostics = .false.
     ! Restart of a tracked front (SUBCELL only): 0 = detect (pipe cells with U2 = 0 next to the
     ! junction are liquid cells); k >= 1 = the front is in the k-th pipe cell counted from the
     ! junction, with the given offset of the stratified void fraction.

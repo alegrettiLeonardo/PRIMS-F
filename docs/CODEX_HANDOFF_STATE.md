@@ -1,3 +1,42 @@
+## Atualização: R27.8 — seleção de regime a montante e qualificação dos cinco regimes, 06/12/2026
+
+Auditoria: [audits/r27_8_upstream_regime_five_regime_stability/EXECUTIVE_SUMMARY.md](../audits/r27_8_upstream_regime_five_regime_stability/EXECUTIVE_SUMMARY.md)
+(continuidade em `STATUS.md`).
+
+- **Branch** `feature/r27-8-upstream-regime-five-regime-stability`, criada de `1109b26` (R27.7, PR #9 Draft, não
+  mergeado) e empilhada sobre ela. **Draft PR #10 (https://github.com/alegrettiLeonardo/PRIMS-F/pull/10)**, base `feature/r27-7-burr-dynamic-closure-conservative-junction`,
+  sem merge. Bundle `r278_commits.bundle` (precisa de `1109b26`).
+- **Configuração final K_R** (`prims_f_r278_k`, `e9a54648…`, fontes `883eb37`). Todos os opt-ins têm padrão bit a bit
+  igual ao legado (LEGACY 8/8):
+  - `junction_trace_regime='ADJACENT_CELL'` e `burr_probe_basis='FLOW_RATES'` (66b2a68). A causa do estado absorvente
+    de BURR_TD está provada: fallback na reabertura e base de estado da sonda;
+  - `junction_t1_acoustic_curve='INTEGRAL'` (M = 2) e `junction_t1_curve_events='FROZEN'` (e207276, 7c6ee60,
+    9437da1, c0ffb0b): eventos de comutação localizados, curva contínua;
+  - `junction_t1_frozen_recovery='NATURAL'` (883eb37) e `junction_t1_curve_step='REFINE'` (c4e758b). ADAPTIVE
+    (a740dc4) foi reprovado.
+- **Configuração separada K_S** = K_R + `junction_t1_event_locate='CONTRACT'` (f09d8ba, `prims_f_r278_l`). É a
+  correção causal do 9623 numérico de T4C07 com Δt/4 (localização Illinois sem contração). Não é final nem promovida.
+  Na q23b, KS_T4C07 com Δt_max 0,0625, 0,03125 e 0,015625 s completa 900 s nos três níveis, sempre SS1 (GCI temporal
+  de r 0,55 %). Ela diverge de K_R a partir de t ≈ 37,8 s, na primeira contração de localização. Os outros 7 casos
+  não foram rodados com K_S. Promover CONTRACT é decisão do usuário.
+- **Cinco regimes com K_R**: T4C20 STABLE ✔, T3C02 SS1 ✔, T4C03 SS2 ✔ (independente).
+  - T4C07 (SS2) → SS1, numericamente resolvido: N51/N101/N201, GCI de r 0,38 %, faixa 1,087–1,095. É erro de modelo
+    (golfada longa).
+  - T4C18 (OSC) → SS2.
+  - T3C12 (SS3) → INDETERMINATE.
+  - T3C11 (97 s), T3C17 (260–285 s) e as janelas de T3C05 (38 s) param por **MODEL_DOMAIN_LIMIT** (sem raiz H4 no
+    domínio do fechamento estratificado da junção) → **decisão de modelagem do usuário**.
+  - Resultado: 2/5 e 1/3, `FIVE_REGIME_QUALIFICATION = FAIL`.
+- **Outros**:
+  - sensibilidade do classificador: PASS;
+  - J_FULL contra P8 a 0,3–0,6 %;
+  - Jacobiano quad: PARTIAL (classe C explicada);
+  - MUSCL: NOT_RUN;
+  - BDF2: FAIL na janela, no mesmo ponto que BE;
+  - perfilamento N51 → N401 medido (× 1,80 de parede; K_R 1,40× mais rápido que K); H4: NOT_RUN;
+  - restart K_R: PASS bit a bit (BE; KR_T3C02 582–900 s).
+- Campanhas 41/54: BLOCKED. Catenary V1: NO_GO.
+
 ## Atualização: R27.7 — DYNAMIC_BURR + SUBCELL e fechamento do traço da junção; qualificação dos cinco regimes, 02/12/2026
 
 Auditoria: [audits/r27_7_burr_dynamic_closure_conservative_junction/EXECUTIVE_SUMMARY.md](../audits/r27_7_burr_dynamic_closure_conservative_junction/EXECUTIVE_SUMMARY.md)
