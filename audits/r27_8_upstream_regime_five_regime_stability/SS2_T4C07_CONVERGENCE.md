@@ -81,6 +81,47 @@ controle de passo o limita. A série N51 → N101 → N201 é, portanto, um refi
 Δt efetivo ∝ Δx, e não um refinamento espacial puro. A ordem observada, de p ≈ 1,15 (§4), é compatível com o esquema
 de primeira ordem em tempo (BE) e é dominada por ele.
 
+### 2.3 Configuração separada K_S = K_R + CONTRACT (`prims_f_r278_l`, q23b; não combinada com K_R)
+
+Os níveis foram pré-registrados na q23 antes da execução e rodados sem alteração na q23b: mesmo deck V5_T4C07_SS2,
+N51, 900 s, Δt_max 0,0625 / 0,03125 / 0,015625 s. O classificador congelado está em
+`evidence/r278/classifier/KS_q23_T4C07.{json,log}` (CRIT `49f92667…`), e o L_s de BBN em
+`LS_BBN_KS_q23_T4C07.csv`.
+
+| corrida | Δt_max (s) | término | classificador | T (s) | A (bar) | r (7 ciclos) | r^BBN(1e-3) | parede (s) |
+|---|---|---|---|---|---|---|---|---|
+| KS_T4C07_N51 | 0,0625 | COMPLETED 900 s | **SS1** | 82,55 (σ 0,065) | 0,491 | 1,079 (1,077–1,080) | 1,584 (1,582–1,586) | 4 092 |
+| KS_T4C07_N51_DT2 | 0,03125 | COMPLETED 900 s | **SS1** | 82,84 (σ 0,017) | 0,493 | 1,082 (1,081–1,084) | 1,591 (1,589–1,593) | 5 796 |
+| KS_T4C07_N51_DT4 | 0,015625 | **COMPLETED 900 s** | **SS1** | 82,97 (σ 0,062) | 0,494 | 1,084 (1,083–1,085) | 1,595 (1,593–1,598) | 9 124 |
+
+Passo efetivo (`steps.csv`): 17 954 / 28 875 / 57 651 passos aceitos, 1 784 / 28 / 18 rejeições, Δt médio 0,0501 /
+0,0312 / 0,0156 s. O refinamento temporal é efetivo.
+
+Contadores CONTRACT (`acoustic_curve_locate_contractions_failures`):
+
+- contrações que localizaram o evento: 2 507 / 5 604 / 10 982;
+- casos em que nenhum cruzamento estava colchetado antes da fração avaliável: 195 167 / 371 981 / 941 666. Nesses
+  casos, a falha original volta ao chamador e é tratada como em K_R (rejeição/NATURAL/REFINE).
+
+Regra pré-registrada (SS1_SS2_BOUNDARY_UNCERTAINTY §3, média dos 5 últimos ciclos, razão 2):
+
+| grandeza | Δt | Δt/2 | Δt/4 | R = e32/e21 (convenção de §4) | p observado | extrapolado | GCI_fino | faixa GCI |
+|---|---|---|---|---|---|---|---|---|
+| r (classificador) | 1,0788 | 1,0817 | 1,0838 | 0,697 | 0,52 | 1,0885 | 0,55 % | 1,0778–1,0897 |
+| r^BBN(1e-3) | 1,5839 | 1,5912 | 1,5952 | 0,554 | 0,85 | 1,6002 | 0,39 % | 1,5889–1,6014 |
+| período T (s) | 82,55 | 82,84 | 82,97 | 0,432 | 1,21 | 83,06 | 0,15 % | 82,85–83,09 |
+
+- A convergência é monotônica (0 < R < 1) nas três grandezas, e a classe é SS1 nos três níveis. Nenhuma faixa contém
+  r = 1.
+- A ordem observada em r (0,52) está abaixo da ordem formal 1 do BE. Isso indica que os níveis ainda não estão na
+  faixa assintótica para r: o GCI com Fs = 1,25 é a estimativa da regra, e não um limite rigoroso. Em T, p = 1,21 é
+  compatível com BE.
+- **Para K_S: convergência temporal de T4C07 = PASS, classe SS1.** Isso não muda os vereditos K_R de §4, porque as
+  configurações não se combinam. Com K_R, o nível Δt/4 continua FAIL (§2.2).
+- **Comparação K_S × K_R** (mesmos níveis, sem combinar): r 1,0788 × 1,0778 em N51 (+0,09 %); classe, período e
+  amplitude iguais a 0,3 %. As trajetórias se separam bit a bit em t ≈ 37,8 s, na primeira contração de localização
+  (REGRESSION_REPORT §9). O efeito de CONTRACT sobre o ciclo limite de T4C07 fica abaixo da incerteza numérica.
+
 ## 3. SS2 independente (P4.5)
 
 Escolhido antes de simular (q12, mantido em q17/q19): **T4C03** (SS2 experimental; P_s = 2,69 bar, j_g0 = 0,50,
@@ -108,7 +149,8 @@ Configuração K_R, regra pré-registrada (SS1_SS2_BOUNDARY_UNCERTAINTY §3), r 
   Δt efetivo ∝ Δx.
 - **`T4C07_TEMPORAL_CONVERGENCE = PARTIAL`**. Com Δt_max 0,0625 e 0,03125 s, a classe é a mesma (SS1) e a diferença
   de r é de 0,42 %. O terceiro nível (Δt/4) é FAIL numérico em 674,10 s (CRITICAL_FAILURES §3.10). Com dois níveis,
-  não há Richardson temporal.
+  não há Richardson temporal. A configuração separada K_S completa os três níveis, todos SS1, com GCI temporal de r de
+  0,55 % (§2.3). Esse resultado é registrado à parte e não muda este veredito.
 - **`SS1_SS2_BOUNDARY_RESOLUTION = RESOLVED`**. Nenhuma das duas faixas contém r = 1: tanto a faixa GCI quanto a
   faixa conservadora [mín., máx.] ± 2σ, que inclui DT2, ficam acima de 1,07. O nível DT4 (FAIL) fica fora, pela regra.
   O modelo K_R prevê **SS1** para T4C07 de forma numericamente resolvida. O erro de regime contra o experimento (SS2)

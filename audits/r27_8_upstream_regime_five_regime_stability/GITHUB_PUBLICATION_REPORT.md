@@ -25,7 +25,11 @@
 Os resultados brutos das corridas (`~/Documentos/PRIMS-F-ss1-mesh-results-20261123/r278`) ficam fora do repositório.
 São dados científicos preservados no volume WSL, e nada foi apagado.
 
-## Pendente depois do push
+## Acompanhamento depois do push
 
-A q23 roda a verificação em corrida completa de K_S: portão LEGACY de `r278_l`, seguido de KS_T4C07 DT4/N51/DT2. Os
-resultados entram num commit de acompanhamento no mesmo PR.
+- `67de499`: portão da q23 (7/8 contra a R27.4 por conjunto de referência; 8/8 contra a base da rodada; REGRESSION
+  §9.1).
+- Commit seguinte: resultados da q23b (KS_T4C07 DT4/N51/DT2: 3/3 COMPLETED, SS1; SS2_T4C07_CONVERGENCE §2.3,
+  CRITICAL_FAILURES §3.10, REGRESSION §9).
+
+Os dois foram enviados ao mesmo PR #10, sem force push. O bundle foi regenerado para a nova HEAD.

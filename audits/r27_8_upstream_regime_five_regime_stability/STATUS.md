@@ -277,3 +277,8 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - O `qreg276.sh` foi chamado sem pares explícitos e comparou com os originais da R27.4. A única diferença (uma proposta rejeitada de GFH_T3C05 em 41,454 s) já existe em todos os binários desde a R27.7.
   - Contra a base da rodada (QR_c da R27.7) e contra `r278_k`: 8/8 IDENTICAL. O check_all de `r278_l`/`r278_g` no par não tem armadilhas e dá saídas idênticas.
   - q23b iniciada às 05:14 (KS_T4C07_N51_DT4, _N51, _N51_DT2; passo 2 da q23 sem alteração).
+- 2026-12-06 10:50: **q23b concluída** (`q23.DONE` 10:31) → K_S verificada em corrida completa (SS2_T4C07_CONVERGENCE §2.3; CRITICAL_FAILURES §3.10; REGRESSION §9).
+  - KS_T4C07_N51_DT4, _N51 e _N51_DT2: **3/3 COMPLETED 900 s**, todas SS1 pelo classificador congelado. KR_T4C07_N51_DT4 parava com 9623 em 674,10 s.
+  - Convergência temporal de K_S pela regra pré-registrada: r 1,0788 / 1,0817 / 1,0838, R 0,697, p 0,52, extrapolado 1,0885, GCI 0,55 %. T: GCI 0,15 %, p 1,21. Nenhuma faixa contém r = 1.
+  - A comparação por prefixo KS_ × KR_ dá DIFFERS nos três níveis: as saídas se separam em t ≈ 37,8 s, na primeira contração de localização. K_S é outra trajetória; o ciclo limite coincide com o de K_R a 0,3 %.
+  - Vereditos K_R inalterados (`T4C07_TEMPORAL_CONVERGENCE = PARTIAL`). K_S segue separada e não promovida; repetir os 5 + 3 casos com K_S é decisão do usuário.

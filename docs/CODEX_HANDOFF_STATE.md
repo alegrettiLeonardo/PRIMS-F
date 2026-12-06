@@ -15,8 +15,10 @@ Auditoria: [audits/r27_8_upstream_regime_five_regime_stability/EXECUTIVE_SUMMARY
   - `junction_t1_frozen_recovery='NATURAL'` (883eb37) e `junction_t1_curve_step='REFINE'` (c4e758b). ADAPTIVE
     (a740dc4) foi reprovado.
 - **Configuração separada K_S** = K_R + `junction_t1_event_locate='CONTRACT'` (f09d8ba, `prims_f_r278_l`). É a
-  correção causal do 9623 numérico de T4C07 com Δt/4 (localização Illinois sem contração). Não é final nem promovida;
-  a q23 verifica as corridas completas.
+  correção causal do 9623 numérico de T4C07 com Δt/4 (localização Illinois sem contração). Não é final nem promovida.
+  Na q23b, KS_T4C07 com Δt_max 0,0625, 0,03125 e 0,015625 s completa 900 s nos três níveis, sempre SS1 (GCI temporal
+  de r 0,55 %). Ela diverge de K_R a partir de t ≈ 37,8 s, na primeira contração de localização. Os outros 7 casos
+  não foram rodados com K_S. Promover CONTRACT é decisão do usuário.
 - **Cinco regimes com K_R**: T4C20 STABLE ✔, T3C02 SS1 ✔, T4C03 SS2 ✔ (independente).
   - T4C07 (SS2) → SS1, numericamente resolvido: N51/N101/N201, GCI de r 0,38 %, faixa 1,087–1,095. É erro de modelo
     (golfada longa).

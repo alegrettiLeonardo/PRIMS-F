@@ -25,8 +25,10 @@ estratificado na junção. **A qualificação dos cinco regimes FALHA, e as camp
 | recuperação | `junction_t1_frozen_recovery='NATURAL'`, `junction_t1_curve_step='REFINE'` | correções causais das paradas de T4C18 em 0,074 s e de T3C17 N101 (CRITICAL_FAILURES §3.7/§3.8) |
 
 Configuração separada, **não final**: K_S = K_R + `junction_t1_event_locate='CONTRACT'` (`prims_f_r278_l`). É a
-correção causal do 9623 numérico de T4C07 com Δt/4 (§3.10). A verificação em corrida completa está na q23. K_S não é
-combinada com K_R nem promovida.
+correção causal do 9623 numérico de T4C07 com Δt/4 (§3.10). Na corrida completa (q23b), KS_T4C07 com Δt_max 0,0625,
+0,03125 e 0,015625 s **completa 900 s nos três níveis, sempre SS1**. O GCI temporal de r é 0,55 % (r = 1,079 / 1,082 /
+1,084, extrapolado 1,089). As trajetórias K_S se separam das K_R na primeira contração de localização (t ≈ 37,8 s),
+então K_S é outra trajetória e não um prolongamento de K_R. K_S não é combinada com K_R nem promovida.
 
 ## 3. Cinco regimes com K_R
 
@@ -50,11 +52,11 @@ do classificador dá PASS (medição 36/36; limiar + janela 96,8 %).
 | realimentação de BURR_TD (fallback na reabertura + base de estado da sonda) | PROVEN |
 | 9624 de T3C11 em 102 s (curva PIECEWISE) | ROOT_CAUSE_RESOLVED com INTEGRAL (R27.5), verificado desde t = 0 |
 | 9623 de K8_T3C11 em 572 s (descontinuidade da curva INTEGRAL) | ROOT_CAUSE_RESOLVED com FROZEN no estado original |
-| 9623 de T4C07 com Δt/4 em 674 s (localização do evento sem contração) | ROOT_CAUSE_PROVEN. Correção CONTRACT verificada no reprodutor, fora de K_R (q23) |
+| 9623 de T4C07 com Δt/4 em 674 s (localização do evento sem contração) | ROOT_CAUSE_PROVEN. Correção CONTRACT verificada no reprodutor e na corrida completa (KS_T4C07_N51_DT4 COMPLETED 900 s), fora de K_R |
 | paradas de T3C11 (97 s), T3C17 (260–285 s) e das janelas de T3C05 (38 s) | MODEL_DOMAIN_LIMIT: o fechamento estratificado não tem raiz H4 na rarefação profunda da junção. Exige **decisão de modelagem do usuário** |
 | 9621 / pressão de 0,095 bar (R27.6) | FAILURE_AVOIDED. A trajetória K_R nunca passa de 2,29 bar a; causa NOT_PROVEN |
 | reestratificação | PARTIAL: mecanismo reversível, nunca exercitado em K_R (margem de Taitel–Dukler entre −53 e −5 m²/s² em todas as corridas) |
-| T4C07: malha / tempo | PASS (espaço-tempo conjunto, Δt_eff ∝ Δx) / PARTIAL (DT4 FAIL) |
+| T4C07: malha / tempo | K_R: PASS (espaço-tempo conjunto, Δt_eff ∝ Δx) / PARTIAL (DT4 FAIL). K_S, à parte: tempo 3/3 SS1, GCI 0,55 % |
 | estabilidade linear (J_FULL) contra transiente (P8) | σ a 0,3–0,6 %, T a 0,01 %: PASS |
 
 ## 5. Bloqueios e próxima etapa recomendada
@@ -65,7 +67,8 @@ do classificador dá PASS (medição 36/36; limiar + janela 96,8 %).
    2. transição constitutiva no limite;
    3. extensão do domínio do fechamento.
 2. **Modelo do comprimento de golfada.** T4C07 é SS1 numericamente resolvido contra SS2 experimental, com r^BBN ≈ 1,66.
-3. Decidir se CONTRACT entra na configuração final, depois da q23.
+3. Decidir se CONTRACT entra na configuração final. A q23b mostrou que ele completa o nível Δt/4 sem mudar a classe
+   de T4C07; promovê-lo exige repetir os 5 + 3 casos com K_S, o que é decisão do usuário.
 4. Otimização H4 (cache de curva, filtro NATURAL), com igualdade bit a bit. A face da junção consome 59–94 % da parede.
 
 Depois de 1–3, repetir de uma só vez os cinco representativos e os três independentes com a configuração resultante,

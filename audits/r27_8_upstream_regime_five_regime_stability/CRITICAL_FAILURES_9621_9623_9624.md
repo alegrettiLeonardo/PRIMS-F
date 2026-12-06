@@ -531,8 +531,23 @@ Verificação no reprodutor de 674,10 s ([T4C07_DT4_contract_reproducers.txt](..
 | R07DT4_LC | `r278_l`, CONTRACT | **COMPLETED até 674,2 s** | 14 contrações de localização, 0 falhas; NATURAL 18/0/18 |
 
 **Classificação:** `9623@674 s (T4C07 DT4) = NUMERICAL, ROOT_CAUSE_PROVEN`. A correção causal foi verificada no
-reprodutor. A corrida completa ainda não foi verificada: a q23 é pré-registrada, com portão LEGACY de 8 pares para
-`r278_l`, seguido de KS_T4C07_N51_DT4, _N51 e _N51_DT2 com K_S = K_R + CONTRACT, a 900 s.
+reprodutor e na corrida completa.
+
+**Verificação na corrida completa (q23b, pré-registrada na q23).** Portão LEGACY de `r278_l`: 8/8 IDENTICAL contra a
+base da rodada (REGRESSION_REPORT §9.1). Depois, K_S = K_R + CONTRACT a 900 s:
+
+| corrida | término | classe | contrações de localização / sem cruzamento colchetado |
+|---|---|---|---|
+| KS_T4C07_N51_DT4 | **COMPLETED 900 s** (K_R: 9623 em 674,10 s) | SS1 | 10 982 / 941 666 |
+| KS_T4C07_N51 | COMPLETED 900 s | SS1 | 2 507 / 195 167 |
+| KS_T4C07_N51_DT2 | COMPLETED 900 s | SS1 | 5 604 / 371 981 |
+
+- A comparação por prefixo pré-registrada dá **DIFFERS** nos três níveis. As saídas são idênticas às de K_R até a
+  primeira contração de localização bem-sucedida, em t ≈ 37,8 s (primeiro ciclo), e se separam a partir dela.
+- Portanto, CONTRACT não é uma correção que só age no ponto da falha: ela muda o tratamento de todo evento cuja fração
+  de teste não é avaliável. Os ciclos limite K_S e K_R de T4C07 coincidem a 0,3 % (SS2_T4C07_CONVERGENCE §2.3), mas a
+  equivalência só fica demonstrada para T4C07. Os outros sete casos não foram rodados com K_S.
+- `9623@674 s (T4C07 DT4)` com K_S: **RESOLVED** nesta corrida. Com K_R (configuração final): continua FAIL.
 
 K_S é uma configuração **separada**. A configuração final da rodada continua K_R: repetir os cinco representativos e os
 três independentes com K_S não cabe nesta rodada. CONTRACT não é promovido a padrão.

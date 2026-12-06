@@ -118,7 +118,8 @@ CRITICAL_FAILURES §3.10). A configuração final continua K_R. K_S = K_R + CONT
 | make test das fontes de `r278_l` (`logs/maketest_r278l.log`) | **49/49 PASS** |
 | check_all (`prims_f_r278_l_chk` sha256 `9a31c6dab713f215…`, -O0 -fcheck=all, armadilhas de FPE, snan) no reprodutor R07DT4_LC_CHK (CONTRACT, 674,10 → 674,2 s) | **COMPLETED 674,2 s**, 14 contrações de localização, 0 falhas, NATURAL 18/0/18, iguais aos de -O2 (R07DT4_LC). Nenhuma violação de limites nem armadilha de FPE. Só o aviso de desempenho "array temporary" de `point_state`, que é de código pré-existente |
 | regressão LEGACY 8 pares com `prims_f_r278_l` | **8/8 IDENTICAL** contra a base LEGACY da rodada (QR_c da R27.7) e contra QR_r278k_* (`logs/q23b_cmp8.log`, `tools/cmp8.sh`). Ver §9.1 |
-| corridas completas KS_T4C07_N51_DT4 / _N51 / _N51_DT2 | q23b, iniciada às 05:14 de 2026-12-06 |
+| corridas completas KS_T4C07_N51_DT4 / _N51 / _N51_DT2 (q23b, 05:14 → 10:31) | **3/3 COMPLETED 900 s**, todas SS1 pelo classificador congelado (SS2_T4C07_CONVERGENCE §2.3). KR_T4C07_N51_DT4 parava com 9623 em 674,10 s |
+| comparação por prefixo KS_ × KR_ (pré-registrada na q23) | **DIFFERS** nos três níveis. Primeira linha diferente de `steps.csv` col. 1–12: passo 625 (N51), 1227 (DT2) e 2432 (DT4), todos em t ≈ 37,8–37,9 s. É o primeiro evento em que uma fração de teste do Illinois não é avaliável e a contração encontra o cruzamento. Antes disso, as saídas são idênticas. CONTRACT, portanto, muda a trajetória já no primeiro ciclo, e K_S é uma trajetória distinta, não um prolongamento de K_R |
 
 ### 9.1 Portão da q23: FAIL 7/8 por conjunto de referência errado, não por diferença de código
 
