@@ -5,7 +5,7 @@
 | repositório | `alegrettiLeonardo/PRIMS-F` |
 | branch | `feature/r27-8-upstream-regime-five-regime-stability` |
 | base da branch | `1109b26` (HEAD da R27.7) |
-| commits da rodada | `1109b26..d893fee` (39 commits) |
+| commits da rodada | `1109b26..f601de8`: 39 commits até a publicação dos documentos finais, mais os de acompanhamento da q23 |
 | push | 2026-12-06, pelo git do Windows: o WSL não alcança o GitHub (`git -c safe.directory=* -C //wsl.localhost/…`). Branch nova, sem force push |
 | Draft PR | **#10** https://github.com/alegrettiLeonardo/PRIMS-F/pull/10 |
 | base do PR | `feature/r27-7-burr-dynamic-closure-conservative-junction` (PR #9, Draft, intacto em `1109b26`) |
