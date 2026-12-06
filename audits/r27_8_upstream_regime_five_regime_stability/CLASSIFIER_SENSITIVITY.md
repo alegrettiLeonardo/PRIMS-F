@@ -72,4 +72,57 @@ na R27.8, antes deste estudo: em C5/V5X_T3C17 a vazão de gás na base nunca fic
 
 ## 4. Resultados
 
-(preenchido depois de q12, com `r278_cls_sens.py` sobre o conjunto do §2.2)
+**Execução.** `r278_cls_sens.py` foi rodado em 2026-12-06 sobre o conjunto final K_R (`prims_f_r278_k`): as 14
+corridas K_R da matriz, 9 completas e 5 que pararam (`pre:`). As corridas K_E/K8 da q11/q12 foram substituídas pela
+correção causal (frente F: não combinar configurações). O classificador congelado foi importado sem alteração
+(`49f92667…`).
+
+- Saída: [CLS_SENS_KR.json](../../validation/diagnostics/ss1_mesh_20261123/evidence/r278/classifier/CLS_SENS_KR.json).
+- Contagem pela regra do §2.3:
+  [CLS_SENS_KR_verdict.txt](../../validation/diagnostics/ss1_mesh_20261123/evidence/r278/classifier/CLS_SENS_KR_verdict.txt).
+- O script rodou com `nice 19`, em 45 s, durante o perfilamento PFR_ da q22. Em 4 núcleos, sem efeito no rótulo. O
+  efeito no tempo de parede do perfilamento está no H4_OPTIMIZATION_N401.
+
+### 4.1 Rótulos congelados e mudanças sob perturbação
+
+| corrida | rótulo congelado | ciclos | perturbações que mudam o rótulo (→ rótulo) |
+|---|---|---|---|
+| KR_T4C20_N51 | STABLE | 7 | nenhuma |
+| KR_T3C02 | SS1 | 8 | nenhuma |
+| KR_T4C03_N51 | SS2 | 10 | nenhuma |
+| KR_T4C07_N51 / N101 / N201 / N51_DT2 | SS1 | 7 | S7a (janela começa em 300 s) → INDETERMINATE (4 ciclos < 5) |
+| KR_T4C18_N51 | SS2 | 14 | nenhuma |
+| KR_T3C12_N51 | INDETERMINATE | 2 | nenhuma |
+| KR_T4C07_N51_DT4 (parou em 674 s) | pre:SS1 | 5 | S5b (6 ciclos), S7a, S7b → pre:INDETERMINATE |
+| KR_T3C11 (parou em 97 s) | pre:INDETERMINATE | 0 | nenhuma |
+| KR_T3C17_N51 (parou em 284 s) | pre:INDETERMINATE | 4 | S5a (4 ciclos) → **pre:OSC** |
+| KR_T3C17_N101 / N51_DT2 (pararam) | pre:INDETERMINATE | 3 | nenhuma |
+
+### 4.2 Contagem (pares corrida COMPLETED × perturbação)
+
+| família | mantêm o rótulo |
+|---|---|
+| medição (S1a, S1b, S8a, S8b, S9, S10) | **36/36** |
+| limiar | 108/108 |
+| janela | 14/18 |
+| limiar + janela | 122/126 = **96,8 %** (≥ 90 %) |
+
+Todas as quatro mudanças são SS1 → INDETERMINATE em T4C07, por perda de ciclos na janela tardia. Nenhuma é troca
+entre dois regimes físicos.
+
+**`CLASSIFIER_SENSITIVITY = PASS`** pela regra pré-registrada.
+
+### 4.3 Fragilidades relatadas (sem mudar o classificador)
+
+- **T4C07, janela S7a.** Com 900 s e início em 300 s, sobram 4 ciclos de ~83 s, menos que os 5 exigidos. O rótulo
+  SS1 depende do horizonte de 900 s fixado antes. O descritor decisivo, L_s/s_t ≈ 1,08–1,09, não muda com a
+  perturbação: 13,52 m contra 13,53 m em N51.
+- **T3C17 N51 antes da parada.** Com o critério de 4 ciclos (S5a), os 4 ciclos crescentes antes de 284 s já seriam
+  OSC. O rótulo oficial continua pre:INDETERMINATE, e a corrida é FAIL por MODEL_DOMAIN_LIMIT
+  (CRITICAL_FAILURES §3.9). Isto não conta como acerto de OSC.
+
+### 4.4 Auditoria do sinal (§3) com K_R
+
+Em todas as 14 corridas, o tempo com ṁ_g,base < 0 é **0,00 s**, e o tempo com ṁ_g,base < −ε ḡ_in também é 0,00 s. O
+mínimo de ṁ_g,base é 0 nas corridas com bloqueio e positivo nas demais (T4C20, T3C17), sem refluxo de gás na base. Todo bloqueio contado é vazão nula, e não refluxo. O teste
+bilateral S9 não muda nenhum rótulo, o que confirma isso.

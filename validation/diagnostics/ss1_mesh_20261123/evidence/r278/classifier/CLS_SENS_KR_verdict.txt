@@ -1,0 +1,24 @@
+KR_T4C20_N51         STABLE             cyc=7 L_s=0.0 blow=0.0004939796589778179 t_blk=0.0 t_neg=0.00 t_neg_eps=0.00
+KR_T3C02             SS1                cyc=8 L_s=28.869702254491152 blow=0.19967592754746538 t_blk=632.0 t_neg=0.00 t_neg_eps=0.00
+KR_T4C03_N51         SS2                cyc=10 L_s=7.3270028830691984 blow=0.547385702708915 t_blk=600.2 t_neg=0.00 t_neg_eps=0.00
+KR_T4C07_N51         SS1                cyc=7 L_s=13.522171366522306 blow=0.47236110370390216 t_blk=660.7 t_neg=0.00 t_neg_eps=0.00
+    S7a_window_late [window] -> INDETERMINATE cycles=4 L_s=13.525795136757509 blow=0.4723518548704031
+KR_T4C07_N101        SS1                cyc=7 L_s=13.63601520763405 blow=0.4758688262148187 t_blk=658.6 t_neg=0.00 t_neg_eps=0.00
+    S7a_window_late [window] -> INDETERMINATE cycles=4 L_s=13.636281263485246 blow=0.47587755500736983
+KR_T4C07_N201        SS1                cyc=7 L_s=13.687307582142086 blow=0.478163281995425 t_blk=657.3 t_neg=0.00 t_neg_eps=0.00
+    S7a_window_late [window] -> INDETERMINATE cycles=4 L_s=13.685145184374576 blow=0.47816039718662323
+KR_T4C07_N51_DT2     SS1                cyc=7 L_s=13.578874805723705 blow=0.47439011870013365 t_blk=660.4 t_neg=0.00 t_neg_eps=0.00
+    S7a_window_late [window] -> INDETERMINATE cycles=4 L_s=13.577926943115237 blow=0.4743867490912405
+KR_T4C07_N51_DT4     pre:SS1            cyc=5 L_s=13.606396078175791 blow=0.4753301866880798 t_blk=473.0 t_neg=0.00 t_neg_eps=0.00
+    S5b_n_sig_6 [threshold] -> pre:INDETERMINATE cycles=5 L_s=13.606396078175791 blow=0.4753301866880798
+    S7a_window_late [window] -> pre:INDETERMINATE cycles=3 L_s=13.609784584994074 blow=0.47533237050051813
+    S7b_window_short_tail [window] -> pre:INDETERMINATE cycles=4 L_s=13.602826158125833 blow=0.47532502164870094
+KR_T4C18_N51         SS2                cyc=14 L_s=6.361615383570512 blow=0.24972025283191662 t_blk=188.4 t_neg=0.00 t_neg_eps=0.00
+KR_T3C12_N51         INDETERMINATE      cyc=2 L_s=19.94966219173188 blow=0.6934935519129048 t_blk=479.0 t_neg=0.00 t_neg_eps=0.00
+KR_T3C11             pre:INDETERMINATE  cyc=0 L_s=None blow=None t_blk=35.9 t_neg=0.00 t_neg_eps=0.00
+KR_T3C17_N51         pre:INDETERMINATE  cyc=4 L_s=0.0 blow=0.06486401785988455 t_blk=0.0 t_neg=0.00 t_neg_eps=0.00
+    S5a_n_sig_4 [threshold] -> pre:OSC cycles=4 L_s=0.0 blow=0.06486401785988455
+KR_T3C17_N101        pre:INDETERMINATE  cyc=3 L_s=0.0 blow=0.08300025530970584 t_blk=0.0 t_neg=0.00 t_neg_eps=0.00
+KR_T3C17_N51_DT2     pre:INDETERMINATE  cyc=3 L_s=0.0 blow=0.07195094847338489 t_blk=0.0 t_neg=0.00 t_neg_eps=0.00
+COMPLETED pairs kept/total: {'threshold': '108/108', 'window': '14/18', 'measurement': '36/36'}
+threshold+window kept fraction: 0.968

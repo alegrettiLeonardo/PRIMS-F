@@ -258,3 +258,6 @@ linearização), `r278_quad_audit.sh`/`qa8.sh` (Jacobiano).
   - T3C05: o diagnóstico `R05IM_SD` mostra 14 951 entradas no bloco de contração do passo inteiro, com código 13 e nenhum cruzamento antes da fração avaliável. CONTRACT não se aplica (`R05IM_LC`: mesma parada, 0 contrações de localização). Classificação: MODEL_DOMAIN_LIMIT provável, sem a extrapolação H4.
   - BE e BDF2 param no mesmo intervalo. `BDF2_QUALIFICATION = FAIL` nas janelas, sem defeito próprio do BDF2. MUSCL: NOT_RUN (nenhum deck usa `use_muscl=.true.`).
   - A q22 segue com o perfilamento PFR_/PFK_, depois rst8 e lin8t, e então a q23.
+- 2026-12-06 03:20: **sensibilidade do classificador (K_R) = PASS** e **distinção OSC×SS3 não linear = NOT_DEMONSTRATED** (CLASSIFIER_SENSITIVITY §4; OSC_SS3_PHYSICAL_DISTINCTION §2).
+  - Pares das 9 corridas completas: medição 36/36, limiar 108/108, janela 14/18; limiar + janela 96,8 %. As únicas mudanças são SS1 → INDETERMINATE em T4C07 (S7a). Gás na base nunca negativo nas 14 corridas.
+  - T3C17: gás contínuo, blowdown de 6–8 %, amplitude crescendo ×1,6–1,8 a cada 2T até a saída do domínio (sem ciclo limite). T4C18: ciclo estacionário SS2, com bloqueio. T3C12: ciclo estacionário com r 1,59 e blowdown de 69 % (descritores de SS1, inferência).
