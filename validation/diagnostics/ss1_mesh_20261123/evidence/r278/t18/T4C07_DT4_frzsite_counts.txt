@@ -1,0 +1,4 @@
+   1206 3368 14
+FRZSITE 3368 code 14 m 1 np 1 sfr   1.0000E+00 pz 2 2 2 slide F
+FRZSITE 3368 code 14 m 1 np 1 sfr   1.0000E+00 pz 2 2 2 slide F
+FRZSITE 3368 code 14 m 1 np 1 sfr   1.0000E+00 pz 2 2 2 slide F

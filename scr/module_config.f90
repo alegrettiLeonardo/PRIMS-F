@@ -130,6 +130,11 @@ module module_config
     ! ONLY if the natural pieces of the recovered state equal the frozen ones (the state then solves the equations of
     ! the frozen branch; the frozen root search had left the branch domain at a trial iterate, KG_T4C18 start-up)
     character(len=8) :: junction_t1_frozen_recovery = 'OFF'
+    ! R27.8 (opt-in, FROZEN only): 'PLAIN' (default) = a trial fraction of the event location (Illinois) whose frozen
+    ! map is not evaluable is a failure of the curve; 'CONTRACT' = that fraction is contracted dyadically towards the
+    ! lower bracket end to the largest evaluable one, and the location continues there ONLY if the crossing is
+    ! bracketed before it (same rule as the step contraction; KR_T4C07_N51_DT4 at 674.10 s, CRITICAL_FAILURES §3.10)
+    character(len=8) :: junction_t1_event_locate = 'PLAIN'
     ! Round 11 (experimental): Newton matrix policy. 'UPGRADE_FD' (default, legacy) switches to
     ! the full difference flux Jacobian (jac_dissipation_fd) from iteration 7 or after a failed
     ! line search. 'ASSEMBLED' keeps the assembled block Jacobian (point Jacobians + lagged

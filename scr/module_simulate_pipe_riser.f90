@@ -180,6 +180,9 @@ module module_simulate_pipe_riser
   ! step contractions where the frozen piece was not evaluable at the full step, and new parts started at the contracted
   ! fraction without a crossing before it
   integer(8),save,public :: curve_int_contractions=0,curve_int_contract_parts=0
+  ! junction_t1_event_locate='CONTRACT': event-location trial fractions contracted to an evaluable one with the crossing
+  ! bracketed before it (located), and contractions without such a crossing (original failure returned)
+  integer(8),save,public :: curve_loc_contractions=0,curve_loc_failures=0
   integer(8),save,public :: curve_int_adapt_steps=0,curve_int_adapt_rejects=0,curve_int_adapt_halvings=0
   ! junction_t1_curve_step='REFINE': multiplier of M held for the current time step, raise flag of the current face
   ! solve, counters (raises, time steps that ended with a multiplier > 1, face re-solves) and largest multiplier
@@ -3185,9 +3188,9 @@ contains
       real(wp)::v(6),f(3),p0,pa,pe,dp,ua(3),ub(3),uh(3),ea(5),eb(5),em(5),es(5),elo(5),ehi(5)
       real(wp)::slo,shi,smid,best,gl,gh,wlo,whi,dl,ra,rb,sb,lmn,lmx,lend,fs(3),sfr
       integer::m,ns,npart,it,kc,k5,side,kcs,nk,pza(3),pzb(3),code0
-      logical::cross,slide,adapt,refine
-      integer::kon,nev,nlim
-      real(wp)::son,tau,hcur
+      logical::cross,slide,adapt,refine,locc
+      integer::kon,nev,nlim,code1,it2
+      real(wp)::son,tau,hcur,sc
       u1=u0
       call t1_flux(u0,th,cid,f,v,code);if(code/=0)return
       p0=v(4)
@@ -3195,6 +3198,7 @@ contains
       ns=this%cfg%junction_t1_acoustic_substeps
       if(ns<=1)ns=2
       refine=trim(this%cfg%junction_t1_curve_step)=='REFINE'
+      locc=trim(this%cfg%junction_t1_event_locate)=='CONTRACT'
       if(refine)ns=ns*curve_m_mult
       curve_int_calls=curve_int_calls+1
       ! junction_t1_curve_step='ADAPTIVE': inside each sub-step the RK4 steps are error controlled (t1s_adapt_h); the
@@ -3364,6 +3368,27 @@ contains
             if(.not.(smid>slo.and.smid<shi))smid=0.5_wp*(slo+shi)
             call t1s_rk4p(ua,smid*dp,th,cid,fam,uh,code)
             if(code==0)call t1s_regime(uh,th,cid,es,code)
+            if(code/=0.and.locc)then
+              ! R27.8 (junction_t1_event_locate='CONTRACT', KR_T4C07_N51_DT4 at 674.10 s): the full step is evaluable
+              ! and brackets a crossing, but a trial fraction is not: its RK4 stage 4 takes the frozen turbulent pieces
+              ! down the V of Re_g towards u_g = 0, far below their Reynolds range (code 14 of the root search). As in
+              ! the step contraction above, the fraction is contracted dyadically towards slo to the largest evaluable
+              ! one on the SAME map s -> RK4(ua, s dp); the location continues there ONLY if the crossing is bracketed
+              ! before it. Otherwise the original failure is returned, so the event never depends on where
+              ! evaluability ends. Unchanged (bitwise) whenever every trial fraction is evaluable.
+              code1=code;sc=smid
+              do it2=1,40
+                sc=slo+0.5_wp*(sc-slo)
+                call t1s_rk4p(ua,sc*dp,th,cid,fam,uh,code)
+                if(code==0)call t1s_regime(uh,th,cid,es,code)
+                if(code==0)exit
+              enddo
+              if(code==0.and.any([(xcr(ea,es,k5,kon,tau),k5=1,5)]))then
+                smid=sc;curve_loc_contractions=curve_loc_contractions+1
+              else
+                code=code1;curve_loc_failures=curve_loc_failures+1
+              endif
+            endif
             if(code/=0)then
               strat_piece_freeze=-1;return
             endif
@@ -5275,6 +5300,7 @@ contains
     h7r_mix_scale=trim(this%cfg%junction_h7r_scale)=='MIXTURE'
     curve_int_on=trim(this%cfg%junction_t1_acoustic_curve)=='INTEGRAL';curve_int_calls=0;curve_int_events=0;curve_int_g0_rescues=0
     curve_int_slides=0;curve_int_slide_steps=0;curve_int_slide_exits=0;curve_int_contractions=0;curve_int_contract_parts=0
+    curve_loc_contractions=0;curve_loc_failures=0
     curve_int_adapt_steps=0;curve_int_adapt_rejects=0;curve_int_adapt_halvings=0
     curve_m_mult=1;curve_m_mult_max=1;curve_m_raised=.false.
     curve_refine_raises=0;curve_refine_steps=0;curve_refine_resolves=0
@@ -6215,6 +6241,8 @@ contains
       curve_refine_resolves,curve_m_mult_max
     if(trim(this%cfg%junction_t1_frozen_recovery)=='NATURAL')write(unitstat,'(a,3(1x,i0))') &
       'frozen_recovery_retries_accepts_refusals=',frz_rec_retries,frz_rec_accepts,frz_rec_refusals
+    if(trim(this%cfg%junction_t1_event_locate)=='CONTRACT')write(unitstat,'(a,2(1x,i0))') &
+      'acoustic_curve_locate_contractions_failures=',curve_loc_contractions,curve_loc_failures
     if(trim(this%cfg%junction_t1_curve_events)=='FROZEN')write(unitstat,'(a,2(1x,i0),3(1x,es12.4))') &
       'acoustic_curve_events_transversal_grazing_and_rates=',curve_int_transversal,curve_int_grazes, &
       curve_int_trans_rmin,curve_int_graze_ramax,curve_int_graze_rmax
