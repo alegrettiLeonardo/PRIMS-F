@@ -72,3 +72,29 @@ opera. Nas células em deriva de D8, a raiz foi sempre única. Totais atualizado
 - Tubo ascendente (θ > 0): fora do uso atual (oleoduto descendente de 2°). A sonda não é aplicada ao riser.
 - O critério de Burr de 15 páginas (`burr15_stability`) exige θ ≤ 0 e escoamento co-corrente. A forma 1 não exige; a
   diferença está documentada desde a R16.
+
+## 6. O critério nas corridas da configuração final K_R
+
+Fonte: `regime.csv` de cada corrida, com n_drift, margem máxima sobre as células e cadeia de regimes por passo.
+Gráfico: [plots/regime_criteria_KR.png](plots/regime_criteria_KR.png).
+
+| corrida | regime experimental | passos | passos com célula em deriva | margem máxima (m²/s²), mín. … máx. no tempo |
+|---|---|---|---|---|
+| KR_T4C20_N51 | STABLE | 9 618 | 0 | −5,62 … −5,22 |
+| KR_T3C17_N51 | OSC | 4 574 | 0 | −7,10 … −5,61 |
+| KR_T3C02 | SS1 | 14 514 | 0 | −20,0 … −18,4 |
+| KR_T4C07_N51 | SS2 | 17 991 | 0 | −35,3 … −30,6 |
+| KR_T3C11 | SS3 | 1 586 | 0 | −47,4 … −38,1 |
+| KR_T4C18_N51 | OSC | 9 618 | 0 | −11,2 … −10,1 |
+| KR_T4C03_N51 | SS2 | 14 994 | 0 | −33,9 … −28,6 |
+| KR_T3C12_N51 | SS3 | 12 965 | 0 | −53,1 … −40,5 |
+
+Com a base de vazões (`burr_probe_basis = FLOW_RATES`), o critério de TD nunca seleciona deriva no oleoduto, em
+nenhum dos oito casos, em nenhum passo. A menor folga é de ~5 m²/s² (T4C20). Portanto:
+
+- os erros e as falhas de K_R **não** vêm da seleção de regime no oleoduto: ela é estratificada e estável, com folga,
+  nos cinco regimes experimentais;
+- a distinção entre os regimes, quando existe, vem da dinâmica da junção e do riser, e não de uma mudança de padrão
+  no oleoduto. Em particular, a OSC de BBN não aparece como estratificado instável no oleoduto;
+- isso é coerente com o diagnóstico da R27.7: a realimentação BURR_TD vinha da base **de estado** (α da célula com
+  líquido acumulado), não da física das vazões ([BURR_TD_FEEDBACK_ROOT_CAUSE](BURR_TD_FEEDBACK_ROOT_CAUSE.md)).

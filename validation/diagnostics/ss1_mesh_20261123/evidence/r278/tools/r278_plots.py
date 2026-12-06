@@ -2,7 +2,7 @@
 """R27.8 scientific plots, from real run/linearisation data only (no synthetic curves).
 
 usage: r278_plots.py OUTDIR PLOT [PLOT ...]
-PLOT in: spectrum modes curve oscfront voidmap:RUN[:T0:T1] growth junction:RUN:T0:T1 lsmesh compare perf
+PLOT in: spectrum modes curve oscfront voidmap:RUN[:T0:T1] growth junction:RUN:T0:T1 lsmesh compare perf regime
 Every figure states its source files in the footer. Categorical colours: Okabe-Ito, fixed order, never cycled.
 """
 import csv, glob, json, math, os, sys
@@ -373,6 +373,30 @@ def perf(out):
     ax[0].set_xlabel('s de parede por s simulado'); ax[1].set_xlabel('passos aceitos por s simulado')
     ax[0].set_title('(a) custo'); ax[1].set_title('(b) passos')
     save(fig, out, 'performance_KR', 'r278/runs/KR_*/steps.csv (última linha: wall_total_s, time_s, step) e run_status.txt')
+
+
+# ---------------------------------------------------------------------------------------------------- regime
+def regime(out):
+    """Cell regime and Taitel-Dukler transition criterion of the pipe cells, K_R runs (regime.csv per step)."""
+    fig, ax = plt.subplots(4, 2, figsize=(10, 9), sharex=False)
+    for i, (run, exp) in enumerate(FIVE):
+        a = ax[i % 4, i // 4]
+        p = f'{RES}/r278/runs/{run}/regime.csv'
+        d = cols(p, ['time_s', 'n_drift', 'max_margin_stratified_m2_s2'])
+        nstrat = sum(1 for r in rcsv(p) if set(r['regimes'].strip()) != {'1'})
+        a.plot(d['time_s'], d['max_margin_stratified_m2_s2'], color=COL[0], lw=0.8)
+        a.axhline(0.0, color='#444444', lw=0.8, ls='--')
+        a.set_ylim(min(d['max_margin_stratified_m2_s2'].min() * 1.1, -1.0), 5.0)
+        a.set_title(f'{run.replace("KR_", "")} (exp. {exp})\npassos com célula em deriva: '
+                    f'{int((d["n_drift"] > 0).sum())} de {len(d["n_drift"])}; com célula ≠ estratificada: {nstrat}',
+                    fontsize=8)
+        a.set_ylabel('margem TD máx. (m²/s²)', fontsize=7)
+        if i % 4 == 3:
+            a.set_xlabel('t (s)')
+    fig.suptitle('Configuração final K_R: regime das células do oleoduto e critério de Taitel–Dukler (máximo sobre as '
+                 'células; > 0 = estratificado instável → deriva; linha tracejada = transição)', fontsize=9)
+    fig.tight_layout()
+    save(fig, out, 'regime_criteria_KR', 'r278/runs/KR_*/regime.csv (n_drift, max_margin_stratified_m2_s2, regimes)')
 
 
 def main():
